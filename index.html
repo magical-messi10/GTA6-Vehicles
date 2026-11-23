@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#f8f0fa">
+<meta name="theme-color" content="#ffffff">
 <title>GTA 6 车辆速查</title>
 <script>
 (function () {
@@ -15,7 +15,7 @@
       meta.name = "theme-color";
       document.head.appendChild(meta);
     }
-    meta.content = theme === "dark" ? "#221e30" : "#f8f0fa";
+    meta.content = theme === "dark" ? "#221e30" : "#ffffff";
   }
 
 
@@ -187,12 +187,12 @@ body.layer-open .app-scroll { overflow: hidden; }
 
 button, summary, .pill-toggle, .cat-tab, .brand-choice {
   transition:
-    transform 140ms var(--ease-press),
-    background-color 180ms var(--ease-snap),
-    color 180ms var(--ease-snap),
-    border-color 180ms var(--ease-snap),
-    box-shadow 180ms var(--ease-snap),
-    opacity 160ms var(--ease-snap);
+    transform 200ms var(--ease-press),
+    background-color 257ms var(--ease-snap),
+    color 257ms var(--ease-snap),
+    border-color 257ms var(--ease-snap),
+    box-shadow 257ms var(--ease-snap),
+    opacity 229ms var(--ease-snap);
 }
 button:active:not(:disabled),
 .brand-choice:active,
@@ -216,7 +216,7 @@ button:active:not(:disabled),
 .search-input, .brand-search {
   width:100%; border:1px solid var(--border-subtle); border-radius:13px; height:44px;
   padding:0 74px 0 36px; font-size:15px; background:var(--bg-surface-2); color:var(--text-primary);
-  outline:none; transition:background-color 150ms, box-shadow 150ms;
+  outline:none; transition:background-color 214ms, box-shadow 214ms;
 }
 .search-input::placeholder,.brand-search::placeholder { color:var(--text-muted); opacity:1; }
 .search-input:focus,.brand-search:focus { background:var(--bg-surface); box-shadow:0 0 0 2px var(--selected-border); }
@@ -237,7 +237,7 @@ button:active:not(:disabled),
 .theme-menu-panel,.app-menu-panel,.display-options .toolbar-controls {
   position:absolute; right:0; top:calc(100% + 5px); z-index:61; min-width:162px; max-width:calc(100vw - 28px);
   padding:5px; border-radius:16px; background:var(--glass-elevated); border:1px solid var(--border-subtle);
-  box-shadow:var(--shadow-md); transform-origin:top right; animation:menu-arrive 160ms var(--ease-snap);
+  box-shadow:var(--shadow-md); transform-origin:top right; animation:menu-arrive 229ms var(--ease-snap);
 }
 @keyframes menu-arrive { from{opacity:0; transform:translateY(-3px) scale(.97)} }
 .theme-option,.app-menu-panel .btn { display:flex; align-items:center; justify-content:flex-start; gap:9px; min-height:44px; padding:0 13px; border-radius:10px; font-size:14px; color:var(--text-primary); cursor:pointer; }
@@ -259,7 +259,7 @@ button:active:not(:disabled),
 .brand-directory-toggle[aria-expanded="true"]::after { transform:rotate(-45deg); }
 .brand-browser-top { margin-bottom:9px; }
 .brand-mode,.view-switch { display:inline-flex; align-items:stretch; gap:0; padding:2px; border-radius:13px; background:var(--bg-surface-3); position:relative; isolation:isolate; }
-.brand-mode::before { content:""; position:absolute; z-index:-1; left:2px; top:2px; bottom:2px; width:calc(50% - 2px); border-radius:11px; background:var(--bg-surface); box-shadow:var(--shadow-thumb); transition:transform 215ms var(--ease-spring); }
+.brand-mode::before { content:""; position:absolute; z-index:-1; left:2px; top:2px; bottom:2px; width:calc(50% - 2px); border-radius:11px; background:var(--bg-surface); box-shadow:var(--shadow-thumb); transition:transform 307ms var(--ease-spring); }
 .brand-mode.real-mode::before { transform:translateX(100%); }
 .brand-mode button,.view-btn { display:inline-flex; align-items:center; justify-content:center; gap:5px; min-width:44px; min-height:44px; padding:0 13px; border-radius:11px; font-size:.81rem; font-weight:600; color:var(--text-muted); white-space:nowrap; }
 .brand-mode button { flex:1; }
@@ -357,7 +357,7 @@ button:active:not(:disabled),
   border-right: 1.8px solid var(--text-muted);
   border-bottom: 1.8px solid var(--text-muted);
   transform: rotate(45deg);
-  transition: transform 220ms var(--ease-spring);
+  transition: transform 314ms var(--ease-spring);
   margin-right: 3px;
 }
 .filter-shell[open] > summary::after {
@@ -508,7 +508,7 @@ button:active:not(:disabled),
   height: 100%;
   border-radius: 999px;
   background: var(--hud-fill);
-  transition: width 320ms var(--ease-spring);
+  transition: width 457ms var(--ease-spring);
 }
 
 .meter-row > strong {
@@ -621,7 +621,7 @@ button:active:not(:disabled),
   backdrop-filter: blur(4px);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 280ms var(--ease-spring);
+  transition: opacity 400ms var(--ease-spring);
 }
 .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
 
@@ -641,7 +641,7 @@ button:active:not(:disabled),
   flex-direction: column;
   overflow: hidden;
   transform: translate3d(calc(100% + 24px), 0, 0);
-  transition: transform 380ms var(--ease-spring);
+  transition: transform 543ms var(--ease-spring);
 }
 .detail-drawer.open { transform: translate3d(0, 0, 0); }
 
@@ -847,7 +847,7 @@ button:active:not(:disabled),
   padding: max(16px, env(safe-area-inset-top, 16px)) 14px max(16px, env(safe-area-inset-bottom, 16px));
   opacity: 0;
   pointer-events: none;
-  transition: opacity 220ms var(--ease-spring);
+  transition: opacity 314ms var(--ease-spring);
 }
 .modal-backdrop.open { opacity: 1; pointer-events: auto; }
 
@@ -863,7 +863,7 @@ button:active:not(:disabled),
   flex-direction: column;
   overflow: hidden;
   transform: scale(0.95) translateY(8px);
-  transition: transform 280ms var(--ease-spring);
+  transition: transform 400ms var(--ease-spring);
 }
 .modal-backdrop.open .modal-box { transform: scale(1) translateY(0); }
 .modal-box.modal-md { width: min(640px, 100%); }
@@ -971,7 +971,7 @@ button:active:not(:disabled),
   transform: translate(-50%, 16px) scale(0.96);
   opacity: 0;
   pointer-events: none;
-  transition: transform 240ms var(--ease-spring), opacity 200ms ease;
+  transition: transform 343ms var(--ease-spring), opacity 286ms ease;
 }
 .toast.show { transform: translate(-50%, 0) scale(1); opacity: 1; }
 
@@ -1065,7 +1065,7 @@ button:active:not(:disabled),
   .card-performance .ratings { display:grid; grid-template-columns:1fr 1fr; }
   .detail-drawer {
     top:auto; left:0; right:0; bottom:0; width:100%; height:88vh; height:88dvh; max-height:calc(100% - env(safe-area-inset-top,0px) - 8px);
-    border-radius:24px 24px 0 0; transform:translate3d(0,calc(100% + 4px),0); transition:transform 290ms var(--ease-spring);
+    border-radius:24px 24px 0 0; transform:translate3d(0,calc(100% + 4px),0); transition:transform 414ms var(--ease-spring);
   }
   .detail-drawer.open { transform:translate3d(0,0,0); }
   .sheet-grabber { display:grid; place-items:center; flex:none; width:100%; height:22px; margin:0; background:var(--glass); border-radius:0; touch-action:none; }
@@ -1376,7 +1376,7 @@ body { font-size:1rem; font-optical-sizing:auto; }
 .brand-browser-top { gap:4px; margin-bottom:9px; }
 .brand-mode,.view-switch { border-radius:13px; padding:3px; background:var(--bg-surface-3); }
 .brand-mode { flex:1; }
-.brand-mode::before { inset:3px auto 3px 3px; width:calc(50% - 3px); border-radius:10px; transition:transform 330ms cubic-bezier(.25,.95,.34,1.08); }
+.brand-mode::before { inset:3px auto 3px 3px; width:calc(50% - 3px); border-radius:10px; transition:transform 471ms cubic-bezier(.25,.95,.34,1.08); }
 .brand-mode button { font-size:.88rem; font-weight:630; padding-inline:8px; }
 .brand-mode button[aria-pressed="true"],.view-btn.active { color:var(--text-primary); }
 .rail-nav button { width:44px; min-width:44px; border-radius:50%; }
@@ -1394,7 +1394,7 @@ body { font-size:1rem; font-optical-sizing:auto; }
 .filter-shell>summary { justify-content:flex-start; gap:9px; min-height:48px; padding:0 15px; font-size:.89rem; }
 .filter-shell>summary::after { margin-left:auto; }
 #advancedCount:not(:empty) { background:var(--accent-soft); color:var(--accent); }
-.filter-shell[open] .filter-body { animation:catalog-reveal 230ms var(--ease-snap) both; }
+.filter-shell[open] .filter-body { animation:catalog-reveal 329ms var(--ease-snap) both; }
 .filter-row-divider { border-color:var(--border-subtle); }
 .cat-tab,.pill-toggle { background:var(--bg-surface-2); }
 .cat-tab.active,.pill-toggle[aria-pressed="true"] { color:var(--accent); background:var(--accent-soft); }
@@ -1430,9 +1430,9 @@ body { font-size:1rem; font-optical-sizing:auto; }
 .car-line>.compare-car { background:var(--bg-surface-2); border-radius:50%; top:50%; right:10px; }
 .car-line>.compare-car svg { width:19px; height:19px; }
 .car-line>.compare-car[aria-pressed="true"] { box-shadow:none; }
-.compare-car[aria-pressed="true"] svg,.favorite-control[aria-pressed="true"] svg { animation:catalog-confirm 300ms var(--ease-spring); }
+.compare-car[aria-pressed="true"] svg,.favorite-control[aria-pressed="true"] svg { animation:catalog-confirm 429ms var(--ease-spring); }
 .brand-return { background:var(--glass-elevated); color:var(--accent); border:1px solid var(--border-subtle); box-shadow:var(--shadow-md); }
-.brand-return:not([hidden]) { animation:catalog-reveal 230ms var(--ease-snap); }
+.brand-return:not([hidden]) { animation:catalog-reveal 329ms var(--ease-snap); }
 
 .detail-drawer,.modal-box { background:var(--sheet); }
 .drawer-header,.modal-head { background:var(--glass-elevated); }
@@ -1467,7 +1467,7 @@ body { font-size:1rem; font-optical-sizing:auto; }
 .metric-delta { padding:2px 5px; font-size:.70rem; border-radius:5px; }
 .compare-meter { height:5px; }
 .baseline-marker { height:9px; }
-.compare-table tr.is-updating .metric-delta { animation:catalog-reveal 220ms var(--ease-snap) both; }
+.compare-table tr.is-updating .metric-delta { animation:catalog-reveal 314ms var(--ease-snap) both; }
 
 @keyframes catalog-confirm {
   0% { transform:scale(.82); }
@@ -1518,7 +1518,7 @@ body { font-size:1rem; font-optical-sizing:auto; }
   .drawer-header { min-height:0; }
   .drawer-header-title strong { font-size:1.13rem; }
   .drawer-body { padding-top:10px; }
-  .modal-box,.modal-box.modal-md { border-radius:27px 27px 0 0; transform:translate3d(0,100%,0); transition:transform 560ms var(--ease-spring); }
+  .modal-box,.modal-box.modal-md { border-radius:27px 27px 0 0; transform:translate3d(0,100%,0); transition:transform 800ms var(--ease-spring); }
   #compareModalBackdrop .modal-box { max-height:calc(100dvh - max(28px,env(safe-area-inset-top,0px))); }
   .modal-head { min-height:61px; }
   #compareModalBody { padding-inline:max(10px,env(safe-area-inset-left,0px)) max(10px,env(safe-area-inset-right,0px)); }
@@ -1603,7 +1603,7 @@ body { font-size:1rem; font-optical-sizing:auto; }
 }
 .cards-grid .car-line>.compare-car::before {
   content:""; position:absolute; inset:8px; z-index:-1; border-radius:50%;
-  background:var(--bg-surface-3); transition:background-color 180ms var(--ease-snap);
+  background:var(--bg-surface-3); transition:background-color 257ms var(--ease-snap);
 }
 .cards-grid .car-line>.compare-car svg { width:15px; height:15px; }
 .cards-grid .car-line>.compare-car:active { transform:scale(.94); }
@@ -1689,18 +1689,18 @@ body { font-size:1rem; font-optical-sizing:auto; }
 
 #brandBrowser .brand-choice {
   isolation:isolate; background:transparent; border-color:transparent; box-shadow:none;
-  transition:transform 320ms cubic-bezier(.18,.86,.30,1.11),color 180ms ease;
+  transition:transform 457ms cubic-bezier(.18,.86,.30,1.11),color 257ms ease;
 }
 #brandBrowser .brand-choice::before {
   content:""; position:absolute; z-index:-1; inset:0; border-radius:inherit; pointer-events:none;
   background:radial-gradient(ellipse at 49% 43%, var(--brand-selection) 0 14%,var(--brand-selection-edge) 60%,var(--bg-surface) 85%);
   opacity:0; transform:scale(.81);
-  transition:opacity 290ms ease,transform 360ms cubic-bezier(.22,.89,.31,1.04);
+  transition:opacity 414ms ease,transform 514ms cubic-bezier(.22,.89,.31,1.04);
 }
 #brandBrowser .brand-choice[aria-pressed="true"]::before { opacity:1; transform:scale(1); }
 #brandBrowser .brand-choice[aria-pressed="true"]::after { border-color:var(--text-secondary); }
 #brandBrowser .brand-choice[aria-pressed="true"] .brand-primary { color:var(--text-primary); }
-#brandBrowser .brand-choice:active { transform:scale(.94); transition-duration:110ms; }
+#brandBrowser .brand-choice:active { transform:scale(.94); transition-duration:157ms; }
 #brandBrowser .brand-rail .brand-choice { grid-template-rows:35px auto; gap:2px; }
 #brandBrowser .brand-rail .emblem { --logo-height:35px; }
 #brandBrowser .brand-secondary { font-size:.64rem; font-weight:460; }
@@ -1789,7 +1789,7 @@ body { font-size:1rem; font-optical-sizing:auto; }
 .brand-badge { width:38px; height:30px; }
 #appTopbar #btnOpenCompare,#appTopbar #themeTrigger {
   width:48px; min-width:48px; padding:0; background:transparent; color:var(--bar-ink); box-shadow:none;
-  justify-content:center; transition:color 280ms ease;
+  justify-content:center; transition:color 400ms ease;
 }
 #appTopbar #btnOpenCompare.has-selection,
 #appTopbar #btnOpenCompare[aria-expanded="true"],
@@ -1800,15 +1800,15 @@ body { font-size:1rem; font-optical-sizing:auto; }
 #appTopbar :is(#btnOpenCompare,#themeTrigger)>svg { width:22px; height:22px; }
 #appTopbar :is(#btnOpenCompare,#themeTrigger):active>svg { transform:scale(.91); }
 #compareBadge { position:absolute; top:3px; right:0; min-width:17px; height:17px; }
-.theme-menu-panel,.display-options .toolbar-controls { animation-duration:380ms; }
+.theme-menu-panel,.display-options .toolbar-controls { animation-duration:543ms; }
 .brand-directory-toggle { gap:7px; }
-.brand-directory-toggle::after { transform:rotate(135deg); transition:transform 440ms var(--spring-settle); }
+.brand-directory-toggle::after { transform:rotate(135deg); transition:transform 629ms var(--spring-settle); }
 .brand-directory-toggle[aria-expanded="true"]::after { transform:rotate(-45deg); }
 .brand-browser-top .brand-mode { width:100%; }
-.brand-mode::before { transition-duration:485ms; transition-timing-function:var(--spring-settle); }
+.brand-mode::before { transition-duration:693ms; transition-timing-function:var(--spring-settle); }
 #brandBrowser .brand-choice[aria-pressed="true"]::after { content:none; }
-#brandBrowser .brand-choice::before { transition:opacity 400ms ease,transform 510ms var(--spring-settle); }
-#brandBrowser .brand-choice:active { transform:scale(.95); transition-duration:125ms; }
+#brandBrowser .brand-choice::before { transition:opacity 571ms ease,transform 729ms var(--spring-settle); }
+#brandBrowser .brand-choice:active { transform:scale(.95); transition-duration:179ms; }
 #brandView { display:flow-root; }
 #brandView.is-resizing { overflow:hidden; }
 .lookup { background:linear-gradient(175deg,var(--bg-surface) 65%,var(--bg-surface-2)); }
@@ -1823,13 +1823,6 @@ body { font-size:1rem; font-optical-sizing:auto; }
 }
 .card-copy .card-en { line-height:1.25; }
 .card-game-strip { justify-content:space-between; padding-inline:9px; }
-.card-sale-tag {
-  display:inline-flex; align-items:baseline; gap:4px; padding:2px 6px; border-radius:99px;
-  background:#fff9fcde; color:#952352; white-space:nowrap; font-size:.64rem; font-weight:650; line-height:1.25;
-}
-.card-sale-tag strong {
-  font:690 .73rem/1.15 var(--latin); font-variant-numeric:tabular-nums lining-nums;
-}
 .card-facts {
   display:flex; align-items:center; min-height:42px; min-width:0; padding:6px;
   background:var(--card-tray); border-radius:10px; width:100%;
@@ -1862,10 +1855,6 @@ body { font-size:1rem; font-optical-sizing:auto; }
 .brand-browser-top .brand-directory-toggle::after { margin-right:1px; }
 
 .cards-grid .lookup-card { --card-brand-strip:29px; }
-.card-game-strip {
-  background:#fff; border-bottom:1px solid rgba(65,53,87,.08);
-}
-.card-sale-tag { background:transparent; padding-inline:0; }
 .card-copy .car-words { padding-inline-end:0; }
 .cards-grid .result-card-main:focus-visible { outline-offset:-3px; }
 
@@ -1886,19 +1875,19 @@ body { font-size:1rem; font-optical-sizing:auto; }
 @media (prefers-reduced-motion:no-preference) {
   .lookup-card .result-card-main {
     position:relative; isolation:isolate;
-    transition:transform 480ms cubic-bezier(.2,.76,.27,1),background-color 260ms ease-out;
+    transition:transform 686ms cubic-bezier(.2,.76,.27,1),background-color 371ms ease-out;
   }
   .lookup-card .result-card-main:active {
-    transform:scale(.982); transition-duration:115ms;
+    transform:scale(.982); transition-duration:164ms;
   }
   .lookup-card .card-visual>img {
-    transition:transform 650ms cubic-bezier(.22,.75,.25,1);
+    transition:transform 929ms cubic-bezier(.22,.75,.25,1);
   }
   .lookup-card .result-card-main::after {
     content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
     background:linear-gradient(105deg,rgba(255,255,255,.27),rgba(255,246,255,.13) 55%,transparent 94%);
     transform:scaleX(0); transform-origin:left center;
-    opacity:0; transition:transform 610ms cubic-bezier(.60,.04,.22,1),opacity 390ms ease;
+    opacity:0; transition:transform 871ms cubic-bezier(.60,.04,.22,1),opacity 557ms ease;
   }
   @media (hover:hover) and (pointer:fine) {
     .lookup-card .result-card-main:hover .card-visual>img { transform:translateX(2px) scale(1.033); }
@@ -1906,13 +1895,86 @@ body { font-size:1rem; font-optical-sizing:auto; }
   }
   .lookup-card .result-card-main:focus-visible::after { transform:scaleX(1); opacity:.52; }
   .lookup-card .result-card-main.is-opening::after {
-    animation:card-light-sweep 660ms cubic-bezier(.60,.04,.22,1) both;
+    animation:card-light-sweep 943ms cubic-bezier(.60,.04,.22,1) both;
   }
   @keyframes card-light-sweep {
     0% { transform:scaleX(0); opacity:.08; }
     62% { transform:scaleX(1); opacity:.66; }
     100% { transform:scaleX(1); opacity:0; }
   }
+}
+
+
+:root:not([data-theme="dark"]) { --bg-page:#fff; --page-glow:#fff; }
+.app-scroll { background:var(--bg-page); }
+.topbar {
+  background:linear-gradient(105deg,rgba(252,249,254,.42),rgba(242,231,247,.33));
+}
+:root[data-theme="dark"] .topbar {
+  background:linear-gradient(105deg,rgba(31,27,46,.45),rgba(48,33,57,.365));
+}
+@media (prefers-reduced-transparency:reduce) {
+  .topbar,:root[data-theme="dark"] .topbar { background:var(--bg-surface); }
+}
+.brand-rail {
+  grid-auto-columns:clamp(54px,calc((100% - 18px) / 4.62),104px);
+  column-gap:5px; padding-inline:1px; scrollbar-width:none;
+}
+.brand-rail::-webkit-scrollbar { display:none; }
+.brand-track {
+  height:3px; margin:5px 8px 4px; border-radius:99px; background:var(--bg-surface-3);
+  position:relative; overflow:hidden;
+}
+.brand-track>span { position:absolute; inset:0 auto 0 0; background:var(--border-strong); border-radius:inherit; }
+#brandBrowser .directory-grid {
+  grid-template-columns:repeat(auto-fill,minmax(71px,1fr)); gap:8px 4px;
+  max-height:min(43dvh,405px); margin-top:3px; padding:2px 3px 8px;
+  scrollbar-width:thin; scrollbar-color:var(--border-strong) transparent;
+}
+#brandBrowser .directory-grid .brand-choice {
+  min-height:74px; padding:5px 2px 4px; display:grid; grid-template-columns:minmax(0,1fr);
+  grid-template-rows:32px 1fr; gap:3px; justify-items:center; align-items:center; text-align:center;
+}
+#brandBrowser .directory-grid .emblem { --logo-height:31px; background:transparent; }
+:root[data-theme="dark"] #brandBrowser .directory-grid .emblem.tone-dark::after { filter:invert(1); }
+:root[data-theme="dark"] #brandBrowser .directory-grid .emblem.tone-light::after { filter:none; }
+:root[data-theme="dark"] #brandBrowser .directory-grid .emblem:not(.pale-color) { background:transparent; }
+#brandBrowser .directory-grid .brand-primary { font-weight:650; font-size:.79rem; }
+#brandBrowser .directory-grid .brand-secondary { color:var(--text-muted); font-size:.66rem; }
+#brandBrowser .directory-grid .brand-copy { max-width:100%; gap:2px; }
+#brandBrowser .directory-grid .brand-count { display:none; }
+#brandBrowser .directory-grid .brand-choice:focus-visible { outline-offset:-3px; }
+
+.filter-body.filter-strip { display:grid; gap:0; padding:3px 0 5px; }
+.filter-options {
+  display:flex; min-width:0; align-items:center; overflow-x:auto; overflow-y:hidden;
+  scrollbar-width:none; overscroll-behavior-x:contain; scroll-padding-inline:10px;
+  padding:2px 9px; gap:2px;
+}
+.filter-options::-webkit-scrollbar { display:none; }
+.filter-options+.filter-options { border-top:1px solid var(--border-subtle); }
+.filter-option {
+  min-height:44px; min-width:44px; flex:0 0 auto; padding:0 9px;
+  font-size:.78rem; line-height:1; color:var(--text-secondary); white-space:nowrap;
+  position:relative; isolation:isolate;
+}
+.filter-option::before {
+  content:""; position:absolute; z-index:-1; inset:6px 1px; border-radius:8px;
+  background:var(--accent-soft); opacity:0; transition:opacity 243ms ease;
+}
+.filter-option[aria-pressed="true"] { color:var(--accent); font-weight:650; }
+.filter-option[aria-pressed="true"]::before { opacity:1; }
+.filter-option:focus-visible { outline-offset:-4px; }
+
+.personal-record .personal-heading {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  margin:0; padding:13px 15px 9px; font-size:.91rem; font-weight:650;
+}
+.personal-heading small { color:var(--text-muted); font-size:.71rem; font-weight:490; }
+@media (max-width:355px) {
+  #brandBrowser .brand-rail .emblem { --logo-height:29px; }
+  #brandBrowser .brand-rail .brand-choice { grid-template-rows:29px auto; }
+  #brandBrowser .directory-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
 }
 
 /* Optically Normalized Offline Brand Logos (112 Assets from v2.2 Pack: 52 SVG + 60 WebP) */
@@ -2081,9 +2143,8 @@ body { font-size:1rem; font-optical-sizing:auto; }
       </div>
       <div id="brandView">
       <div id="quickBrands" class="brand-rail" role="group" aria-label="游戏品牌索引，可左右滑动"></div>
+      <div class="brand-track" id="brandTrack" aria-hidden="true" hidden><span></span></div>
       <div id="brandDirectory" class="brand-directory" hidden>
-        <label class="visually-hidden" for="brandSearch">搜索品牌中文名、英文名或别名</label>
-        <input type="search" id="brandSearch" class="brand-search" placeholder="搜索品牌中文名、英文名或别名" autocomplete="off">
         <div id="allBrands" class="directory-grid" role="group" aria-label="全部品牌"></div>
       </div>
       </div>
@@ -2091,41 +2152,12 @@ body { font-size:1rem; font-optical-sizing:auto; }
   </section>
 
   <details class="filter-shell" id="filterShell">
-    <summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h9m4 0h3M4 16h3m4 0h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg>更多筛选 <span id="advancedCount"></span></summary>
-    <div class="filter-body">
-      <!-- 领域与类型筛选 -->
-      <div class="filter-row">
-        <span class="filter-label">领域</span><div class="cat-tabs" id="domainTabs" role="group" aria-label="领域"></div>
-        <div class="filter-group">
-          <label for="typeSelect" class="filter-label">类型</label>
-          <select id="typeSelect" class="select-ctrl" aria-label="类型">
-            <option value="">全部类型</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- 现实价位与追踪器 -->
-      <div class="filter-row filter-row-divider">
-        <div class="filter-group">
-          <span class="filter-label">现实价位</span>
-          <select id="priceTierSelect" class="select-ctrl" aria-label="现实价位">
-            <option value="">全部价位</option>
-            <option value="0-20">20 万内</option>
-            <option value="20-50">20–50 万</option>
-            <option value="50-100">50–100 万</option>
-            <option value="100-300">100–300 万</option>
-            <option value="300+">300 万+</option>
-          </select>
-        </div>
-
-        <div class="filter-group">
-          <span class="filter-label">追踪器</span>
-          <button type="button" class="pill-toggle" data-tracker="无"><span class="dot" style="background:var(--tracker-none)"></span>无</button>
-          <button type="button" class="pill-toggle" data-tracker="普通"><span class="dot" style="background:var(--tracker-normal)"></span>普通</button>
-          <button type="button" class="pill-toggle" data-tracker="高级"><span class="dot" style="background:var(--tracker-high)"></span>高级</button>
-          <button type="button" class="pill-toggle" data-tracker="军用"><span class="dot" style="background:var(--tracker-mil)"></span>军用</button>
-        </div>
-      </div>
+    <summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h9m4 0h3M4 16h3m4 0h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg>更多筛选</summary>
+    <div class="filter-body filter-strip">
+      <div class="filter-options" id="domainTabs" role="group" aria-label="领域"></div>
+      <div class="filter-options" id="typeOptions" role="group" aria-label="类型"></div>
+      <div class="filter-options" id="priceOptions" role="group" aria-label="现实价位"></div>
+      <div class="filter-options" id="trackerOptions" role="group" aria-label="追踪器"></div>
     </div>
   </details>
   </div>
@@ -2135,7 +2167,6 @@ body { font-size:1rem; font-optical-sizing:auto; }
   <div class="toolbar" id="resultToolbar" tabindex="-1">
     <div class="result-meta">
       <div class="result-heading"><h2 class="result-title">车辆列表</h2><span class="result-count" role="status" aria-atomic="true"><strong id="matchCount">0</strong> 辆</span></div>
-      <span id="resultFacets" class="result-facets"></span>
       <button type="button" class="btn btn-sm btn-ghost" id="btnResetFilters" hidden>清除筛选</button>
     </div>
 
@@ -2316,7 +2347,7 @@ window.GTA6_VEHICLE_DATA = {"meta":{"title":"《侠盗猎车手 Ⅵ》（Grand T
     if (Math.abs(to-from) < 1) return;
     view.classList.add("is-resizing");
     const motion = view.animate([{height:from+"px"},{height:to+"px"}],
-      {duration:to>from ? 550 : 465,easing:"cubic-bezier(.2,.64,.26,1)"});
+      {duration:to>from ? 786 : 664,easing:"cubic-bezier(.2,.64,.26,1)"});
     brandViewMotion = motion;
     motion.onfinish = () => {
       if (brandViewMotion !== motion) return;
@@ -2328,7 +2359,7 @@ window.GTA6_VEHICLE_DATA = {"meta":{"title":"《侠盗猎车手 Ⅵ》（Grand T
   // Stagger the visible entries gently, following the sequencing in Effect Atlas Card Fan Intro.
   function revealBrandRows(container) {
     Array.from(container.querySelectorAll(".brand-choice")).slice(0,6).forEach((tile,index) => {
-      revealContent(tile,{offset:5,opacity:.74,duration:435,delay:index*32});
+      revealContent(tile,{offset:5,opacity:.74,duration:621,delay:index*46});
     });
   }
 
@@ -2339,7 +2370,7 @@ window.GTA6_VEHICLE_DATA = {"meta":{"title":"《侠盗猎车手 Ⅵ》（Grand T
       {transform:"scale(.92)"},
       {transform:"scale(1.055)",offset:.53},
       {transform:"scale(1)",offset:1}
-    ], {duration:510,easing:"cubic-bezier(.2,.69,.28,1)"});
+    ], {duration:729,easing:"cubic-bezier(.2,.69,.28,1)"});
   }
 
   function bindTopIconFeedback() {
@@ -2379,7 +2410,7 @@ window.GTA6_VEHICLE_DATA = {"meta":{"title":"《侠盗猎车手 Ⅵ》（Grand T
   let renderedRailMode = "";
 
   // Finish feedback on the next paint while the newly selected state is already interactive.
-  function revealContent(element, {offset=7, opacity=.78, duration=410, delay=0} = {}) {
+  function revealContent(element, {offset=7, opacity=.78, duration=586, delay=0} = {}) {
     if (reducedMotion.matches || !element?.animate) return;
     element.animate(
       [{opacity, transform:`translateY(${offset}px)`}, {opacity:1, transform:"translateY(0)"}],
@@ -2393,7 +2424,7 @@ window.GTA6_VEHICLE_DATA = {"meta":{"title":"《侠盗猎车手 Ⅵ》（Grand T
     const rows = root.querySelector(".cards-grid")?.children || root.children;
     for (let index = 0; index < Math.min(4,rows.length); index++) {
       if (rows[index].getBoundingClientRect().top >= end) break;
-      revealContent(rows[index], {delay:index*26});
+      revealContent(rows[index], {delay:index*37});
     }
   }
 
@@ -2420,7 +2451,7 @@ window.GTA6_VEHICLE_DATA = {"meta":{"title":"《侠盗猎车手 Ⅵ》（Grand T
         if (!(to > 0) || !bar.animate) return;
         bar.animate(
           [{transform:`scaleX(${(from[index] ?? Math.max(0,to-.16))/to})`}, {transform:"scaleX(1)"}],
-          {duration:570, easing:"cubic-bezier(.19,.86,.28,1)"}
+          {duration:814, easing:"cubic-bezier(.19,.86,.28,1)"}
         );
       });
     }
@@ -2445,8 +2476,20 @@ window.GTA6_VEHICLE_DATA = {"meta":{"title":"《侠盗猎车手 Ⅵ》（Grand T
     const mark = emblem(mode, brand.key) || '<span class="emblem shape-mono" aria-hidden="true"><i>—</i></span>';
     return '<button type="button" class="brand-choice' + (brand.secondary ? '' : ' single-name') + '" data-brand-key="' + escHtml(brand.key) + '" title="' + escHtml(label) + '">' +
       mark + '<span class="brand-copy"><span class="brand-primary">' + escHtml(brand.primary) + '</span>' +
-      '<span class="brand-secondary" lang="en">' + escHtml(brand.secondary || "") + '</span></span>' +
-      '<span class="brand-count" aria-hidden="true"></span></button>';
+      '<span class="brand-secondary" lang="en">' + escHtml(brand.secondary || "") + '</span></span></button>';
+  }
+
+  function syncBrandThumb() {
+    const rail = document.getElementById("quickBrands");
+    const track = document.getElementById("brandTrack");
+    const limit = rail.scrollWidth - rail.clientWidth;
+    track.hidden = rail.hidden || limit < 2;
+    if (track.hidden || !track.clientWidth) return;
+    const width = Math.max(28,track.clientWidth * rail.clientWidth / rail.scrollWidth);
+    const progress = Math.max(0,Math.min(1,rail.scrollLeft / limit));
+    const thumb = track.firstElementChild;
+    thumb.style.width = width + "px";
+    thumb.style.transform = "translateX(" + ((track.clientWidth-width)*progress) + "px)";
   }
 
   function revealRailTile(tile, smooth) {
@@ -2500,7 +2543,6 @@ window.GTA6_VEHICLE_DATA = {"meta":{"title":"《侠盗猎车手 Ⅵ》（Grand T
       button.classList.toggle("is-unavailable", count === 0);
       button.setAttribute("aria-label", [brand.primary, brand.secondary].filter(Boolean).join(" ") + "，" + count + " 辆");
       if (isRail) button.tabIndex = key === (railFocusKeys[mode] || selection || keys[0]) ? 0 : -1;
-      else button.querySelector(".brand-count").textContent = count;
     }
     for (const tile of rail.children) updateTile(tile,true);
     document.querySelector(".brand-mode").classList.toggle("real-mode",mode === "real");
@@ -2512,15 +2554,11 @@ window.GTA6_VEHICLE_DATA = {"meta":{"title":"《侠盗猎车手 Ⅵ》（Grand T
 
     if (!directory.hidden) {
       const previousTop = all.scrollTop;
-      const terms = normalizeText(document.getElementById("brandSearch").value).trim().split(/\s+/).filter(Boolean);
-      const shown = sorted.filter(brand => {
-        const text = normalizeText([brand.primary,brand.secondary,...brand.aliases].join(" "));
-        return matchesText(terms,text,compactText(text));
-      });
-      all.innerHTML = shown.map(brand => brandTile(mode,brand)).join("") || '<p class="directory-empty" role="status">没有匹配的品牌</p>';
+      all.innerHTML = sorted.map(brand => brandTile(mode,brand)).join("");
       for (const tile of all.querySelectorAll("[data-brand-key]")) updateTile(tile,false);
       all.scrollTop = previousTop;
     }
+    syncBrandThumb();
     if (focusKey && (fromDirectory || !focused.isConnected)) {
       const target = fromDirectory && !directory.hidden ? all : rail;
       const tile = Array.from(target.children).find(item => item.dataset.brandKey === focusKey);
@@ -2529,18 +2567,8 @@ window.GTA6_VEHICLE_DATA = {"meta":{"title":"《侠盗猎车手 Ⅵ》（Grand T
     }
   }
 
-  function renderBrandFilters() {
-    document.getElementById("resultFacets").innerHTML = Object.entries(state.brandFilters).map(function ([mode, key]) {
-      const group = brandModes[mode];
-      const brand = group.brands.get(key);
-      if (!brand) return "";
-      return `<button type="button" class="facet-chip" data-clear-brand="${mode}" aria-label="清除${group.label}筛选 ${escHtml(brand.primary)}">${emblem(mode,key)}<b>${escHtml(brand.primary)}</b><span aria-hidden="true">×</span></button>`;
-    }).join("");
-  }
-
   function bindBrandEvents() {
     const directory = document.getElementById("brandDirectory");
-    const search = document.getElementById("brandSearch");
     const rail = document.getElementById("quickBrands");
     const toggle = document.getElementById("brandDirectoryToggle");
     const all = document.getElementById("allBrands");
@@ -2549,14 +2577,11 @@ window.GTA6_VEHICLE_DATA = {"meta":{"title":"《侠盗猎车手 Ⅵ》（Grand T
       if (!rail.hidden) railPositions[state.brandMode] = rail.scrollLeft;
       transitionBrandView(() => {
         directory.hidden = !directory.hidden;
-        search.value = "";
         all.scrollTop = 0;
         renderBrandOptions();
       });
       revealBrandRows(directory.hidden ? rail : all);
-      if (!directory.hidden && matchMedia("(pointer:fine)").matches) search.focus({preventScroll:true});
     });
-    search.addEventListener("input", () => { all.scrollTop = 0; renderBrandOptions(); });
     directory.addEventListener("keydown", event => {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -2566,7 +2591,10 @@ window.GTA6_VEHICLE_DATA = {"meta":{"title":"《侠盗猎车手 Ⅵ》（Grand T
     });
     rail.addEventListener("scroll", () => {
       if (!rail.hidden) railPositions[state.brandMode] = rail.scrollLeft;
+      syncBrandThumb();
     }, {passive:true});
+    if ("ResizeObserver" in window) new ResizeObserver(syncBrandThumb).observe(rail);
+    else window.addEventListener("resize",syncBrandThumb);
     rail.addEventListener("focusin", event => {
       const active = event.target.closest("[data-brand-key]");
       if (!active) return;
@@ -2597,10 +2625,9 @@ window.GTA6_VEHICLE_DATA = {"meta":{"title":"《侠盗猎车手 Ⅵ》（Grand T
         if (state.brandMode === modeButton.dataset.brandMode) return;
         if (!rail.hidden) railPositions[state.brandMode] = rail.scrollLeft;
         state.brandMode = modeButton.dataset.brandMode;
-        search.value = "";
         all.scrollTop = 0;
         renderBrandOptions();
-        revealContent(directory.hidden ? rail : all, {offset:4,opacity:.74,duration:425});
+        revealContent(directory.hidden ? rail : all, {offset:4,opacity:.74,duration:607});
         return;
       }
       const chosen = event.target.closest("[data-brand-key]");
@@ -2622,15 +2649,6 @@ window.GTA6_VEHICLE_DATA = {"meta":{"title":"《侠盗猎车手 Ⅵ》（Grand T
       if (fromDirectory) tile?.focus({preventScroll:true});
 
     });
-    document.getElementById("resultFacets").addEventListener("click", event => {
-      const chip = event.target.closest("[data-clear-brand]");
-      if (!chip) return;
-      const mode = chip.dataset.clearBrand;
-      state.brandFilters[mode] = "";
-      renderMain();
-      document.querySelector('[data-brand-mode="' + mode + '"]').focus({preventScroll:true});
-    });
-
     const scroller = document.getElementById("appScroll");
     const panel = document.querySelector(".lookup");
     const back = document.getElementById("returnToBrands");
@@ -2939,15 +2957,13 @@ window.GTA6_VEHICLE_DATA = {"meta":{"title":"《侠盗猎车手 Ⅵ》（Grand T
     photos.forEach(img => cardPhotoObserver.observe(img));
   }
 
-  function cardPhoto(v, sale, saleId) {
+  function cardPhoto(v) {
     const photo = getVehiclePhoto(v);
     const mark = emblem("game",v.gameBrandKey);
     const visual = photo ? `<img width="${photo.width}" height="${photo.height}" decoding="async" alt="">`
       : '<span class="card-photo-empty">暂无车图</span>';
-    const amount = sale ? `<span class="card-sale-tag" id="${saleId}"><span aria-hidden="true">售</span>
-      <span class="visually-hidden">出售价值 </span><strong>${sale}</strong></span>` : '';
     return `<span class="card-visual">
-      <span class="card-game-strip"><span>${mark}</span>${amount}</span>
+      <span class="card-game-strip">${mark}</span>
       ${visual}
     </span>`;
   }
@@ -2976,16 +2992,14 @@ window.GTA6_VEHICLE_DATA = {"meta":{"title":"《侠盗猎车手 Ⅵ》（Grand T
       const pricesId = 'prices-' + v.rowNum;
       const personal = personalLabel(state.garage[v.id]);
       const facts = cardFacts(v,pricesId);
-      const sale = fmtMoney(v.sellValue);
-      const saleId = 'sale-' + v.rowNum;
       const tone = cardPhotoTones[v.nameEn];
       const paint = tone ? ` style="--photo-top:${tone[0]};--photo-bottom:${tone[1]}"` : "";
       const isReference = getVehiclePhoto(v)?.reference;
-      const descriptions = [v.nameZh && englishId, sale && saleId, pricesId].filter(Boolean).join(" ");
+      const descriptions = [v.nameZh && englishId, pricesId].filter(Boolean).join(" ");
       return `<article class="lookup-card" data-id="${escHtml(v.id)}"${paint}>
         <div class="car-line">
           <button type="button" class="result-card-main" aria-label="查看 ${name} 详情"${descriptions ? ' aria-describedby="' + descriptions + '"' : ''}>
-            ${cardPhoto(v,sale,saleId)}
+            ${cardPhoto(v)}
             <span class="card-copy">
               <span class="car-words">
                 <strong class="result-card-name">${name}</strong>
@@ -3052,40 +3066,80 @@ window.GTA6_VEHICLE_DATA = {"meta":{"title":"《侠盗猎车手 Ⅵ》（Grand T
   }
 
   /* ==================== 初始化筛选控件 ==================== */
-  function initFilterControls() {
-    const catCounts = {};
-    VEHICLES.forEach(function (v) {
-      const domain = vehicleDomain(v);
-      catCounts[domain] = (catCounts[domain] || 0) + 1;
-    });
+  const PRICE_OPTIONS = [["","全部价位"],["0-20","20 万内"],["20-50","20–50 万"],["50-100","50–100 万"],["100-300","100–300 万"],["300+","300 万以上"]];
+  const TRACKER_OPTIONS = [["","全部追踪器"],["无","无"],["普通","普通"],["高级","高级"],["军用","军用"]];
 
-    const catContainer = document.getElementById("domainTabs");
-    const activeCats = Object.keys(catCounts).sort((a,b) => a === "无" ? 1 : b === "无" ? -1 : catCounts[b] - catCounts[a]);
-    let tabsHtml = `<button type="button" class="cat-tab active" data-domain="ALL">全部 <span class="cnt">${VEHICLES.length}</span></button>`;
-    activeCats.forEach(function (cat) {
-      tabsHtml += `<button type="button" class="cat-tab" data-domain="${escHtml(cat)}">${escHtml(cat === "无" ? "无领域" : cat)} <span class="cnt">${catCounts[cat] || 0}</span></button>`;
-    });
-    catContainer.innerHTML = tabsHtml;
-
-    refreshTypeSelect();
+  function renderFilterOptions(id, options) {
+    document.getElementById(id).innerHTML = options.map(([value,label]) =>
+      `<button type="button" class="filter-option" data-value="${escHtml(value)}" aria-pressed="false">${escHtml(label)}</button>`
+    ).join("");
   }
 
-  function refreshTypeSelect() {
-    const subCounts = {};
-    VEHICLES.forEach(function (v) {
+  function initFilterControls() {
+    const domains = new Map();
+    VEHICLES.forEach(v => {
+      const domain = vehicleDomain(v);
+      domains.set(domain,(domains.get(domain) || 0)+1);
+    });
+    const sorted = [...domains].sort(([a,countA],[b,countB]) => a === "无" ? 1 : b === "无" ? -1 : countB-countA);
+    renderFilterOptions("domainTabs",[["ALL","全部领域"],...sorted.map(([d]) => [d,d === "无" ? "无领域" : d])]);
+    renderFilterOptions("priceOptions",PRICE_OPTIONS);
+    renderFilterOptions("trackerOptions",TRACKER_OPTIONS);
+    refreshTypeOptions();
+  }
+
+  function refreshTypeOptions() {
+    const counts = new Map();
+    VEHICLES.forEach(v => {
       if (state.domain !== "ALL" && vehicleDomain(v) !== state.domain) return;
-      const st = v.type || "未分类";
-      subCounts[st] = (subCounts[st] || 0) + 1;
+      const type = v.type || "未分类";
+      counts.set(type,(counts.get(type) || 0)+1);
     });
-    const sortedSubs = Object.keys(subCounts).sort(function (a, b) {
-      return subCounts[b] - subCounts[a] || a.localeCompare(b, "zh-CN");
+    if (state.type && !counts.has(state.type)) state.type = "";
+    const sorted = [...counts].sort(([a,countA],[b,countB]) => countB-countA || a.localeCompare(b,"zh-CN"));
+    const row = document.getElementById("typeOptions");
+    const position = row.scrollLeft;
+    renderFilterOptions("typeOptions",[["","全部类型"],...sorted.map(([type]) => [type,type])]);
+    row.scrollLeft = state.type ? position : 0;
+  }
+
+  function syncFilterOptions() {
+    const single = [["domainTabs",state.domain],["typeOptions",state.type],["priceOptions",state.priceTier]];
+    for (const [id,value] of single) {
+      document.getElementById(id).querySelectorAll("button").forEach(button => {
+        button.setAttribute("aria-pressed",String(button.dataset.value === value));
+      });
+    }
+    document.getElementById("trackerOptions").querySelectorAll("button").forEach(button => {
+      const value = button.dataset.value;
+      button.setAttribute("aria-pressed",String(value ? state.trackers.has(value) : !state.trackers.size));
     });
-    const sel = document.getElementById("typeSelect");
-    if (state.type && !subCounts[state.type]) state.type = "";
-    sel.innerHTML = `<option value="">全部类型 (${sortedSubs.length})</option>` +
-      sortedSubs.map(function (st) {
-        return `<option value="${escHtml(st)}" ${state.type === st ? "selected" : ""}>${escHtml(st)} (${subCounts[st]})</option>`;
-      }).join("");
+  }
+
+  function bindFilterOptions() {
+    document.querySelector(".filter-strip").addEventListener("click", event => {
+      const button = event.target.closest(".filter-option");
+      if (!button) return;
+      const value = button.dataset.value;
+      switch (button.parentElement.id) {
+        case "domainTabs":
+          state.domain = value;
+          refreshTypeOptions();
+          break;
+        case "typeOptions":
+          state.type = value;
+          break;
+        case "priceOptions":
+          state.priceTier = value;
+          break;
+        case "trackerOptions":
+          if (!value) state.trackers.clear();
+          else if (state.trackers.has(value)) state.trackers.delete(value);
+          else state.trackers.add(value);
+          break;
+      }
+      renderMain();
+    });
   }
 
   function advancedFilterCount() {
@@ -3103,11 +3157,8 @@ window.GTA6_VEHICLE_DATA = {"meta":{"title":"《侠盗猎车手 Ⅵ》（Grand T
   function renderMain() {
     const filtered = getFilteredVehicles();
     document.getElementById("matchCount").textContent = filtered.length;
-    const advancedCount = advancedFilterCount();
-    document.getElementById("advancedCount").textContent = advancedCount ? `（${advancedCount} 项）` : "";
     renderBrandOptions();
-    renderBrandFilters();
-    document.querySelectorAll("#domainTabs .cat-tab").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.domain === state.domain)));
+    syncFilterOptions();
 
     document.getElementById("btnResetFilters").hidden = !hasActiveFilters();
 
@@ -3285,7 +3336,7 @@ window.GTA6_VEHICLE_DATA = {"meta":{"title":"《侠盗猎车手 Ⅵ》（Grand T
     badge.hidden = !count;
     document.getElementById('btnOpenCompare').classList.toggle('has-selection', Boolean(count));
     if (count && countChanged && !reducedMotion.matches) {
-      badge.animate([{transform:"scale(.76)"},{transform:"scale(1.13)",offset:.62},{transform:"scale(1)"}], {duration:265,easing:"ease-out"});
+      badge.animate([{transform:"scale(.76)"},{transform:"scale(1.13)",offset:.62},{transform:"scale(1)"}], {duration:379,easing:"ease-out"});
     }
     document.getElementById('btnOpenCompare').setAttribute('aria-label', count ? '车辆对比，已选 ' + count + ' 辆' : '车辆对比，选择车辆');
     document.querySelectorAll('#contentRoot [data-compare-id]').forEach(btn => {
@@ -3408,7 +3459,7 @@ window.GTA6_VEHICLE_DATA = {"meta":{"title":"《侠盗猎车手 Ⅵ》（Grand T
       last = now;
       while (dt > 0) {
         const tick = Math.min(dt,1/120);
-        sheetVelocity += ((target-y)*285-sheetVelocity*31)*tick;
+        sheetVelocity += ((target-y)*139.65-sheetVelocity*21.7)*tick;
         y += sheetVelocity*tick;
         dt -= tick;
       }
@@ -3620,7 +3671,7 @@ window.GTA6_VEHICLE_DATA = {"meta":{"title":"《侠盗猎车手 Ⅵ》（Grand T
     const panels = document.getElementById("drawerBody").children;
     Array.from(panels).slice(0,3).forEach((panel,index) => {
       if (!panel.matches(".vehicle-photo")) {
-        revealContent(panel,{offset:7,duration:490,delay:index*48});
+        revealContent(panel,{offset:7,duration:700,delay:index*69});
         return;
       }
       const picture = panel.querySelector("img");
@@ -3628,7 +3679,7 @@ window.GTA6_VEHICLE_DATA = {"meta":{"title":"《侠盗猎车手 Ⅵ》（Grand T
       picture.animate([
         {opacity:.64,transform:"translateX(-9px) scale(.986)"},
         {opacity:1,transform:"translateX(0) scale(1)"}
-      ], {duration:660,fill:"backwards",easing:"cubic-bezier(.21,.76,.26,1)"});
+      ], {duration:943,fill:"backwards",easing:"cubic-bezier(.21,.76,.26,1)"});
     });
   }
 
@@ -3694,15 +3745,15 @@ window.GTA6_VEHICLE_DATA = {"meta":{"title":"《侠盗猎车手 Ⅵ》（Grand T
         </div>
       </section>
 
-      <details class="drawer-section personal-record" id="personalRecord">
-        <summary>驾驶笔记<small>仅存本机</small></summary>
+      <section class="drawer-section personal-record" id="personalRecord" aria-labelledby="personalTitle">
+        <h3 id="personalTitle" class="personal-heading">我的笔记<small>仅存本机</small></h3>
         <div class="personal-body">
           ${g.status ? ' <small class="kv-label">' + escHtml(garageLabel(g.status)) + '</small>' : ''}
-          <label class="visually-hidden" for="drawerNoteInput">驾驶笔记</label>
-          <textarea id="drawerNoteInput" class="note-textarea" placeholder="记录驾驶手感、改装或常见位置">${escHtml(g.note || "")}</textarea>
+          <label class="visually-hidden" for="drawerNoteInput">我的笔记</label>
+          <textarea id="drawerNoteInput" class="note-textarea" placeholder="记录改装、手感或常见位置">${escHtml(g.note || "")}</textarea>
           <p>收藏和笔记保存在当前浏览器。 <span id="noteSaveState" role="status"></span></p>
         </div>
-      </details>
+      </section>
     `;
 
     const noteInput = document.getElementById("drawerNoteInput");
@@ -3745,15 +3796,8 @@ window.GTA6_VEHICLE_DATA = {"meta":{"title":"《侠盗猎车手 Ⅵ》（Grand T
 
     document.getElementById("searchInput").value = "";
     document.getElementById("searchClear").classList.remove("show");
-    document.getElementById("priceTierSelect").value = "";
-    document.querySelectorAll("#domainTabs .cat-tab").forEach(function (t) {
-      t.classList.toggle("active", t.getAttribute("data-domain") === "ALL");
-    });
-    document.querySelectorAll(".pill-toggle[data-tracker]").forEach(function (p) {
-      p.classList.remove("active");
-      p.setAttribute("aria-pressed", "false");
-    });
-    refreshTypeSelect();
+    document.querySelectorAll(".filter-options").forEach(row => { row.scrollLeft = 0; });
+    refreshTypeOptions();
     renderMain();
   }
 
@@ -3821,41 +3865,7 @@ window.GTA6_VEHICLE_DATA = {"meta":{"title":"《侠盗猎车手 Ⅵ》（Grand T
       const scroller = document.getElementById("appScroll"); if (scroller) { const top = toolbar.getBoundingClientRect().top - document.getElementById("appTopbar").offsetHeight + scroller.scrollTop - 8; scroller.scrollTo({ top: Math.max(0, top), behavior: reducedMotion.matches ? "auto" : "smooth" }); } else { toolbar.scrollIntoView({ block: "start" }); }
     });
 
-    document.getElementById("domainTabs").addEventListener("click", function (e) {
-      const btn = e.target.closest(".cat-tab");
-      if (!btn) return;
-      state.domain = btn.getAttribute("data-domain");
-      document.querySelectorAll("#domainTabs .cat-tab").forEach(function (t) {
-        t.classList.toggle("active", t === btn);
-      });
-      refreshTypeSelect();
-      renderMain();
-    });
-
-    document.getElementById("typeSelect").addEventListener("change", function (e) {
-      state.type = e.target.value;
-      renderMain();
-    });
-    document.getElementById("priceTierSelect").addEventListener("change", function (e) {
-      state.priceTier = e.target.value;
-      renderMain();
-    });
-
-    document.querySelectorAll(".pill-toggle[data-tracker]").forEach(function (btn) {
-      btn.setAttribute("aria-pressed","false");
-      btn.addEventListener("click", function () {
-        const val = btn.getAttribute("data-tracker");
-        if (state.trackers.has(val)) {
-          state.trackers.delete(val);
-          btn.classList.remove("active");
-        } else {
-          state.trackers.add(val);
-          btn.classList.add("active");
-        }
-        btn.setAttribute("aria-pressed",String(state.trackers.has(val)));
-        renderMain();
-      });
-    });
+    bindFilterOptions();
 
     document.getElementById("btnResetFilters").addEventListener("click", resetFilters);
 
