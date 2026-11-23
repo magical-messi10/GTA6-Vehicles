@@ -1,18 +1,18 @@
 # GTA6 车辆库 (GTA6 Vehicles)
 
-基于单文件 HTML 的 GTA6 车辆速查工具，包含车辆检索、品牌筛选、车辆对比、性能信息和深浅色主题。
+一个面向《侠盗猎车手 VI》（Grand Theft Auto VI）玩家的中文车辆速查工具，帮助玩家快速查找游戏车辆及其现实车型原型。
 
-## 部署
+## 功能特色
 
-网站入口：`index.html`。CSS、JavaScript、车辆数据以及品牌 Logo 已内嵌在该文件中，无需构建工具、Node.js 或独立服务器。
-
-### Cloudflare Pages
-
-1. 在 Cloudflare → Workers & Pages 中创建 Pages 项目，选择 **Connect to Git**，授权并选择本仓库。
-2. 将生产分支设为 `main`。
-3. Framework preset 选择 `None`，Build command 留空，Build output directory 设为 `/`（项目根目录，具体以控制台支持的填写方式为准）。
-4. 部署后对 `main` 分支提交更新，Pages 会自动部署。
+- **车辆检索**：按游戏车辆名称或现实原型查找。
+- **品牌浏览**：查看游戏品牌及其对应的现实汽车品牌。
+- **多条件筛选**：根据车辆类型等信息缩小查找范围。
+- **车辆对比**：对照不同车辆的资料和性能信息。
+- **响应式界面**：适配手机和电脑，支持浅色、深色主题。
+- **离线使用**：车辆资料、样式、交互逻辑及品牌 Logo 集成于单个 HTML 文件。
 
 ## 说明
 
-本项目为非官方玩家资料工具，与 Rockstar Games 或 Take-Two Interactive 无关联。游戏名称、商标及相关素材权利归各自权利人所有。
+本项目是非官方玩家制作的资料工具，信息可能随游戏版本及资料更新而变化，仅供参考。
+
+本项目与 Rockstar Games、Take-Two Interactive 无关联。相关游戏名称、商标及第三方品牌素材的权利归各自权利人所有。
