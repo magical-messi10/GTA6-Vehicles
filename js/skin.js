@@ -1,11 +1,13 @@
 function setVehicleSkin(value) {
-  const skin = value === "sunset" ? value : "ios";
+  const skin = value === "ios" ? "ios" : "sunset";
   document.documentElement.dataset.skin = skin;
   document.documentElement.dataset.theme = skin === "ios" ? "light" : "dark";
   document.querySelector('meta[name="theme-color"]').content = skin === "ios" ? "#ffffff" : "#efe6f6";
   document.getElementById("sunsetStyle").media = skin === "sunset" ? "all" : "not all";
 }
-try { setVehicleSkin(localStorage.getItem("vehicle-ui-skin")); } catch { setVehicleSkin("ios"); }
+let savedSkin;
+try { savedSkin = localStorage.getItem("vehicle-ui-skin"); } catch {}
+setVehicleSkin(savedSkin);
 document.addEventListener("DOMContentLoaded", () => {
   const menu = document.getElementById("pauseMenu");
   document.getElementById("pauseTrigger").onclick = () => menu.showModal();

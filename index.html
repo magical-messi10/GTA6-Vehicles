@@ -1,14 +1,15 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-skin="sunset" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#efe6f6">
 <title>GTA 6 车辆速查</title>
 
 <link rel="stylesheet" href="styles/base.css">
 <link rel="stylesheet" href="styles/brand-logos.css">
-<link rel="stylesheet" href="styles/sunset.css" id="sunsetStyle" media="not all">
+<link rel="stylesheet" href="styles/liberty-city.css">
+<link rel="stylesheet" href="styles/sunset.css" id="sunsetStyle" media="all">
 <link rel="stylesheet" href="styles/skin-picker.css">
 <script src="js/skin.js"></script>
 </head>
@@ -48,7 +49,15 @@
       <span class="search-kbd">/</span>
     </div>
 
-    <div class="topbar-utilities"><button id="pauseTrigger" type="button" aria-label="打开主菜单" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><details id="skinPicker"><summary class="top-action" aria-label="选择界面皮肤" title="界面皮肤"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m8 3-6 4 3 5 3-2v11h8V10l3 2 3-5-6-4c-.4 3.6-7.6 3.6-8 0Z"/></svg></summary><fieldset><legend>界面皮肤</legend><label><input type="radio" name="vehicleSkin" value="ios" checked> 都市简白</label><label><input type="radio" name="vehicleSkin" value="sunset"> 霓虹日落</label></fieldset></details>
+    <div class="topbar-utilities"><button id="pauseTrigger" type="button" aria-label="打开主菜单" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <details id="skinPicker">
+        <summary class="top-action" aria-label="选择界面皮肤" title="界面皮肤"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m8 3-6 4 3 5 3-2v11h8V10l3 2 3-5-6-4c-.4 3.6-7.6 3.6-8 0Z"/></svg></summary>
+        <fieldset>
+          <legend>界面皮肤</legend>
+          <label><input type="radio" name="vehicleSkin" value="sunset" checked> 罪城</label>
+          <label><input type="radio" name="vehicleSkin" value="ios"> 自由城</label>
+        </fieldset>
+      </details>
     <button type="button" id="btnOpenCompare" class="top-action" aria-label="车辆对比，选择车辆" aria-expanded="false" aria-controls="compareModalBackdrop" title="车辆对比"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M3 7h6m-6 5h4m-4 5h5m7-10h5m-5 5h6m-6 5h4"/></svg><span id="compareBadge" hidden></span></button>
 
     </div>

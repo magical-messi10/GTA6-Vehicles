@@ -1,0 +1,16 @@
+:root[data-skin="ios"] {
+  --accent: #466c2a;
+  --accent-hover: #304e20;
+  --accent-soft: #edf1e8;
+  --selected-border: #527d32;
+  --warm: #304e20;
+  --hud-fill: linear-gradient(90deg, #8ba66b, #c2d0b4);
+  --hud-accent: #c2d0b4;
+}
+
+:root[data-skin="ios"] .meter-track i::after { background: #f4f7ef; }
+
+:root[data-skin="ios"] .performance-panel {
+  --hud-accent: inherit;
+  --hud-fill: inherit;
+}

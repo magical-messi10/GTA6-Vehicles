@@ -200,6 +200,7 @@ body::after {
 /* Override unlayered skin-picker.css via higher specificity */
 :root[data-skin="sunset"] #skinPicker fieldset { background: #f3eaf6; color: #30233e; border-radius: 0; }
 :root[data-skin="sunset"] #skinPicker legend { color: #63526f; }
+:root[data-skin="sunset"] #skinPicker input:focus-visible { outline-color: #6d4677; }
 
 /* Pause menu trigger & dialog */
 #pauseTrigger {

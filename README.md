@@ -16,7 +16,8 @@
 | --- | --- |
 | `index.html` | 顶栏、筛选区、详情抽屉等页面结构 |
 | `styles/base.css` | 基础界面、移动端布局及 iOS 风格 |
-| `styles/sunset.css` | 另一套皮肤的配色、滚动背景及组件样式 |
+| `styles/sunset.css` | 默认皮肤「罪城」的霓虹配色、滚动背景及组件样式 |
+| `styles/liberty-city.css` | 「自由城」的美钞绿配色 |
 | `styles/skin-picker.css` | 皮肤选择器的外观 |
 | `styles/brand-logos.css` | 品牌 Logo 路径及对齐规则 |
 | `js/app.js` | 检索、筛选、展开、对比、车库和详情 |
