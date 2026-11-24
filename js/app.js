@@ -401,9 +401,18 @@ async function startVehicleIndex() {
       jumpToBrands(event);
     });
     if (typeof IntersectionObserver === "function") {
-      new IntersectionObserver(([entry]) => {
-        back.hidden = entry.isIntersecting || entry.boundingClientRect.bottom > scroller.getBoundingClientRect().top;
-      }, {root:scroller}).observe(panel);
+      const topbar = document.getElementById("appTopbar");
+      let observer;
+      function observeBelowTopbar() {
+        observer?.disconnect();
+        observer = new IntersectionObserver(([entry]) => {
+          if (!entry.rootBounds) return;
+          back.hidden = entry.boundingClientRect.bottom > entry.rootBounds.top;
+        }, {root:scroller, rootMargin:`-${topbar.offsetHeight}px 0px 0px`});
+        observer.observe(panel);
+      }
+      observeBelowTopbar();
+      new ResizeObserver(observeBelowTopbar).observe(topbar);
     }
   }
 

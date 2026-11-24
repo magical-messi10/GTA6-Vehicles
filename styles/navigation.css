@@ -1,4 +1,6 @@
 :root {
+  --nav-height: 58px;
+  --nav-inset: calc(var(--nav-height) + env(safe-area-inset-top, 0px));
   --nav-ink: #304e20;
   --nav-note: #4e6245;
   --nav-base: #dbe5d3;
@@ -44,9 +46,9 @@ body { height: var(--app-visible-height, 100%); }
 :root[data-skin="sunset"] :is(.vc-stage-bg, .vc-palms) { display: block; }
 
 .topbar {
-  position: relative;
+  position: absolute;
+  inset: 0 0 auto;
   z-index: 40;
-  flex: none;
   color: var(--nav-ink);
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
 }
@@ -66,11 +68,18 @@ body { height: var(--app-visible-height, 100%); }
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 58px;
+  min-height: var(--nav-height);
   max-width: 1256px;
   margin: auto;
   padding-inline: 28px;
 }
+
+.app-scroll {
+  padding-top: var(--nav-inset);
+  scroll-padding-top: calc(var(--nav-inset) + 8px);
+}
+
+.lookup-sidebar { top: calc(var(--nav-inset) + 14px); }
 
 .topbar-utilities {
   position: relative;
@@ -143,7 +152,7 @@ body { height: var(--app-visible-height, 100%); }
 
 #skinPicker fieldset {
   position: absolute;
-  inset: calc(100% + 9px) 0 auto auto;
+  inset: calc(100% + (var(--nav-height) - 44px) / 2 + 2px) 0 auto auto;
   width: 260px;
   max-width: calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
   min-width: 0;
@@ -333,7 +342,12 @@ body { height: var(--app-visible-height, 100%); }
 }
 
 @media (max-width: 720px) {
-  .topbar-inner { padding-inline: 8px; }
+  :root { --nav-height: 78px; }
+  .topbar-inner { padding-inline: clamp(8px, 4vw, 18px); }
+}
+
+@media (orientation: landscape) and (max-height: 455px) {
+  :root { --nav-height: 58px; }
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
