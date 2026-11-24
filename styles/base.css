@@ -31,7 +31,6 @@
     --accent-soft: #f8ebf5;
     --selected-border: #c477ad;
     --warm: #94405e;
-    --bar-ink: #57465e;
     --card-tray: #f1eff5;
     --brand-selection: #d9d9e2;
     --brand-selection-edge: #f5f5f8;
@@ -101,7 +100,6 @@
     --accent-soft: #462a46;
     --selected-border: #b75784;
     --warm: #f4a0bd;
-    --bar-ink: #d7c7df;
     --card-tray: #343040;
     --brand-selection: #4a4858;
     --brand-selection-edge: #292833;
@@ -221,156 +219,6 @@
     scroll-behavior: auto;
     scroll-padding-top: 8px;
     background: var(--bg-page);
-  }
-
-  .topbar {
-    position: relative;
-    z-index: 40;
-    flex: none;
-    background: linear-gradient(105deg, rgba(252, 249, 254, .42), rgba(242, 231, 247, .33));
-    border-bottom: 1px solid var(--soft-rule);
-    box-shadow: 0 7px 18px -14px rgba(26, 24, 40, .45);
-    -webkit-backdrop-filter: blur(22px) saturate(165%);
-    backdrop-filter: blur(22px) saturate(165%);
-    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
-  }
-
-  :root[data-theme="dark"] .topbar {
-    background: linear-gradient(105deg, rgba(31, 27, 46, .45), rgba(48, 33, 57, .365));
-    border-color: rgba(234, 229, 253, .12);
-  }
-
-  .topbar-inner {
-    max-width: 1256px;
-    min-height: 70px;
-    margin: auto;
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    padding: 8px 28px;
-  }
-
-  .brand-logo {
-    display: inline-flex;
-    align-items: center;
-    justify-content: flex-start;
-    flex: none;
-    width: 48px;
-    min-width: 48px;
-    min-height: 48px;
-    padding: 0;
-    user-select: none;
-  }
-
-  .brand-badge { display: block; flex: none; width: 38px; height: 30px; }
-
-  .search-wrap { position: relative; min-width: 0; max-width: 640px; flex: 1; }
-  .search-icon {
-    position: absolute;
-    left: 13px;
-    top: 50%;
-    transform: translateY(-50%);
-    display: grid;
-    color: var(--text-secondary);
-    pointer-events: none;
-  }
-
-  .search-input {
-    width: 100%;
-    height: 48px;
-    padding: 0 74px 0 36px;
-    border: 1px solid transparent;
-    border-radius: 14px;
-    font-size: 1rem;
-    background: var(--bg-surface-3);
-    color: var(--text-primary);
-    outline: none;
-    transition: background-color 214ms, box-shadow 214ms;
-  }
-  .search-input::placeholder { color: var(--text-muted); opacity: 1; }
-  .search-input:focus { background: var(--bg-surface); box-shadow: 0 0 0 1.5px var(--selected-border); }
-  .search-input::-webkit-search-cancel-button { -webkit-appearance: none; }
-
-  .search-clear {
-    display: none;
-    place-items: center;
-    position: absolute;
-    right: 25px;
-    top: 0;
-    width: 48px;
-    height: 48px;
-    color: var(--accent);
-  }
-  .search-clear.show { display: grid; }
-
-  .search-kbd {
-    position: absolute;
-    right: 11px;
-    top: 50%;
-    transform: translateY(-50%);
-    display: grid;
-    place-items: center;
-    width: 20px;
-    height: 21px;
-    border: 1px solid var(--border-subtle);
-    border-radius: 5px;
-    background: var(--bg-surface);
-    color: var(--text-muted);
-    font: 12px/1 var(--latin);
-    pointer-events: none;
-  }
-
-  .topbar-utilities { margin-left: auto; display: flex; align-items: center; gap: 2px; }
-
-  .top-action {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    height: 48px;
-    min-width: 48px;
-    min-height: 48px;
-    padding: 0 12px;
-    border-radius: 16px;
-    font-size: 13px;
-    font-weight: 600;
-    white-space: nowrap;
-    background: var(--accent-soft);
-    color: var(--accent);
-    position: relative;
-  }
-  .top-action svg { width: 21px; height: 21px; flex: none; }
-
-  #appTopbar #btnOpenCompare {
-    width: 48px;
-    min-width: 48px;
-    padding: 0;
-    background: transparent;
-    color: var(--bar-ink);
-    box-shadow: none;
-    justify-content: center;
-    transition: color 400ms ease;
-  }
-  #appTopbar #btnOpenCompare.has-selection,
-  #appTopbar #btnOpenCompare[aria-expanded="true"],
-  #appTopbar #btnOpenCompare:active { color: var(--accent); }
-  #appTopbar #btnOpenCompare:active { transform: none; }
-  #appTopbar #btnOpenCompare > svg { width: 22px; height: 22px; }
-  #appTopbar #btnOpenCompare:active > svg { transform: scale(.91); }
-
-  #compareBadge {
-    position: absolute;
-    top: 3px;
-    right: 0;
-    display: grid;
-    place-items: center;
-    min-width: 17px;
-    height: 17px;
-    padding: 0 4px;
-    border-radius: 20px;
-    background: var(--accent);
-    color: var(--on-accent);
-    font: 700 11px/1 var(--latin);
   }
 
   .container {
@@ -1994,28 +1842,6 @@
   }
 
   @media (max-width: 720px) {
-    .topbar-inner {
-      display: grid;
-      grid-template-areas: "brand tools" "search search";
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 3px;
-      padding: 2px 12px 9px;
-    }
-    .brand-logo { grid-area: brand; justify-self: start; min-width: 0; }
-    .brand-badge { width: 34px; height: 27px; }
-    .search-wrap { grid-area: search; max-width: none; width: 100%; }
-    .search-icon { left: 14px; }
-    .search-icon svg { width: 18px; height: 18px; }
-    .search-input { padding-left: 41px; padding-right: 10px; font-size: 16px; }
-    .search-wrap:has(.search-clear.show) .search-input { padding-right: 43px; }
-    .search-clear { right: 0; }
-    .search-kbd { display: none; }
-    .search-input::placeholder { font-size: .93rem; }
-
-    .topbar-utilities { grid-area: tools; gap: 0; margin: 0; }
-    .top-action { width: 44px; min-width: 44px; height: 48px; padding: 0; background: transparent; }
-    #compareBadge { right: -1px; top: 1px; }
-
     .container {
       padding-top: 10px;
       padding-left: max(13px, env(safe-area-inset-left, 0px));
@@ -2148,7 +1974,6 @@
   }
 
   @media (max-width: 370px) {
-    .topbar-inner { gap: 3px; padding-inline: 8px; }
     .container {
       padding-left: max(10px, env(safe-area-inset-left, 0px));
       padding-right: max(10px, env(safe-area-inset-right, 0px));
@@ -2179,14 +2004,7 @@
     .brand-rail { grid-template-rows: auto; }
   }
 
-  @media (max-height: 455px) and (orientation: landscape) {
-    .topbar-inner { display: flex; min-height: 54px; gap: 9px; padding-block: 2px; }
-    .topbar-utilities { margin-left: auto; }
-    .search-wrap { flex: 1; }
-  }
-
   @media (hover: hover) {
-    .top-action:hover,
     .compare-car:hover,
     .btn:hover,
     #brandBrowser .brand-choice:not([aria-pressed="true"]):hover { background: var(--fill-hover); }
@@ -2201,7 +2019,7 @@
   }
 
   @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-    .topbar, :root[data-theme="dark"] .topbar, .drawer-header, .display-options .toolbar-controls, .modal-head {
+    .drawer-header, .display-options .toolbar-controls, .modal-head {
       background: var(--bg-surface);
       backdrop-filter: none;
       -webkit-backdrop-filter: none;

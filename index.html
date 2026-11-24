@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#efe6f6">
+<meta name="theme-color" content="#3d2e44">
 <title>GTA 6 车辆速查</title>
 
 <link rel="stylesheet" href="styles/base.css">
 <link rel="stylesheet" href="styles/brand-logos.css">
-<link rel="stylesheet" href="styles/liberty-city.css">
+<link rel="stylesheet" href="styles/los-santos.css">
 <link rel="stylesheet" href="styles/sunset.css" id="sunsetStyle" media="all">
-<link rel="stylesheet" href="styles/skin-picker.css">
+<link rel="stylesheet" href="styles/navigation.css">
 <script src="js/skin.js"></script>
 </head>
 <body><div class="vc-stage-bg" aria-hidden="true"></div>
@@ -39,39 +39,56 @@
     <button type="button" class="brand-logo" id="brandHome" aria-label="返回品牌索引" title="返回品牌索引"><svg class="brand-badge" viewBox="240 1019 664 494" aria-hidden="true" focusable="false"><defs><filter id="vi-knockout" filterUnits="userSpaceOnUse" x="238" y="1017" width="669" height="500" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  2 2 2 0 -.08"/></filter></defs><image width="1170" height="2532" filter="url(#vi-knockout)" href="assets/site/vi-topbar.jpg"/></svg></button>
 
     <div class="search-wrap">
-      <span class="search-icon">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      </span>
-      <input type="search" id="searchInput" class="search-input" aria-label="搜索车辆" placeholder="搜索车名、品牌、原型" autocomplete="off">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.75" cy="10.75" r="6.75"/><path d="m16 16 4 4"/></svg>
+      <input type="search" id="searchInput" class="search-input" aria-label="搜索车辆" placeholder="搜索车辆" autocomplete="off" enterkeyhint="search">
       <button type="button" id="searchClear" class="search-clear" aria-label="清空搜索">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>
       </button>
-      <span class="search-kbd">/</span>
     </div>
 
-    <div class="topbar-utilities"><button id="pauseTrigger" type="button" aria-label="打开主菜单" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+    <div class="topbar-utilities">
       <details id="skinPicker">
-        <summary class="top-action" aria-label="选择界面皮肤" title="界面皮肤"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m8 3-6 4 3 5 3-2v11h8V10l3 2 3-5-6-4c-.4 3.6-7.6 3.6-8 0Z"/></svg></summary>
+        <summary class="top-action" aria-label="选择界面皮肤" title="界面皮肤"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m8 3-6 4 3 5 3-2v11h8V10l3 2 3-5-6-4c-.4 3.6-7.6 3.6-8 0Z"/></svg></summary>
         <fieldset>
           <legend>界面皮肤</legend>
-          <label><input type="radio" name="vehicleSkin" value="sunset" checked> 罪城</label>
-          <label><input type="radio" name="vehicleSkin" value="ios"> 自由城</label>
+          <label>
+            <span class="skin-preview skin-preview-vice" aria-hidden="true"></span>
+            <span class="skin-name">罪城 <small lang="en">Vice City</small></span>
+            <input type="radio" name="vehicleSkin" value="sunset" checked>
+          </label>
+          <label>
+            <span class="skin-preview skin-preview-santos" aria-hidden="true"></span>
+            <span class="skin-name">洛圣都 <small lang="en">Los Santos</small></span>
+            <input type="radio" name="vehicleSkin" value="ios">
+          </label>
         </fieldset>
       </details>
-    <button type="button" id="btnOpenCompare" class="top-action" aria-label="车辆对比，选择车辆" aria-expanded="false" aria-controls="compareModalBackdrop" title="车辆对比"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M3 7h6m-6 5h4m-4 5h5m7-10h5m-5 5h6m-6 5h4"/></svg><span id="compareBadge" hidden></span></button>
-
+      <button type="button" id="personalTrigger" class="top-action" aria-label="打开个人侧栏" aria-haspopup="dialog" aria-controls="personalDrawer" aria-expanded="false" title="我的"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></button>
     </div>
   </div>
 </header>
 
-<dialog id="pauseMenu" aria-label="主菜单"><nav class="pause-panel" aria-label="车辆库导航">
-      <span class="vi-outline" aria-hidden="true">VI</span>
-      <button data-dest="brandBrowser" autofocus>品牌索引</button>
-      <button data-dest="filterShell">车辆筛选</button>
-      <button data-dest="resultToolbar">车辆列表</button>
-      <button data-dest="btnOpenCompare">车辆对比</button>
-      <button data-dest="">返回</button>
-    </nav></dialog>
+<dialog id="personalDrawer" aria-labelledby="personalDrawerTitle">
+  <div class="personal-panel">
+    <header class="personal-panel-heading">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg>
+      <h2 id="personalDrawerTitle">我的</h2>
+      <button type="button" id="btnClosePersonal" aria-label="关闭个人侧栏" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+    </header>
+    <div class="personal-actions">
+      <button type="button" id="btnOpenFavorites" class="personal-action" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 21S3 15.5 3 8.8a4.8 4.8 0 0 1 9-2.3 4.8 4.8 0 0 1 9 2.3C21 15.5 12 21 12 21Z"/></svg>
+        <span>我的收藏</span><span class="personal-count" id="personalFavoriteCount">0</span>
+        <svg class="personal-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+      <button type="button" id="btnOpenCompare" class="personal-action" aria-haspopup="dialog" aria-controls="compareModalBackdrop">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M3 6h5m-5 6h5m-5 6h5m8-12h5m-5 6h5m-5 6h5"/></svg>
+        <span>我的对比</span><span class="personal-count" id="personalCompareCount">0</span>
+        <svg class="personal-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+    </div>
+  </div>
+</dialog>
 <!-- 主内容区 -->
 <div class="app-scroll" id="appScroll">
 <main class="container lookup-layout" id="appMain">
@@ -112,7 +129,7 @@
   <!-- 结果计数、性能条全局开关、排序与视图切换 -->
   <div class="toolbar" id="resultToolbar" tabindex="-1">
     <div class="result-meta">
-      <div class="result-heading"><h2 class="result-title">车辆列表</h2><span class="result-count" role="status" aria-atomic="true"><strong id="matchCount">0</strong> 辆</span></div>
+      <div class="result-heading"><h2 class="result-title" id="resultTitle">车辆列表</h2><span class="result-count" role="status" aria-atomic="true"><strong id="matchCount">0</strong> 辆</span></div>
     </div>
 
 

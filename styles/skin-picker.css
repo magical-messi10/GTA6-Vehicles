@@ -1,8 +1,0 @@
-:root:not([data-skin="sunset"]) :is(#pauseTrigger,.menu-filter){display:none!important}
-.vc-stage-bg,.vc-palms{display:none}
-:root[data-skin="sunset"] :is(.vc-stage-bg,.vc-palms){display:block}
-#skinPicker{position:relative;flex:none}
-#skinPicker fieldset{position:absolute;right:0;top:100%;width:max-content;min-width:152px;margin:6px 0;padding:9px;border:1px solid var(--border-subtle);border-radius:var(--radius-sm);background:var(--bg-surface);color:var(--text-primary);box-shadow:var(--shadow-md);z-index:60}
-#skinPicker legend{float:left;width:100%;padding:4px 8px;color:var(--text-secondary);font-size:12px}
-#skinPicker label{display:flex;align-items:center;gap:9px;clear:both;padding:10px;cursor:pointer}
-#skinPicker input{accent-color:var(--accent)}

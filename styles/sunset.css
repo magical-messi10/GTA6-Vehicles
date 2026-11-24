@@ -47,7 +47,6 @@
   --on-accent: #1c1b2e;
   --accent-soft: rgba(246, 169, 216, .18);
   --selected-border: #ffffff;
-  --bar-ink: var(--rail-fg);
 
   --sheet: #201f33;
   --scrim: rgba(12, 6, 22, .74);
@@ -114,7 +113,6 @@ body::after {
 /* ==========================================================================
    2. Right-Angle Geometry Enforcement
    ========================================================================== */
-.topbar, .search-wrap, .search-input, .search-clear, .top-action, #compareBadge,
 .lookup, .filter-shell, .filter-shell > summary, .brand-mode, .brand-mode button,
 .brand-directory-toggle, #brandBrowser .brand-choice, .brand-track, .brand-track > span,
 .filter-option, .result-count, .stat-toggle, .display-options > summary,
@@ -131,139 +129,6 @@ body::after {
   --curve-size: 0px;
   clip-path: none;
 }
-
-/* ==========================================================================
-   3. Light Lavender Topbar, Skin Picker & Pause Menu
-   ========================================================================== */
-#appTopbar {
-  z-index: 30;
-  background: linear-gradient(180deg, #efe6f6f5, #ddd0eaf2);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid #44335130;
-  box-shadow: none;
-}
-
-.brand-logo { animation: vc-fadeIn .9s both; }
-
-#appTopbar .search-wrap {
-  background: #ffffff86;
-  border: 1px solid #60497840;
-  box-shadow: none;
-  transition: background .3s, border-color .3s;
-}
-#appTopbar .search-wrap:focus-within {
-  background: #fff;
-  border-color: #735482;
-  box-shadow: 0 0 0 1px rgba(115, 84, 130, .25) inset;
-}
-#appTopbar :is(.search-icon, .search-clear, .search-input) { color: #30233e; }
-#appTopbar .search-input { background: transparent; border-color: transparent; box-shadow: none; }
-#appTopbar .search-input::placeholder { color: #64546f; }
-
-.search-kbd {
-  font-family: var(--vc-font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  background: #ffffff;
-  color: #2a1d3d;
-  border: none;
-  border-radius: 7px 7px 7px 2px;
-  padding: 2px 7px;
-  line-height: 1.2;
-}
-
-#appTopbar .topbar-utilities :is(.top-action, #pauseTrigger) {
-  color: #30233e;
-  background: transparent;
-  border: 1px solid transparent;
-  font-weight: 650;
-  transition: background-color 140ms ease-out, color 140ms ease-out, box-shadow 100ms ease-out;
-}
-#appTopbar .topbar-utilities :is(.top-action, #pauseTrigger):is(:active, :focus-visible),
-#appTopbar #skinPicker[open] > summary {
-  background: #fff;
-  color: #1c1b2e;
-}
-#appTopbar :is(.top-action, #pauseTrigger):active {
-  box-shadow: inset 0 0 0 2px #8a779a80;
-  transform: none;
-}
-
-#compareBadge {
-  background: var(--vc-pink);
-  color: #1c1b2e;
-  font-family: var(--vc-font-mono);
-  font-weight: 800;
-}
-
-/* Override unlayered skin-picker.css via higher specificity */
-:root[data-skin="sunset"] #skinPicker fieldset { background: #f3eaf6; color: #30233e; border-radius: 0; }
-:root[data-skin="sunset"] #skinPicker legend { color: #63526f; }
-:root[data-skin="sunset"] #skinPicker input:focus-visible { outline-color: #6d4677; }
-
-/* Pause menu trigger & dialog */
-#pauseTrigger {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 44px;
-  height: 44px;
-}
-
-#pauseMenu {
-  position: fixed;
-  inset: 0 auto 0 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  height: 100dvh;
-  max-height: 100dvh;
-  width: min(76vw, 360px);
-  max-width: none;
-  background: var(--vc-overlay-solid);
-  color: #fff;
-  border-right: 1px solid var(--vc-overlay-rim);
-  border-radius: 0 var(--vc-overlay-radius) var(--vc-overlay-radius) 0;
-  box-shadow: var(--vc-overlay-glow);
-}
-#pauseMenu::backdrop {
-  background: var(--vc-overlay-scrim);
-}
-#pauseMenu[open] { animation: pause-enter 210ms cubic-bezier(.32, .72, 0, 1); }
-
-.pause-panel {
-  height: 100%;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  padding: max(26px, env(safe-area-inset-top)) 20px max(18px, env(safe-area-inset-bottom));
-  gap: 4px;
-}
-.pause-panel .vi-outline {
-  font: 700 64px/1 Arial, sans-serif;
-  color: transparent;
-  -webkit-text-stroke: 1.6px #efa3cf;
-  margin-bottom: 40px;
-}
-.pause-panel button {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  border: 0;
-  background: transparent;
-  color: #f6f3fc;
-  padding: 10px 14px;
-  text-align: start;
-  font: inherit;
-  transition: background-color 160ms var(--menu-ease), color 160ms var(--menu-ease), transform 160ms var(--menu-ease);
-}
-.pause-panel button:focus,
-.pause-panel button:hover { background: var(--vc-pill-grad); color: #171522; outline: 0; }
-.pause-panel button:active { transform: scale(.97); }
-.pause-panel button:last-child { margin-top: auto; }
 
 /* ==========================================================================
    4. Sidebar Rail (Brand Index & Filters)
@@ -615,7 +480,7 @@ body::after {
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   @media not (prefers-reduced-transparency: reduce) {
-    #detailDrawer, #compareModalBackdrop .modal-box, #pauseMenu {
+    #detailDrawer, #compareModalBackdrop .modal-box {
       background: var(--vc-overlay-tint);
       -webkit-backdrop-filter: blur(24px) saturate(120%);
       backdrop-filter: blur(24px) saturate(120%);
@@ -623,7 +488,7 @@ body::after {
   }
 }
 
-#detailDrawer::before,#compareModalBackdrop .modal-box::before,#pauseMenu::before {
+#detailDrawer::before,#compareModalBackdrop .modal-box::before {
   content: "";
   position: absolute;
   inset: 0 0 auto;
@@ -803,17 +668,11 @@ body::after {
   box-shadow: var(--shadow-md);
 }
 
-@keyframes vc-fadeIn { from { opacity: 0; } }
-@keyframes pause-enter { from { transform: translateX(-100%); } to { transform: translateX(0); } }
 
 /* ==========================================================================
    10. Hover, Responsive & Reduced Motion
    ========================================================================== */
 @media (hover: hover) and (pointer: fine) {
-  #appTopbar .topbar-utilities :is(.top-action, #pauseTrigger):hover {
-    background: rgba(255, 255, 255, .52);
-    color: #1c1b2e;
-  }
   .results .stat-toggle:not([aria-pressed="true"]):hover,
   .results .display-options > summary:hover {
     background: rgba(255, 255, 255, .26);
@@ -846,10 +705,9 @@ body::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .brand-logo, #pauseMenu[open] { animation: none; }
   #detailDrawer, #drawerBackdrop, .modal-box, .lookup-card .result-card-main::after,
-  #detailDrawer button, #brandBrowser button, .filter-option, .pause-panel button,
-  #appTopbar :is(.top-action, #pauseTrigger), #appMain :is(.stat-toggle, .view-btn) {
+  #detailDrawer button, #brandBrowser button, .filter-option,
+  #appMain :is(.stat-toggle, .view-btn) {
     transition: none;
   }
 }
