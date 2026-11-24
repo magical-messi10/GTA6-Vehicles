@@ -2,6 +2,12 @@
 
 基于单文件 HTML 的 GTA6 车辆速查工具，包含车辆检索、品牌筛选、车辆对比、性能信息和深浅色主题。
 
+## 现用素材
+
+- [官方分类版 3.0 工作簿](<GTA6车辆数据_官方分类版3.0.xlsx>)。车辆字段另有 [JSON](data/vehicles.json)，包含 286 辆车。
+- [高清离线车辆图片包](<gta6_vehicle_images_hd_offline_pack(1).zip>)。包含原始图库清单及 281 张 WebP。
+- [现版车标包](gta6_brand_logos_current.zip)。内有 113 个游戏和现实品牌车标、VI 顶栏标识及文件索引。
+
 ## 部署
 
 网站入口：`index.html`。CSS、JavaScript、车辆数据以及品牌 Logo 已内嵌在该文件中，无需构建工具、Node.js 或独立服务器。
