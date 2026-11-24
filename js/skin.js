@@ -18,8 +18,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const target = item && document.getElementById(item.dataset.dest);
     if (!target) return;
     if (target.id === "btnOpenCompare") { target.click(); return; }
+    if (target.id === "brandBrowser") { document.getElementById("brandHome").click(); return; }
     if (target.id === "filterShell") target.open = true;
-    target.scrollIntoView({block:"center"});
+    target.scrollIntoView({block:"start"});
     (target.querySelector("summary,button") || target).focus({preventScroll:true});
   };
   const picker = document.getElementById("skinPicker");

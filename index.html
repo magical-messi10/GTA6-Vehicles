@@ -83,7 +83,7 @@
       <div id="quickBrands" class="brand-rail" role="group" aria-label="游戏品牌索引，可左右滑动"></div>
       <div class="brand-track" id="brandTrack" aria-hidden="true" hidden><span></span></div>
       <div id="brandDirectory" class="brand-directory" hidden>
-        <div id="allBrands" class="directory-grid" role="group" aria-label="全部品牌"></div>
+        <div id="allBrands" class="directory-grid" role="group" aria-label="其余品牌"></div>
       </div>
       </div>
     </div>
@@ -104,12 +104,11 @@
   <div class="toolbar" id="resultToolbar" tabindex="-1">
     <div class="result-meta">
       <div class="result-heading"><h2 class="result-title">车辆列表</h2><span class="result-count" role="status" aria-atomic="true"><strong id="matchCount">0</strong> 辆</span></div>
-      <button type="button" class="btn btn-sm btn-ghost" id="btnResetFilters" hidden>清除筛选</button>
     </div>
 
 
     <div class="result-tools">
-      <button type="button" class="stat-toggle" id="btnToggleCardStats" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M7 16v-4m5 4V8m5 8V4"/></svg><span id="statToggleLabel">性能</span></button>
+      <button type="button" class="stat-toggle" id="btnToggleCardStats" aria-pressed="false" aria-label="性能"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M7 16v-4m5 4V8m5 8V4"/></svg><span id="statToggleLabel">性能</span><span class="result-tool-caption">性能</span></button>
       <div class="view-switch" role="group" aria-label="结果视图" title="切换视图">
         <button type="button" class="view-btn active" data-view="cards" title="速查列表" aria-label="速查列表" aria-pressed="true">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
@@ -121,7 +120,7 @@
         </button>
       </div>
       <details class="display-options" id="displayOptions">
-        <summary><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 20V4m-4 4 4-4 4 4m6-4v16m-4-4 4 4 4-4"/></svg><span id="sortSummary">排序</span></summary>
+        <summary><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 20V4m-4 4 4-4 4 4m6-4v16m-4-4 4 4 4-4"/></svg><span id="sortSummary">排序</span><span class="result-tool-caption">排序</span></summary>
         <div class="toolbar-controls">
       <span class="filter-label">排序</span>
       <select id="sortFieldSelect" class="select-ctrl" aria-label="排序字段">
@@ -148,6 +147,10 @@
     </div>
   </div>
 
+  <div class="active-filters">
+    <div id="activeFilterChips" aria-label="当前筛选" role="group"></div>
+    <button type="button" class="btn btn-sm btn-ghost" id="btnResetFilters" hidden>清除筛选</button>
+  </div>
   <!-- 数据渲染容器 -->
   <div id="contentRoot"></div>
   </section>
@@ -177,22 +180,20 @@
   <div class="modal-box">
     <header class="modal-head">
       <h2 class="modal-title" id="compareTitle">车辆对比 <span id="compareCount"></span></h2>
-      <div class="compare-head-actions"><button type="button" id="btnClearCompare" class="btn btn-ghost" hidden>清空</button><button type="button" class="btn btn-ghost close-layer" id="btnCloseCompareModal" aria-label="关闭对比"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+      <div class="compare-head-actions"><button type="button" id="btnToggleComparePicker" class="btn btn-ghost" aria-controls="comparePicker" aria-expanded="false">选车</button><button type="button" id="btnClearCompare" class="btn btn-ghost" hidden>清空</button><button type="button" class="btn btn-ghost close-layer" id="btnCloseCompareModal" aria-label="关闭对比"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
     </header>
-    <div class="modal-body" id="compareModalBody">
+    <div class="picker" id="comparePicker" hidden>
       <p id="comparisonHint" class="comparison-hint" role="status"></p>
-      <details class="picker" id="comparePicker">
-        <summary>选择对比车辆</summary>
-        <div id="compareSelected" aria-label="已选车辆，点按可移除"></div>
-        <input type="search" id="compareSearch" aria-label="搜索要对比的车辆" placeholder="搜索车名、品牌或现实原型" autocomplete="off">
-        <div id="compareCandidates"></div>
-        <p id="pickerMessage" role="status"></p>
-      </details>
-      <div id="compareControls" hidden>
-        <label for="rivalSelect">对照车<select class="select-ctrl" id="rivalSelect"></select></label>
-      </div>
+      <div id="compareSelected" aria-label="已选车辆，点按可移除"></div>
+      <input type="search" id="compareSearch" aria-label="搜索要对比的车辆" placeholder="搜索车名、品牌或现实原型" autocomplete="off">
+      <div id="compareCandidates"></div>
+      <p id="pickerMessage" role="status"></p>
+    </div>
+    <div id="comparisonHeader" class="compare-header" hidden></div>
+    <div class="modal-body" id="compareModalBody" tabindex="0" role="region" aria-label="车辆对比表" hidden>
       <div id="comparisonTable" hidden></div>
     </div>
+    <p id="compareScrollHint" class="compare-scroll-hint" hidden><span aria-hidden="true">←</span> 车辆列左右滑动 <span aria-hidden="true">→</span></p>
   </div>
 </div>
 

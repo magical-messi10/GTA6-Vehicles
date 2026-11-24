@@ -69,14 +69,6 @@ async function startVehicleIndex() {
     return mode === "game" ? [v.gameBrandKey] : v.realBrandKeys;
   }
 
-  function sizeNavigation() {
-    const bar = document.getElementById("appTopbar");
-    const update = () => document.documentElement.style.setProperty("--bar-height", bar.offsetHeight + "px");
-    update();
-    if ("ResizeObserver" in window) new ResizeObserver(update).observe(bar);
-    else window.addEventListener("resize",update);
-  }
-
   let brandViewMotion;
 
   // Measure the current height so a second tap can reverse the disclosure mid-transition.
@@ -92,20 +84,13 @@ async function startVehicleIndex() {
     if (Math.abs(to-from) < 1) return;
     view.classList.add("is-resizing");
     const motion = view.animate([{height:from+"px"},{height:to+"px"}],
-      {duration:to>from ? 786 : 664,easing:"cubic-bezier(.2,.64,.26,1)"});
+      {duration:230,easing:"cubic-bezier(.2,.64,.26,1)"});
     brandViewMotion = motion;
     motion.onfinish = () => {
       if (brandViewMotion !== motion) return;
       brandViewMotion = null;
       view.classList.remove("is-resizing");
     };
-  }
-
-  // Stagger the visible entries gently, following the sequencing in Effect Atlas Card Fan Intro.
-  function revealBrandRows(container) {
-    Array.from(container.querySelectorAll(".brand-choice")).slice(0,6).forEach((tile,index) => {
-      revealContent(tile,{offset:5,opacity:.74,duration:621,delay:index*46});
-    });
   }
 
   function settleIcon(icon) {
@@ -151,7 +136,6 @@ async function startVehicleIndex() {
   const brandLists = new Map();
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let railSignature = "";
-  let renderedRailMode = "";
 
   // Finish feedback on the next paint while the newly selected state is already interactive.
   function revealContent(element, {offset=7, opacity=.78, duration=586, delay=0} = {}) {
@@ -177,9 +161,9 @@ async function startVehicleIndex() {
     return new Map(Array.from(table.querySelectorAll("tr[data-field]"), row => [
       row.dataset.field, Array.from(row.cells).slice(1).map(cell => {
         const meter = cell.querySelector(".compare-meter");
-        return meter?.clientWidth ? meter.firstElementChild.getBoundingClientRect().width / meter.getBoundingClientRect().width : 0;
+        return [cell.dataset.vehicleId, meter?.clientWidth ? meter.firstElementChild.getBoundingClientRect().width / meter.getBoundingClientRect().width : 0];
       })
-    ]));
+    ]).map(([field, bars]) => [field, new Map(bars)]));
   }
 
   function animateComparison(table, previous) {
@@ -188,13 +172,13 @@ async function startVehicleIndex() {
     for (const row of table.querySelectorAll("tr[data-field]")) {
       if (openLayer === "compareModalBackdrop" && row.getBoundingClientRect().top > visibleBottom + 60) break;
       row.classList.add("is-updating");
-      const from = previous.get(row.dataset.field) || [];
-      Array.from(row.cells).slice(1).forEach((cell,index) => {
+      const from = previous.get(row.dataset.field);
+      Array.from(row.cells).slice(1).forEach(cell => {
         const bar = cell.querySelector(".compare-meter > span");
         const to = Number.parseFloat(bar?.style.width) / 100;
         if (!(to > 0) || !bar.animate) return;
         bar.animate(
-          [{transform:`scaleX(${(from[index] ?? Math.max(0,to-.16))/to})`}, {transform:"scaleX(1)"}],
+          [{transform:`scaleX(${(from?.get(cell.dataset.vehicleId) ?? Math.max(0,to-.16))/to})`}, {transform:"scaleX(1)"}],
           {duration:814, easing:"cubic-bezier(.19,.86,.28,1)"}
         );
       });
@@ -245,6 +229,18 @@ async function startVehicleIndex() {
     if (offset) rail.scrollBy({ left: offset, behavior: smooth && !reducedMotion.matches ? "smooth" : "auto" });
   }
 
+  const brandUsageStorageKey = "vehicleBrandUsage";
+  function readBrandUsage() {
+    try {
+      const usage = JSON.parse(localStorage.getItem(brandUsageStorageKey));
+      return {game: {...usage?.game}, real: {...usage?.real}};
+    } catch {
+      return {game: {}, real: {}};
+    }
+  }
+  const brandUsage = readBrandUsage();
+  const brandOrder = {game: {...brandUsage.game}, real: {...brandUsage.real}};
+
   function renderBrandOptions() {
     const mode = state.brandMode;
     const group = brandModes[mode];
@@ -253,7 +249,6 @@ async function startVehicleIndex() {
     const rail = document.getElementById("quickBrands");
     const all = document.getElementById("allBrands");
     const toggle = document.getElementById("brandDirectoryToggle");
-    const prevHidden = rail.hidden;
     const focused = document.activeElement;
     const focusKey = focused?.dataset.brandKey;
     const fromDirectory = all.contains(focused);
@@ -266,17 +261,17 @@ async function startVehicleIndex() {
     const suggested = contextual
       ? [...counts.keys()].filter(key => key !== unlabeledBrand).sort((a,b) => counts.get(b)-counts.get(a))
       : [];
-    const keys = [...new Set([...suggested, ...group.pinned, ...sorted.map(b => b.key)])].filter(key => group.brands.has(key));
+    const favorites = Object.keys(brandOrder[mode])
+      .filter(key => key !== unlabeledBrand && group.brands.has(key))
+      .sort((a,b) => brandOrder[mode][b] - brandOrder[mode][a]);
+    const keys = [...new Set([...suggested, ...favorites, ...group.pinned, ...sorted.map(b => b.key)])]
+      .filter(key => group.brands.has(key)).slice(0, group.pinned.length);
     const signature = mode + "|" + keys.join("|");
-    rail.hidden = !directory.hidden;
     if (signature !== railSignature) {
       rail.innerHTML = keys.map(key => brandTile(mode,group.brands.get(key))).join("");
       railSignature = signature;
-      if (!rail.hidden) rail.scrollLeft = contextual || renderedRailMode === mode ? 0 : railPositions[mode];
-    } else if (prevHidden && !rail.hidden) {
-      rail.scrollLeft = railPositions[mode];
+      rail.scrollLeft = contextual ? 0 : railPositions[mode];
     }
-    renderedRailMode = mode;
 
     function updateTile(button, isRail) {
       const key = button.dataset.brandKey;
@@ -299,7 +294,7 @@ async function startVehicleIndex() {
 
     if (!directory.hidden) {
       const previousTop = all.scrollTop;
-      all.innerHTML = (contextual ? keys.map(key => group.brands.get(key)) : sorted).map(brand => brandTile(mode,brand)).join("");
+      all.innerHTML = sorted.filter(brand => !keys.includes(brand.key)).map(brand => brandTile(mode,brand)).join("");
       for (const tile of all.querySelectorAll("[data-brand-key]")) updateTile(tile,false);
       all.scrollTop = previousTop;
     }
@@ -319,13 +314,10 @@ async function startVehicleIndex() {
     const all = document.getElementById("allBrands");
 
     toggle.addEventListener("click", () => {
-      if (!rail.hidden) railPositions[state.brandMode] = rail.scrollLeft;
       transitionBrandView(() => {
         directory.hidden = !directory.hidden;
-        all.scrollTop = 0;
         renderBrandOptions();
       });
-      revealBrandRows(directory.hidden ? rail : all);
     });
     directory.addEventListener("keydown", event => {
       if (event.key === "Escape") {
@@ -335,7 +327,7 @@ async function startVehicleIndex() {
       }
     });
     rail.addEventListener("scroll", () => {
-      if (!rail.hidden) railPositions[state.brandMode] = rail.scrollLeft;
+      railPositions[state.brandMode] = rail.scrollLeft;
       syncBrandThumb();
     }, {passive:true});
     if ("ResizeObserver" in window) new ResizeObserver(syncBrandThumb).observe(rail);
@@ -360,16 +352,19 @@ async function startVehicleIndex() {
       else if (event.key === "End") next = tiles.length-1;
       else return;
       event.preventDefault();
-      tiles[next].focus({preventScroll:true});
-      revealRailTile(tiles[next],false);
+      const destination = tiles[next].disabled
+        ? (next < i || event.key === "End" ? tiles.slice(0,next + 1).reverse() : tiles.slice(next)).find(tile => !tile.disabled)
+        : tiles[next];
+      destination?.focus({preventScroll:true});
+      revealRailTile(destination,false);
     });
 
     document.getElementById("brandBrowser").addEventListener("click", event => {
       const modeButton = event.target.closest("[data-brand-mode]");
       if (modeButton) {
         if (state.brandMode === modeButton.dataset.brandMode) return;
-        if (!rail.hidden) railPositions[state.brandMode] = rail.scrollLeft;
         state.brandMode = modeButton.dataset.brandMode;
+        brandOrder[state.brandMode] = {...brandUsage[state.brandMode]};
         all.scrollTop = 0;
         renderBrandOptions();
         revealContent(directory.hidden ? rail : all, {offset:4,opacity:.74,duration:607});
@@ -381,6 +376,10 @@ async function startVehicleIndex() {
       const mode = state.brandMode;
       const fromDirectory = all.contains(chosen);
       state.brandFilters[mode] = state.brandFilters[mode] === key ? "" : key;
+      if (state.brandFilters[mode] && key !== unlabeledBrand) {
+        brandUsage[mode][key] = (Number(brandUsage[mode][key]) || 0) + 1;
+        try { localStorage.setItem(brandUsageStorageKey, JSON.stringify(brandUsage)); } catch {}
+      }
       railFocusKeys[mode] = key;
       const select = () => {
         directory.hidden = true;
@@ -391,16 +390,15 @@ async function startVehicleIndex() {
       const tile = Array.from(rail.children).find(item => item.dataset.brandKey === key);
       revealRailTile(tile,false);
       settleIcon(tile?.querySelector(".emblem"));
-      if (fromDirectory) tile?.focus({preventScroll:true});
+      if (fromDirectory) (tile || toggle).focus({preventScroll:true});
 
     });
     const scroller = document.getElementById("appScroll");
     const panel = document.querySelector(".lookup");
     const back = document.getElementById("returnToBrands");
     function jumpToBrands(event) {
-      const top = panel.getBoundingClientRect().top - document.getElementById("appTopbar").offsetHeight + scroller.scrollTop - 8;
       document.querySelector('[data-brand-mode="' + state.brandMode + '"]').focus({preventScroll:true});
-      scroller.scrollTo({top:Math.max(0,top),behavior:reducedMotion.matches || !event.detail ? "auto" : "smooth"});
+      scroller.scrollTo({top:0,behavior:reducedMotion.matches || !event.detail ? "auto" : "smooth"});
     }
     back.addEventListener("click",jumpToBrands);
     document.getElementById("brandHome").addEventListener("click",jumpToBrands);
@@ -484,7 +482,6 @@ async function startVehicleIndex() {
     view: "cards",
     compareIds: [],
     baselineId: null,
-    rivalId: null,
     activeDrawerId: null,
     garage: loadGarage()
   };
@@ -878,6 +875,26 @@ async function startVehicleIndex() {
     );
   }
 
+  let recentFilters = [];
+
+  function renderActiveFilters() {
+    const chips = [];
+    if (state.search.trim()) chips.push(["search", "", state.search.trim()]);
+    for (const [mode, key] of Object.entries(state.brandFilters)) {
+      if (key) chips.push([mode, key, brandModes[mode].brands.get(key)?.primary || key]);
+    }
+    if (state.domain !== "ALL") chips.push(["domain", "", state.domain === "无" ? "无领域" : state.domain]);
+    if (state.type) chips.push(["type", "", state.type]);
+    for (const value of state.trackers) chips.push(["tracker", value, "追踪器：" + value]);
+    const keyFor = ([field, value, label]) => [field, value, label].join(":");
+    const activeKeys = chips.map(keyFor);
+    recentFilters = recentFilters.filter(key => activeKeys.includes(key));
+    recentFilters.push(...activeKeys.filter(key => !recentFilters.includes(key)));
+    document.getElementById("activeFilterChips").innerHTML = chips.map(([field, value, label], index) =>
+      `<button type="button" data-filter="${field}" data-value="${escHtml(value)}" data-filter-key="${escHtml(activeKeys[index])}" aria-label="移除 ${escHtml(label)}"><span>${escHtml(label)}</span><span aria-hidden="true">×</span></button>`
+    ).join("");
+  }
+
   /* ==================== 主列表渲染 ==================== */
   function renderMain() {
     const filtered = getFilteredVehicles();
@@ -885,23 +902,30 @@ async function startVehicleIndex() {
     renderBrandOptions();
     syncFilterOptions();
 
+    renderActiveFilters();
     document.getElementById("btnResetFilters").hidden = !hasActiveFilters();
 
     const root = document.getElementById("contentRoot");
+    const firstRender = !root.firstElementChild;
     cardPhotoObserver?.disconnect();
 
     if (filtered.length === 0) {
+      const recentKey = recentFilters.findLast(key => !key.startsWith("search:")) || recentFilters.at(-1);
       root.innerHTML = `
         <div class="empty-state">
           <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="color:var(--text-muted)"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           <h3>没有找到符合条件的载具</h3>
           <p>换个关键词，或清除部分筛选条件。</p>
+          ${recentKey ? '<button type="button" class="btn" id="emptyUndoFilterBtn">移除最近的筛选</button>' : ''}
           <button type="button" class="btn btn-cyan" id="emptyResetBtn">重置全部筛选</button>
         </div>
       `;
       const emptyBtn = document.getElementById("emptyResetBtn");
       if (emptyBtn) emptyBtn.addEventListener("click", resetFilters);
-      revealResults(root);
+      document.getElementById("emptyUndoFilterBtn")?.addEventListener("click", () => {
+        Array.from(document.querySelectorAll("#activeFilterChips button"))
+          .find(chip => chip.dataset.filterKey === recentKey)?.click();
+      });
       return;
     }
 
@@ -910,7 +934,7 @@ async function startVehicleIndex() {
     } else {
       renderTableView(root, filtered);
     }
-    revealResults(root);
+    if (firstRender) revealResults(root);
   }
 
   function syncGarageBadge(id) {
@@ -991,7 +1015,6 @@ async function startVehicleIndex() {
     `;
   }
 
-  const compactCompare = matchMedia("(max-width:720px)");
   const comparisonGroups = [
     {title:'驾驶性能', note:'0–10 分', rows:STAT_DEFS.map(({key,label}) => ({field:key, label, kind:'score'}))},
     {title:'综合评级', rows:[
@@ -1052,8 +1075,6 @@ async function startVehicleIndex() {
 
   function syncComparison() {
     if (!state.compareIds.includes(state.baselineId)) state.baselineId = state.compareIds[0] || null;
-    const rivals = state.compareIds.filter(id => id !== state.baselineId);
-    if (!rivals.includes(state.rivalId)) state.rivalId = rivals[0] || null;
     const count = state.compareIds.length;
     const badge = document.getElementById('compareBadge');
     const countChanged = badge.textContent !== String(count);
@@ -1089,6 +1110,13 @@ async function startVehicleIndex() {
     document.getElementById('pickerMessage').textContent = !limited.length ? '没有找到车辆，试试品牌或英文车名。' : matches.length > limited.length ? '显示前 ' + limited.length + ' 辆，可搜索车名或品牌' : '';
   }
 
+  function setComparePickerOpen(open) {
+    document.getElementById('comparePicker').hidden = !open;
+    const button = document.getElementById('btnToggleComparePicker');
+    button.setAttribute('aria-expanded', String(open));
+    if (open) renderPicker();
+  }
+
   function renderComparison() {
     const count = state.compareIds.length;
     document.getElementById('compareCount').textContent = count + ' / 4';
@@ -1098,25 +1126,27 @@ async function startVehicleIndex() {
       return `<button type="button" class="picked-car" data-drop="${escHtml(id)}" aria-label="从对比移除 ${escHtml(name)}">${emblem('game',v.gameBrandKey)}<span>${escHtml(name)}</span><i aria-hidden="true">×</i></button>`;
     }).join('');
     const picker = document.getElementById('comparePicker');
-    if (count < 2) picker.open = true;
-    if (picker.open) renderPicker();
+    if (count < 2) setComparePickerOpen(true);
+    else if (!picker.hidden) renderPicker();
     const hint = document.getElementById('comparisonHint');
     hint.hidden = count >= 2;
     hint.textContent = count === 0 ? '选择两辆车，查看它们的性能和价格差异。' : count === 1 ? '再选一辆即可对比。' : '';
-    const controls = document.getElementById('compareControls');
-    controls.hidden = !compactCompare.matches || count < 3;
     const table = document.getElementById('comparisonTable');
+    const header = document.getElementById('comparisonHeader');
+    const scroller = document.getElementById('compareModalBody');
+    const {scrollLeft, scrollTop} = scroller;
     const previousBars = readCompareBars(table);
     table.hidden = count < 2;
-    if (count < 2) { table.replaceChildren(); return; }
-    const base = VEHICLE_MAP[state.baselineId];
-    const rivals = state.compareIds.filter(id => id !== base.id);
-    if (!controls.hidden) {
-      const select = document.getElementById('rivalSelect');
-      select.innerHTML = rivals.map(id => `<option value="${escHtml(id)}">${escHtml(VEHICLE_MAP[id].nameZh || VEHICLE_MAP[id].nameEn)}</option>`).join('');
-      select.value = state.rivalId;
+    scroller.hidden = table.hidden;
+    header.hidden = table.hidden;
+    if (count < 2) {
+      header.replaceChildren();
+      table.replaceChildren();
+      syncCompareViewport();
+      return;
     }
-    const ids = compactCompare.matches ? [base.id, state.rivalId] : [base.id, ...rivals];
+    const base = VEHICLE_MAP[state.baselineId];
+    const ids = state.compareIds;
     const heads = ids.map(id => {
       const v = VEHICLE_MAP[id];
       const name = escHtml(v.nameZh || v.nameEn);
@@ -1129,15 +1159,34 @@ async function startVehicleIndex() {
       const rows = group.rows.map(row => {
         const cells = ids.map(id => {
           const v = VEHICLE_MAP[id];
-          return `<td>${row.html ? row.html(v) : comparisonMetric(v,base,row)}</td>`;
+          return `<td data-vehicle-id="${escHtml(id)}"${id === base.id ? ' class="is-baseline"' : ''}>${row.html ? row.html(v) : comparisonMetric(v,base,row)}</td>`;
         }).join('');
         const label = row.label.replace(/^(柏油路|越野|追踪器|现实)(操控性|评级|等级|参考价)$/, (_, first, last) => `<span class="axis-token">${first}</span><span class="axis-token">${last}</span>`);
         return `<tr${row.field ? ' data-field="' + row.field + '"' : ''}><th scope="row">${label}</th>${cells}</tr>`;
       }).join('');
-      return `<tbody><tr class="compare-group"><th scope="rowgroup" colspan="${ids.length + 1}">${group.title}${group.note ? '<small>' + group.note + '</small>' : ''}</th></tr>${rows}</tbody>`;
+      return `<tbody><tr class="compare-group"><th scope="rowgroup" colspan="${ids.length + 1}"><span>${group.title}${group.note ? '<small>' + group.note + '</small>' : ''}</span></th></tr>${rows}</tbody>`;
     }).join('');
-    table.innerHTML = `<table class="compare-table"><caption class="visually-hidden">车辆指标与相对基准车的差值，性能条刻度线表示基准分</caption><thead><tr><th scope="col" class="axis-heading">对比指标</th>${heads}</tr></thead>${groups}</table>`;
+    const columnLayout = `<colgroup><col class="compare-axis-col">${ids.map(() => '<col>').join('')}</colgroup>`;
+    header.innerHTML = `<table class="compare-table" role="presentation" style="--vehicle-columns:${ids.length}">${columnLayout}<thead><tr><th class="axis-heading" aria-hidden="true">对比指标</th>${heads}</tr></thead></table>`;
+    const names = ids.map(id => {
+      const v = VEHICLE_MAP[id];
+      return `<th scope="col">${escHtml(v.nameZh || v.nameEn)}</th>`;
+    }).join('');
+    table.innerHTML = `<table class="compare-table" style="--vehicle-columns:${ids.length}"><caption class="visually-hidden">车辆指标与相对基准车的差值，性能条刻度线表示基准分</caption>${columnLayout}<thead class="visually-hidden"><tr><th scope="col">对比指标</th>${names}</tr></thead>${groups}</table>`;
+    scroller.scrollLeft = scrollLeft;
+    scroller.scrollTop = scrollTop;
+    syncCompareViewport();
     animateComparison(table,previousBars);
+  }
+
+  function syncCompareViewport() {
+    const body = document.getElementById("compareModalBody");
+    const header = document.getElementById("comparisonHeader");
+    if (!body.hidden) {
+      header.style.width = body.clientWidth + "px";
+      header.scrollLeft = body.scrollLeft;
+    }
+    document.getElementById("compareScrollHint").hidden = body.hidden || body.scrollWidth <= body.clientWidth + 1;
   }
 
   const phoneSheet = matchMedia("(max-width:720px)");
@@ -1241,6 +1290,7 @@ async function startVehicleIndex() {
 
   let openLayer = null;
   let returnFocus = null;
+  let drawerReturn = null;
 
   function openOverlay(id, trigger, closeId) {
     const layer = document.getElementById(id);
@@ -1261,6 +1311,19 @@ async function startVehicleIndex() {
     const layer = document.getElementById(openLayer);
     const wasDrawer = openLayer === 'detailDrawer';
     if (!wasDrawer) document.getElementById("btnOpenCompare").setAttribute("aria-expanded","false");
+    if (!wasDrawer && drawerReturn) {
+      const {trigger, scrollTop} = drawerReturn;
+      drawerReturn = null;
+      layer.classList.remove('open');
+      document.getElementById('drawerBackdrop').classList.add('open');
+      const compareButton = document.getElementById('btnShowDrawerCompare');
+      const focusId = compareButton.hidden ? 'drawerCompareBtn' : compareButton.id;
+      openOverlay('detailDrawer', trigger, focusId);
+      layer.inert = true;
+      layer.setAttribute('aria-hidden','true');
+      document.getElementById('drawerBody').scrollTop = scrollTop;
+      return;
+    }
     const startY = wasDrawer && phoneSheet.matches ? sheetY() : 0;
     const velocity = sheetVelocity;
     sheetDrag = null;
@@ -1285,48 +1348,70 @@ async function startVehicleIndex() {
   }
 
   function openCompareModal(trigger = document.getElementById('btnOpenCompare')) {
-    if (openLayer === 'detailDrawer') { trigger = returnFocus || trigger; closeOverlay(); }
-    const picker = document.getElementById('comparePicker');
-    picker.open = state.compareIds.length < 2;
+    const fromDrawer = openLayer === 'detailDrawer';
+    if (fromDrawer) {
+      drawerReturn = {trigger: returnFocus, scrollTop: document.getElementById('drawerBody').scrollTop};
+      detailSheet.classList.remove('open');
+      sheetDrag = null;
+      releaseSheetStyles();
+      detailScrim.classList.remove('open');
+    }
     document.getElementById('compareSearch').value = '';
+    setComparePickerOpen(state.compareIds.length < 2);
     renderComparison();
     document.getElementById('compareModalBody').scrollTop = 0;
+    document.getElementById('compareModalBody').scrollLeft = 0;
     openOverlay('compareModalBackdrop',trigger,'btnCloseCompareModal');
+    if (fromDrawer) {
+      detailSheet.inert = true;
+      detailSheet.setAttribute('aria-hidden', 'true');
+    }
+    syncCompareViewport();
     document.getElementById("btnOpenCompare").setAttribute("aria-expanded","true");
   }
 
   function bindCompareEvents() {
-    compactCompare.addEventListener("change", () => {
-      if (openLayer === "compareModalBackdrop") renderComparison();
+    const scroller = document.getElementById('compareModalBody');
+    const header = document.getElementById('comparisonHeader');
+    scroller.addEventListener('scroll', () => { header.scrollLeft = scroller.scrollLeft; }, {passive:true});
+    header.addEventListener('focusin', event => {
+      const button = event.target.closest('[data-base-id]');
+      if (!button) return;
+      scroller.scrollLeft = header.scrollLeft;
+      const visible = header.getBoundingClientRect();
+      const axis = header.querySelector('.axis-heading').getBoundingClientRect();
+      const cell = button.getBoundingClientRect();
+      if (cell.left < axis.right) scroller.scrollLeft += cell.left - axis.right;
+      else if (cell.right > visible.right) scroller.scrollLeft += cell.right - visible.right;
+      header.scrollLeft = scroller.scrollLeft;
     });
+    if ("ResizeObserver" in window) {
+      new ResizeObserver(syncCompareViewport).observe(scroller);
+    }
     const picker = document.getElementById('comparePicker');
+    const pickerToggle = document.getElementById('btnToggleComparePicker');
+    pickerToggle.addEventListener('click', () => setComparePickerOpen(picker.hidden));
     document.getElementById('btnOpenCompare').addEventListener('click', function () {openCompareModal(this);});
     document.getElementById('btnShowDrawerCompare').addEventListener('click', function () {openCompareModal();});
     document.getElementById('btnClearCompare').addEventListener('click', function () {
       state.compareIds = [];
       syncComparison();
-      picker.querySelector('summary').focus();
+      document.getElementById('compareSearch').focus({preventScroll:true});
     });
     document.getElementById('compareSelected').addEventListener('click', function (e) {
       const item = e.target.closest('[data-drop]');
       if (!item) return;
       toggleCompare(item.dataset.drop);
-      (e.currentTarget.querySelector('button') || picker.querySelector('summary')).focus({preventScroll:true});
+      (e.currentTarget.querySelector('button') || document.getElementById('compareSearch')).focus({preventScroll:true});
     });
-    document.getElementById('comparisonTable').addEventListener('click', function (e) {
+    header.addEventListener('click', function (e) {
       const button = e.target.closest('[data-base-id]');
       if (!button || button.dataset.baseId === state.baselineId) return;
-      state.rivalId = state.baselineId;
       state.baselineId = button.dataset.baseId;
       syncComparison();
       this.querySelector('[data-base-id][aria-pressed="true"]').focus({preventScroll:true});
     });
-    document.getElementById('rivalSelect').addEventListener('change', function () {
-      state.rivalId = this.value;
-      renderComparison();
-    });
     document.getElementById('compareSearch').addEventListener('input', renderPicker);
-    picker.addEventListener('toggle', function () {if (picker.open && openLayer === 'compareModalBackdrop') renderPicker();});
     document.getElementById('compareCandidates').addEventListener('click', function (e) {
       const item = e.target.closest('[data-pick]');
       if (!item || item.disabled) return;
@@ -1335,8 +1420,8 @@ async function startVehicleIndex() {
       const id = item.dataset.pick;
       toggleCompare(id);
       if (state.compareIds.length >= 2 && item.getAttribute('aria-pressed') === 'false') {
-        picker.open = false;
-        picker.querySelector('summary').focus({preventScroll:true});
+        pickerToggle.focus({preventScroll:true});
+        setComparePickerOpen(false);
       } else {
         Array.from(list.querySelectorAll('[data-pick]')).find(btn => btn.dataset.pick === id)?.focus({preventScroll:true});
         list.scrollTop = scroll;
@@ -1357,7 +1442,7 @@ async function startVehicleIndex() {
       closeOverlay();
     }
     if (e.key === 'Tab') {
-      const items = Array.from(document.getElementById(openLayer).querySelectorAll('a[href],button,input,textarea,select,summary'))
+      const items = Array.from(document.getElementById(openLayer).querySelectorAll('a[href],button,input,textarea,select,summary,[tabindex="0"]'))
         .filter(node => !node.disabled && node.getClientRects().length);
       const first = items[0], last = items.at(-1);
       if (!first) return true;
@@ -1584,7 +1669,9 @@ async function startVehicleIndex() {
     const isDefault = state.sortField === "default";
     document.getElementById("sortDirBtn").hidden = isDefault;
     const field = document.getElementById("sortFieldSelect").selectedOptions[0];
-    document.getElementById("sortSummary").textContent = isDefault ? "排序" : field.textContent + (state.sortDir === "asc" ? " ↑" : " ↓");
+    const sortSummary = document.getElementById("sortSummary");
+    sortSummary.textContent = isDefault ? "排序" : field.textContent + (state.sortDir === "asc" ? " ↑" : " ↓");
+    sortSummary.parentElement.setAttribute("aria-label", isDefault ? "排序" : `排序，${sortSummary.textContent}`);
     if (state.sortDir === "asc") {
       label.textContent = "从低到高";
       icon.style.transform = "rotate(180deg)";
@@ -1596,6 +1683,35 @@ async function startVehicleIndex() {
 
   function bindEvents() {
     const searchInput = document.getElementById("searchInput");
+    const chips = document.getElementById("activeFilterChips");
+    chips.addEventListener("click", event => {
+      const chip = event.target.closest("[data-filter]");
+      if (!chip) return;
+      const index = Array.from(chips.children).indexOf(chip);
+      switch (chip.dataset.filter) {
+        case "search":
+          searchInput.value = "";
+          searchInput.dispatchEvent(new Event("input"));
+          break;
+        case "game":
+        case "real":
+          state.brandFilters[chip.dataset.filter] = "";
+          break;
+        case "domain":
+          state.domain = "ALL";
+          refreshTypeOptions();
+          break;
+        case "type":
+          state.type = "";
+          break;
+        case "tracker":
+          state.trackers.delete(chip.dataset.value);
+          break;
+      }
+      if (chip.dataset.filter !== "search") renderMain();
+      const next = chips.children[Math.min(index, chips.children.length - 1)] || document.getElementById("resultToolbar");
+      next.focus({preventScroll:true});
+    });
     const searchClear = document.getElementById("searchClear");
     searchInput.addEventListener("input", function () {
       state.search = searchInput.value;
@@ -1642,7 +1758,7 @@ async function startVehicleIndex() {
       e.preventDefault();
       const toolbar = document.getElementById("resultToolbar");
       toolbar.focus({ preventScroll: true });
-      const scroller = document.getElementById("appScroll"); if (scroller) { const top = toolbar.getBoundingClientRect().top - document.getElementById("appTopbar").offsetHeight + scroller.scrollTop - 8; scroller.scrollTo({ top: Math.max(0, top), behavior: reducedMotion.matches ? "auto" : "smooth" }); } else { toolbar.scrollIntoView({ block: "start" }); }
+      toolbar.scrollIntoView({block:"start",behavior:reducedMotion.matches ? "auto" : "smooth"});
     });
 
     bindFilterOptions();
@@ -1728,7 +1844,6 @@ async function startVehicleIndex() {
     bindTopIconFeedback();
   }
 
-  sizeNavigation();
   initFilterControls();
   updateSortButtonUI();
   bindEvents();
