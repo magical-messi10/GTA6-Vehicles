@@ -7,15 +7,13 @@ async function loadData(path) {
 }
 
 async function startVehicleIndex() {
-  const [rawDataset, media, brands, references] = await Promise.all([
+  const [rawDataset, media, brands] = await Promise.all([
     loadData("./data/vehicles.json"),
     loadData("./data/vehicle-media.json"),
     loadData("./data/brands.json"),
-    loadData("./data/references.json"),
   ]);
   const { photos: vehiclePhotoIndex, tones: cardPhotoTones } = media;
   const { art: brandArt, optical: LOGO_OPTICAL_META } = brands;
-  const { modShops, vehicleReferences } = references;
 
   const STAT_DEFS = [
     { key: "speed", label: "速度" },
@@ -480,7 +478,6 @@ async function startVehicleIndex() {
     brandMode: "game",
     brandFilters: { game: "", real: "" },
     trackers: new Set(),
-    priceTier: "",
     showCardStats: false,
     sortField: "default",
     sortDir: "desc",
@@ -652,7 +649,7 @@ async function startVehicleIndex() {
     return html;
   }
 
-  const compareGlyph = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-4 1h8M3 7l9-2 9 2M5.5 7l-3 6h6l-3-6zm13 0-3 6h6l-3-6z"/><path d="M2.5 13c.2 1.6 1.3 2.5 3 2.5s2.8-.9 3-2.5m7 0c.2 1.6 1.3 2.5 3 2.5s2.8-.9 3-2.5"/></svg>';
+  const compareGlyph = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M3 7h6m-6 5h4m-4 5h5m7-10h5m-5 5h6m-6 5h4"/></svg>';
   const checkGlyph = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>';
 
   function compareButton(v) {
@@ -771,15 +768,6 @@ async function startVehicleIndex() {
       if (state.trackers.size > 0) {
         if (!v.tracker || !state.trackers.has(v.tracker)) return false;
       }
-      if (state.priceTier) {
-        const p = v.realPriceMin;
-        if (p === null || p === undefined) return false;
-        if (state.priceTier === "0-20" && !(p < 20)) return false;
-        if (state.priceTier === "20-50" && !(p >= 20 && p < 50)) return false;
-        if (state.priceTier === "50-100" && !(p >= 50 && p < 100)) return false;
-        if (state.priceTier === "100-300" && !(p >= 100 && p < 300)) return false;
-        if (state.priceTier === "300+" && !(p >= 300)) return false;
-      }
       return true;
     });
 
@@ -790,7 +778,7 @@ async function startVehicleIndex() {
 
     list.sort(function (a, b) {
       if (field === "default") {
-        return state.sortDir === "asc" ? (b.rowNum - a.rowNum) : (a.rowNum - b.rowNum);
+        return a.rowNum - b.rowNum;
       }
       const va = getSortValue(a, field);
       const vb = getSortValue(b, field);
@@ -807,32 +795,11 @@ async function startVehicleIndex() {
   }
 
   /* ==================== 初始化筛选控件 ==================== */
-  const PRICE_OPTIONS = [["","全部价位"],["0-20","20 万内"],["20-50","20–50 万"],["50-100","50–100 万"],["100-300","100–300 万"],["300+","300 万以上"]];
-  const TRACKER_OPTIONS = [["","全部追踪器"],["无","无"],["普通","普通"],["高级","高级"],["军用","军用"]];
+  const TRACKER_OPTIONS = [["","全部"],["无","无"],["普通","普通"],["高级","高级"],["军用","军用"]];
 
   function renderFilterOptions(id, options) {
     const row = document.getElementById(id);
-    if (id !== "trackerOptions") {
-      let field = row.previousElementSibling;
-      if (!field?.classList.contains("menu-filter")) {
-        field = document.createElement("div");
-        field.className = "menu-filter";
-        const name = row.getAttribute("aria-label");
-        field.innerHTML = `<span>${name}</span><button type="button" aria-label="上一个${name}">‹</button><select aria-label="${name}"></select><button type="button" aria-label="下一个${name}">›</button>`;
-        row.before(field);
-        const select = field.querySelector("select");
-        select.onchange = () => row.children[select.selectedIndex]?.click();
-        field.querySelectorAll("button").forEach((button,i) => {
-          button.onclick = event => {
-            event.preventDefault();
-            select.selectedIndex = (select.selectedIndex + (i ? 1 : -1) + select.length) % select.length;
-            select.onchange();
-          };
-        });
-      }
-      field.querySelector("select").replaceChildren(...options.map(([value,label]) => new Option(label,value)));
-    }
-    document.getElementById(id).innerHTML = options.map(([value,label]) =>
+    row.innerHTML = options.map(([value,label]) =>
       `<button type="button" class="filter-option" data-value="${escHtml(value)}" aria-pressed="false">${escHtml(label)}</button>`
     ).join("");
   }
@@ -844,8 +811,7 @@ async function startVehicleIndex() {
       domains.set(domain,(domains.get(domain) || 0)+1);
     });
     const sorted = [...domains].sort(([a,countA],[b,countB]) => a === "无" ? 1 : b === "无" ? -1 : countB-countA);
-    renderFilterOptions("domainTabs",[["ALL","全部领域"],...sorted.map(([d]) => [d,d === "无" ? "无领域" : d])]);
-    renderFilterOptions("priceOptions",PRICE_OPTIONS);
+    renderFilterOptions("domainTabs",[["ALL","全部"],...sorted.map(([d]) => [d,d === "无" ? "无领域" : d])]);
     renderFilterOptions("trackerOptions",TRACKER_OPTIONS);
     refreshTypeOptions();
   }
@@ -861,14 +827,13 @@ async function startVehicleIndex() {
     const sorted = [...counts].sort(([a,countA],[b,countB]) => countB-countA || a.localeCompare(b,"zh-CN"));
     const row = document.getElementById("typeOptions");
     const position = row.scrollLeft;
-    renderFilterOptions("typeOptions",[["","全部类型"],...sorted.map(([type]) => [type,type])]);
+    renderFilterOptions("typeOptions",[["","全部"],...sorted.map(([type]) => [type,type])]);
     row.scrollLeft = state.type ? position : 0;
   }
 
   function syncFilterOptions() {
-    const single = [["domainTabs",state.domain],["typeOptions",state.type],["priceOptions",state.priceTier]];
+    const single = [["domainTabs",state.domain],["typeOptions",state.type]];
     for (const [id,value] of single) {
-      document.getElementById(id).previousElementSibling.querySelector("select").value = value;
       document.getElementById(id).querySelectorAll("button").forEach(button => {
         button.setAttribute("aria-pressed",String(button.dataset.value === value));
       });
@@ -892,9 +857,6 @@ async function startVehicleIndex() {
         case "typeOptions":
           state.type = value;
           break;
-        case "priceOptions":
-          state.priceTier = value;
-          break;
         case "trackerOptions":
           if (!value) state.trackers.clear();
           else if (state.trackers.has(value)) state.trackers.delete(value);
@@ -907,7 +869,7 @@ async function startVehicleIndex() {
 
   function advancedFilterCount() {
     return Number(state.domain !== "ALL") + Number(Boolean(state.type))
-      + Number(Boolean(state.priceTier)) + state.trackers.size;
+      + state.trackers.size;
   }
 
   function hasActiveFilters() {
@@ -1408,11 +1370,9 @@ async function startVehicleIndex() {
   function detailPhoto(vehicle) {
     const photo = getVehiclePhoto(vehicle);
     if (!photo) return "";
-    const label = photo.reference ? "GTA Online 参考图" : "车辆外观";
-    const credit = escHtml(photo.credit);
     return '<figure class="vehicle-photo"><img width="' + photo.width + '" height="' + photo.height +
       '" decoding="async" alt="' + escHtml(vehicle.nameZh || vehicle.nameEn) + '外观" src="' + photo.src +
-      '"><figcaption><span>' + label + '</span>' + (credit ? '<span class="photo-credit">' + credit + '</span>' : '') + '</figcaption></figure>';
+      '"></figure>';
   }
 
   function animateCardOpening(trigger) {
@@ -1446,81 +1406,23 @@ async function startVehicleIndex() {
   }
 
 
-  let inspectionDimension = 0;
-
-  function setupInspector(vehicle) {
-    const body = document.getElementById("drawerBody");
-    const performancePanel = body.querySelector(".performance-panel");
-    const prototype = body.querySelector(".drawer-proto-spotlight");
-    const game = performancePanel.nextElementSibling;
-    const notes = body.querySelector(".personal-record");
-    const details = document.createElement("section");
-    details.className = "drawer-section";
-    const shops = modShops.filter(shop => shop.domain === vehicle.domain);
-    const domain = vehicle.domain || "尚未收录";
-    const shopRows = shops.map(shop => `<article class="shop-entry"><strong>${escHtml(shop.name)}</strong>
-      <small>${escHtml(shop.county)} · ${escHtml(shop.edition)}</small><p>${escHtml(shop.desc)}</p></article>`).join("");
-    details.innerHTML = `<h3 class="drawer-section-title">专精改装店</h3>
-      <p>改装领域 · ${escHtml(domain)}</p>
-      ${shopRows || (vehicle.domain === "无" ? "该车无专属改装领域。" : vehicle.domain ? "该领域暂无匹配店铺。" : "领域待核实，暂无店铺推荐。")}
-      <p>追踪器 · ${escHtml(vehicle.tracker || "暂无记录")}</p>`;
-    const sources = document.createElement("section");
-    sources.className = "drawer-section";
-    const refs = vehicleReferences[vehicle.nameEn] || {};
-    const categories = {perf:"性能面板",money:"游戏内金额与追踪器",proto:"现实原型",trans:"简中译名",price:"现实参考价"};
-    const links = (label,urls) => urls?.length ? `<div class="shop-entry"><strong>${label}</strong>${urls.map(url =>
-      `<a href="${escHtml(url)}" target="_blank" rel="noopener noreferrer">${escHtml(new URL(url).hostname)}</a>`).join("")}</div>` : "";
-    const entries = Object.entries(categories).map(([key,label]) => links(label,refs[key])).join("") +
-      links("改装店资料", [...new Set(shops.map(shop => shop.url))]);
-    sources.innerHTML = '<h3 class="drawer-section-title">参考稿收录的来源</h3>' + (entries || "暂无公开来源链接。");
-    notes.before(details,sources);
-    const groups = [[performancePanel,game,notes],[details],[sources]];
-    const labels = ["核心档案","改装与追踪","数据溯源"];
-    const nav = document.createElement("div");
-    nav.className = "inspection-nav";
-    nav.setAttribute("role","group");
-    nav.setAttribute("aria-label","检视维度");
-    nav.innerHTML = '<span>检视维度</span><button type="button" aria-label="上一个检视维度">‹</button><strong aria-live="polite"></strong><button type="button" aria-label="下一个检视维度">›</button>';
-    prototype.after(nav);
-    function showDimension(index) {
-      inspectionDimension = (index + groups.length) % groups.length;
-      nav.querySelector("strong").textContent = labels[inspectionDimension] + " · " + (inspectionDimension + 1) + "/3";
-      groups.forEach((panels,i) => panels.forEach(panel => { panel.hidden = i !== inspectionDimension; }));
-    }
-    const [prev,next] = nav.querySelectorAll("button");
-    prev.onclick = () => showDimension(inspectionDimension - 1);
-    next.onclick = () => showDimension(inspectionDimension + 1);
-    showDimension(inspectionDimension);
-    if (hasAnyStats(vehicle)) {
-      performancePanel.querySelector("h3").insertAdjacentHTML("beforeend", '<small class="score-scale">面板分 · 满分 10</small>');
-    }
-    if (vehicle.domain) {
-      game.querySelector(".kv-grid").insertAdjacentHTML("beforeend",
-        '<div class="kv-item"><span class="kv-label">改装领域</span><span class="kv-value">' + escHtml(vehicle.domain) + '</span></div>');
-    }
-    const photo = body.querySelector(".vehicle-photo img");
-    if (!photo) return;
-    const zoom = document.createElement("button");
-    zoom.type = "button";
-    zoom.className = "shot-button";
-    zoom.setAttribute("aria-label", "查看" + (vehicle.nameZh || vehicle.nameEn) + "大图");
-    photo.replaceWith(zoom);
-    zoom.append(photo);
-    zoom.insertAdjacentHTML("beforeend", "<span>查看大图</span>");
-    zoom.addEventListener("click", () => {
-      const viewer = document.createElement("dialog");
-      viewer.className = "shot-viewer";
-      viewer.setAttribute("aria-label", photo.alt);
-      viewer.innerHTML = '<button type="button" autofocus>关闭大图</button>';
-      viewer.append(photo.cloneNode());
-      viewer.querySelector("button").onclick = () => viewer.close();
-      viewer.onclick = event => { if (event.target === viewer) viewer.close(); };
-      viewer.onkeydown = event => event.stopPropagation();
-      viewer.onclose = () => { viewer.remove(); zoom.focus({preventScroll:true}); };
-      body.append(viewer);
-      viewer.showModal();
-    });
-  }
+  function sunsetDetail(v) {
+ const logos = v.realBrandKeys.map(key => emblem("real", key)).join("");
+ const terrainIcon = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1.4" y="1.4" width="15.2" height="15.2"/><path d="m2 13 4.6-6 3.1 4 2.6-5.3 3.7 6.2"/></svg>';
+ const roadIcon = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1.4" y="1.4" width="15.2" height="15.2"/><path d="M5 16 7 2m6 14L11 2M9 4v3m0 2v3m0 2v2"/></svg>';
+ const metrics=STAT_DEFS.map(({key,label})=>{
+   const value=v.stats?.[key];
+   const fill=value==null?'':`<i style="width:${Math.max(0,Math.min(100,value*10))}%"></i>`;
+   return `<div class="spec-meter"><div>${label}<b>${value==null?'—':Number(value).toFixed(1)}</b></div><span>${fill}</span></div>`;
+ }).join('');
+ const cell=(label,value)=>`<div><dt>${label}</dt><dd>${escHtml(String(value || '暂无'))}</dd></div>`;
+ return `${detailPhoto(v)}
+ <section class="vehicle-identity"><span class="vehicle-type">${escHtml(v.type || '')}</span></section>
+ <dl class="prototype-facts"><dt>现实原型</dt><dd>${logos ? '<span class="prototype-logos">' + logos + '</span>' : ''}<span>${escHtml(displayPrototype(v) || '原型未知')}</span></dd><dt>现实参考价</dt><dd>${escHtml(fmtRealPrice(v)||'暂无')}</dd></dl>
+ <section class="spec-performance" aria-label="车辆性能">${metrics}
+ <div class="spec-rating"><strong>评级</strong><span>越野 ${v.ratingOffRoad??'—'} ${terrainIcon}</span><span>柏油路 ${v.ratingOnRoad??'—'} ${roadIcon}</span></div></section>
+ <dl class="spec-facts">${cell('登记成本',fmtMoney(v.regFee))}${cell('出售价值',fmtMoney(v.sellValue))}${cell('追踪器等级',v.tracker)}${cell('所属改装领域',v.domain==='无'?'无专属领域':v.domain)}</dl>`;
+}
 
   const vehiclePager = document.getElementById("vehiclePager");
   vehiclePager.addEventListener("click", event => {
@@ -1538,7 +1440,13 @@ async function startVehicleIndex() {
     const v = VEHICLE_MAP[id];
     if (!v) return;
     const switching = openLayer === "detailDrawer";
-    if (!switching) inspectionDimension = 0;
+    const body = document.getElementById("drawerBody");
+    const previousScroll = switching ? body.scrollTop : 0;
+    const title = document.getElementById("drawerHeaderTitle");
+    const actions = detailSheet.querySelector(".drawer-actions");
+    const header = detailSheet.querySelector(".drawer-header");
+    header.prepend(title);
+    header.append(actions);
     const sunset = document.documentElement.dataset.skin === "sunset";
     vehiclePager.hidden = !sunset;
     if (sunset) {
@@ -1569,7 +1477,7 @@ async function startVehicleIndex() {
     const regStr = fmtMoney(v.regFee);
     const g = state.garage[v.id] || { status: "", note: "" };
 
-    document.getElementById("drawerBody").innerHTML = `
+    const contents = sunset ? sunsetDetail(v) : `
       ${detailPhoto(v)}
       <div class="drawer-proto-spotlight">
         <div class="proto-hero-eyebrow">
@@ -1606,7 +1514,8 @@ async function startVehicleIndex() {
         </div>
       </section>
 
-      <section class="drawer-section personal-record" id="personalRecord" aria-labelledby="personalTitle">
+    `;
+    body.innerHTML = contents + `<section class="drawer-section personal-record" id="personalRecord" aria-labelledby="personalTitle">
         <h3 id="personalTitle" class="personal-heading">我的笔记<small>仅存本机</small></h3>
         <div class="personal-body">
           ${g.status ? ' <small class="kv-label">' + escHtml(garageLabel(g.status)) + '</small>' : ''}
@@ -1617,19 +1526,24 @@ async function startVehicleIndex() {
       </section>
     `;
 
-    if (document.documentElement.dataset.skin === "sunset") setupInspector(v);
+    if (sunset) {
+      const identity = body.querySelector(".vehicle-identity");
+      identity.prepend(title);
+      identity.append(actions);
+      header.prepend(vehiclePager);
+    }
     const noteInput = document.getElementById("drawerNoteInput");
     noteInput.addEventListener("input", () => {
       updatePersonalRecord(v.id, {note:noteInput.value});
     });
 
-    document.getElementById("drawerBody").scrollTop = 0;
+    body.scrollTop = previousScroll;
     document.getElementById("drawerBackdrop").classList.add("open");
     if (!switching) {
       animateCardOpening(trigger);
       openOverlay("detailDrawer", trigger, "btnCloseDrawer");
     }
-    animateDrawerContent();
+    if (!sunset) animateDrawerContent();
   }
 
   function updateFavoriteButton() {
@@ -1656,7 +1570,6 @@ async function startVehicleIndex() {
     state.type = "";
     state.brandFilters = { game: "", real: "" };
     state.trackers.clear();
-    state.priceTier = "";
 
     document.getElementById("searchInput").value = "";
     document.getElementById("searchClear").classList.remove("show");
@@ -1668,12 +1581,15 @@ async function startVehicleIndex() {
   function updateSortButtonUI() {
     const label = document.getElementById("sortDirLabel");
     const icon = document.getElementById("sortDirIcon");
-    document.getElementById("sortDirBtn").disabled = state.sortField === "default";
+    const isDefault = state.sortField === "default";
+    document.getElementById("sortDirBtn").hidden = isDefault;
+    const field = document.getElementById("sortFieldSelect").selectedOptions[0];
+    document.getElementById("sortSummary").textContent = isDefault ? "排序" : field.textContent + (state.sortDir === "asc" ? " ↑" : " ↓");
     if (state.sortDir === "asc") {
-      label.textContent = "升序";
+      label.textContent = "从低到高";
       icon.style.transform = "rotate(180deg)";
     } else {
-      label.textContent = "降序";
+      label.textContent = "从高到低";
       icon.style.transform = "rotate(0deg)";
     }
   }

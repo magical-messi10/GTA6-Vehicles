@@ -49,7 +49,7 @@
     </div>
 
     <div class="topbar-utilities"><button id="pauseTrigger" type="button" aria-label="打开主菜单" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><details id="skinPicker"><summary class="top-action" aria-label="选择界面皮肤" title="界面皮肤"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m8 3-6 4 3 5 3-2v11h8V10l3 2 3-5-6-4c-.4 3.6-7.6 3.6-8 0Z"/></svg></summary><fieldset><legend>界面皮肤</legend><label><input type="radio" name="vehicleSkin" value="ios" checked> 都市简白</label><label><input type="radio" name="vehicleSkin" value="sunset"> 霓虹日落</label></fieldset></details>
-    <button type="button" id="btnOpenCompare" class="top-action" aria-label="车辆对比，选择车辆" aria-expanded="false" aria-controls="compareModalBackdrop" title="车辆对比"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-4 1h8M3 7l9-2 9 2M5.5 7l-3 6h6l-3-6zm13 0-3 6h6l-3-6z"/><path d="M2.5 13c.2 1.6 1.3 2.5 3 2.5s2.8-.9 3-2.5m7 0c.2 1.6 1.3 2.5 3 2.5s2.8-.9 3-2.5"/></svg><span id="compareBadge" hidden></span></button>
+    <button type="button" id="btnOpenCompare" class="top-action" aria-label="车辆对比，选择车辆" aria-expanded="false" aria-controls="compareModalBackdrop" title="车辆对比"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M3 7h6m-6 5h4m-4 5h5m7-10h5m-5 5h6m-6 5h4"/></svg><span id="compareBadge" hidden></span></button>
 
     </div>
   </div>
@@ -92,10 +92,9 @@
   <details class="filter-shell" id="filterShell">
     <summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h9m4 0h3M4 16h3m4 0h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg>更多筛选</summary>
     <div class="filter-body filter-strip">
-      <div class="filter-options" id="domainTabs" role="group" aria-label="领域"></div>
-      <div class="filter-options" id="typeOptions" role="group" aria-label="类型"></div>
-      <div class="filter-options" id="priceOptions" role="group" aria-label="现实价位"></div>
-      <div class="filter-options" id="trackerOptions" role="group" aria-label="追踪器"></div>
+      <div class="filter-choice-row"><span aria-hidden="true">领域</span><div class="filter-options" id="domainTabs" role="group" aria-label="领域"></div></div>
+      <div class="filter-choice-row"><span aria-hidden="true">类型</span><div class="filter-options" id="typeOptions" role="group" aria-label="类型"></div></div>
+      <div class="filter-choice-row"><span aria-hidden="true">追踪器</span><div class="filter-options" id="trackerOptions" role="group" aria-label="追踪器"></div></div>
     </div>
   </details>
   </div>
@@ -111,8 +110,18 @@
 
     <div class="result-tools">
       <button type="button" class="stat-toggle" id="btnToggleCardStats" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M7 16v-4m5 4V8m5 8V4"/></svg><span id="statToggleLabel">性能</span></button>
+      <div class="view-switch" role="group" aria-label="结果视图" title="切换视图">
+        <button type="button" class="view-btn active" data-view="cards" title="速查列表" aria-label="速查列表" aria-pressed="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          速查列表
+        </button>
+        <button type="button" class="view-btn" data-view="table" title="数据表" aria-label="数据表" aria-pressed="false">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          数据表
+        </button>
+      </div>
       <details class="display-options" id="displayOptions">
-        <summary aria-label="显示选项，排序与视图"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M10 10v10"/></svg>显示</summary>
+        <summary><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 20V4m-4 4 4-4 4 4m6-4v16m-4-4 4 4 4-4"/></svg><span id="sortSummary">排序</span></summary>
         <div class="toolbar-controls">
       <span class="filter-label">排序</span>
       <select id="sortFieldSelect" class="select-ctrl" aria-label="排序字段">
@@ -133,16 +142,7 @@
         <svg id="sortDirIcon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
       </button>
 
-      <div class="view-switch" role="group" aria-label="结果视图">
-        <button type="button" class="view-btn active" data-view="cards" aria-pressed="true">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
-          速查列表
-        </button>
-        <button type="button" class="view-btn" data-view="table" aria-pressed="false">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-          数据表
-        </button>
-      </div>
+
     </div>
     </details>
     </div>

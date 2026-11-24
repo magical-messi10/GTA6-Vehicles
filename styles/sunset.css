@@ -1206,14 +1206,6 @@ body::after {
 #detailDrawer button,#brandBrowser .brand-choice,.pause-panel button {
   transition:background-color 160ms var(--menu-ease),color 160ms var(--menu-ease),transform 160ms var(--menu-ease)!important
 }
-#appMain .menu-filter {display:flex;align-items:center;gap:3px;min-height:46px;padding:0 8px;border-bottom:1px solid #ffffff35;color:white}
-.menu-filter>span {margin-right:auto;font-weight:600}
-.menu-filter select,.menu-filter button {min-height:44px;background:transparent;color:inherit;border:0;font:inherit}
-.menu-filter select {max-width:48%;text-align:end}
-.menu-filter option {background:#272536;color:white}
-.menu-filter button {min-width:44px;font-size:1.2rem}
-.menu-filter:focus-within {background:var(--vc-pill-grad);color:#171522!important}
-#filterShell .menu-filter + .filter-options:not(#trackerOptions) {display:none}
 #filterShell .filter-strip {display:block}
 #filterShell #trackerOptions {display:flex}
 #filterShell #trackerOptions::before {content:"追踪器";align-self:center;flex:none;color:#fff;font-weight:600}
@@ -1233,3 +1225,158 @@ body::after {
   #appMain :is(.filter-option, .stat-toggle, .view-btn) { transition: none !important; }
 }
 @media(prefers-reduced-motion:reduce){#pauseMenu[open]{animation:none}#detailDrawer button,#brandBrowser button,.filter-option,.pause-panel button{transition:none!important}}
+
+/* Light navigation and menu surfaces */
+#appTopbar {
+  background:linear-gradient(180deg,#efe6f6f5,#ddd0eaf2)!important;
+  backdrop-filter:blur(12px)!important; -webkit-backdrop-filter:blur(12px)!important;
+  border-bottom-color:#44335130!important; box-shadow:none;
+}
+#appTopbar::after {display:none}
+#appTopbar :is(.search-icon,.search-clear,.search-input) {color:#30233e}
+#appTopbar .search-input {background:transparent;border-color:transparent}
+#appTopbar .search-input::placeholder {color:#64546f}
+#appTopbar .search-wrap {background:#ffffff86!important;border-color:#60497840!important}
+#appTopbar .search-wrap:focus-within {background:#fff!important;border-color:#735482!important}
+#appTopbar .topbar-utilities :is(.top-action,#pauseTrigger) {color:#30233e!important;background:transparent!important;border-color:transparent!important}
+#appTopbar .topbar-utilities :is(.top-action,#pauseTrigger):is(:active,:focus-visible),
+#appTopbar #skinPicker[open]>summary {background:#fff!important}
+#skinPicker fieldset {background:#f3eaf6;color:#30233e}
+#skinPicker legend {color:#63526f}
+#appMain #filterShell, #filterShell .filter-body {background:rgba(91,51,103,.30)!important;color:white}
+#filterShell #trackerOptions {flex-wrap:wrap;align-items:center}
+#appMain #filterShell .filter-option[aria-pressed=true] {background:linear-gradient(100deg,#fff,#ecdeed)!important;color:#281d33!important}
+#resultToolbar #displayOptions .toolbar-controls {background:#efe6f6!important;color:#30233e!important;border:1px solid #69527742!important}
+#displayOptions .toolbar-controls :is(select,button,.filter-label) {color:#30233e!important}
+#displayOptions .toolbar-controls :is(select,button) {background:#ffffffbd!important;color-scheme:light}
+#resultToolbar {animation:none}
+
+#drawerBackdrop {
+  background:rgba(24,14,33,.38)!important;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+}
+
+#detailDrawer {
+  background:linear-gradient(151deg,#704576,#51365d 56%,#3d294a)!important;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  box-shadow:var(--shadow-sheet),inset 0 1px #efd9ff66!important;
+  color:#fbf4ff!important;
+  --text-primary:#fbf4ff;
+  --rail-fg:#fbf4ff;
+  --text-secondary:#ead9f0;
+  --text-muted:#dfcce8;
+  --bg-surface:#583c64;
+  --border-subtle:#ffffff42;
+}
+
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  @media not (prefers-reduced-transparency:reduce) {
+    #detailDrawer {
+      background:linear-gradient(155deg,rgba(92,52,103,.58),rgba(69,43,82,.90) 34%,rgba(51,32,65,.97) 78%)!important;
+      -webkit-backdrop-filter:blur(20px) saturate(118%);
+      backdrop-filter:blur(20px) saturate(118%);
+    }
+  }
+}
+
+#detailDrawer::before {
+  content:"";
+  position:absolute;
+  inset:0 0 auto;
+  height:100px;
+  background:url("../assets/site/grain.svg") repeat;
+  -webkit-mask-image:linear-gradient(#000,transparent);
+  mask-image:linear-gradient(#000,transparent);
+  opacity:.045;
+  pointer-events:none;
+}
+
+#detailDrawer .drawer-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:transparent!important;
+  padding:4px 12px;
+  border-bottom:1px solid #f8dfed30;
+}
+#detailDrawer #vehiclePager {border:0;padding:0;gap:12px}
+#vehiclePager span,#detailDrawer .favorite-control small {display:none}
+#detailDrawer .drawer-body {color:#fbf4ff;padding:12px;display:flex;flex-direction:column;gap:12px}
+#detailDrawer .drawer-body>* {flex:none;margin:0}
+#detailDrawer .vehicle-photo {background:#483151!important;border:0!important}
+#detailDrawer .vehicle-photo>img {width:100%;height:auto;aspect-ratio:16/9;object-fit:contain!important}
+#detailDrawer .vehicle-identity {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+#detailDrawer #drawerHeaderTitle strong {font-size:1.25rem;color:#fff7ff;text-shadow:none}
+#detailDrawer #drawerHeaderTitle small,.vehicle-type {color:#e5d1ee}
+#detailDrawer .drawer-actions {
+  grid-column:1/-1;
+  display:flex;
+  justify-content:flex-start;
+  gap:8px;
+  flex-wrap:wrap;
+}
+#detailDrawer .drawer-actions #drawerCompareBtn {margin-left:0}
+#detailDrawer .drawer-actions button,#detailDrawer #btnCloseDrawer {
+  background:transparent;
+  color:#fbf4ff;
+  border:0;
+  box-shadow:none;
+}
+#detailDrawer #btnCloseDrawer {min-width:44px;min-height:44px;border-radius:50%!important}
+#detailDrawer .drawer-actions button:active,#detailDrawer #btnCloseDrawer:active {background:#f3dafa30}
+#detailDrawer #favoriteToggle[aria-pressed="true"] {
+  background:transparent!important;
+  color:#ffd1ef!important;
+  box-shadow:none!important;
+}
+#detailDrawer #drawerCompareBtn[aria-pressed="true"] {
+  background:linear-gradient(110deg,#fff8fd,#ebcde9)!important;
+  color:#38253e!important;
+  box-shadow:none!important;
+}
+#detailDrawer .prototype-facts {display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;padding:12px 0;border-block:1px solid #ffffff39}
+.prototype-facts dt,.spec-facts dt {color:#ecdaf2;font-size:.85rem}
+.prototype-facts dd,.spec-facts dd {margin:0;font-weight:650}
+.spec-performance,.spec-facts {font-family:"Arial Narrow","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+.spec-performance {
+  padding:11px 12px 0;
+  background:radial-gradient(ellipse at 95% 0%,#984f84,transparent 72%),linear-gradient(155deg,#884977,#5e386c);
+  color:white;
+}
+.spec-meter {margin:0 0 12px}
+.spec-meter>div,.spec-rating {display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.spec-meter b {background:#57304f;padding:0 4px}
+.spec-meter>span {display:block;height:6px;background:#d8b9d590;margin-top:2px}
+.spec-meter i {position:relative;display:block;background:#fff;height:100%}
+.spec-meter i::after {content:"";position:absolute;right:0;top:-2px;height:10px;width:2px;background:white;box-shadow:0 0 0 1px #242126}
+.spec-rating {gap:10px;background:#543054;margin:0 -12px;padding:7px 12px}
+.spec-rating strong {margin-right:auto}
+.spec-facts {display:grid;grid-template-columns:1fr 1fr;background:#ffffff36;gap:1px;border:1px solid #ffffff36}
+.spec-facts div {padding:10px 12px;background:#50385d}
+.spec-facts dd {margin-top:4px}
+#detailDrawer .personal-record {background:#50385d!important;color:#fbf4ff}
+#detailDrawer .personal-record :is(h3,small,p) {color:#ead9f0!important}
+.prototype-facts dd {text-align:right;overflow-wrap:anywhere}
+.prototype-logos {display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin-bottom:6px}
+#detailDrawer :is(.drawer-header-title,.prototype-logos) .emblem {
+  --logo-height:26px;
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+#detailDrawer :is(.drawer-header-title,.prototype-logos) .emblem:is(.g-obey,.pale-color) {background:#e9cff045!important}
+#detailDrawer .drawer-header-title .emblem.g-obey {--art-filter:none}
+#detailDrawer .sheet-grabber {background:transparent}
+.spec-rating {flex-wrap:wrap}
+.spec-rating > span {display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:.875rem}
+.spec-rating svg {width:1.1em;height:1.1em;flex:none}
+
+@media (max-width:720px), (prefers-reduced-motion:reduce) {
+  #detailDrawer {transition:none!important}
+}
+
+@media (prefers-reduced-motion:reduce) {
+  #drawerBackdrop {transition:none}
+}
