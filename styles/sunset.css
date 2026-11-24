@@ -3,14 +3,14 @@
   --vc-pink: #f6a9d8;
   --vc-mag: #c96ec3;
   --vc-plum: #7b4796;
-  --vc-deep: #43275c;
+  --vc-deep: #6d4677;
   --vc-fg: #ffffff;
   --vc-fg-dim: rgba(255, 255, 255, 0.68);
   --vc-line: rgba(255, 255, 255, 0.22);
   --vc-glass: rgba(60, 32, 84, 0.34);
   --vc-rule: linear-gradient(90deg, rgba(255, 255, 255, 0.55), #ff8fd6 60%, transparent);
   --vc-chroma: -2px 0 rgba(0, 240, 255, 0.45), 2px 0 rgba(255, 70, 190, 0.5);
-  --vc-wipe-grad: linear-gradient(115deg, #ffffff 0%, #f2eef6 45%, #9e9bb2 100%);
+  --vc-press-gradient: linear-gradient(118deg, #fff, #f3eff7 48%, #cac2d6);
   --vc-font-sans: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --vc-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
@@ -116,10 +116,7 @@ html, body {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background:
-    radial-gradient(1080px 640px at 78% -8%, rgba(203, 123, 178, 0.72) 0%, transparent 58%),
-    radial-gradient(760px 540px at 22% 100%, rgba(42, 22, 64, 0.85) 0%, transparent 64%),
-    linear-gradient(155deg, #ad61a0 0%, #7d458f 34%, #4f2c6c 70%, #321d46 100%);
+  background: #a15f9b;
 }
 
 .vc-palms {
@@ -156,7 +153,10 @@ body::after {
 .app-scroll {
   position: relative;
   z-index: 1;
-  background: transparent !important;
+  /* Keep the color stops tied to viewport height as the result count changes. */
+  background:
+    radial-gradient(ellipse at 93% 0%, rgba(216, 132, 194, .58), transparent 72%) top / 100% 90svh no-repeat local,
+    linear-gradient(180deg, rgba(185, 105, 174, .68), rgba(128, 75, 139, .60) 76svh, rgba(93, 60, 106, .79) 205svh) local !important;
 }
 
 /* ================= 2. Global Right-Angle Enforcement (Zero Border Radius) ================= */
@@ -609,7 +609,7 @@ body::after {
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35) inset !important;
 }
 
-/* ================= 6. Vehicle Cards: Exact vehicle-codex.html Sharp Glass + Wipe Motion ================= */
+/* ================= 6. Vehicle Cards ================= */
 .cards-grid .lookup-card {
   --card-paper: transparent;
   --card-surface: transparent;
@@ -617,64 +617,63 @@ body::after {
   overflow: hidden;
   background: var(--vc-glass) !important;
   border: 1px solid var(--vc-line) !important;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
   box-shadow: none !important;
-  transition: border-color 0.35s 0.05s, background 0.25s;
-  animation: vc-wipe 0.65s cubic-bezier(0.65, 0, 0.2, 1) both;
 }
-
-/* Subtle stagger on first 12 visible cards, instant on deep list items */
-.cards-grid .lookup-card:nth-child(1) { animation-delay: 40ms; }
-.cards-grid .lookup-card:nth-child(2) { animation-delay: 85ms; }
-.cards-grid .lookup-card:nth-child(3) { animation-delay: 130ms; }
-.cards-grid .lookup-card:nth-child(4) { animation-delay: 175ms; }
-.cards-grid .lookup-card:nth-child(5) { animation-delay: 220ms; }
-.cards-grid .lookup-card:nth-child(6) { animation-delay: 265ms; }
-.cards-grid .lookup-card:nth-child(7) { animation-delay: 310ms; }
-.cards-grid .lookup-card:nth-child(8) { animation-delay: 355ms; }
-.cards-grid .lookup-card:nth-child(9) { animation-delay: 400ms; }
-.cards-grid .lookup-card:nth-child(n+10) { animation: none; }
 
 .lookup-card .result-card-main {
   position: relative;
   isolation: isolate;
   background: transparent !important;
-  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
 }
 
 .lookup-card .result-card-main:active {
-  transform: scale(0.985) !important;
+  transform: none !important;
 }
 
-/* Exact left-to-right metallic white-grey wipe from vehicle-codex.html (.card::before) */
 .lookup-card .result-card-main::after {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: -1;
   pointer-events: none;
-  background: var(--vc-wipe-grad) !important;
-  transform: scaleX(0);
-  transform-origin: left center;
-  opacity: 0.24;
-  transition: transform 0.6s cubic-bezier(0.65, 0, 0.2, 1), opacity 0.4s !important;
+  background: var(--vc-press-gradient);
+  opacity: 0;
+  transition: opacity 140ms ease-out;
 }
 
-.lookup-card .card-visual > img {
-  transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+.lookup-card .result-card-main:is(:active, :focus-visible)::after {
+  opacity: 1;
+}
+
+.lookup-card .result-card-main:is(:active, :focus-visible) :is(.card-visual, .card-game-strip) {
+  background: transparent !important;
+}
+
+.lookup-card .result-card-main:is(:active, :focus-visible) :is(
+  .result-card-name, .card-en, .card-photo-reference, .card-real-name,
+  .card-amount > strong, .reference-amount > strong, .emblem i
+) {
+  color: #2a2036 !important;
+  transition: none;
+}
+
+.lookup-card .result-card-main:is(:active, :focus-visible) .emblem.tone-dark::after {
+  filter: none !important;
+}
+
+.lookup-card .result-card-main:is(:active, :focus-visible) .emblem.tone-light::after {
+  filter: invert(1) !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .cards-grid .lookup-card:hover {
-    border-color: rgba(255, 255, 255, 0.55) !important;
+    border-color: rgba(255, 255, 255, .55) !important;
   }
   .lookup-card .result-card-main:hover::after {
-    transform: scaleX(1) !important;
-    opacity: 0.26 !important;
+    opacity: .14;
   }
-  .lookup-card .result-card-main:hover .card-visual > img {
-    transform: translateX(8px) scale(1.03) !important;
+  .lookup-card .result-card-main:is(:active, :focus-visible)::after {
+    opacity: 1;
   }
 }
 
@@ -1084,12 +1083,10 @@ body::after {
   .brand-logo,
   .toolbar,
   .result-title,
-  .cards-grid .lookup-card,
   .meter-track i {
     animation: none !important;
   }
   .lookup-card .result-card-main::after,
-  .lookup-card .card-visual > img,
   .detail-drawer,
   .modal-box {
     transition: none !important;
@@ -1107,13 +1104,12 @@ body::after {
 
 .result-title{animation:none;text-shadow:none}
 .lookup,.filter-shell{box-shadow:none!important}
-.cards-grid .lookup-card{animation:none}
 .lookup-card .card-facts{border:0!important;border-top:1px solid var(--vc-line)!important;background:transparent!important}
 .reference-amount>strong{color:var(--vc-fg-dim)!important}
 .meter-track{mask-image:none;-webkit-mask-image:none}
 .meter-track i{animation:none}
 #brandBrowser .brand-choice[aria-pressed="true"]::after{content:"✓";position:absolute;right:4px;top:1px;font-size:11px}
-.lookup-card .result-card-main:hover .card-visual>img{transform:none!important}
+
 
 /* Vehicle inspector, sunset skin */
 #detailDrawer .inspection-nav {
@@ -1172,8 +1168,33 @@ body::after {
 #appMain .lookup-heading::after {background:rgba(255,255,255,.25)}
 #brandBrowser .brand-mode {gap:3px;background:transparent!important;border:0!important}
 #brandBrowser .brand-mode::before {display:none}
-#brandBrowser [data-brand-mode] {min-height:44px;border-radius:0;background:#ffffff15!important;color:#fff!important;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%)}
-#brandBrowser [data-brand-mode][aria-pressed="true"] {background:white!important;color:#171522!important}
+#brandBrowser :is([data-brand-mode], #brandDirectoryToggle),
+#appMain :is(.filter-option, .stat-toggle, .view-btn),
+#appTopbar :is(.top-action, #pauseTrigger) {
+  border: 1px solid #ffffff33 !important;
+  background: #ffffff24 !important;
+  color: #fff !important;
+  font-weight: 650 !important;
+  transition: background-color 140ms ease-out, color 140ms ease-out, box-shadow 100ms ease-out !important;
+}
+#brandBrowser :is([data-brand-mode], #brandDirectoryToggle) {
+  min-height: 44px !important;
+}
+#appMain .filter-option::before { display: none; }
+
+#brandBrowser :is([data-brand-mode], #brandDirectoryToggle):is([aria-pressed="true"], [aria-expanded="true"], :active),
+#appMain :is(.filter-option, .stat-toggle, .view-btn):is([aria-pressed="true"], :active),
+#appTopbar :is(.top-action, #pauseTrigger):active,
+#appTopbar :is(.top-action[aria-expanded="true"], #skinPicker[open] > .top-action) {
+  background: #fff !important;
+  color: #1c1b2e !important;
+}
+#brandBrowser :is([data-brand-mode], #brandDirectoryToggle):active,
+#appMain :is(.filter-option, .stat-toggle, .view-btn):active,
+#appTopbar :is(.top-action, #pauseTrigger):active {
+  box-shadow: inset 0 0 0 2px #8a779a80 !important;
+  transform: none !important;
+}
 #brandBrowser .brand-choice:not([aria-pressed="true"]) {background:rgba(28,17,39,.28)!important;border:1px solid #ffffff27}
 #brandBrowser .brand-choice[aria-pressed="true"] {background:var(--vc-pill-grad)!important}
 #brandBrowser .brand-choice::before {display:none}
@@ -1181,8 +1202,8 @@ body::after {
 #detailDrawer .inspection-nav {background:var(--vc-pill-grad);color:#171522;font-size:.87rem;font-weight:650}
 #detailDrawer .inspection-nav button {color:#171522;font-size:1.25rem}
 #detailDrawer .inspection-nav button:active {transform:scale(.92)}
-#vehiclePager button:active,.btn:active,.filter-option:active {transform:scale(.96)}
-#detailDrawer button,#brandBrowser button,.filter-option,.pause-panel button {
+#vehiclePager button:active,.btn:active {transform:scale(.96)}
+#detailDrawer button,#brandBrowser .brand-choice,.pause-panel button {
   transition:background-color 160ms var(--menu-ease),color 160ms var(--menu-ease),transform 160ms var(--menu-ease)!important
 }
 #appMain .menu-filter {display:flex;align-items:center;gap:3px;min-height:46px;padding:0 8px;border-bottom:1px solid #ffffff35;color:white}
@@ -1207,4 +1228,8 @@ body::after {
 .pause-panel button:focus,.pause-panel button:hover {background:var(--vc-pill-grad);color:#171522;outline:0}
 .pause-panel button:active {transform:scale(.97)}
 .pause-panel button:last-child {margin-top:auto}
+@media (prefers-reduced-motion: reduce) {
+  #appTopbar :is(.top-action, #pauseTrigger),
+  #appMain :is(.filter-option, .stat-toggle, .view-btn) { transition: none !important; }
+}
 @media(prefers-reduced-motion:reduce){#pauseMenu[open]{animation:none}#detailDrawer button,#brandBrowser button,.filter-option,.pause-panel button{transition:none!important}}
