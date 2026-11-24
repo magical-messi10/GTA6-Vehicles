@@ -1,0 +1,1028 @@
+{
+  "art": {
+    "game": {
+      "vapid": {
+        "id": "g-vapid",
+        "remote": "https://static.wikia.nocookie.net/logopedia/images/5/5e/Logo-IV-Vapid.png/revision/latest?cb=20180520153050",
+        "local": true
+      },
+      "declasse": {
+        "id": "g-declasse",
+        "remote": "https://static.wikia.nocookie.net/logopedia/images/f/ff/Declasse.png/revision/latest/scale-to-width-down/250?cb=20200120020651",
+        "local": true
+      },
+      "bravado": {
+        "id": "g-bravado",
+        "remote": "https://static.wikia.nocookie.net/gtawiki/images/8/81/Bravado-GTAO-NewLogoMonochrome.png/revision/latest?cb=20241215190713",
+        "local": true
+      },
+      "maibatsu": {
+        "id": "g-maibatsu",
+        "remote": "https://static.wikia.nocookie.net/logopedia/images/2/2d/Maibatsu.svg/revision/latest/scale-to-width-down/350?cb=20190623175409",
+        "local": true
+      },
+      "karin": {
+        "id": "g-karin",
+        "remote": "https://static.wikia.nocookie.net/gta/images/1/1b/Logo_Karin_GTA_V.png/revision/latest?cb=20150910172102&path-prefix=fr",
+        "local": true
+      },
+      "albany": {
+        "id": "g-albany",
+        "remote": "https://static.wikia.nocookie.net/gta/images/b/b9/Logo-IV-Albany1.png/revision/latest?cb=20160715053036&path-prefix=hu",
+        "local": true
+      },
+      "dinka": {
+        "id": "g-dinka",
+        "remote": "https://static.wikia.nocookie.net/gtawiki/images/e/e5/Dinka-GTAO-Logo.svg/revision/latest/scale-to-width/360?cb=20200220175539",
+        "local": true
+      },
+      "pegassi": {
+        "id": "g-pegassi",
+        "remote": "https://static.wikia.nocookie.net/esgta/images/4/42/Pegassi-GTAO-Logo.png/revision/latest?cb=20240310011139",
+        "local": true
+      },
+      "western": {
+        "id": "g-western",
+        "remote": "https://static.wikia.nocookie.net/gtawiki/images/6/68/WMC-GTAO-Logo.png/revision/latest?cb=20200205080924",
+        "local": true
+      },
+      "ubermacht": {
+        "id": "g-ubermacht",
+        "remote": "https://static.wikia.nocookie.net/gtawiki/images/2/25/Ubermacht-Logo-Plain.png/revision/latest/scale-to-width-down/340?cb=20181211201254",
+        "local": true
+      },
+      "benefactor": {
+        "id": "g-benefactor",
+        "remote": "https://static.wikia.nocookie.net/gtawiki/images/1/1d/Benefactor-GTAO-Logo.png/revision/latest?cb=20200205084300",
+        "local": true
+      },
+      "invetero": {
+        "id": "g-invetero",
+        "remote": "https://static.wikia.nocookie.net/gta/images/0/08/Logo_Invetero_GTA_IV_et_V.png/revision/latest/scale-to-width-down/228?cb=20251126212125&path-prefix=fr",
+        "local": true
+      },
+      "willard": {
+        "id": "g-willard",
+        "remote": "https://static.wikia.nocookie.net/grandtheftauto/images/6/69/Willard-Logo-GTAO.png/revision/latest?cb=20190710065427&path-prefix=zh",
+        "local": true
+      },
+      "bf": {
+        "id": "g-bf",
+        "remote": "https://static.wikia.nocookie.net/esgta/images/0/01/BFLogoActual.png/revision/latest?cb=20221215115345",
+        "local": true
+      },
+      "canis": {
+        "id": "g-canis",
+        "remote": "https://static.wikia.nocookie.net/gta/images/e/e5/Canis_-_GTA_Online_%28logo%29.png/revision/latest?cb=20200318182626&path-prefix=fr",
+        "local": true
+      },
+      "hvy": {
+        "id": "g-hvy",
+        "remote": "https://static.wikia.nocookie.net/logopedia/images/e/e7/867869.png/revision/latest/scale-to-width-down/221?cb=20160302201027",
+        "local": true
+      },
+      "nagasaki": {
+        "id": "g-nagasaki",
+        "remote": "https://static.wikia.nocookie.net/degta/images/d/d1/Nagasaki_Logo_V.png/revision/latest/scale-to-width/360?cb=20161022160933",
+        "local": true
+      },
+      "pfister": {
+        "id": "g-pfister",
+        "remote": "https://static.wikia.nocookie.net/logopedia/images/a/a4/Pfister.png/revision/latest/scale-to-width-down/250?cb=20200120030819",
+        "local": true
+      },
+      "brute": {
+        "id": "g-brute",
+        "remote": "https://static.wikia.nocookie.net/degta/images/1/14/Brute-Logo.PNG/revision/latest?cb=20170528165534",
+        "local": true
+      },
+      "dundreary": {
+        "id": "g-dundreary",
+        "remote": "https://static.wikia.nocookie.net/gta/images/9/9d/Dundreary-GTAO-Logo.png/revision/latest?cb=20260226114231&path-prefix=ru",
+        "local": true
+      },
+      "grotti": {
+        "id": "g-grotti",
+        "remote": "https://static.wikia.nocookie.net/esgta/images/3/35/Grotti-GTAV-Logo.png/revision/latest?cb=20221215132803",
+        "local": true
+      },
+      "mtl": {
+        "id": "g-mtl",
+        "remote": "https://static.wikia.nocookie.net/degta/images/d/d4/MTL_Logo%2C_Grand_Theft_Auto.svg/revision/latest/thumbnail/width/360/height/450?cb=20160704054202",
+        "local": true
+      },
+      "progen": {
+        "id": "g-progen",
+        "remote": "https://static.wikia.nocookie.net/gta/images/1/1d/ProgenLogo-GTAV.png/revision/latest?cb=20160629120828&path-prefix=hu",
+        "local": true
+      },
+      "annis": {
+        "id": "g-annis",
+        "remote": "https://static.wikia.nocookie.net/grandtheftauto/images/b/bc/Logo-GTAV-Annis.png/revision/latest?cb=20190714152343&path-prefix=zh",
+        "local": true
+      },
+      "imponte": {
+        "id": "g-imponte",
+        "remote": "https://static.wikia.nocookie.net/esgta/images/7/78/Imponte-GTAO-Logo.png/revision/latest/smart/width/386/height/259?cb=20221215193715",
+        "local": true
+      },
+      "jobuilt": {
+        "id": "g-jobuilt",
+        "remote": "https://static.wikia.nocookie.net/esgta/images/f/f6/JoBuilt.png/revision/latest?cb=20221214183009",
+        "local": true
+      },
+      "obey": {
+        "id": "g-obey",
+        "remote": "https://static.wikia.nocookie.net/logopedia/images/1/16/Obey.png/revision/latest?cb=20200120025823",
+        "local": true
+      },
+      "principe": {
+        "id": "g-principe",
+        "remote": "https://static.wikia.nocookie.net/esgta/images/f/ff/Logo-V-Principe.png/revision/latest?cb=20150417120504",
+        "local": true
+      },
+      "schyster": {
+        "id": "g-schyster",
+        "remote": "https://static.wikia.nocookie.net/degta/images/3/3d/Schyster-Logo.png/revision/latest/thumbnail/width/360/height/450?cb=20130427005104",
+        "local": true
+      },
+      "buckingham": {
+        "id": "g-buckingham",
+        "remote": "https://static.wikia.nocookie.net/degta/images/0/0e/Buckingham-Logo_2.png/revision/latest/thumbnail/width/360/height/360?cb=20201112150616",
+        "local": true
+      },
+      "emperor": {
+        "id": "g-emperor",
+        "remote": "https://static.wikia.nocookie.net/gtawiki/images/1/16/Emperor-GTAO-Logo.png/revision/latest/scale-to-width/360?cb=20200419073336",
+        "local": true
+      },
+      "gallivanter": {
+        "id": "g-gallivanter",
+        "remote": "https://static.wikia.nocookie.net/degta/images/c/c7/Gallivanter_Logo_V.svg/revision/latest?cb=20140527154218",
+        "local": true
+      },
+      "lcc": {
+        "id": "g-lcc",
+        "remote": "https://static.wikia.nocookie.net/degta/images/e/ed/Liberty-City-Cycles-Logo.png/revision/latest?cb=20150423233916",
+        "local": true
+      },
+      "ocelot": {
+        "id": "g-ocelot",
+        "remote": "https://static.wikia.nocookie.net/degta/images/b/b8/Ocelot_Logo_V.png/revision/latest?cb=20201117153018",
+        "local": true
+      },
+      "classique": {
+        "id": "g-classique",
+        "remote": "https://static.wikia.nocookie.net/logopedia/images/c/c7/Classique.png/revision/latest/scale-to-width-down/250?cb=20200120020255",
+        "local": true
+      },
+      "coil": {
+        "id": "g-coil",
+        "remote": "https://static.wikia.nocookie.net/logopedia/images/b/ba/Coil_V.png/revision/latest?cb=20160220005428",
+        "local": true
+      },
+      "fathom": {
+        "id": "g-fathom",
+        "remote": "https://static.wikia.nocookie.net/degta/images/a/a1/Fathom_Logo_V.png/revision/latest?cb=20201115185522",
+        "local": true
+      },
+      "jacksheepe": {
+        "id": "g-jacksheepe",
+        "remote": "https://static.wikia.nocookie.net/degta/images/4/4b/Jack-Sheepe-Logo.png/revision/latest/thumbnail/width/360/height/450?cb=20150725191039",
+        "local": true
+      },
+      "lampadati": {
+        "id": "g-lampadati",
+        "remote": "https://static.wikia.nocookie.net/gta/images/3/3f/Lampadati-Logo-GTAO.png/revision/latest?cb=20241229104614&path-prefix=uk",
+        "local": true
+      },
+      "mammoth": {
+        "id": "g-mammoth",
+        "remote": "https://static.wikia.nocookie.net/degta/images/b/bb/Mammoth_Logo_V.svg/revision/latest?cb=20140523200147",
+        "local": true
+      },
+      "truffade": {
+        "id": "g-truffade",
+        "remote": "https://static.wikia.nocookie.net/gtawiki/images/4/48/Truffade-Logo-GTAO.png/revision/latest?cb=20181211210150",
+        "local": true
+      },
+      "zirconium": {
+        "id": "g-zirconium",
+        "remote": "https://static.wikia.nocookie.net/degta/images/3/35/Zirconium_Logo_V.svg/revision/latest/thumbnail/width/360/height/450?cb=20140523192300",
+        "local": true
+      },
+      "libertycitycycles": {
+        "id": "g-libertycitycycles",
+        "remote": "https://static.wikia.nocookie.net/degta/images/e/ed/Liberty-City-Cycles-Logo.png/revision/latest?cb=20150423233916",
+        "local": true
+      },
+      "lifta": {
+        "id": "g-lifta",
+        "remote": "https://static.wikia.nocookie.net/logopedia/images/e/e7/867869.png/revision/latest/scale-to-width-down/221?cb=20160302201027",
+        "local": true
+      }
+    },
+    "real": {
+      "福特": {
+        "id": "r-ford",
+        "remote": "https://upload.wikimedia.org/wikipedia/commons/3/3e/Ford_logo_flat.svg",
+        "local": true
+      },
+      "雪佛兰": {
+        "id": "r-chevrolet",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Chevrolet_bowtie_2023.svg",
+        "local": true
+      },
+      "道奇": {
+        "id": "r-dodge",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/New_Dodge.png",
+        "local": true
+      },
+      "本田": {
+        "id": "r-honda",
+        "remote": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Honda_Logo.svg",
+        "local": true
+      },
+      "丰田": {
+        "id": "r-toyota",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Toyota_EU.svg",
+        "local": true
+      },
+      "宝马": {
+        "id": "r-bmw",
+        "remote": "https://upload.wikimedia.org/wikipedia/commons/4/44/BMW.svg",
+        "local": true
+      },
+      "别克": {
+        "id": "r-buick",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Buick-logo.svg",
+        "local": true
+      },
+      "兰博基尼": {
+        "id": "r-lamborghini",
+        "remote": "https://upload.wikimedia.org/wikipedia/af/f/f9/Lamborghini_Logo.svg.png",
+        "local": true
+      },
+      "凯迪拉克": {
+        "id": "r-cadillac",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Cadillac_Logo_2021.svg",
+        "local": true
+      },
+      "法拉利": {
+        "id": "r-ferrari",
+        "remote": "https://thumb.wikimedia.org/wikipedia/de/thumb/c/c7/Ferrari.svg/250px-Ferrari.svg.png",
+        "local": true
+      },
+      "吉普": {
+        "id": "r-jeep",
+        "remote": "https://upload.wikimedia.org/wikipedia/commons/0/0d/Jeep_logo.svg",
+        "local": true
+      },
+      "哈雷戴维森": {
+        "id": "r-harley-davidson",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Harley-Davidson_logo.svg",
+        "local": true
+      },
+      "奔驰": {
+        "id": "r-mercedes-benz",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Mercedes-Benz_free_logo.svg",
+        "local": true
+      },
+      "保时捷": {
+        "id": "r-porsche",
+        "remote": "https://de.wikipedia.org/wiki/Special:FilePath/Porsche_Wappen.svg",
+        "local": true
+      },
+      "雅马哈": {
+        "id": "r-yamaha",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Yamaha_Motor_logo.svg",
+        "local": true
+      },
+      "奥迪": {
+        "id": "r-audi",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Audi-Logo_2016.svg",
+        "local": true
+      },
+      "林肯": {
+        "id": "r-lincoln",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Lincoln_logo.svg",
+        "local": true
+      },
+      "迈凯伦": {
+        "id": "r-mclaren",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/McLaren_Automotive_logo.svg",
+        "local": true
+      },
+      "克莱斯勒": {
+        "id": "r-chrysler",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Chrysler_brand_logo_2026.svg",
+        "local": true
+      },
+      "杜卡迪": {
+        "id": "r-ducati",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Ducati_red_logo.svg",
+        "local": true
+      },
+      "万国": {
+        "id": "r-international",
+        "remote": "https://upload.wikimedia.org/wikipedia/commons/d/dc/International_Motors_Logo%2C_October_2024.svg",
+        "local": true
+      },
+      "川崎": {
+        "id": "r-kawasaki",
+        "remote": "https://images.seeklogo.com/logo-png/28/1/kawasaki-river-mark-logo-png_seeklogo-289572.png",
+        "local": true
+      },
+      "雷克萨斯": {
+        "id": "r-lexus",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Lexus_Logo.svg",
+        "local": true
+      },
+      "水星": {
+        "id": "r-mercury",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Mercury_Logo_(automobile_company).svg",
+        "local": true
+      },
+      "日产": {
+        "id": "r-nissan",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Nissan_2020_logo.svg",
+        "local": true
+      },
+      "宾尼法利纳": {
+        "id": "r-pininfarina",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Pininfarina_wordmark.svg",
+        "local": true
+      },
+      "庞蒂亚克": {
+        "id": "r-pontiac",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Pontiac_dart_emblem.svg",
+        "local": true
+      },
+      "大众": {
+        "id": "r-volkswagen",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Volkswagen_logo_2019.svg",
+        "local": true
+      },
+      "加美": {
+        "id": "r-can-am",
+        "remote": "https://images.seeklogo.com/logo-png/48/1/can-am-logo-png_seeklogo-484314.png",
+        "local": true
+      },
+      "西泽塔": {
+        "id": "r-cizeta",
+        "remote": "https://images.seeklogo.com/logo-png/45/1/cizeta-logo-png_seeklogo-454807.png",
+        "local": true
+      },
+      "福莱纳": {
+        "id": "r-freightliner",
+        "remote": "https://en.wikipedia.org/wiki/Special:FilePath/Freightliner_Trucks_logo.svg",
+        "local": true
+      },
+      "英菲尼迪": {
+        "id": "r-infiniti",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Infiniti_logo.svg",
+        "local": true
+      },
+      "意大利设计": {
+        "id": "r-italdesign",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Italdesign-logo.svg",
+        "local": true
+      },
+      "路虎": {
+        "id": "r-land-rover",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Land_Rover_2023.svg",
+        "local": true
+      },
+      "三菱": {
+        "id": "r-mitsubishi",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Mitsubishi_logo.svg",
+        "local": true
+      },
+      "奥兹莫比尔": {
+        "id": "r-oldsmobile",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Oldsmobile_logo_used_from_1981_until_1997.svg",
+        "local": true
+      },
+      "普拉德": {
+        "id": "r-pride-mobility",
+        "remote": "https://i0.wp.com/experience.pridemobility.com/wp-content/uploads/2025/11/pride-logo-black-rgb.png?fit=442%2C120&ssl=1",
+        "local": true
+      },
+      "公羊": {
+        "id": "r-ram",
+        "remote": "https://images.seeklogo.com/logo-png/17/2/dodge-ram-logo-png_seeklogo-176504.png",
+        "local": true
+      },
+      "劳斯莱斯": {
+        "id": "r-rolls-royce",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Rolls-Royce_Motor_Cars_logo.svg",
+        "local": true
+      },
+      "阿尔法·罗密欧": {
+        "id": "r-alfa-romeo",
+        "remote": "https://upload.wikimedia.org/wikipedia/lv/2/24/Alfa_Romeo.svg",
+        "local": true
+      },
+      "美国汽车公司": {
+        "id": "r-amc",
+        "remote": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Amc_logo.svg",
+        "local": true
+      },
+      "阿斯顿·马丁": {
+        "id": "r-aston-martin",
+        "remote": "https://thumb.wikimedia.org/wikipedia/de/thumb/8/84/Aston_Martin.svg/250px-Aston_Martin.svg.png",
+        "local": true
+      },
+      "宾利": {
+        "id": "r-bentley",
+        "remote": "https://upload.wikimedia.org/wikipedia/de/6/6c/Bentley_logo.svg",
+        "local": true
+      },
+      "巴博斯": {
+        "id": "r-brabus",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Brabus_logo.svg",
+        "local": true
+      },
+      "布加迪": {
+        "id": "r-bugatti",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Bugatti_logo.svg",
+        "local": true
+      },
+      "克拉克": {
+        "id": "r-clark",
+        "remote": "https://images.seeklogo.com/logo-png/51/1/clark-material-handling-company-logo-png_seeklogo-511301.png",
+        "local": true
+      },
+      "鹰牌": {
+        "id": "r-eagle",
+        "remote": "https://upload.wikimedia.org/wikipedia/fr/7/79/Chrysler%27s_Eagle_logo.png",
+        "local": true
+      },
+      "埃里克·布尔": {
+        "id": "r-ebr",
+        "remote": "https://images.seeklogo.com/logo-png/24/1/erik-buell-racing-logo-png_seeklogo-242071.png",
+        "local": true
+      },
+      "通用卡车": {
+        "id": "r-gmc",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/GMC-Logo.svg",
+        "local": true
+      },
+      "悍马": {
+        "id": "r-hummer",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Hummer.svg",
+        "local": true
+      },
+      "捷豹": {
+        "id": "r-jaguar",
+        "remote": "https://images.seeklogo.com/logo-png/7/2/jaguar-logo-png_seeklogo-74767.png",
+        "local": true
+      },
+      "肯沃思": {
+        "id": "r-kenworth",
+        "remote": "https://images.seeklogo.com/logo-png/48/1/kenworth-logo-png_seeklogo-486527.png",
+        "local": true
+      },
+      "克特姆": {
+        "id": "r-ktm",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/KTM-Logo.svg",
+        "local": true
+      },
+      "伦科": {
+        "id": "r-lenco",
+        "remote": "https://www.lencoarmor.com/wp-content/uploads/2024/02/Lenco-Armored-Vehicles.png",
+        "local": true
+      },
+      "利勃海尔": {
+        "id": "r-liebherr",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Liebherr-Logo.svg",
+        "local": true
+      },
+      "迈巴赫": {
+        "id": "r-maybach",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Maybach_logo.png",
+        "local": true
+      },
+      "三菱扶桑": {
+        "id": "r-mitsubishi-fuso",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/MitsubishiFUSO.svg",
+        "local": true
+      },
+      "奥古斯塔": {
+        "id": "r-mv-agusta",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/MV_Agusta_Logo.svg",
+        "local": true
+      },
+      "新飞客": {
+        "id": "r-new-flyer",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/New_Flyer_logo.svg",
+        "local": true
+      },
+      "彼得比尔特": {
+        "id": "r-peterbilt",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Peterbilt_logo.svg",
+        "local": true
+      },
+      "皮尔斯": {
+        "id": "r-pierce",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Pierce_Manufacturing_logo.png",
+        "local": true
+      },
+      "普利茅斯": {
+        "id": "r-plymouth",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Plymouth_logo_1994.png",
+        "local": true
+      },
+      "北极星": {
+        "id": "r-polaris",
+        "remote": "https://upload.wikimedia.org/wikipedia/ru/e/e5/Polaris-logo-blue.png",
+        "local": true
+      },
+      "三星": {
+        "id": "r-samsung-heavy-industries",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Samsung_Heavy_Industries_logo_(english).svg",
+        "local": true
+      },
+      "谢尔比": {
+        "id": "r-shelby",
+        "remote": "https://cdn.worldvectorlogo.com/logos/shelby.svg",
+        "local": true
+      },
+      "斯巴鲁": {
+        "id": "r-subaru",
+        "remote": "https://upload.wikimedia.org/wikipedia/commons/f/f3/Subaru_Logo_2024.svg",
+        "local": true
+      },
+      "特斯拉": {
+        "id": "r-tesla",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Tesla_T_symbol.svg",
+        "local": true
+      },
+      "伟士牌": {
+        "id": "r-vespa",
+        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Vespa-logo.svg",
+        "local": true
+      },
+      "耶鲁": {
+        "id": "r-yale",
+        "remote": "https://www.yale.com/Frontend/dist/assets/images/Yale_Logo-Reverse-NoTag.svg",
+        "local": true
+      }
+    }
+  },
+  "optical": {
+    "g-vapid": {
+      "s": "wide",
+      "t": "color"
+    },
+    "g-declasse": {
+      "s": "square",
+      "t": "color"
+    },
+    "g-bravado": {
+      "s": "square",
+      "t": "color"
+    },
+    "g-maibatsu": {
+      "s": "wide",
+      "t": "color"
+    },
+    "g-karin": {
+      "s": "square",
+      "t": "color"
+    },
+    "g-albany": {
+      "s": "square",
+      "t": "color"
+    },
+    "g-dinka": {
+      "s": "square",
+      "t": "color"
+    },
+    "g-pegassi": {
+      "s": "tall",
+      "t": "color"
+    },
+    "g-western": {
+      "s": "square",
+      "t": "light"
+    },
+    "g-ubermacht": {
+      "s": "square",
+      "t": "dark"
+    },
+    "g-benefactor": {
+      "s": "square",
+      "t": "light"
+    },
+    "g-invetero": {
+      "s": "wide",
+      "t": "color"
+    },
+    "g-willard": {
+      "s": "square",
+      "t": "dark"
+    },
+    "g-bf": {
+      "s": "square",
+      "t": "color"
+    },
+    "g-canis": {
+      "s": "square",
+      "t": "color"
+    },
+    "g-hvy": {
+      "s": "wide",
+      "t": "color"
+    },
+    "g-nagasaki": {
+      "s": "square",
+      "t": "color"
+    },
+    "g-pfister": {
+      "s": "square",
+      "t": "color"
+    },
+    "g-brute": {
+      "s": "wide",
+      "t": "color"
+    },
+    "g-dundreary": {
+      "s": "square",
+      "t": "light"
+    },
+    "g-grotti": {
+      "s": "tall",
+      "t": "color"
+    },
+    "g-mtl": {
+      "s": "wide",
+      "t": "light"
+    },
+    "g-progen": {
+      "s": "wide",
+      "t": "color"
+    },
+    "g-annis": {
+      "s": "square",
+      "t": "light"
+    },
+    "g-imponte": {
+      "s": "square",
+      "t": "light"
+    },
+    "g-jobuilt": {
+      "s": "wide",
+      "t": "dark"
+    },
+    "g-obey": {
+      "s": "wide",
+      "t": "color"
+    },
+    "g-principe": {
+      "s": "square",
+      "t": "light"
+    },
+    "g-schyster": {
+      "s": "square",
+      "t": "color"
+    },
+    "g-buckingham": {
+      "s": "tall",
+      "t": "light"
+    },
+    "g-emperor": {
+      "s": "square",
+      "t": "light"
+    },
+    "g-gallivanter": {
+      "s": "square",
+      "t": "light"
+    },
+    "g-libertycitycycles": {
+      "s": "square",
+      "t": "dark"
+    },
+    "g-ocelot": {
+      "s": "square",
+      "t": "light"
+    },
+    "g-classique": {
+      "s": "square",
+      "t": "dark"
+    },
+    "g-coil": {
+      "s": "square",
+      "t": "dark"
+    },
+    "g-fathom": {
+      "s": "square",
+      "t": "color"
+    },
+    "g-jacksheepe": {
+      "s": "square",
+      "t": "dark"
+    },
+    "g-lampadati": {
+      "s": "square",
+      "t": "color"
+    },
+    "g-lifta": {
+      "s": "wide",
+      "t": "color"
+    },
+    "g-mammoth": {
+      "s": "square",
+      "t": "light"
+    },
+    "g-truffade": {
+      "s": "wide",
+      "t": "color"
+    },
+    "g-zirconium": {
+      "s": "square",
+      "t": "color",
+      "pale": true
+    },
+    "r-ford": {
+      "s": "wide",
+      "t": "color"
+    },
+    "r-chevrolet": {
+      "s": "ultrawide",
+      "t": "dark"
+    },
+    "r-dodge": {
+      "s": "ultrawide",
+      "t": "color"
+    },
+    "r-honda": {
+      "s": "square",
+      "t": "color"
+    },
+    "r-toyota": {
+      "s": "wide",
+      "t": "dark"
+    },
+    "r-bmw": {
+      "s": "square",
+      "t": "color"
+    },
+    "r-buick": {
+      "s": "square",
+      "t": "dark"
+    },
+    "r-lamborghini": {
+      "s": "square",
+      "t": "color"
+    },
+    "r-cadillac": {
+      "s": "wide",
+      "t": "color"
+    },
+    "r-ferrari": {
+      "s": "tall",
+      "t": "color"
+    },
+    "r-jeep": {
+      "s": "square",
+      "t": "dark"
+    },
+    "r-harley-davidson": {
+      "s": "square",
+      "t": "dark"
+    },
+    "r-mercedes-benz": {
+      "s": "square",
+      "t": "dark"
+    },
+    "r-porsche": {
+      "s": "tall",
+      "t": "color"
+    },
+    "r-yamaha": {
+      "s": "square",
+      "t": "color"
+    },
+    "r-audi": {
+      "s": "wide",
+      "t": "dark"
+    },
+    "r-lincoln": {
+      "s": "wide",
+      "t": "dark"
+    },
+    "r-mclaren": {
+      "s": "ultrawide",
+      "t": "dark"
+    },
+    "r-chrysler": {
+      "s": "ultrawide",
+      "t": "dark"
+    },
+    "r-ducati": {
+      "s": "square",
+      "t": "color"
+    },
+    "r-international": {
+      "s": "ultrawide",
+      "t": "dark"
+    },
+    "r-kawasaki": {
+      "s": "square",
+      "t": "light"
+    },
+    "r-lexus": {
+      "s": "square",
+      "t": "dark"
+    },
+    "r-mercury": {
+      "s": "square",
+      "t": "light"
+    },
+    "r-nissan": {
+      "s": "square",
+      "t": "dark"
+    },
+    "r-pininfarina": {
+      "s": "ultrawide",
+      "t": "dark"
+    },
+    "r-pontiac": {
+      "s": "tall",
+      "t": "color"
+    },
+    "r-volkswagen": {
+      "s": "square",
+      "t": "color"
+    },
+    "r-can-am": {
+      "s": "square",
+      "t": "color",
+      "pale": true
+    },
+    "r-cizeta": {
+      "s": "square",
+      "t": "color"
+    },
+    "r-freightliner": {
+      "s": "ultrawide",
+      "t": "color"
+    },
+    "r-infiniti": {
+      "s": "wide",
+      "t": "dark"
+    },
+    "r-italdesign": {
+      "s": "ultrawide",
+      "t": "color"
+    },
+    "r-land-rover": {
+      "s": "wide",
+      "t": "dark"
+    },
+    "r-mitsubishi": {
+      "s": "square",
+      "t": "color"
+    },
+    "r-oldsmobile": {
+      "s": "square",
+      "t": "dark"
+    },
+    "r-pride-mobility": {
+      "s": "ultrawide",
+      "t": "dark"
+    },
+    "r-ram": {
+      "s": "square",
+      "t": "color"
+    },
+    "r-rolls-royce": {
+      "s": "tall",
+      "t": "dark"
+    },
+    "r-alfa-romeo": {
+      "s": "square",
+      "t": "color"
+    },
+    "r-amc": {
+      "s": "wide",
+      "t": "dark"
+    },
+    "r-aston-martin": {
+      "s": "wide",
+      "t": "color"
+    },
+    "r-bentley": {
+      "s": "wide",
+      "t": "color"
+    },
+    "r-brabus": {
+      "s": "wide",
+      "t": "dark"
+    },
+    "r-bugatti": {
+      "s": "square",
+      "t": "color"
+    },
+    "r-clark": {
+      "s": "square",
+      "t": "color",
+      "pale": true
+    },
+    "r-eagle": {
+      "s": "square",
+      "t": "light"
+    },
+    "r-ebr": {
+      "s": "square",
+      "t": "light"
+    },
+    "r-gmc": {
+      "s": "ultrawide",
+      "t": "color"
+    },
+    "r-hummer": {
+      "s": "square",
+      "t": "dark"
+    },
+    "r-jaguar": {
+      "s": "wide",
+      "t": "dark"
+    },
+    "r-kenworth": {
+      "s": "square",
+      "t": "color",
+      "pale": true
+    },
+    "r-ktm": {
+      "s": "wide",
+      "t": "color"
+    },
+    "r-lenco": {
+      "s": "ultrawide",
+      "t": "color"
+    },
+    "r-liebherr": {
+      "s": "ultrawide",
+      "t": "dark"
+    },
+    "r-maybach": {
+      "s": "ultrawide",
+      "t": "color"
+    },
+    "r-mitsubishi-fuso": {
+      "s": "square",
+      "t": "color"
+    },
+    "r-mv-agusta": {
+      "s": "wide",
+      "t": "color"
+    },
+    "r-new-flyer": {
+      "s": "wide",
+      "t": "color"
+    },
+    "r-peterbilt": {
+      "s": "wide",
+      "t": "color"
+    },
+    "r-pierce": {
+      "s": "ultrawide",
+      "t": "color"
+    },
+    "r-plymouth": {
+      "s": "square",
+      "t": "color"
+    },
+    "r-polaris": {
+      "s": "ultrawide",
+      "t": "color"
+    },
+    "r-samsung-heavy-industries": {
+      "s": "ultrawide",
+      "t": "color"
+    },
+    "r-shelby": {
+      "s": "square",
+      "t": "color",
+      "pale": true
+    },
+    "r-subaru": {
+      "s": "wide",
+      "t": "color"
+    },
+    "r-tesla": {
+      "s": "square",
+      "t": "color"
+    },
+    "r-vespa": {
+      "s": "wide",
+      "t": "color"
+    },
+    "r-yale": {
+      "s": "ultrawide",
+      "t": "color"
+    }
+  }
+}

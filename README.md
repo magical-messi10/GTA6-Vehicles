@@ -9,7 +9,25 @@
 - **多条件筛选**：根据车辆类型等信息缩小查找范围。
 - **车辆对比**：对照不同车辆的资料和性能信息。
 - **响应式界面**：适配手机和电脑，支持浅色、深色主题。
-- **离线使用**：车辆资料、样式、交互逻辑及品牌 Logo 集成于单个 HTML 文件。
+
+## 项目结构
+
+| 文件或目录 | 内容 |
+| --- | --- |
+| `index.html` | 顶栏、筛选区、详情抽屉等页面结构 |
+| `styles/base.css` | 基础界面、移动端布局及 iOS 风格 |
+| `styles/sunset.css` | 另一套皮肤的配色、滚动背景及组件样式 |
+| `styles/skin-picker.css` | 皮肤选择器的外观 |
+| `styles/brand-logos.css` | 品牌 Logo 路径及对齐规则 |
+| `js/app.js` | 检索、筛选、展开、对比、车库和详情 |
+| `js/skin.js` | 皮肤切换与偏好保存 |
+| `data/vehicles.json` | 车辆资料和品牌名称 |
+| `data/vehicle-media.json` | 车图路径、尺寸、署名和卡片色值 |
+| `data/brands.json` | 品牌 Logo 对应关系 |
+| `data/references.json` | 资料来源和改装店信息 |
+| `assets/` | 车图、游戏品牌 Logo、现实品牌 Logo 及页面素材 |
+
+在项目根目录运行 `python -m http.server 8000` 后，打开 `http://localhost:8000` 预览。修改源码后刷新即可。
 
 ## 说明
 
