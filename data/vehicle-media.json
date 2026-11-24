@@ -1,0 +1,2826 @@
+{
+  "photos": {
+    "Übermacht Rebla GTS": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/ubermacht-rebla-gts.webp"
+    },
+    "Maibatsu Penumbra": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/maibatsu-penumbra.webp"
+    },
+    "Obey Animus": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/obey-animus.webp"
+    },
+    "'97 Maibatsu Penumbra FF": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/97-maibatsu-penumbra-ff.webp"
+    },
+    "Coil Raiden": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/coil-raiden.webp"
+    },
+    "Grotti Carbonizzare": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/grotti-carbonizzare.webp"
+    },
+    "Ocelot Jugular": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/ocelot-jugular.webp"
+    },
+    "Karin Contender": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/karin-contender.webp"
+    },
+    "Karin Allander": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/karin-allander.webp"
+    },
+    "Gallivanter Baller ST-D": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/gallivanter-baller-st-d.webp"
+    },
+    "Progen Purple Drank Emerus": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/progen-purple-drank-emerus.webp"
+    },
+    "Progen Emerus": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/progen-emerus.webp"
+    },
+    "Maibatsu Sanchez": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/maibatsu-sanchez.webp"
+    },
+    "HVY Wastelander": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/hvy-wastelander.webp"
+    },
+    "Invetero Coquette": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/invetero-coquette.webp"
+    },
+    "'70 Vapid Ganado": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/70-vapid-ganado.webp"
+    },
+    "'07 Bravado Buffalo": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/07-bravado-buffalo.webp"
+    },
+    "'19 Bravado Buffalo": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/19-bravado-buffalo.webp"
+    },
+    "'20 Declasse Impaler": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/20-declasse-impaler.webp"
+    },
+    "'32 Vapid Golfer": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/32-vapid-golfer.webp"
+    },
+    "'32 Vapid Hustler": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/32-vapid-hustler.webp"
+    },
+    "'50 Albany Hermes": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/50-albany-hermes.webp"
+    },
+    "'55 Declasse Bobcat 500": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/55-declasse-bobcat-500.webp"
+    },
+    "'55 Vapid Stanier": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/55-vapid-stanier.webp"
+    },
+    "'56 Vapid Slamvan": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/56-vapid-slamvan.webp"
+    },
+    "'59 Albany Devanity": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/59-albany-devanity.webp"
+    },
+    "'61 Sirius Sungrazer": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/61-sirius-sungrazer.webp"
+    },
+    "'64 Declasse Mamba GT": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/64-declasse-mamba-gt.webp"
+    },
+    "'64 Invetero Coquette": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/64-invetero-coquette.webp"
+    },
+    "'65 Albany Buccaneer": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/65-albany-buccaneer.webp"
+    },
+    "'65 Dundreary Chino": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/65-dundreary-chino.webp"
+    },
+    "'65 Vapid Dominator": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/65-vapid-dominator.webp"
+    },
+    "'67 Declasse Yosemite": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/67-declasse-yosemite.webp"
+    },
+    "'67 Sirius Transgressor": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/67-sirius-transgressor.webp"
+    },
+    "'67 Vapid Dominator Buggy": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/67-vapid-dominator-buggy.webp"
+    },
+    "'68 Classique Stallion": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/68-classique-stallion.webp"
+    },
+    "'69 Bravado Gauntlet Custom": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/69-bravado-gauntlet-custom.webp"
+    },
+    "'70 Vapid Reclaimer": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/70-vapid-reclaimer.webp"
+    },
+    "'70 Vapid Riata": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/70-vapid-riata.webp"
+    },
+    "'71 Declasse Parkland": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/71-declasse-parkland.webp"
+    },
+    "'72 Declasse Picador": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/72-declasse-picador.webp"
+    },
+    "'72 Declasse Tulip": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/72-declasse-tulip.webp"
+    },
+    "'72 Dinka Enduro": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/72-dinka-enduro.webp"
+    },
+    "'72 Schyster Deviant": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/72-schyster-deviant.webp"
+    },
+    "'72 Western Cliffhanger": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/72-western-cliffhanger.webp"
+    },
+    "'73 BF Injection": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/73-bf-injection.webp"
+    },
+    "'74 Bravado Youga": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/74-bravado-youga.webp"
+    },
+    "'74 Declasse Vamos": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/74-declasse-vamos.webp"
+    },
+    "'77 Albany Manana": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/77-albany-manana.webp"
+    },
+    "'77 BF Bandito": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/77-bf-bandito.webp"
+    },
+    "'77 Imponte Phoenix": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/77-imponte-phoenix.webp"
+    },
+    "'78 Declasse Tulip M-100": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/78-declasse-tulip-m-100.webp"
+    },
+    "'78 Osprey Journey": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/78-osprey-journey.webp"
+    },
+    "'79 Bravado Youga XL": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/79-bravado-youga-xl.webp"
+    },
+    "'80 Declasse Impaler": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/80-declasse-impaler.webp"
+    },
+    "'80 Interstate Yankee": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/80-interstate-yankee.webp"
+    },
+    "'81 Declasse Walton": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/81-declasse-walton.webp"
+    },
+    "'81 Jobuilt Phantom Custom": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/81-jobuilt-phantom-custom.webp"
+    },
+    "'82 Canis Crawler": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/82-canis-crawler.webp"
+    },
+    "'82 Imponte Ruiner": {
+      "width": 1200,
+      "height": 667,
+      "credit": "GTABase",
+      "src": "assets/vehicles/82-imponte-ruiner.webp"
+    },
+    "'82 Maibatsu Caddy": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/82-maibatsu-caddy.webp"
+    },
+    "'83 Willard Moocher": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/83-willard-moocher.webp"
+    },
+    "'84 Declasse Bobcat XL": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/84-declasse-bobcat-xl.webp"
+    },
+    "'84 Karin Rebel": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/84-karin-rebel.webp"
+    },
+    "'85 Albany Emperor": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/85-albany-emperor.webp"
+    },
+    "'85 Dinka Blista": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/85-dinka-blista.webp"
+    },
+    "'85 Karin Futo": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/85-karin-futo.webp"
+    },
+    "'85 Schyster Woodland": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/85-schyster-woodland.webp"
+    },
+    "'85 Übermacht Sentinel": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/85-ubermacht-sentinel.webp"
+    },
+    "'86 Declasse Rancher": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/86-declasse-rancher.webp"
+    },
+    "'88 Pfister Comet": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/88-pfister-comet.webp"
+    },
+    "'90 Annis Elegy": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/90-annis-elegy.webp"
+    },
+    "'90 Willard Lasso": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/90-willard-lasso.webp"
+    },
+    "'92 Mammoth Patriot": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/92-mammoth-patriot.webp"
+    },
+    "'92 Willard Grouse": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/92-willard-grouse.webp"
+    },
+    "'93 Dundreary Arcturus": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/93-dundreary-arcturus.webp"
+    },
+    "'95 Annis Hellion": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/95-annis-hellion.webp"
+    },
+    "'95 Bravado Bison 900": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/95-bravado-bison-900.webp"
+    },
+    "'95 Bravado Bison 900 (Lifted)": {
+      "width": 1200,
+      "height": 675,
+      "credit": "GTA 6 Intel",
+      "src": "assets/vehicles/95-bravado-bison-900-lifted.webp"
+    },
+    "'95 Declasse Impaler SZ": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/95-declasse-impaler-sz.webp"
+    },
+    "'95 Grotti Cheetah": {
+      "width": 1200,
+      "height": 577,
+      "credit": "GTABase",
+      "src": "assets/vehicles/95-grotti-cheetah.webp"
+    },
+    "'95 Willard Trotter": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/95-willard-trotter.webp"
+    },
+    "'96 Pegassi Infernus": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/96-pegassi-infernus.webp"
+    },
+    "'97 Interstate Benson": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/97-interstate-benson.webp"
+    },
+    "'98 Declasse Burrito": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/98-declasse-burrito.webp"
+    },
+    "'98 Karin Feroci": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/98-karin-feroci.webp"
+    },
+    "'98 Vapid Stanier": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/98-vapid-stanier.webp"
+    },
+    "'99 Interstate Stockade": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/99-interstate-stockade.webp"
+    },
+    "'99 Jack Sheepe Fieldmaster": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/99-jack-sheepe-fieldmaster.webp"
+    },
+    "Albany Cavalcade XL": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/albany-cavalcade-xl.webp"
+    },
+    "Albany Primo": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/albany-primo.webp"
+    },
+    "Albany V-STR": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/albany-v-str.webp"
+    },
+    "Ascot Paragon": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/ascot-paragon.webp"
+    },
+    "Benefactor Dubsta": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/benefactor-dubsta.webp"
+    },
+    "Benefactor Schafter S": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/benefactor-schafter-s.webp"
+    },
+    "Benefactor Schafter V12": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/benefactor-schafter-v12.webp"
+    },
+    "Benefactor Schutzen": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/benefactor-schutzen.webp"
+    },
+    "Benefactor Spritz": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/benefactor-spritz.webp"
+    },
+    "Benefactor XLS": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/benefactor-xls.webp"
+    },
+    "BF Greta": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/bf-greta.webp"
+    },
+    "Bravado Aphid": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/bravado-aphid.webp"
+    },
+    "Bravado Banshee": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/bravado-banshee.webp"
+    },
+    "Bravado Bison": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/bravado-bison.webp"
+    },
+    "Bravado Bison 1800": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/bravado-bison-1800.webp"
+    },
+    "Bravado Bison 3800": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/bravado-bison-3800.webp"
+    },
+    "Bravado Bogan": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/bravado-bogan.webp"
+    },
+    "Bravado Dorado": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/bravado-dorado.webp"
+    },
+    "Bravado Gauntlet Hellfire": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/bravado-gauntlet-hellfire.webp"
+    },
+    "Bravado Gresley XT": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/bravado-gresley-xt.webp"
+    },
+    "Bravado Sojourn": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/bravado-sojourn.webp"
+    },
+    "Bravado Swamp Blaster": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/bravado-swamp-blaster.webp"
+    },
+    "Brute Boxville": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/brute-boxville.webp"
+    },
+    "Brute Police Riot": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/brute-police-riot.webp"
+    },
+    "Buckingham Jubilee": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/buckingham-jubilee.webp"
+    },
+    "Buckingham Windsor Drop": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/buckingham-windsor-drop.webp"
+    },
+    "Canis Kamacho": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/canis-kamacho.webp"
+    },
+    "Canis Mesa": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/canis-mesa.webp"
+    },
+    "Declasse Akane": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/declasse-akane.webp"
+    },
+    "Declasse Ambulance 90s": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/declasse-ambulance-90s.webp"
+    },
+    "Declasse Granger": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/declasse-granger.webp"
+    },
+    "Declasse Granger 3600LX": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/declasse-granger-3600lx.webp"
+    },
+    "Declasse Vigero ZX Convertible": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/declasse-vigero-zx-convertible.webp"
+    },
+    "Declasse Yosemite 1500": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/declasse-yosemite-1500.webp"
+    },
+    "Dinka B3000 Excavator": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/dinka-b3000-excavator.webp"
+    },
+    "Dinka Chavos XS": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/dinka-chavos-xs.webp"
+    },
+    "Dinka Double-T": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/dinka-double-t.webp"
+    },
+    "Dinka Sugoi": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/dinka-sugoi.webp"
+    },
+    "Dinka Verus": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/dinka-verus.webp"
+    },
+    "Dundreary Landstalker XL": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/dundreary-landstalker-xl.webp"
+    },
+    "Emperor Sultan": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/emperor-sultan.webp"
+    },
+    "Emperor Vectre": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/emperor-vectre.webp"
+    },
+    "Fathom FR36": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/fathom-fr36.webp"
+    },
+    "Gallivanter Baller": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/gallivanter-baller.webp"
+    },
+    "Granforma Zorrusso": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/granforma-zorrusso.webp"
+    },
+    "Grotti Itali RSX": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/grotti-itali-rsx.webp"
+    },
+    "Hauners APC": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/hauners-apc.webp"
+    },
+    "HVY Airtug": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/hvy-airtug.webp"
+    },
+    "Interstate Ambulance": {
+      "width": 832,
+      "height": 467,
+      "credit": "GTABase",
+      "src": "assets/vehicles/interstate-ambulance.webp"
+    },
+    "Invetero Coquette D10": {
+      "width": 1200,
+      "height": 675,
+      "credit": "GTA 6 Motors",
+      "src": "assets/vehicles/invetero-coquette-d10.webp"
+    },
+    "Karin Asterope GZ": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/karin-asterope-gz.webp"
+    },
+    "Karin Intruder": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/karin-intruder.webp"
+    },
+    "Karin Vivanite": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/karin-vivanite.webp"
+    },
+    "LCC Avarus": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/lcc-avarus.webp"
+    },
+    "Maibatsu Boomazoom": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/maibatsu-boomazoom.webp"
+    },
+    "Maibatsu Manchez": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/maibatsu-manchez.webp"
+    },
+    "Mer-Can Blast": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/mer-can-blast.webp"
+    },
+    "Mer-Can Outlaw": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/mer-can-outlaw.webp"
+    },
+    "Nagasaki Carbon RS": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/nagasaki-carbon-rs.webp"
+    },
+    "Nagasaki Nimbe": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/nagasaki-nimbe.webp"
+    },
+    "Nagasaki SFB 1000": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/nagasaki-sfb-1000.webp"
+    },
+    "Nagasaki Street Blazer": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/nagasaki-street-blazer.webp"
+    },
+    "Obey 8F Drafter": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/obey-8f-drafter.webp"
+    },
+    "Obey Tailgater S": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/obey-tailgater-s.webp"
+    },
+    "Pegassi Tempesta": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/pegassi-tempesta.webp"
+    },
+    "Pegassi Toros": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/pegassi-toros.webp"
+    },
+    "Pegassi Vitello": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/pegassi-vitello.webp"
+    },
+    "Pfister Astron": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/pfister-astron.webp"
+    },
+    "Pfister Comet S2": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/pfister-comet-s2.webp"
+    },
+    "Pfister Growler": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/pfister-growler.webp"
+    },
+    "Pfister Neon": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/pfister-neon.webp"
+    },
+    "Piccia Furia": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/piccia-furia.webp"
+    },
+    "Principe Alvino V1": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/principe-alvino-v1.webp"
+    },
+    "Principe Esskey": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/principe-esskey.webp"
+    },
+    "Principe Lectro": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/principe-lectro.webp"
+    },
+    "Progen Royal Ruby Emerus": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/progen-royal-ruby-emerus.webp"
+    },
+    "Reynolds Kit Car": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/reynolds-kit-car.webp"
+    },
+    "Schyster PMP 700": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/schyster-pmp-700.webp"
+    },
+    "Shift-E FAN-E": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/shift-e-fan-e.webp"
+    },
+    "Taci Ragno": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/taci-ragno.webp"
+    },
+    "Truffade Thrax": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/truffade-thrax.webp"
+    },
+    "Übermacht APOC": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/ubermacht-apoc.webp"
+    },
+    "Übermacht Cypher": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/ubermacht-cypher.webp"
+    },
+    "Übermacht FCR 1000": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/ubermacht-fcr-1000.webp"
+    },
+    "Vapid Aleutian": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/vapid-aleutian.webp"
+    },
+    "Vapid Caracara 4x4": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/vapid-caracara-4x4.webp"
+    },
+    "Vapid Dominator": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/vapid-dominator.webp"
+    },
+    "Vapid Dominator ASP": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/vapid-dominator-asp.webp"
+    },
+    "Vapid Dominator GT": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/vapid-dominator-gt.webp"
+    },
+    "Vapid Lowline": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/vapid-lowline.webp"
+    },
+    "Vapid Marshall": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/vapid-marshall.webp"
+    },
+    "Vapid Montagne": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/vapid-montagne.webp"
+    },
+    "Vapid Montagne Pickup": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/vapid-montagne-pickup.webp"
+    },
+    "Vapid Montagne XL": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/vapid-montagne-xl.webp"
+    },
+    "Vapid Reclaimer": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/vapid-reclaimer.webp"
+    },
+    "Vapid Riata": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/vapid-riata.webp"
+    },
+    "Vapid Rumpo": {
+      "width": 608,
+      "height": 408,
+      "credit": "GTABase",
+      "src": "assets/vehicles/vapid-rumpo.webp"
+    },
+    "Vapid Sandking XL": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/vapid-sandking-xl.webp"
+    },
+    "Vapid Sandking XT": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/vapid-sandking-xt.webp"
+    },
+    "Vapid Shifter": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/vapid-shifter.webp"
+    },
+    "Vapid Shuttle": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/vapid-shuttle.webp"
+    },
+    "Vapid Speedo": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/vapid-speedo.webp"
+    },
+    "Vapid Stanier G2": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/vapid-stanier-g2.webp"
+    },
+    "Western Nightblade": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/western-nightblade.webp"
+    },
+    "Western Sovereign 107": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/western-sovereign-107.webp"
+    },
+    "Western Zombie Bobber": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/western-zombie-bobber.webp"
+    },
+    "Whiffler Airport Bus": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/whiffler-airport-bus.webp"
+    },
+    "Willard Transient": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/willard-transient.webp"
+    },
+    "Tuff BMX": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/tuff-bmx.webp"
+    },
+    "Walter Cruiser": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/walter-cruiser.webp"
+    },
+    "Del Perro Erode": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/del-perro-erode.webp"
+    },
+    "Del Perro Scorcher": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/del-perro-scorcher.webp"
+    },
+    "Whiffler Dashound": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/whiffler-dashound.webp"
+    },
+    "Whiffler Bus": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/whiffler-bus.webp"
+    },
+    "Brute Rental Bus": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/brute-rental-bus.webp"
+    },
+    "HVY Bulldozer": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/hvy-bulldozer.webp"
+    },
+    "Cartright Biff": {
+      "width": 625,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/cartright-biff.webp"
+    },
+    "MTL Pumper": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/mtl-pumper.webp"
+    },
+    "Declasse D7700": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/declasse-d7700.webp"
+    },
+    "Lifta": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/lifta.webp"
+    },
+    "Stanley Furrow TC 2350": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/stanley-furrow-tc-2350.webp"
+    },
+    "Brute Ripley": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/brute-ripley.webp"
+    },
+    "Vapid Guardian TX2": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/vapid-guardian-tx2.webp"
+    },
+    "Cartright Hauler": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/cartright-hauler.webp"
+    },
+    "HVY TH42 Telehandler": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/hvy-th42-telehandler.webp"
+    },
+    "Hauners Rhino Tank": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/hauners-rhino-tank.webp"
+    },
+    "Maibatsu Iota": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/maibatsu-iota.webp"
+    },
+    "JoBuilt MB2-10": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/jobuilt-mb2-10.webp"
+    },
+    "Maibatsu Mule": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/maibatsu-mule.webp"
+    },
+    "MTL Packer": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/mtl-packer.webp"
+    },
+    "JoBuilt Rubble": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/jobuilt-rubble.webp"
+    },
+    "Vapid Stanier G2 Taxi": {
+      "width": 203,
+      "height": 115,
+      "credit": "user_upload (IMG_6290.jpeg)",
+      "src": "assets/vehicles/vapid-stanier-g2-taxi.webp"
+    },
+    "Invetero Coquette D10 Pursuit": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/invetero-coquette-d10-pursuit.webp"
+    },
+    "Dinka Verus Lifeguard": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/dinka-verus-lifeguard.webp"
+    },
+    "Lampadati Komoda": {
+      "width": 1200,
+      "height": 675,
+      "credit": "gta.fandom.com (GTAO参考)",
+      "src": "assets/vehicles/lampadati-komoda.webp"
+    },
+    "MTL CR5013": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/mtl-cr5013.webp"
+    },
+    "Hauners Brigade": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/hauners-brigade.webp"
+    },
+    "Übermacht Sentinel Classic Cabrio": {
+      "width": 1200,
+      "height": 675,
+      "credit": "GTA 6 Intel",
+      "src": "assets/vehicles/ubermacht-sentinel-classic-cabrio.webp"
+    },
+    "Übermacht Apoc (Cabrio)": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/ubermacht-apoc-cabrio.webp"
+    },
+    "Bravado Buffalo STX Pursuit": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTA 6 Motors",
+      "src": "assets/vehicles/bravado-buffalo-stx-pursuit.webp"
+    },
+    "Bravado Gauntlet Interceptor": {
+      "width": 1152,
+      "height": 648,
+      "credit": "GTA 6 Motors",
+      "src": "assets/vehicles/bravado-gauntlet-interceptor.webp"
+    },
+    "Zirconium Stratum": {
+      "width": 640,
+      "height": 360,
+      "credit": "GTACN",
+      "src": "assets/vehicles/zirconium-stratum.webp"
+    },
+    "Willard Faction Custom Donk": {
+      "width": 1200,
+      "height": 675,
+      "credit": "GTA 6 Motors",
+      "src": "assets/vehicles/willard-faction-custom-donk.webp"
+    },
+    "Canis Terminus": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTA 6 Motors",
+      "src": "assets/vehicles/canis-terminus.webp"
+    },
+    "Vapid Dominator GTX": {
+      "width": 400,
+      "height": 243,
+      "credit": "GTA 6 Motors",
+      "src": "assets/vehicles/vapid-dominator-gtx.webp"
+    },
+    "Western Zombie Chopper": {
+      "width": 1200,
+      "height": 675,
+      "credit": "GTA 6 Motors",
+      "src": "assets/vehicles/western-zombie-chopper.webp"
+    },
+    "Dundreary Landstalker XL Police": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/dundreary-landstalker-xl-police.webp"
+    },
+    "Vapid Police Lowline (Interceptor)": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/vapid-police-lowline-interceptor.webp"
+    },
+    "Tuff Immortal BMX": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/tuff-immortal-bmx.webp"
+    },
+    "Fruit Outlet Walton": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/fruit-outlet-walton.webp"
+    },
+    "Twinstripe Vigero": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/twinstripe-vigero.webp"
+    },
+    "Shrimp and Save Shifter": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/shrimp-and-save-shifter.webp"
+    },
+    "'90 Annis Venturas BLVD Elegy": {
+      "width": 1200,
+      "height": 678,
+      "credit": "GTABase",
+      "src": "assets/vehicles/90-annis-venturas-blvd-elegy.webp"
+    },
+    "Beach Candy Bobcat": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/beach-candy-bobcat.webp"
+    },
+    "Black Moth Kamacho": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/black-moth-kamacho.webp"
+    },
+    "Blood Moon Bandito": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/blood-moon-bandito.webp"
+    },
+    "Bugstars Burrito": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/bugstars-burrito.webp"
+    },
+    "Cousin Carlo’s Akane": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/cousin-carlos-akane.webp"
+    },
+    "Driveshaft Hustler": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/driveshaft-hustler.webp"
+    },
+    "Enforcer Coquette": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/enforcer-coquette.webp"
+    },
+    "Ghosts Exposed Parkland": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/ghosts-exposed-parkland.webp"
+    },
+    "Magma Cliffhanger": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/magma-cliffhanger.webp"
+    },
+    "Midnight Sun Avarus": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/midnight-sun-avarus.webp"
+    },
+    "Mountain Yosemite": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/mountain-yosemite.webp"
+    },
+    "Red Hot Hustler": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/red-hot-hustler.webp"
+    },
+    "Smush! Ganado": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/smush-ganado.webp"
+    },
+    "Smuggler Caracara": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/smuggler-caracara.webp"
+    },
+    "Western Searing Zombie Bobber": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/western-searing-zombie-bobber.webp"
+    },
+    "HVY Forklift": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/hvy-forklift.webp"
+    },
+    "Grotti Itali GTO": {
+      "width": 640,
+      "height": 360,
+      "credit": "GTABase",
+      "src": "assets/vehicles/grotti-itali-gto.webp"
+    },
+    "Pegassi Gold Rope Infernus": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/pegassi-gold-rope-infernus.webp"
+    },
+    "Pegassi Charred Toros": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/pegassi-charred-toros.webp"
+    },
+    "Seaspray Emerus": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/seaspray-emerus.webp"
+    },
+    "Maibatsu Highwayman Sanchez": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/maibatsu-highwayman-sanchez.webp"
+    },
+    "Berserker Sanchez": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/berserker-sanchez.webp"
+    },
+    "Dragon Gate Furia": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/dragon-gate-furia.webp"
+    },
+    "Big Cat Furia": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/big-cat-furia.webp"
+    },
+    "Tsunami Zorrusso": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/tsunami-zorrusso.webp"
+    },
+    "Splattered Vitello": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/splattered-vitello.webp"
+    },
+    "Soaring Phoenix": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/soaring-phoenix.webp"
+    },
+    "Sludge Wraith Injection": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/sludge-wraith-injection.webp"
+    },
+    "Speedy Boomazoom": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/speedy-boomazoom.webp"
+    },
+    "Spiderweb Coquette": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/spiderweb-coquette.webp"
+    },
+    "Survivor Riata": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/survivor-riata.webp"
+    },
+    "Seafoam Picador": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/seafoam-picador.webp"
+    },
+    "Vapid Police Montagne": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/vapid-police-montagne.webp"
+    },
+    "Vapid Police Stanier G2": {
+      "width": 420,
+      "height": 220,
+      "credit": "GTA Playbook",
+      "src": "assets/vehicles/vapid-police-stanier-g2.webp"
+    },
+    "Declasse Police Granger": {
+      "width": 832,
+      "height": 467,
+      "credit": "GTABase",
+      "src": "assets/vehicles/declasse-police-granger.webp"
+    },
+    "Nagasaki Blazer Lifeguard": {
+      "width": 960,
+      "height": 540,
+      "credit": "GTA 6 Motors",
+      "src": "assets/vehicles/nagasaki-blazer-lifeguard.webp"
+    },
+    "Walter LomBike": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/walter-lombike.webp"
+    },
+    "Endurex Aerobike": {
+      "width": 512,
+      "height": 256,
+      "credit": "Gameta",
+      "src": "assets/vehicles/endurex-aerobike.webp"
+    },
+    "Hauners Ridgway": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/hauners-ridgway.webp"
+    },
+    "MTL Dump": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/mtl-dump.webp"
+    }
+  },
+  "tones": {
+    "Übermacht Rebla GTS": [
+      "#cfd0e3",
+      "#bdbeda"
+    ],
+    "Maibatsu Penumbra": [
+      "#cecee2",
+      "#bdbdda"
+    ],
+    "Obey Animus": [
+      "#cbcde2",
+      "#bbbbd6"
+    ],
+    "'97 Maibatsu Penumbra FF": [
+      "#cecfe2",
+      "#bdbdd9"
+    ],
+    "Coil Raiden": [
+      "#d0d0e3",
+      "#bdbdd9"
+    ],
+    "Grotti Carbonizzare": [
+      "#cccde1",
+      "#bcbcd8"
+    ],
+    "Ocelot Jugular": [
+      "#cfd0e2",
+      "#bdbdd9"
+    ],
+    "Karin Contender": [
+      "#cdcee2",
+      "#b9bad5"
+    ],
+    "Karin Allander": [
+      "#d0d0e2",
+      "#bebfda"
+    ],
+    "Gallivanter Baller ST-D": [
+      "#cfd0e3",
+      "#bebedb"
+    ],
+    "Progen Purple Drank Emerus": [
+      "#cdcee2",
+      "#bcbcd9"
+    ],
+    "Progen Emerus": [
+      "#cccde2",
+      "#b9bad5"
+    ],
+    "Maibatsu Sanchez": [
+      "#d0d1e2",
+      "#c0c2db"
+    ],
+    "HVY Wastelander": [
+      "#cfcfe4",
+      "#b8b8d4"
+    ],
+    "Invetero Coquette": [
+      "#cdcee2",
+      "#bbbbd7"
+    ],
+    "'70 Vapid Ganado": [
+      "#cbcde1",
+      "#bbbbd7"
+    ],
+    "'07 Bravado Buffalo": [
+      "#cbcde2",
+      "#babbd6"
+    ],
+    "'19 Bravado Buffalo": [
+      "#cacae0",
+      "#b9bad5"
+    ],
+    "'20 Declasse Impaler": [
+      "#cfd0e2",
+      "#bdbdd9"
+    ],
+    "'32 Vapid Golfer": [
+      "#d0d1e3",
+      "#bfc0db"
+    ],
+    "'32 Vapid Hustler": [
+      "#cecee2",
+      "#bdbdd9"
+    ],
+    "'50 Albany Hermes": [
+      "#cbcde2",
+      "#bbbbd7"
+    ],
+    "'55 Declasse Bobcat 500": [
+      "#cbcde3",
+      "#bcbcd9"
+    ],
+    "'55 Vapid Stanier": [
+      "#d4d3e6",
+      "#c1c3dc"
+    ],
+    "'56 Vapid Slamvan": [
+      "#cccde2",
+      "#babad6"
+    ],
+    "'59 Albany Devanity": [
+      "#d0cfe2",
+      "#babad6"
+    ],
+    "'61 Sirius Sungrazer": [
+      "#cfd0e3",
+      "#bcbbd8"
+    ],
+    "'64 Declasse Mamba GT": [
+      "#cccee2",
+      "#bdbcd9"
+    ],
+    "'64 Invetero Coquette": [
+      "#cbcce2",
+      "#bdbcd9"
+    ],
+    "'65 Albany Buccaneer": [
+      "#cbcde2",
+      "#bbbbd6"
+    ],
+    "'65 Dundreary Chino": [
+      "#cfcfe2",
+      "#babad5"
+    ],
+    "'65 Vapid Dominator": [
+      "#cccde2",
+      "#bcbcd8"
+    ],
+    "'67 Declasse Yosemite": [
+      "#cbcee1",
+      "#bbbbd7"
+    ],
+    "'67 Sirius Transgressor": [
+      "#cbcae0",
+      "#babbd6"
+    ],
+    "'67 Vapid Dominator Buggy": [
+      "#cecee2",
+      "#bdbdda"
+    ],
+    "'68 Classique Stallion": [
+      "#cbcde2",
+      "#babad6"
+    ],
+    "'69 Bravado Gauntlet Custom": [
+      "#cbcde2",
+      "#babad6"
+    ],
+    "'70 Vapid Reclaimer": [
+      "#cfd0e3",
+      "#bdbdd9"
+    ],
+    "'70 Vapid Riata": [
+      "#cecee2",
+      "#bcbcd7"
+    ],
+    "'71 Declasse Parkland": [
+      "#cfd0e2",
+      "#bbbbd7"
+    ],
+    "'72 Declasse Picador": [
+      "#cccde1",
+      "#bcbcd8"
+    ],
+    "'72 Declasse Tulip": [
+      "#cdcee2",
+      "#bcbbd8"
+    ],
+    "'72 Dinka Enduro": [
+      "#d0d1e2",
+      "#c0c2db"
+    ],
+    "'72 Schyster Deviant": [
+      "#cbcae0",
+      "#babbd6"
+    ],
+    "'72 Western Cliffhanger": [
+      "#d1d1e3",
+      "#c0c2db"
+    ],
+    "'73 BF Injection": [
+      "#cecee2",
+      "#bdbdda"
+    ],
+    "'74 Bravado Youga": [
+      "#ccd0e1",
+      "#bebeda"
+    ],
+    "'74 Declasse Vamos": [
+      "#cbcde2",
+      "#bcbbd8"
+    ],
+    "'77 Albany Manana": [
+      "#cfd0e2",
+      "#bbbbd7"
+    ],
+    "'77 BF Bandito": [
+      "#cccde2",
+      "#bcbcd8"
+    ],
+    "'77 Imponte Phoenix": [
+      "#cccde2",
+      "#bbbbd7"
+    ],
+    "'78 Declasse Tulip M-100": [
+      "#cbcde2",
+      "#bcbcd8"
+    ],
+    "'78 Osprey Journey": [
+      "#cccee2",
+      "#bbbbd7"
+    ],
+    "'79 Bravado Youga XL": [
+      "#d0d1e3",
+      "#bdbdda"
+    ],
+    "'80 Declasse Impaler": [
+      "#cdcee2",
+      "#bbbbd6"
+    ],
+    "'80 Interstate Yankee": [
+      "#d0d1e4",
+      "#babad6"
+    ],
+    "'81 Declasse Walton": [
+      "#cfd0e3",
+      "#bebeda"
+    ],
+    "'81 Jobuilt Phantom Custom": [
+      "#cfd0e4",
+      "#adaecb"
+    ],
+    "'82 Canis Crawler": [
+      "#cfd0e2",
+      "#bdbeda"
+    ],
+    "'82 Imponte Ruiner": [
+      "#404d67",
+      "#4a320f"
+    ],
+    "'82 Maibatsu Caddy": [
+      "#cecee2",
+      "#bebfda"
+    ],
+    "'83 Willard Moocher": [
+      "#cfd0e5",
+      "#b7b7d3"
+    ],
+    "'84 Declasse Bobcat XL": [
+      "#cccde2",
+      "#bbbbd7"
+    ],
+    "'84 Karin Rebel": [
+      "#d0d0e3",
+      "#bdbeda"
+    ],
+    "'85 Albany Emperor": [
+      "#cfcfe2",
+      "#bbbbd7"
+    ],
+    "'85 Dinka Blista": [
+      "#cdcee2",
+      "#bdbdd9"
+    ],
+    "'85 Karin Futo": [
+      "#c4c8df",
+      "#b8bbd8"
+    ],
+    "'85 Schyster Woodland": [
+      "#cfd0e3",
+      "#bdbeda"
+    ],
+    "'85 Übermacht Sentinel": [
+      "#d0d0e3",
+      "#bebeda"
+    ],
+    "'86 Declasse Rancher": [
+      "#cfcfe3",
+      "#bdbeda"
+    ],
+    "'88 Pfister Comet": [
+      "#cccde2",
+      "#bdbdd9"
+    ],
+    "'90 Annis Elegy": [
+      "#cccde1",
+      "#bbbbd6"
+    ],
+    "'90 Willard Lasso": [
+      "#cecee2",
+      "#bdbdd9"
+    ],
+    "'92 Mammoth Patriot": [
+      "#d0d0e3",
+      "#bdbdda"
+    ],
+    "'92 Willard Grouse": [
+      "#cfd0e3",
+      "#bdbdda"
+    ],
+    "'93 Dundreary Arcturus": [
+      "#cdcde2",
+      "#bcbcd8"
+    ],
+    "'95 Annis Hellion": [
+      "#cfd0e3",
+      "#bebeda"
+    ],
+    "'95 Bravado Bison 900": [
+      "#cccde2",
+      "#bcbcd8"
+    ],
+    "'95 Bravado Bison 900 (Lifted)": [
+      "#17110c",
+      "#331f15"
+    ],
+    "'95 Declasse Impaler SZ": [
+      "#d0d0e2",
+      "#bcbcd9"
+    ],
+    "'95 Grotti Cheetah": [
+      "#523145",
+      "#698fae"
+    ],
+    "'95 Willard Trotter": [
+      "#cfd0e4",
+      "#b8b8d4"
+    ],
+    "'96 Pegassi Infernus": [
+      "#141213",
+      "#151428"
+    ],
+    "'97 Interstate Benson": [
+      "#7c7375",
+      "#baa998"
+    ],
+    "'98 Declasse Burrito": [
+      "#cccee2",
+      "#bcbbd8"
+    ],
+    "'98 Karin Feroci": [
+      "#d0d0e2",
+      "#bdbeda"
+    ],
+    "'98 Vapid Stanier": [
+      "#cfd0e3",
+      "#bcbcd7"
+    ],
+    "'99 Interstate Stockade": [
+      "#d1d0e4",
+      "#bdbcd9"
+    ],
+    "'99 Jack Sheepe Fieldmaster": [
+      "#cccde2",
+      "#c0c1da"
+    ],
+    "Albany Cavalcade XL": [
+      "#d0d0e3",
+      "#bdbdd9"
+    ],
+    "Albany Primo": [
+      "#cfd0e2",
+      "#bdbdd9"
+    ],
+    "Albany V-STR": [
+      "#d0d0e2",
+      "#bdbdd9"
+    ],
+    "Ascot Paragon": [
+      "#cccde2",
+      "#bbbbd6"
+    ],
+    "Benefactor Dubsta": [
+      "#cfd0e3",
+      "#bebeda"
+    ],
+    "Benefactor Schafter S": [
+      "#cfd0e3",
+      "#bdbdda"
+    ],
+    "Benefactor Schafter V12": [
+      "#cccde2",
+      "#bbbbd7"
+    ],
+    "Benefactor Schutzen": [
+      "#cecfe2",
+      "#bbbbd7"
+    ],
+    "Benefactor Spritz": [
+      "#d0d1e4",
+      "#bcbcd9"
+    ],
+    "Benefactor XLS": [
+      "#cfd0e3",
+      "#bdbdda"
+    ],
+    "BF Greta": [
+      "#d0d0e2",
+      "#bdbdda"
+    ],
+    "Bravado Aphid": [
+      "#d0d1e3",
+      "#c0c2db"
+    ],
+    "Bravado Banshee": [
+      "#cbcde1",
+      "#bcbbd8"
+    ],
+    "Bravado Bison": [
+      "#cccee2",
+      "#bbbbd7"
+    ],
+    "Bravado Bison 1800": [
+      "#cbcbe0",
+      "#b9b9d5"
+    ],
+    "Bravado Bison 3800": [
+      "#cdcee2",
+      "#bbbbd6"
+    ],
+    "Bravado Bogan": [
+      "#cbcde1",
+      "#bcbcd8"
+    ],
+    "Bravado Dorado": [
+      "#cfd0e2",
+      "#bebeda"
+    ],
+    "Bravado Gauntlet Hellfire": [
+      "#cbcde2",
+      "#bbbbd7"
+    ],
+    "Bravado Gresley XT": [
+      "#cfd0e3",
+      "#bebeda"
+    ],
+    "Bravado Sojourn": [
+      "#cfcfe3",
+      "#bdbdd9"
+    ],
+    "Bravado Swamp Blaster": [
+      "#d0d0e5",
+      "#bdbdd9"
+    ],
+    "Brute Boxville": [
+      "#cccde1",
+      "#bbbbd6"
+    ],
+    "Brute Police Riot": [
+      "#d1d0e4",
+      "#bdbcd9"
+    ],
+    "Buckingham Jubilee": [
+      "#cfd1e2",
+      "#bdbdd9"
+    ],
+    "Buckingham Windsor Drop": [
+      "#cccde1",
+      "#bbbbd6"
+    ],
+    "Canis Kamacho": [
+      "#d0d0e3",
+      "#bcbcd8"
+    ],
+    "Canis Mesa": [
+      "#cfd0e3",
+      "#bebeda"
+    ],
+    "Declasse Akane": [
+      "#cdcee2",
+      "#bdbdd9"
+    ],
+    "Declasse Ambulance 90s": [
+      "#cccce2",
+      "#bbbbd7"
+    ],
+    "Declasse Granger": [
+      "#cfd0e3",
+      "#bcbbd8"
+    ],
+    "Declasse Granger 3600LX": [
+      "#cfd1e3",
+      "#bdbcd9"
+    ],
+    "Declasse Vigero ZX Convertible": [
+      "#cccee2",
+      "#bcbcd9"
+    ],
+    "Declasse Yosemite 1500": [
+      "#cfd0e3",
+      "#bcbcd9"
+    ],
+    "Dinka B3000 Excavator": [
+      "#d0cfe4",
+      "#c3c5dd"
+    ],
+    "Dinka Chavos XS": [
+      "#cccde1",
+      "#bbbbd6"
+    ],
+    "Dinka Double-T": [
+      "#d0d1e2",
+      "#c0c2db"
+    ],
+    "Dinka Sugoi": [
+      "#cecfe3",
+      "#bdbdd9"
+    ],
+    "Dinka Verus": [
+      "#d0d1e3",
+      "#bfc2db"
+    ],
+    "Dundreary Landstalker XL": [
+      "#d0d0e3",
+      "#bdbdd9"
+    ],
+    "Emperor Sultan": [
+      "#cbcbe0",
+      "#bbbbd6"
+    ],
+    "Emperor Vectre": [
+      "#cecee2",
+      "#bdbdd9"
+    ],
+    "Fathom FR36": [
+      "#cecee2",
+      "#bdbdda"
+    ],
+    "Gallivanter Baller": [
+      "#cfd0e3",
+      "#bdbcd9"
+    ],
+    "Granforma Zorrusso": [
+      "#cccee2",
+      "#b9b9d5"
+    ],
+    "Grotti Itali RSX": [
+      "#cdcee2",
+      "#b9b9d5"
+    ],
+    "Hauners APC": [
+      "#d0d1e5",
+      "#bcbcd9"
+    ],
+    "HVY Airtug": [
+      "#cccde2",
+      "#bebfda"
+    ],
+    "Interstate Ambulance": [
+      "#060606",
+      "#090705"
+    ],
+    "Invetero Coquette D10": [
+      "#3b2b33",
+      "#201e1e"
+    ],
+    "Karin Asterope GZ": [
+      "#cccce2",
+      "#bcbcd8"
+    ],
+    "Karin Intruder": [
+      "#cfd0e2",
+      "#bdbdda"
+    ],
+    "Karin Vivanite": [
+      "#cfd0e3",
+      "#bdbdd9"
+    ],
+    "LCC Avarus": [
+      "#d0d1e3",
+      "#c0c2db"
+    ],
+    "Maibatsu Boomazoom": [
+      "#d0d1e3",
+      "#c0c2db"
+    ],
+    "Maibatsu Manchez": [
+      "#d0d1e3",
+      "#c0c2db"
+    ],
+    "Mer-Can Blast": [
+      "#cecee3",
+      "#bebeda"
+    ],
+    "Mer-Can Outlaw": [
+      "#cfd0e2",
+      "#bebeda"
+    ],
+    "Nagasaki Carbon RS": [
+      "#d0d1e3",
+      "#c0c2db"
+    ],
+    "Nagasaki Nimbe": [
+      "#d0d1e3",
+      "#c0c2db"
+    ],
+    "Nagasaki SFB 1000": [
+      "#d0d1e3",
+      "#c0c2db"
+    ],
+    "Nagasaki Street Blazer": [
+      "#d1d2e3",
+      "#c0c2db"
+    ],
+    "Obey 8F Drafter": [
+      "#31321a",
+      "#232120"
+    ],
+    "Obey Tailgater S": [
+      "#c1c0d5",
+      "#babad3"
+    ],
+    "Pegassi Tempesta": [
+      "#cdcee2",
+      "#babbd6"
+    ],
+    "Pegassi Toros": [
+      "#cfd0e2",
+      "#bdbed9"
+    ],
+    "Pegassi Vitello": [
+      "#cdcee2",
+      "#b9bad5"
+    ],
+    "Pfister Astron": [
+      "#cfd0e2",
+      "#bebeda"
+    ],
+    "Pfister Comet S2": [
+      "#cccde2",
+      "#bcbbd8"
+    ],
+    "Pfister Growler": [
+      "#cccde2",
+      "#bcbcd9"
+    ],
+    "Pfister Neon": [
+      "#cccde1",
+      "#babad5"
+    ],
+    "Piccia Furia": [
+      "#cdcee2",
+      "#babbd6"
+    ],
+    "Principe Alvino V1": [
+      "#d0d1e3",
+      "#c0c2db"
+    ],
+    "Principe Esskey": [
+      "#d0d1e3",
+      "#c0c2db"
+    ],
+    "Principe Lectro": [
+      "#d1d1e3",
+      "#c0c2db"
+    ],
+    "Progen Royal Ruby Emerus": [
+      "#cdcee2",
+      "#bcbcd8"
+    ],
+    "Reynolds Kit Car": [
+      "#cacbe0",
+      "#bbbbd7"
+    ],
+    "Schyster PMP 700": [
+      "#cfd0e3",
+      "#bdbdda"
+    ],
+    "Shift-E FAN-E": [
+      "#d0d1e3",
+      "#c0c2db"
+    ],
+    "Taci Ragno": [
+      "#d0d1e3",
+      "#c0c2db"
+    ],
+    "Truffade Thrax": [
+      "#cdcee2",
+      "#babad5"
+    ],
+    "Übermacht APOC": [
+      "#cfcee2",
+      "#bdbdd9"
+    ],
+    "Übermacht Cypher": [
+      "#cdcee2",
+      "#bdbdd9"
+    ],
+    "Übermacht FCR 1000": [
+      "#d0d1e3",
+      "#c0c2db"
+    ],
+    "Vapid Aleutian": [
+      "#cfd1e3",
+      "#bebeda"
+    ],
+    "Vapid Caracara 4x4": [
+      "#cecfe2",
+      "#bbbbd7"
+    ],
+    "Vapid Dominator": [
+      "#cbcde1",
+      "#bcbbd8"
+    ],
+    "Vapid Dominator ASP": [
+      "#cccde2",
+      "#bdbcd9"
+    ],
+    "Vapid Dominator GT": [
+      "#cbcce1",
+      "#bbbbd7"
+    ],
+    "Vapid Lowline": [
+      "#cdcee3",
+      "#bbbbd6"
+    ],
+    "Vapid Marshall": [
+      "#d0cfe5",
+      "#b9b9d5"
+    ],
+    "Vapid Montagne": [
+      "#2e2b30",
+      "#20201e"
+    ],
+    "Vapid Montagne Pickup": [
+      "#cfd0e2",
+      "#bdbeda"
+    ],
+    "Vapid Montagne XL": [
+      "#cfd1e2",
+      "#bebeda"
+    ],
+    "Vapid Reclaimer": [
+      "#cfcfe2",
+      "#bdbeda"
+    ],
+    "Vapid Riata": [
+      "#cdcee3",
+      "#bbbbd7"
+    ],
+    "Vapid Rumpo": [
+      "#405073",
+      "#4d5d7a"
+    ],
+    "Vapid Sandking XL": [
+      "#cfd1e3",
+      "#bbbbd6"
+    ],
+    "Vapid Sandking XT": [
+      "#d0d0e3",
+      "#bbbbd7"
+    ],
+    "Vapid Shifter": [
+      "#cdcfe3",
+      "#babad6"
+    ],
+    "Vapid Shuttle": [
+      "#cecfe3",
+      "#babad6"
+    ],
+    "Vapid Speedo": [
+      "#d0d0e3",
+      "#bdbdd9"
+    ],
+    "Vapid Stanier G2": [
+      "#d6d4e5",
+      "#c3c4da"
+    ],
+    "Western Nightblade": [
+      "#d1d1e3",
+      "#c0c2db"
+    ],
+    "Western Sovereign 107": [
+      "#cecfe2",
+      "#bebed9"
+    ],
+    "Western Zombie Bobber": [
+      "#d0d1e3",
+      "#c0c2db"
+    ],
+    "Whiffler Airport Bus": [
+      "#b7d3db",
+      "#b2c6c1"
+    ],
+    "Willard Transient": [
+      "#cfd0e3",
+      "#bdbdd9"
+    ],
+    "Tuff BMX": [
+      "#cecee3",
+      "#bebed9"
+    ],
+    "Walter Cruiser": [
+      "#cecfe3",
+      "#bebed9"
+    ],
+    "Del Perro Erode": [
+      "#d0d1e3",
+      "#c0c2db"
+    ],
+    "Del Perro Scorcher": [
+      "#cfcfe3",
+      "#bebed9"
+    ],
+    "Whiffler Dashound": [
+      "#cecfe4",
+      "#b7b7d3"
+    ],
+    "Whiffler Bus": [
+      "#cfcfe3",
+      "#b2b4d0"
+    ],
+    "Brute Rental Bus": [
+      "#cecfe2",
+      "#bbbbd6"
+    ],
+    "HVY Bulldozer": [
+      "#cecee2",
+      "#c5c6dd"
+    ],
+    "Cartright Biff": [
+      "#4b5e84",
+      "#3e3231"
+    ],
+    "MTL Pumper": [
+      "#d0d1e5",
+      "#babad5"
+    ],
+    "Declasse D7700": [
+      "#d0cfe4",
+      "#babad5"
+    ],
+    "Lifta": [
+      "#cdcee1",
+      "#bbbbd6"
+    ],
+    "Stanley Furrow TC 2350": [
+      "#cdcee3",
+      "#c3c5dd"
+    ],
+    "Brute Ripley": [
+      "#d1d1e5",
+      "#b6b6d1"
+    ],
+    "Vapid Guardian TX2": [
+      "#cdcee3",
+      "#babad6"
+    ],
+    "Cartright Hauler": [
+      "#cecee4",
+      "#b5b5d0"
+    ],
+    "HVY TH42 Telehandler": [
+      "#d1d1e5",
+      "#b9bad5"
+    ],
+    "Hauners Rhino Tank": [
+      "#c8cadf",
+      "#bcbbd8"
+    ],
+    "Maibatsu Iota": [
+      "#cfd0e4",
+      "#bbbbd7"
+    ],
+    "JoBuilt MB2-10": [
+      "#d0d0e4",
+      "#b8b9d4"
+    ],
+    "Maibatsu Mule": [
+      "#cecfe3",
+      "#babad6"
+    ],
+    "MTL Packer": [
+      "#212122",
+      "#3c3231"
+    ],
+    "JoBuilt Rubble": [
+      "#cfd0e5",
+      "#b7b7d3"
+    ],
+    "Vapid Stanier G2 Taxi": [
+      "#372f2e",
+      "#594e41"
+    ],
+    "Invetero Coquette D10 Pursuit": [
+      "#16120b",
+      "#31281c"
+    ],
+    "Dinka Verus Lifeguard": [
+      "#908667",
+      "#eeeae1"
+    ],
+    "Lampadati Komoda": [
+      "#5c5b53",
+      "#6f6a58"
+    ],
+    "MTL CR5013": [
+      "#d2d2e6",
+      "#b7b8d5"
+    ],
+    "Hauners Brigade": [
+      "#d0d1e4",
+      "#bcbcd9"
+    ],
+    "Übermacht Sentinel Classic Cabrio": [
+      "#27221f",
+      "#292523"
+    ],
+    "Übermacht Apoc (Cabrio)": [
+      "#cfcee2",
+      "#bdbdd9"
+    ],
+    "Bravado Buffalo STX Pursuit": [
+      "#5a534c",
+      "#d9d3ce"
+    ],
+    "Bravado Gauntlet Interceptor": [
+      "#493829",
+      "#5d4e45"
+    ],
+    "Zirconium Stratum": [
+      "#000000",
+      "#000000"
+    ],
+    "Willard Faction Custom Donk": [
+      "#6a7c4c",
+      "#706e69"
+    ],
+    "Canis Terminus": [
+      "#dcb797",
+      "#8c5c38"
+    ],
+    "Vapid Dominator GTX": [
+      "#191324",
+      "#493450"
+    ],
+    "Western Zombie Chopper": [
+      "#200a0e",
+      "#5a4a61"
+    ],
+    "Dundreary Landstalker XL Police": [
+      "#484138",
+      "#423d40"
+    ],
+    "Vapid Police Lowline (Interceptor)": [
+      "#826c5a",
+      "#6e5b4d"
+    ],
+    "Tuff Immortal BMX": [
+      "#d3d3e6",
+      "#c7c7dc"
+    ],
+    "Fruit Outlet Walton": [
+      "#d6d4e7",
+      "#c7c7dc"
+    ],
+    "Twinstripe Vigero": [
+      "#d1d2e4",
+      "#c1c2da"
+    ],
+    "Shrimp and Save Shifter": [
+      "#d5d4e6",
+      "#c7c7dc"
+    ],
+    "'90 Annis Venturas BLVD Elegy": [
+      "#0e0e1a",
+      "#181a20"
+    ],
+    "Beach Candy Bobcat": [
+      "#d5d4e6",
+      "#c4c5db"
+    ],
+    "Black Moth Kamacho": [
+      "#d0d0e4",
+      "#bdbcd9"
+    ],
+    "Blood Moon Bandito": [
+      "#cfcee2",
+      "#bdbdd9"
+    ],
+    "Bugstars Burrito": [
+      "#d2d1e4",
+      "#c2c3da"
+    ],
+    "Cousin Carlo’s Akane": [
+      "#d4d4e6",
+      "#c8c8dc"
+    ],
+    "Driveshaft Hustler": [
+      "#d3d2e5",
+      "#c4c5db"
+    ],
+    "Enforcer Coquette": [
+      "#d3d3e5",
+      "#c2c2db"
+    ],
+    "Ghosts Exposed Parkland": [
+      "#d5d4e6",
+      "#c2c3da"
+    ],
+    "Magma Cliffhanger": [
+      "#d5d5e7",
+      "#c9c8dd"
+    ],
+    "Midnight Sun Avarus": [
+      "#d3d2e5",
+      "#c7c7dc"
+    ],
+    "Mountain Yosemite": [
+      "#cfd0e3",
+      "#bdbdd9"
+    ],
+    "Red Hot Hustler": [
+      "#d2d0e3",
+      "#c3c4db"
+    ],
+    "Smush! Ganado": [
+      "#d5d3e6",
+      "#c6c7dc"
+    ],
+    "Smuggler Caracara": [
+      "#d0d1e3",
+      "#bdbdd9"
+    ],
+    "Western Searing Zombie Bobber": [
+      "#d4d3e6",
+      "#c6c7dc"
+    ],
+    "HVY Forklift": [
+      "#cfd0e3",
+      "#bdbdda"
+    ],
+    "Grotti Itali GTO": [
+      "#c0bfb3",
+      "#d0c0ba"
+    ],
+    "Pegassi Gold Rope Infernus": [
+      "#d4d3e6",
+      "#c2c2da"
+    ],
+    "Pegassi Charred Toros": [
+      "#d2d2e5",
+      "#c1c3db"
+    ],
+    "Seaspray Emerus": [
+      "#d1d0e3",
+      "#bfc0da"
+    ],
+    "Maibatsu Highwayman Sanchez": [
+      "#d3d2e5",
+      "#c7c7dc"
+    ],
+    "Berserker Sanchez": [
+      "#d6d5e7",
+      "#c8c8dd"
+    ],
+    "Dragon Gate Furia": [
+      "#cecee2",
+      "#bcbcd8"
+    ],
+    "Big Cat Furia": [
+      "#d5d4e6",
+      "#c1c2da"
+    ],
+    "Tsunami Zorrusso": [
+      "#d2d1e4",
+      "#c0c2da"
+    ],
+    "Splattered Vitello": [
+      "#d4d3e6",
+      "#c2c3dc"
+    ],
+    "Soaring Phoenix": [
+      "#d4d3e6",
+      "#c1c2da"
+    ],
+    "Sludge Wraith Injection": [
+      "#cfcfe2",
+      "#bdbeda"
+    ],
+    "Speedy Boomazoom": [
+      "#d6d5e7",
+      "#c9c9dd"
+    ],
+    "Spiderweb Coquette": [
+      "#d4d4e6",
+      "#c2c2da"
+    ],
+    "Survivor Riata": [
+      "#c0c0d8",
+      "#b1b3cf"
+    ],
+    "Seafoam Picador": [
+      "#d3d3e4",
+      "#c2c2da"
+    ],
+    "Vapid Police Montagne": [
+      "#989279",
+      "#3a3c3c"
+    ],
+    "Vapid Police Stanier G2": [
+      "#361b27",
+      "#000000"
+    ],
+    "Declasse Police Granger": [
+      "#0f0c0b",
+      "#121010"
+    ],
+    "Nagasaki Blazer Lifeguard": [
+      "#ac8875",
+      "#76463e"
+    ],
+    "Walter LomBike": [
+      "#d1d1e3",
+      "#c0c2db"
+    ],
+    "Endurex Aerobike": [
+      "#cecee3",
+      "#bebed9"
+    ],
+    "Hauners Ridgway": [
+      "#d0d2e3",
+      "#bebfda"
+    ],
+    "MTL Dump": [
+      "#d0d0e5",
+      "#bcbbd7"
+    ]
+  }
+}

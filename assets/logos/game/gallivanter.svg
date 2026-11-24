@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   xmlns:dc="http://purl.org/dc/elements/1.1/"
+   xmlns:cc="http://creativecommons.org/ns#"
+   xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   width="250.07533"
+   height="181.83826"
+   viewBox="0 0 200.06027 145.47061"
+   version="1.1"
+   id="svg2"
+   inkscape:version="0.48.4 r9939"
+   sodipodi:docname="Gallivanter Logo V.svg">
+  <metadata
+     id="metadata12">
+    <rdf:RDF>
+      <cc:Work
+         rdf:about="">
+        <dc:format>image/svg+xml</dc:format>
+        <dc:type
+           rdf:resource="http://purl.org/dc/dcmitype/StillImage" />
+        <dc:title></dc:title>
+      </cc:Work>
+    </rdf:RDF>
+  </metadata>
+  <defs
+     id="defs10" />
+  <sodipodi:namedview
+     pagecolor="#ffffff"
+     bordercolor="#666666"
+     borderopacity="1"
+     objecttolerance="10"
+     gridtolerance="10"
+     guidetolerance="10"
+     inkscape:pageopacity="0"
+     inkscape:pageshadow="2"
+     inkscape:window-width="1600"
+     inkscape:window-height="848"
+     id="namedview8"
+     showgrid="false"
+     showguides="true"
+     inkscape:guide-bbox="true"
+     inkscape:snap-bbox="true"
+     inkscape:bbox-paths="true"
+     inkscape:snap-bbox-edge-midpoints="true"
+     inkscape:bbox-nodes="true"
+     inkscape:snap-bbox-midpoints="true"
+     inkscape:object-paths="true"
+     inkscape:snap-intersection-paths="true"
+     inkscape:object-nodes="true"
+     inkscape:snap-smooth-nodes="true"
+     inkscape:snap-midpoints="true"
+     fit-margin-top="0"
+     fit-margin-left="0"
+     fit-margin-right="0"
+     fit-margin-bottom="0"
+     inkscape:zoom="2"
+     inkscape:cx="191.31375"
+     inkscape:cy="73.719858"
+     inkscape:window-x="-8"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg2">
+    <sodipodi:guide
+       orientation="0,1"
+       position="10.341773,55.725262"
+       id="guide2989" />
+    <sodipodi:guide
+       orientation="1,0"
+       position="12.816773,44.250262"
+       id="guide2991" />
+    <sodipodi:guide
+       orientation="0,1"
+       position="12.816773,44.250262"
+       id="guide2993" />
+    <sodipodi:guide
+       orientation="0,1"
+       position="49.966773,33.687762"
+       id="guide2995" />
+    <sodipodi:guide
+       orientation="1,0"
+       position="0.31201278,52.081814"
+       id="guide2997" />
+    <sodipodi:guide
+       orientation="1,0"
+       position="76.816773,38.116455"
+       id="guide2999" />
+    <sodipodi:guide
+       orientation="0,1"
+       position="76.791773,9.3002618"
+       id="guide3001" />
+    <sodipodi:guide
+       orientation="0,1"
+       position="0.31201278,0.22638375"
+       id="guide3003" />
+    <sodipodi:guide
+       orientation="1,0"
+       position="10.291773,0.27526175"
+       id="guide3005" />
+    <sodipodi:guide
+       orientation="1,0"
+       position="66.566773,0.25026175"
+       id="guide3007" />
+    <sodipodi:guide
+       orientation="0,1"
+       position="0.31677238,10.387762"
+       id="guide3009" />
+    <sodipodi:guide
+       orientation="0,1"
+       position="0.31677238,45.562762"
+       id="guide3011" />
+    <sodipodi:guide
+       orientation="0,1"
+       position="12.816773,11.750262"
+       id="guide3013" />
+    <sodipodi:guide
+       orientation="1,0"
+       position="64.916773,11.762762"
+       id="guide3015" />
+    <sodipodi:guide
+       orientation="0,1"
+       position="64.916773,22.162762"
+       id="guide3017" />
+    <sodipodi:guide
+       orientation="1,0"
+       position="49.963822,32.349391"
+       id="guide3021" />
+    <sodipodi:guide
+       orientation="0,1"
+       position="52.238648,33.687761"
+       id="guide3023" />
+  </sodipodi:namedview>
+  <g
+     id="#000000ff"
+     transform="translate(-0.74658209,91.070399)" />
+  <g
+     id="#ffffffff"
+     style="fill:#ffffff;stroke:#000000;stroke-width:0.40000001;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none"
+     transform="matrix(3.2455543,0,0,3.2455543,-2.5259333,-31.173321)">
+    <path
+       d="M 0.99619232,17.95 C 0.85619232,13.67 4.6,9.48 9.02,9.82 l 53.18,0 0,9.18 -51.2,0 0,26 41.68,0 0,-8.33 -11.962361,0 0,-9.219999 21.48,0 0.0024,19.509999 c 0.31,4.27 -4.21,7.559102 -8.2,7.259102 l -45.02,0 C 4.59,54.539102 0.88619232,50.34 0.99619232,46.09 z"
+       id="path6"
+       style="fill:#ffffff;stroke:#000000;stroke-width:0.40000001;stroke-miterlimit:4;stroke-opacity:1;stroke-dasharray:none"
+       inkscape:connector-curvature="0"
+       sodipodi:nodetypes="cccccccccccccccc" />
+  </g>
+</svg>

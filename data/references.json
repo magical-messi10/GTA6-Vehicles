@@ -1,0 +1,4937 @@
+{
+  "modShops": [
+    {
+      "name": "海岸汽车护理",
+      "domain": "怀旧",
+      "county": "马里亚纳郡",
+      "edition": "标准版",
+      "desc": "提供各类定制部件与怀旧外观",
+      "url": "https://www.gamersky.com/handbook/202611/2250681.shtml"
+    },
+    {
+      "name": "卡普里经典",
+      "domain": "肌肉车",
+      "county": "马里亚纳郡",
+      "edition": "标准版",
+      "desc": "提供各类定制部件与美式肌肉车外观",
+      "url": "https://www.gamersky.com/handbook/202611/2250681.shtml"
+    },
+    {
+      "name": "双轮狂怒赛车",
+      "domain": "运动摩托车",
+      "county": "罪恶戴尔郡",
+      "edition": "标准版",
+      "desc": "提供各类摩托车定制部件与赛道竞速外观",
+      "url": "https://www.gamersky.com/handbook/202611/2250681.shtml"
+    },
+    {
+      "name": "欧式汽车坊",
+      "domain": "豪车",
+      "county": "罪恶戴尔郡",
+      "edition": "标准版",
+      "desc": "提供各类定制部件与高端外观",
+      "url": "https://www.gamersky.com/handbook/202611/2250681.shtml"
+    },
+    {
+      "name": "罪恶城改车王",
+      "domain": "改装车",
+      "county": "罪恶戴尔郡",
+      "edition": "标准版",
+      "desc": "提供各类定制部件与街头竞速外观",
+      "url": "https://www.gamersky.com/handbook/202611/2250681.shtml"
+    },
+    {
+      "name": "低价竞标改装",
+      "domain": "低底盘车",
+      "county": "罪恶戴尔郡",
+      "edition": "标准版",
+      "desc": "提供定制轮毂与内饰，主打经典及古董轿车",
+      "url": "https://www.gamersky.com/handbook/202611/2250681.shtml"
+    },
+    {
+      "name": "百轮炸街改装",
+      "domain": "巨轮车",
+      "county": "罪恶戴尔郡",
+      "edition": "终极版专属",
+      "desc": "提供巨轮车定制轮毂与内饰",
+      "url": "https://www.gamersky.com/handbook/202611/2250681.shtml"
+    },
+    {
+      "name": "罪恶膜范",
+      "domain": "定制贴膜",
+      "county": "罪恶戴尔郡",
+      "edition": "标准版",
+      "desc": "提供定制贴膜与涂装",
+      "url": "https://www.gamersky.com/handbook/202611/2250681.shtml"
+    },
+    {
+      "name": "大围栏极速改装",
+      "domain": "爆改老爷车",
+      "county": "罪恶戴尔郡",
+      "edition": "标准版",
+      "desc": "提供各类定制部件与老派外观",
+      "url": "https://www.gamersky.com/handbook/202611/2250681.shtml"
+    },
+    {
+      "name": "惠斯勒车业",
+      "domain": "赛车",
+      "county": "凯莉郡",
+      "edition": "标准版",
+      "desc": "提供各类定制部件与赛道竞速外观",
+      "url": "https://www.gamersky.com/handbook/202611/2250681.shtml"
+    },
+    {
+      "name": "泥改铺",
+      "domain": "越野摩托车",
+      "county": "凯莉郡",
+      "edition": "标准版",
+      "desc": "提供各类摩托车定制部件与全地形车外观",
+      "url": "https://www.gamersky.com/handbook/202611/2250681.shtml"
+    },
+    {
+      "name": "荒原越野",
+      "domain": "越野车",
+      "county": "凯莉郡",
+      "edition": "标准版",
+      "desc": "提供各类定制部件与全地形车外观",
+      "url": "https://www.gamersky.com/handbook/202611/2250681.shtml"
+    },
+    {
+      "name": "独眼威利汽车店",
+      "domain": "越野",
+      "county": "伦纳德郡",
+      "edition": "终极版专属",
+      "desc": "以定制手绘涂装闻名",
+      "url": "https://www.gamersky.com/handbook/202611/2250681.shtml"
+    },
+    {
+      "name": "莱德福德摩托车改装店",
+      "domain": "美式摩托车",
+      "county": "鲁莫科斯郡",
+      "edition": "标准版",
+      "desc": "专精经典美式摩托车，提供维修、升级与定制外观",
+      "url": "https://www.gamersky.com/handbook/202611/2250681.shtml"
+    }
+  ],
+  "vehicleReferences": {
+    "Übermacht Rebla GTS": {
+      "perf": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/suvs/ubermacht-rebla-gts/"
+      ],
+      "money": [
+        "https://meowdb.com/gta6/vehicles/ubermacht-rebla-gts"
+      ],
+      "proto": [
+        "https://gta6record.com/vehicles/rebla-gts"
+      ],
+      "trans": [],
+      "price": [
+        "https://www.autohome.com.cn/news/201812/926500.html?from=m&platform-key=pc"
+      ]
+    },
+    "Maibatsu Penumbra": {
+      "perf": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/coupes/maibatsu-penumbra/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/penumbra",
+        "https://thegta.wiki/wiki/penumbra/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.12365auto.com/series/731/index.shtml"
+      ]
+    },
+    "Obey Animus": {
+      "perf": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sedans/obey-animus/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=animus"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://leonidainsights.com/en/world/vehicles/obey-animus/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=animus",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://gta6intel.com/vehicles/obey-animus",
+        "https://www.ign.com/wikis/gta-6/Sedans"
+      ],
+      "trans": [],
+      "price": [
+        "https://newcar.xcar.com.cn/m41646/config.htm"
+      ]
+    },
+    "'97 Maibatsu Penumbra FF": {
+      "perf": [
+        "https://meowdb.com/gta6/vehicles/maibatsu-penumbra-ff",
+        "https://www.gtabase.com/vehicles/gta-6/penumbra-ff",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=penumbra-ff-97"
+      ],
+      "money": [
+        "https://www.gtabase.com/vehicles/gta-6/penumbra-ff",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=penumbra-ff-97",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://www.gtabase.com/vehicles/gta-6/penumbra-ff",
+        "https://www.ign.com/wikis/gta-6/Coupes"
+      ],
+      "trans": [
+        "https://post.smzdm.com/p/a9547r7o/",
+        "https://www.rockstargames.com/zh/newswire/article/k44k4485529ok5/celebrate-lunar-new-year-in-gta-online"
+      ],
+      "price": [
+        "https://pistonprice.com/mitsubishi/eclipse/2nd-gen"
+      ]
+    },
+    "Coil Raiden": {
+      "perf": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sedans/coil-raiden/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/vehicles/gta-6/raiden"
+      ],
+      "trans": [
+        "https://www.antwen.cn/vehicles/517"
+      ],
+      "price": [
+        "https://www.ithome.com/0/665/941.htm"
+      ]
+    },
+    "Grotti Carbonizzare": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://prospective-gg.com/gta-vi/database/vehicles/grotti-carbonizzare",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sports-cars/grotti-carbonizzare/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/",
+        "https://www.gtabase.com/gta-6/vehicles/carbonizzare",
+        "https://gtascoop.com/wiki/vehicles/"
+      ],
+      "trans": [
+        "https://www.gamersky.com/handbook/202608/2184068_6.shtml"
+      ],
+      "price": [
+        "https://www.autohome.com.cn/news/200905/61390.html?from=m&platform-key=pc"
+      ]
+    },
+    "Ocelot Jugular": {
+      "perf": [
+        "https://meowdb.com/gta6/vehicles/ocelot-jugular",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sedans/ocelot-jugular/"
+      ],
+      "money": [
+        "https://meowdb.com/gta6/vehicles/ocelot-jugular"
+      ],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/jugular"
+      ],
+      "trans": [
+        "https://www.rockstargames.com/zh/newswire/article/398a45525ka792/The-Ocelot-Jugular-and-King-of-the-Hill-Mode"
+      ],
+      "price": [
+        "https://media.jlr.com/archive-jaguar/en-us/news/2017/08/jaguar-xe-sv-project-8-make-north-american-debut-monterey-car-week"
+      ]
+    },
+    "Karin Contender": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/pickups/karin-contender/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/contender",
+        "https://www.leonidakit.com/en/vehicules/vapid-contender.html",
+        "https://gta6motors.com/vehicles/",
+        "https://www.gtabase.com/gta-6/vehicles/contender"
+      ],
+      "trans": [],
+      "price": [
+        "https://monroneylabels.com/cars/14716537-2021-toyota-tundra-4wd/window_sticker.pdf?cfl=5098540201"
+      ]
+    },
+    "Karin Allander": {
+      "perf": [
+        "https://gtascoop.com/wiki/vehicles/allander/",
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/suvs/karin-allander/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/karin-allander/",
+        "https://www.ign.com/wikis/gta-6/SUVs"
+      ],
+      "trans": [],
+      "price": [
+        "https://www.autohome.com.cn/news/201910/948199.html?pvareaid=3311702"
+      ]
+    },
+    "Gallivanter Baller ST-D": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://timesaver.gg/tools/gta-6/cars/gallivanter-baller-st-d",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/suvs/gallivanter-baller-st-d/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/vehicles/gta-6/baller-st-d"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.autohome.com.cn/news/202206/1251458.html"
+      ]
+    },
+    "Progen Purple Drank Emerus": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/purple-drank-emerus/"
+      ],
+      "money": [
+        "https://meowdb.com/gta6/vehicles/progen-purple-drank-emerus",
+        "https://tracker.gg/gta6/vehicles/purple-drank-emerus"
+      ],
+      "proto": [
+        "https://www.gtabase.com/vehicles/gta-6/emerus"
+      ],
+      "trans": [],
+      "price": [
+        "https://uk.motor1.com/news/224027/mclaren-senna-revealed/"
+      ]
+    },
+    "Progen Emerus": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://timesaver.gg/tools/gta-6/cars/progen-emerus"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/vehicles/gta-6/emerus"
+      ],
+      "trans": [
+        "https://www.ali213.net/news/html/2026-10/1048137.html"
+      ],
+      "price": [
+        "https://uk.motor1.com/news/224027/mclaren-senna-revealed/"
+      ]
+    },
+    "Maibatsu Sanchez": {
+      "perf": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/bikes/maibatsu-sanchez/",
+        "https://www.gtabase.com/gta-6/vehicles/sanchez",
+        "https://meowdb.com/gta6/vehicles/maibatsu-sanchez"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/sanchez"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.yamahamotorsports.com/models/24-yz450f"
+      ]
+    },
+    "HVY Wastelander": {
+      "perf": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/off-road-vehicles/hvy-wastelander/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/hvy-wastelander/",
+        "https://meowdb.com/gta6/vehicles"
+      ],
+      "trans": [],
+      "price": []
+    },
+    "Invetero Coquette": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sports-cars/invetero-coquette/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/vehicles/gta-6/coquette"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/vehicles/Coquette.html"
+      ],
+      "price": [
+        "https://www.cars.com/research/chevrolet-corvette_stingray-2014/specs/"
+      ]
+    },
+    "'70 Vapid Ganado": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/muscle-cars/70-vapid-ganado/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/",
+        "https://www.ign.com/wikis/gta-6/Muscle_Cars"
+      ],
+      "trans": [
+        "https://store.rockstargames.com/zh-CN/game/buy-gta-vi"
+      ],
+      "price": [
+        "https://www.classic.com/m/ford/ranchero/year-1970/"
+      ]
+    },
+    "'07 Bravado Buffalo": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=buffalo-07"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=buffalo-07",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/buffalo",
+        "https://www.ign.com/wikis/gta-6/Sedans"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://consumerguide.com/used/2006-10-dodge-charger/"
+      ]
+    },
+    "'19 Bravado Buffalo": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sedans/19-bravado-buffalo/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/",
+        "https://www.ign.com/wikis/gta-6/Sedans"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://monroneylabels.com/cars/11525848-2019-dodge-charger/window_sticker.pdf?cfl=3485596713"
+      ]
+    },
+    "'20 Declasse Impaler": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/",
+        "https://www.ign.com/wikis/gta-6/Sedans"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.cargurus.com/research/2020-Chevrolet-Impala-c29357"
+      ]
+    },
+    "'32 Vapid Golfer": {
+      "perf": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "proto": [
+        "https://www.wikigtavi.com/vehicles/vapid-golfer-32",
+        "https://www.gta6everything.com/vehicles/brimstone-golfer"
+      ],
+      "trans": [
+        "https://www.gamersky.com/handbook/202611/2248965.shtml"
+      ],
+      "price": []
+    },
+    "'32 Vapid Hustler": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://www.gtabase.com/vehicles/gta-6/hustler",
+        "https://www.ign.com/wikis/gta-6/Coupes"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.classic.com/m/ford/model-18-40?status=for_sale"
+      ]
+    },
+    "'50 Albany Hermes": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/hermes-50"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/hermes-50",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/hermes-50",
+        "https://www.ign.com/wikis/gta-6/Muscle_Cars"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.classic.com/m/mercury/eight/3rd-gen"
+      ]
+    },
+    "'55 Declasse Bobcat 500": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/bobcat-500-55"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/bobcat-500-55",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/bobcat-500-55",
+        "https://www.ign.com/wikis/gta-6/Muscle_Cars"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": []
+    },
+    "'55 Vapid Stanier": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://store.rockstargames.com/zh-CN/game/buy-gta-vi"
+      ],
+      "price": [
+        "https://www.classic.com/m/ford/fairlane/1st-gen/fairlane-crown-victoria/year-1955/"
+      ]
+    },
+    "'56 Vapid Slamvan": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/slamvan",
+        "https://www.ign.com/wikis/gta-6/Muscle_Cars"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.classic.com/m/ford/f-series/2nd-gen/f-100/?status=sold"
+      ]
+    },
+    "'59 Albany Devanity": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=devanity-59"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=devanity-59",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=devanity-59",
+        "https://www.ign.com/wikis/gta-6/Muscle_Cars"
+      ],
+      "trans": [
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=devanity-59"
+      ],
+      "price": [
+        "https://www.classic.com/m/cadillac/eldorado/year-1959/"
+      ]
+    },
+    "'61 Sirius Sungrazer": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=sungrazer-61"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=sungrazer-61",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=sungrazer-61",
+        "https://www.ign.com/wikis/gta-6/Sedans"
+      ],
+      "trans": [
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=sungrazer-61"
+      ],
+      "price": [
+        "https://www.classic.com/m/mercury/comet/1st-gen/year-1961/"
+      ]
+    },
+    "'64 Declasse Mamba GT": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.gta6database.com/database/vehicles/mamba-gt",
+        "https://www.gta-6-wiki.com/vehicles/declasse-mamba-gt"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.caranddriver.com/news/a18742019/shelby-daytona-coupe-auctioned-for-7-25m/"
+      ]
+    },
+    "'64 Invetero Coquette": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=coquette-64"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=coquette-64",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://www.gtabase.com/vehicles/gta-6/coquette-classic",
+        "https://www.ign.com/wikis/gta-6/Muscle_Cars"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.classic.com/m/chevrolet/corvette/c2/standard-variants/year-1964/"
+      ]
+    },
+    "'65 Albany Buccaneer": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://gtaonlinewiki.com/gta6/vehicles/albany-buccaneer",
+        "https://www.ign.com/wikis/gta-6/Muscle_Cars"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.classic.com/m/buick/riviera/1st-gen/base-model/year-1965/"
+      ]
+    },
+    "'65 Dundreary Chino": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=chino-65"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=chino-65",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=chino-65",
+        "https://www.ign.com/wikis/gta-6/Muscle_Cars"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.classic.com/m/lincoln/continental/4th-gen/sedan/year-1965/"
+      ]
+    },
+    "'65 Vapid Dominator": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/vehicles/gta-6/dominator-67",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/muscle-cars/65-vapid-dominator/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/vehicles/gta-6/dominator-67",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/",
+        "https://www.ign.com/wikis/gta-6/Muscle_Cars"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.classic.com/m/ford/mustang/1st-gen/1965-1966/base-model/hardtop/year-1965/"
+      ]
+    },
+    "'67 Declasse Yosemite": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/yosemite-67"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/yosemite-67",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://grandtheftauto6wiki.com/wiki/declasse/",
+        "https://www.ign.com/wikis/gta-6/Muscle_Cars"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.classic.com/a/barrett-jackson-las-vegas-2026-en8jOKp/lots/1967-chevrolet-c10-short-bed-pickup-Wx6vDg4"
+      ]
+    },
+    "'67 Sirius Transgressor": {
+      "perf": [
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=transgressor-67",
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=transgressor-67"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=transgressor-67",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=transgressor-67",
+        "https://www.ign.com/wikis/gta-6/Muscle_Cars"
+      ],
+      "trans": [
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=transgressor-67"
+      ],
+      "price": [
+        "https://www.classic.com/m/mercury/cougar/1st-gen/base/year-1970/"
+      ]
+    },
+    "'67 Vapid Dominator Buggy": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/off-road-vehicles/67-vapid-dominator-buggy/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://store.rockstargames.com/zh-CN/game/buy-gta-vi"
+      ],
+      "price": [
+        "https://www.classic.com/m/ford/mustang/1st-gen/1965-1966/base-model/hardtop/year-1965/"
+      ]
+    },
+    "'68 Classique Stallion": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=declasse-stallion&vehicle2=picador",
+        "https://www.ign.com/wikis/gta-6/Muscle_Cars"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://oldcarsdata.com/oldsmobile/cutlass/year/1968"
+      ]
+    },
+    "'69 Bravado Gauntlet Custom": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/gauntlet-classic"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/gauntlet-classic",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/gauntlet-classic",
+        "https://www.ign.com/wikis/gta-6/Muscle_Cars"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.classic.com/veh/1970-dodge-challenger-rt-hardtop-coupe-js23n0b297560-n2bx99n/"
+      ]
+    },
+    "'70 Vapid Reclaimer": {
+      "perf": [
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=montagne-pickup&vehicle2=reclaimer-70s",
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/reclaimer-70s",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/pickups/70-vapid-reclaimer/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/reclaimer-70s",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://gtaonlinewiki.com/gta6/vehicles/ford-f-series-flatbed",
+        "https://www.ign.com/wikis/gta-6/Pickups"
+      ],
+      "trans": [
+        "https://gta6gps.com/map/game/unique-vehicles",
+        "https://gtagameintel.com/en/interactive-map/?location=community-1091637"
+      ],
+      "price": [
+        "https://www.classic.com/m/ford/f-series/6th-gen/f100/year-1975/"
+      ]
+    },
+    "'70 Vapid Riata": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/vehicles/gta-6/riata-classic"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://oldbroncos.com/1970-bronco/"
+      ]
+    },
+    "'71 Declasse Parkland": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/parkland-71"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/parkland-71",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/parkland-71",
+        "https://www.ign.com/wikis/gta-6/Sedans"
+      ],
+      "trans": [
+        "https://www.gtabase.com/gta-6/vehicles/parkland-71"
+      ],
+      "price": [
+        "https://www.jdpower.com/cars/1971/buick/estate/4-door-station-wagon"
+      ]
+    },
+    "'72 Declasse Picador": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/muscle-cars/72-declasse-picador/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/",
+        "https://www.ign.com/wikis/gta-6/Muscle_Cars"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html",
+        "https://www.gtabase.com/gta-6/vehicles/picador"
+      ],
+      "price": [
+        "https://www.hagerty.com/valuation-tools/chevrolet/el%20camino/1972/1972-chevrolet-el%20camino-Base"
+      ]
+    },
+    "'72 Declasse Tulip": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/tulip",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/muscle-cars/72-declasse-tulip/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/tulip",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/tulip",
+        "https://www.ign.com/wikis/gta-6/Muscle_Cars"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.classic.com/m/chevrolet/chevelle/2nd-gen/malibu/?listing_status=forsale&page=54"
+      ]
+    },
+    "'72 Dinka Enduro": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/bikes/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/bikes/72-dinka-enduro/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/vehicles/gta-6/enduro"
+      ],
+      "trans": [
+        "https://bubaigei.com/gta6/glossary/",
+        "https://store.rockstargames.com/zh-CN/game/buy-gta-vi"
+      ],
+      "price": [
+        "https://www.classic.com/a/mecum-las-vegas-motorcycles-2026-8p6wg34/lots/1976-honda-xl350-4oD29qn/"
+      ]
+    },
+    "'72 Schyster Deviant": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/"
+      ],
+      "money": [],
+      "proto": [
+        "https://fivestarintel.com/vehicles/schyster-deviant/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": []
+    },
+    "'72 Western Cliffhanger": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/bikes/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/bikes/72-western-cliffhanger/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/vehicles/gta-6/cliffhanger"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.classic.com/a/mecum-las-vegas-motorcycles-2026-8p6wg34/lots/1998-harley-davidson-xr750-flat-track-nBkZYZW"
+      ]
+    },
+    "'73 BF Injection": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/vehicles/gta-6/injection"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/vehicles/gta-6/injection",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://www.gtabase.com/vehicles/gta-6/injection",
+        "https://www.ign.com/wikis/gta-6/Off-Road_Vehicles"
+      ],
+      "trans": [
+        "https://www.antwen.cn/vehicles/80"
+      ],
+      "price": [
+        "https://www.classic.com/a/barrett-jackson-scottsdale-2025-Xnlwrg4/lots/1974-volkswagen-beetle-custom-baja-bug-pg966Pn/"
+      ]
+    },
+    "'74 Bravado Youga": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://prospective-gg.com/gta-vi/database/vehicles/bravado-youga-classic"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gta6everything.com/vehicles",
+        "https://prospective-gg.com/gta-vi/database/vehicles/bravado-youga-classic"
+      ],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/youga",
+        "https://prospective-gg.com/gta-vi/database/vehicles/bravado-youga-classic",
+        "https://www.ign.com/wikis/gta-6/Vans"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://oldcarsdata.com/dodge/b-series/price-history"
+      ]
+    },
+    "'74 Declasse Vamos": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=vamos-74",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/muscle-cars/74-declasse-vamos/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=vamos-74",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/",
+        "https://www.ign.com/wikis/gta-6/Muscle_Cars"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://classiccarsarena.com/chevrolet/nova/1974"
+      ]
+    },
+    "'77 Albany Manana": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=manana-77"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=manana-77",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=manana-77",
+        "https://www.ign.com/wikis/gta-6/Muscle_Cars"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://classiccarsarena.com/valuation/buick/lesabre/1977"
+      ]
+    },
+    "'77 BF Bandito": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/bandito-77"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/bandito-77",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/bandito-77",
+        "https://www.ign.com/wikis/gta-6/Off-Road_Vehicles"
+      ],
+      "trans": [
+        "https://www.pcgamer.com/games/grand-theft-auto/gta-6-bf-bandito-location/"
+      ],
+      "price": []
+    },
+    "'77 Imponte Phoenix": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/muscle-cars/77-imponte-phoenix/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://www.gtabase.com/vehicles/gta-6/phoenix",
+        "https://www.ign.com/wikis/gta-6/Muscle_Cars"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.classic.com/m/pontiac/firebird/2nd-gen/year-1977/"
+      ]
+    },
+    "'78 Declasse Tulip M-100": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/muscle-cars/78-declasse-tulip-m-100/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/",
+        "https://www.ign.com/wikis/gta-6/Muscle_Cars"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.jdpower.com/cars/1978/chevrolet/malibu-classic/4-door-sedan"
+      ]
+    },
+    "'78 Osprey Journey": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/vans/78-osprey-journey/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/",
+        "https://www.ign.com/wikis/gta-6/Vans"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": []
+    },
+    "'79 Bravado Youga XL": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/youga-xl-79",
+        "https://www.ign.com/wikis/gta-6/Vans"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.classic.com/m/dodge/ram-van/2nd-gen/"
+      ]
+    },
+    "'80 Declasse Impaler": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/",
+        "https://www.ign.com/wikis/gta-6/Sedans"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.jdpower.com/cars/1980/chevrolet/impala/4-door-sedan"
+      ]
+    },
+    "'80 Interstate Yankee": {
+      "perf": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/yankee-80"
+      ],
+      "proto": [
+        "https://gta6db.io/vehicles/80-interstate-yankee"
+      ],
+      "trans": [
+        "https://gta6db.io/vehicles/80-interstate-yankee"
+      ],
+      "price": []
+    },
+    "'81 Declasse Walton": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=walton-81",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/pickups/81-declasse-walton/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=walton-81",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/",
+        "https://www.ign.com/wikis/gta-6/Pickups"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.classic.com/m/chevrolet/s-10-pickup/1st-gen/year-1983/"
+      ]
+    },
+    "'81 Jobuilt Phantom Custom": {
+      "perf": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/service/trucks/81-jobuilt-phantom-custom/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=phantom-custom-81"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=phantom-custom-81"
+      ],
+      "proto": [
+        "https://www.gtabase.com/vehicles/gta-6/phantom-custom",
+        "https://www.ign.com/wikis/gta-6/Trucks"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.truckpaper.com/listings/for-sale/gmc/general/sleeper-trucks/16045"
+      ]
+    },
+    "'82 Canis Crawler": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/suvs/82-canis-crawler/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/",
+        "https://www.ign.com/wikis/gta-6/SUVs"
+      ],
+      "trans": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "price": [
+        "https://www.classic.com/m/jeep/cj/cj8/?listing_status=forsale"
+      ]
+    },
+    "'82 Imponte Ruiner": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/coupes/82-imponte-ruiner/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/ruiner",
+        "https://www.ign.com/wikis/gta-6/Coupes"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.classic.com/m/pontiac/firebird/3rd-gen/trans-am/year-1982/"
+      ]
+    },
+    "'82 Maibatsu Caddy": {
+      "perf": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/maibatsu-caddy/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": []
+    },
+    "'83 Willard Moocher": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/vans/83-willard-moocher/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=moocher-83"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=moocher-83"
+      ],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=moocher-83",
+        "https://www.ign.com/wikis/gta-6/Vans"
+      ],
+      "trans": [
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=moocher-83"
+      ],
+      "price": [
+        "https://www.smartrvguide.com/rvs-for-sale/1985-fleetwood-southwind"
+      ]
+    },
+    "'84 Declasse Bobcat XL": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=bobcat-xl-84",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/pickups/84-declasse-bobcat-xl/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=bobcat-xl-84",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/",
+        "https://gta6intel.com/vehicles/declasse-bobcat-xl-84",
+        "https://www.ign.com/wikis/gta-6/Pickups"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://pistonprice.com/cars/1992-chevrolet-k1500-pickup-13"
+      ]
+    },
+    "'84 Karin Rebel": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=rebel-84",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/pickups/84-karin-rebel/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=rebel-84",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/",
+        "https://www.ign.com/wikis/gta-6/Pickups"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.classic.com/m/toyota/hilux/4th-gen/year-1986/"
+      ]
+    },
+    "'85 Albany Emperor": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sedans/85-albany-emperor/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/",
+        "https://www.ign.com/wikis/gta-6/Sedans"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://vinroll.com/cadillac/fleetwood/"
+      ]
+    },
+    "'85 Dinka Blista": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/blista-compact",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/coupes/85-dinka-blista/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/blista-compact",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/",
+        "https://www.gtabase.com/gta-6/vehicles/blista-compact",
+        "https://www.ign.com/wikis/gta-6/Coupes"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://oldcarsdata.com/honda/crx/year/1985"
+      ]
+    },
+    "'85 Karin Futo": {
+      "perf": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/futo",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=futo-85"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/futo",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=futo-85",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/",
+        "https://www.ign.com/wikis/gta-6/Coupes"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://driveshifty.com/car/1983-toyota-corolla-ae86-corolla-levin-manual"
+      ]
+    },
+    "'85 Schyster Woodland": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=oceanic&vehicle2=woodland-85",
+        "https://www.ign.com/wikis/gta-6/Sedans"
+      ],
+      "trans": [
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=oceanic&vehicle2=woodland-85"
+      ],
+      "price": [
+        "https://www.jdpower.com/cars/1986/chrysler/lebaron-town-and-country/4-door-station-wagon"
+      ]
+    },
+    "'85 Übermacht Sentinel": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/",
+        "https://www.ign.com/wikis/gta-6/Sports_Cars"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://assets.ctfassets.net/x8mrk904j4k6/4tDu7bpHzldAgV6OwivSCq/d80e729a28fc5aa775c00444088b60ff/1990_BMW_M3_2024-09-05.pdf"
+      ]
+    },
+    "'86 Declasse Rancher": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=rancher-86",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/pickups/86-declasse-rancher/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=rancher-86",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/",
+        "https://www.ign.com/wikis/gta-6/Pickups"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.classic.com/a/mecum-dallasfort-worth-2026-8p6oPV4/lots/1985-chevrolet-c10-short-bed-pickup-p6E3vGW/"
+      ]
+    },
+    "'88 Pfister Comet": {
+      "perf": [
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=comet-88&vehicle2=futo-85",
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/",
+        "https://www.ign.com/wikis/gta-6/Sports_Cars"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.classic.com/m/porsche/911/g-body/930/turbo-33/coupe"
+      ]
+    },
+    "'90 Annis Elegy": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/elegy-retro-custom",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/coupes/90-annis-elegy/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/elegy-retro-custom",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/",
+        "https://www.ign.com/wikis/gta-6/Coupes"
+      ],
+      "trans": [
+        "https://www.rockstargames.com/zh/newswire/article/398a45525ka792/The-Ocelot-Jugular-and-King-of-the-Hill-Mode"
+      ],
+      "price": [
+        "https://www.classic.com/m/nissan/skyline/r32/"
+      ]
+    },
+    "'90 Willard Lasso": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=lasso-90",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/coupes/90-willard-lasso/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=lasso-90",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=lasso-90",
+        "https://www.ign.com/wikis/gta-6/Coupes"
+      ],
+      "trans": [
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=lasso-90"
+      ],
+      "price": [
+        "https://www.jdpower.com/cars/1990/buick/reatta/2-door-convertible"
+      ]
+    },
+    "'92 Mammoth Patriot": {
+      "perf": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=patriot-92"
+      ],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=patriot-92"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.classic.com/m/hummer/h1?page=1"
+      ]
+    },
+    "'92 Willard Grouse": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sedans/92-willard-grouse/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://gta6bible.com/vehicles/willard-92-grouse/",
+        "https://www.ign.com/wikis/gta-6/Sedans"
+      ],
+      "trans": [
+        "https://gta6bible.com/vehicles/willard-92-grouse/"
+      ],
+      "price": [
+        "https://www.bahistory.org/Newspapers/News_ABJrn_19921022.pdf"
+      ]
+    },
+    "'93 Dundreary Arcturus": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=arcturus-93"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=arcturus-93",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=arcturus-93",
+        "https://www.ign.com/wikis/gta-6/Coupes"
+      ],
+      "trans": [
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=arcturus-93"
+      ],
+      "price": [
+        "https://www.classic.com/m/lincoln/mark-series/mark-viii"
+      ]
+    },
+    "'95 Annis Hellion": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/suvs/95-annis-hellion/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/hellion",
+        "https://www.ign.com/wikis/gta-6/SUVs"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.classic.com/a/bring-a-trailer-auctions-JknXEWB/lots/1994-nissan-patrol-5-speed-nK6Vm84/"
+      ]
+    },
+    "'95 Bravado Bison 900": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/pickups/95-bravado-bison-900/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/vehicles/gta-6/bison-900-1995",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/",
+        "https://www.gtabase.com/vehicles/gta-6/bison-900-1995",
+        "https://www.ign.com/wikis/gta-6/Pickups"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.cargurus.com/research/1995-Dodge-RAM-1500-c5456"
+      ]
+    },
+    "'95 Bravado Bison 900 (Lifted)": {
+      "perf": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "proto": [
+        "https://gta6intel.com/vehicles/bravado-bison-900-95-lifted",
+        "https://www.ign.com/wikis/gta-6/Off-Road_Vehicles"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.cargurus.com/research/1995-Dodge-RAM-1500-c5456"
+      ]
+    },
+    "'95 Declasse Impaler SZ": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sedans/95-declasse-impaler-sz/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/",
+        "https://www.ign.com/wikis/gta-6/Sedans"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.hagerty.com/valuation-tools/valuation-tools/chevrolet/impala/1995/1995-chevrolet-impala"
+      ]
+    },
+    "'95 Grotti Cheetah": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/cheetah-classic",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/",
+        "https://www.ign.com/wikis/gta-6/Supercars"
+      ],
+      "trans": [
+        "https://store.rockstargames.com/zh-CN/game/buy-gta-vi"
+      ],
+      "price": [
+        "https://www.classic.com/m/ferrari/f512-m?status=for_sale"
+      ]
+    },
+    "'95 Willard Trotter": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "proto": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/vans/95-willard-trotter/",
+        "https://www.ign.com/wikis/gta-6/Vans"
+      ],
+      "trans": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/vans/95-willard-trotter/"
+      ],
+      "price": []
+    },
+    "'96 Pegassi Infernus": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://www.gtabase.com/vehicles/gta-6/infernus-classic",
+        "https://www.ign.com/wikis/gta-6/Supercars"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.classic.com/m/lamborghini/diablo/base-model/year-1996/"
+      ]
+    },
+    "'97 Interstate Benson": {
+      "perf": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/service/trucks/97-interstate-benson/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/",
+        "https://www.ign.com/wikis/gta-6/Trucks"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.purplewave.com/inventory/commercial-trucks-medium-heavy-duty/trucks/box-truck/international/4700/for-sale"
+      ]
+    },
+    "'98 Declasse Burrito": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/vans/98-declasse-burrito/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/",
+        "https://www.ign.com/wikis/gta-6/Vans"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.cars.com/research/chevrolet-express_1500-1998/specs/"
+      ]
+    },
+    "'98 Karin Feroci": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sedans/98-karin-feroci/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/feroci",
+        "https://www.ign.com/wikis/gta-6/Sedans"
+      ],
+      "trans": [
+        "https://www.gtabase.com/gta-6/vehicles/feroci"
+      ],
+      "price": [
+        "https://www.classic.com/m/lexus/gs/s140/year-1993/"
+      ]
+    },
+    "'98 Vapid Stanier": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=stanier-98",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sedans/98-vapid-stanier/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=stanier-98",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=stanier-98",
+        "https://www.ign.com/wikis/gta-6/Sedans"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.cargurus.com/Cars/1998-Ford-Crown-Victoria-Trims-c199"
+      ]
+    },
+    "'99 Interstate Stockade": {
+      "perf": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=stockade-99"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=stockade-99"
+      ],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=stockade-99",
+        "https://www.ign.com/wikis/gta-6/Emergency_Vehicles"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.hagerty.com/valuation-tools/past-sales/1991-International%20%28IHC%29-4700/1HTSCNEMXMH349881/9eb0a3af-8f15-4b3b-8102-6a9b054d2060"
+      ]
+    },
+    "'99 Jack Sheepe Fieldmaster": {
+      "perf": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "proto": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/service/industrial-vehicles/99-jack-sheepe-fieldmaster/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": []
+    },
+    "Albany Cavalcade XL": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/suvs/albany-cavalcade-xl/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://news.cadillac.com/newsroom.detail.html/Pages/news/us/en/2022/may/0511-escaladev.html"
+      ]
+    },
+    "Albany Primo": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sedans/albany-primo/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.jdpower.com/cars/2002/cadillac/seville-sts/4-door-sedan"
+      ]
+    },
+    "Albany V-STR": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sedans/albany-v-str/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.cars.com/research/cadillac-cts_v-2019/specs/"
+      ]
+    },
+    "Ascot Paragon": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.autohome.com.cn/spec/31633"
+      ]
+    },
+    "Benefactor Dubsta": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/suvs/benefactor-dubsta/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.ithome.com/0/734/288.htm"
+      ]
+    },
+    "Benefactor Schafter S": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sedans/benefactor-schafter-s/"
+      ],
+      "money": [],
+      "proto": [
+        "https://thegta.wiki/wiki/unnamed-gta-vi-benefactor-saloon/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=schafter-s"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.autohome.com.cn/news/201506/875354.html"
+      ]
+    },
+    "Benefactor Schafter V12": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sports-cars/benefactor-schafter-v12/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/schafter-v12",
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.autoblog.gr/2009/09/19/frankfurt-2009-brabus-e-v12/"
+      ]
+    },
+    "Benefactor Schutzen": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "price": []
+    },
+    "Benefactor Spritz": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/vans/benefactor-spritz/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "price": [
+        "https://monroneylabels.com/cars/14815409-2024-mercedes-benz-sprinter-passenger-van/window_sticker.pdf?cfl=5250279028"
+      ]
+    },
+    "Benefactor XLS": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/suvs/benefactor-xls/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.autohome.com.cn/spec/17653"
+      ]
+    },
+    "BF Greta": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sedans/bf-greta/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "price": [
+        "https://www.autohome.com.cn/news/201203/303722.html?from=m&platform-key=pc"
+      ]
+    },
+    "Bravado Aphid": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/bikes/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "price": []
+    },
+    "Bravado Banshee": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.cars.com/research/dodge-viper-2017/specs/"
+      ]
+    },
+    "Bravado Bison": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/pickups/bravado-bison/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://consumerguide.com/used/2006-08-dodge-ram-1500-pickup/"
+      ]
+    },
+    "Bravado Bison 1800": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/pickups/bravado-bison-1800/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.cars.com/research/ram-1500-2024/specs/"
+      ]
+    },
+    "Bravado Bison 3800": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/pickups/bravado-bison-3800/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://monroneylabels.com/cars/14272933-2024-ram-3500/window_sticker.pdf?cfl=3498181408&replica=1"
+      ]
+    },
+    "Bravado Bogan": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sedans/bravado-bogan/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "price": [
+        "https://www.nj.gov/treasury/purchase/noa/attachments/a0099-s3.pdf"
+      ]
+    },
+    "Bravado Dorado": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/suvs/bravado-dorado/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.cars.com/research/dodge-durango-2002/specs/"
+      ]
+    },
+    "Bravado Gauntlet Hellfire": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/muscle-cars/bravado-gauntlet-hellfire/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://monroneylabels.com/cars/6555407-2018-dodge-challenger/window_sticker.pdf?cfl=3423397082"
+      ]
+    },
+    "Bravado Gresley XT": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/suvs/bravado-gresley-xt/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/vehicles/Gresley.html"
+      ],
+      "price": [
+        "https://www.cars.com/research/dodge-durango-2020/specs/"
+      ]
+    },
+    "Bravado Sojourn": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/vans/bravado-sojourn/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "price": [
+        "https://www.cargurus.com/research/2020-Dodge-Grand-Caravan-c29714"
+      ]
+    },
+    "Bravado Swamp Blaster": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/off-road-vehicles/bravado-swamp-blaster/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "price": []
+    },
+    "Brute Boxville": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/vans/brute-boxville/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.smartmotorguide.com/cars-for-sale/grumman-olson-step-van"
+      ]
+    },
+    "Brute Police Riot": {
+      "perf": [
+        "https://timesaver.gg/tools/gta-6/cars/data.json"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.cityofml.com/AgendaCenter/ViewFile/Agenda/_03102026-959"
+      ]
+    },
+    "Buckingham Jubilee": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/suvs/buckingham-jubilee/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.autohome.com.cn/news/201905/934836.html"
+      ]
+    },
+    "Buckingham Windsor Drop": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/coupes/buckingham-windsor-drop/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.autohome.com.cn/news/201905/934836.html"
+      ]
+    },
+    "Canis Kamacho": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/suvs/canis-kamacho/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": []
+    },
+    "Canis Mesa": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/suvs/canis-mesa/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.autohome.com.cn/news/202307/1286779.html"
+      ]
+    },
+    "Declasse Akane": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=akane",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/coupes/declasse-akane/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=akane",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/",
+        "https://www.ign.com/wikis/gta-6/Coupes"
+      ],
+      "trans": [
+        "https://gta6db.io/vehicles/declasse-akane"
+      ],
+      "price": [
+        "https://www.autohome.com.cn/news/201105/199227-3.html"
+      ]
+    },
+    "Declasse Ambulance 90s": {
+      "perf": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/ambulance-90s"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/gta-6/vehicles/ambulance-90s"
+      ],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/ambulance-90s",
+        "https://www.ign.com/wikis/gta-6/Emergency_Vehicles"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": []
+    },
+    "Declasse Granger": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/suvs/declasse-granger/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://utah-das-contract-searchsp.s3.amazonaws.com/full_contract_MA3799_YoungChevroletCompany.pdf"
+      ]
+    },
+    "Declasse Granger 3600LX": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.cars.com/research/chevrolet-suburban-2015/trims/"
+      ]
+    },
+    "Declasse Vigero ZX Convertible": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/muscle-cars/declasse-vigero-zx-convertible/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.motortrend.com/cars/chevrolet/camaro/2023"
+      ]
+    },
+    "Declasse Yosemite 1500": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/pickups/declasse-yosemite-1500/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.hagerty.com/valuation-tools/chevrolet/c1500/1998/1998-chevrolet-c1500-1%21%212_ton?id=aCn1I000000CxudSAC"
+      ]
+    },
+    "Dinka B3000 Excavator": {
+      "perf": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://www.gtabase.com/gta-6/vehicles/"
+      ],
+      "price": [
+        "https://www.machinio.com/liebherr/r-954/excavators"
+      ]
+    },
+    "Dinka Chavos XS": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sedans/dinka-chavos-xs/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://auto.people.com.cn/n/2014/0228/c1005-24494736.html"
+      ]
+    },
+    "Dinka Double-T": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/bikes/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/",
+        "https://gta6record.com/vehicles/double-t"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.jdpower.com/motorcycles/2009/honda/cbr1000rr9-abs-998cc/values"
+      ]
+    },
+    "Dinka Sugoi": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sedans/dinka-sugoi/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://hondanews.com/en-US/honda-automobiles/releases/release-5ae6ff05a0c64601a277d42673f5db6a-2018-honda-civic-type-r-pricing-and-epa-data?selectedTabId=release-5ae6ff05a0c64601a277d42673f5db6a-photos"
+      ]
+    },
+    "Dinka Verus": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/bikes/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/bikes/dinka-verus/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://powersports.honda.com/offers/atv/recutility/trx420tm1r"
+      ]
+    },
+    "Dundreary Landstalker XL": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/suvs/dundreary-landstalker-xl/"
+      ],
+      "money": [
+        "https://tracker.gg/gta6/vehicles/landstalker-xl"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.autohome.com.cn/news/201801/912395.html?from=m&platform-key=pc"
+      ]
+    },
+    "Emperor Sultan": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sports-cars/emperor-sultan/"
+      ],
+      "money": [
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.garagescout.ai/markets/toyota/altezza/altezza-rs200"
+      ]
+    },
+    "Emperor Vectre": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/coupes/emperor-vectre/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.autohome.com.cn/news/201509/879578.html"
+      ]
+    },
+    "Fathom FR36": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/coupes/fathom-fr36/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://monroneylabels.com/cars/13564383-2006-infiniti-g35-coupe/window_sticker.pdf?cfl=5244905638"
+      ]
+    },
+    "Gallivanter Baller": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/suvs/gallivanter-baller/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.autohome.com.cn/news/201304/506925.html"
+      ]
+    },
+    "Granforma Zorrusso": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/supercars/granforma-zorrusso/"
+      ],
+      "money": [
+        "https://tracker.gg/gta6/vehicles/zorrusso",
+        "https://www.aoeah.com/news/4946--gta-6-car-tier-list--fastest-cars--best-vehicles-early--endgame"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://www.gamersky.com/handbook/202611/2249945_2.shtml"
+      ],
+      "price": [
+        "https://media.coachbuild.com/index.php/marketplace/category/italdesign"
+      ]
+    },
+    "Grotti Itali RSX": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/supercars/grotti-itali-rsx/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://auto.sina.com.cn/newcar/j/2019-10-29/detail-iicezuev5669760.shtml"
+      ]
+    },
+    "Hauners APC": {
+      "perf": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "proto": [
+        "https://gta6.house/library/vehicles/hauners-apc"
+      ],
+      "trans": [
+        "https://www.gamersky.com/handbook/202611/2250533_2.shtml"
+      ],
+      "price": []
+    },
+    "HVY Airtug": {
+      "perf": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.machinio.com/clark/ct30/airport-ground-support/united-states"
+      ]
+    },
+    "Interstate Ambulance": {
+      "perf": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "proto": [
+        "https://heistatlas.com/en/database/vehicles/interstate-ambulance/",
+        "https://www.ign.com/wikis/gta-6/Emergency_Vehicles"
+      ],
+      "trans": [
+        "https://www.gamersky.com/handbook/202611/2248965.shtml"
+      ],
+      "price": [
+        "https://www.commercialtrucktrader.com/listing/2010-CHEVROLET-EXPRESS%2B3500-5039545128"
+      ]
+    },
+    "Invetero Coquette D10": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sports-cars/invetero-coquette-d10/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://media.chevrolet.com/content/dam/Media/images/US/Release_Images/2019/08-19/2020-corvette-stingray-pricing.pdf"
+      ]
+    },
+    "Karin Asterope GZ": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sedans/karin-asterope-gz/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/",
+        "https://www.ign.com/wikis/gta-6/Sedans"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.cars.com/research/toyota-camry-2004/specs/"
+      ]
+    },
+    "Karin Intruder": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://consumerguide.com/used/2002-06-infiniti-q45/"
+      ]
+    },
+    "Karin Vivanite": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/vans/karin-vivanite/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.gac-toyota.com.cn/vehicle/detail/siena"
+      ]
+    },
+    "LCC Avarus": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/bikes/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/bikes/lcc-avarus/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/vehicles/Avarus.html"
+      ],
+      "price": []
+    },
+    "Maibatsu Boomazoom": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/bikes/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://www.gamersky.com/handbook/202611/2248965.shtml"
+      ],
+      "price": [
+        "https://www.pridemobility.com/pride-mobility-scooters/maxima-3-wheel/"
+      ]
+    },
+    "Maibatsu Manchez": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/bikes/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/bikes/maibatsu-manchez/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.jdpower.com/motorcycles/2024/ktm/500-exc-f-510cc/values"
+      ]
+    },
+    "Mer-Can Blast": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/off-road-vehicles/mer-can-blast/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "price": [
+        "https://www.jdpower.com/motorcycles/2024/can-am/defender-hd7-650cc/values"
+      ]
+    },
+    "Mer-Can Outlaw": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/off-road-vehicles/mer-can-outlaw/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.jdpower.com/motorcycles/2024/can-am/maverick-x3-ds-turbo-900cc/values"
+      ]
+    },
+    "Nagasaki Carbon RS": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/bikes/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/bikes/nagasaki-carbon-rs/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.jdpower.com/motorcycles/2012/ducati/1199-panigale-1198cc/values"
+      ]
+    },
+    "Nagasaki Nimbe": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/bikes/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/bikes/nagasaki-nimbe/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "price": [
+        "https://www.jdpower.com/motorcycles/2024/yamaha/zuma-125-125cc/values"
+      ]
+    },
+    "Nagasaki SFB 1000": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/bikes/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6db.io/vehicles/nagasaki-sfb-1000"
+      ],
+      "trans": [
+        "https://gta6db.io/vehicles/nagasaki-sfb-1000"
+      ],
+      "price": []
+    },
+    "Nagasaki Street Blazer": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/bikes/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/bikes/nagasaki-street-blazer/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://yamahamotorsports.com/models/24-yfz450r"
+      ]
+    },
+    "Obey 8F Drafter": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/coupes/obey-8f-drafter/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/",
+        "https://www.ign.com/wikis/gta-6/Coupes"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://price.pcauto.com.cn/m88050/config.html"
+      ]
+    },
+    "Obey Tailgater S": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sedans/obey-tailgater-s/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.kbb.com/audi/rs-3/2022/"
+      ]
+    },
+    "Pegassi Tempesta": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/supercars/pegassi-tempesta/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.autohome.com.cn/news/201401/702470.html"
+      ]
+    },
+    "Pegassi Toros": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/suvs/pegassi-toros/"
+      ],
+      "money": [
+        "https://www.gtaboss.gg/gta-6/vehicles/pegassi-toros",
+        "https://insider-gaming.com/where-to-find-the-pegassi-toros-in-gta-6/"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://info.xcar.com.cn/201801/news_1996640_1.html"
+      ]
+    },
+    "Pegassi Vitello": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/supercars/pegassi-vitello/"
+      ],
+      "money": [
+        "https://www.aoeah.com/news/4946--gta-6-car-tier-list--fastest-cars--best-vehicles-early--endgame"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://www.gamersky.com/handbook/202611/2250533.shtml"
+      ],
+      "price": [
+        "https://www.autohome.com.cn/news/201104/190187.html"
+      ]
+    },
+    "Pfister Astron": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/suvs/pfister-astron/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/",
+        "https://www.ign.com/wikis/gta-6/SUVs"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.autohome.com.cn/news/202410/1301420.html"
+      ]
+    },
+    "Pfister Comet S2": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sports-cars/pfister-comet-s2/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://price.pcauto.com.cn/m93700/config.html"
+      ]
+    },
+    "Pfister Growler": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sports-cars/pfister-growler/"
+      ],
+      "money": [
+        "https://www.aoeah.com/news/4946--gta-6-car-tier-list--fastest-cars--best-vehicles-early--endgame"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.dongchedi.com/auto/params-carIds-79703"
+      ]
+    },
+    "Pfister Neon": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sports-cars/pfister-neon/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://price.pcauto.com.cn/m131659/config.html"
+      ]
+    },
+    "Piccia Furia": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/supercars/piccia-furia/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://www.gamersky.com/handbook/202611/2250677_4.shtml",
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://cdn.automobili-pininfarina.com/2022_11_10_Battista_Makes_Saudi_Arabia_Debut_EN.pdf"
+      ]
+    },
+    "Principe Alvino V1": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/bikes/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/bikes/principe-alvino-v1/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "price": [
+        "https://www.ducatichina.cn/custom-pages/panigalev2"
+      ]
+    },
+    "Principe Esskey": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/bikes/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/bikes/principe-esskey/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/vehicles/Esskey.html"
+      ],
+      "price": []
+    },
+    "Principe Lectro": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/bikes/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.jdpower.com/motorcycles/2012/ducati/streetfighter-s-1099cc/values"
+      ]
+    },
+    "Progen Royal Ruby Emerus": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/royal-ruby-emerus/"
+      ],
+      "money": [
+        "https://meowdb.com/gta6/vehicles/progen-royal-ruby-emerus"
+      ],
+      "proto": [
+        "https://www.gtabase.com/vehicles/gta-6/emerus"
+      ],
+      "trans": [
+        "https://www.gamersky.com/handbook/202611/2250628.shtml"
+      ],
+      "price": [
+        "https://uk.motor1.com/news/224027/mclaren-senna-revealed/"
+      ]
+    },
+    "Reynolds Kit Car": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.gta6everything.com/vehicles/reynolds-kit-car"
+      ],
+      "trans": [
+        "https://www.gta6everything.com/vehicles/reynolds-kit-car"
+      ],
+      "price": []
+    },
+    "Schyster PMP 700": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://thegta.wiki/wiki/pmp-700/"
+      ],
+      "price": [
+        "https://www.autohome.com.cn/news/201206/356635.html"
+      ]
+    },
+    "Shift-E FAN-E": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/bikes/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/bikes/shift-e-fan-e/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "price": []
+    },
+    "Taci Ragno": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/bikes/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/bikes/taci-ragno/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "price": [
+        "https://www.vespa.cn/models/gts-new/"
+      ]
+    },
+    "Truffade Thrax": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://newsroom.bugatti.com/api/en/press-releases/pdf/world-premiere-for-the-divo"
+      ]
+    },
+    "Übermacht APOC": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/coupes/ubermacht-apoc/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gtabase.com/vehicles/gta-6/zion",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://www.gtabase.com/vehicles/gta-6/zion",
+        "https://gta6motors.com/vehicles/",
+        "https://www.ign.com/wikis/gta-6/Coupes"
+      ],
+      "trans": [
+        "https://gamewith.jp/gta6/588397"
+      ],
+      "price": [
+        "https://auto.sina.com.cn/news/2006-04-20/1924181601.shtml"
+      ]
+    },
+    "Übermacht Cypher": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/coupes/ubermacht-cypher/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.autohome.com.cn/news/201604/886964.html?from=m&platform-key=pc"
+      ]
+    },
+    "Übermacht FCR 1000": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/bikes/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/vehicles/gta-6/fcr-1000"
+      ],
+      "trans": [
+        "https://www.gtabase.com/vehicles/gta-6/fcr-1000",
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.classic.com/a/mecum-las-vegas-motorcycles-2026-8p6wg34/lots/1979-bmw-r1007-n3GmvAn"
+      ]
+    },
+    "Vapid Aleutian": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/suvs/vapid-aleutian/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "proto": [
+        "https://gta6motors.com/vehicles/",
+        "https://www.ign.com/wikis/gta-6/SUVs"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.cars.com/research/ford-expedition-2018/"
+      ]
+    },
+    "Vapid Caracara 4x4": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/pickups/vapid-caracara-4x4/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.autohome.com.cn/news/202206/1251326.html"
+      ]
+    },
+    "Vapid Dominator": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/muscle-cars/vapid-dominator/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://monroneylabels.com/cars/3957822-2014-ford-mustang"
+      ]
+    },
+    "Vapid Dominator ASP": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/muscle-cars/vapid-dominator-asp/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.classic.com/m/ford/mustang/4th-gen/sn-99/svt-cobra-r/year-2000/"
+      ]
+    },
+    "Vapid Dominator GT": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/muscle-cars/vapid-dominator-gt/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.cars.com/research/ford-mustang-2020/specs/407865/"
+      ]
+    },
+    "Vapid Lowline": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sedans/vapid-lowline/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "price": [
+        "https://monroneylabels.com/cars/2146608-2015-ford-taurus"
+      ]
+    },
+    "Vapid Marshall": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/pt/gta-6/vehicles/marshall"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://monroneylabels.com/cars/3526504-2020-ford-super-duty-f-250-srw/window_sticker.pdf?cfl=4977251222"
+      ]
+    },
+    "Vapid Montagne": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/suvs/vapid-montagne/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "trans": [
+        "https://gta6motors.com/vehicles/"
+      ],
+      "price": [
+        "https://www.ford.com.cn/newsroom/2020/20200616/"
+      ]
+    },
+    "Vapid Montagne Pickup": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/pickups/vapid-montagne-pickup/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=montagne-pickup"
+      ],
+      "trans": [
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=montagne-pickup"
+      ],
+      "price": [
+        "https://www.cars.com/research/ford-explorer_sport_trac-2004/specs/"
+      ]
+    },
+    "Vapid Montagne XL": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/suvs/vapid-montagne-xl/"
+      ],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Moses_Walkthrough"
+      ],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=montagne-xl"
+      ],
+      "trans": [
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=montagne-xl"
+      ],
+      "price": [
+        "https://www.cars.com/research/ford-explorer-1998/specs/"
+      ]
+    },
+    "Vapid Reclaimer": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/pickups/vapid-reclaimer/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/vehicles/gta-6/reclaimer"
+      ],
+      "trans": [
+        "https://gta6gps.com/map/game/unique-vehicles",
+        "https://gtagameintel.com/en/interactive-map/?location=community-1091637"
+      ],
+      "price": [
+        "https://www.cars.com/research/ford-ranger-2020/specs/"
+      ]
+    },
+    "Vapid Riata": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.gta-6-wiki.com/vehicles/vapid-riata-classic"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": []
+    },
+    "Vapid Rumpo": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/vans/vapid-rumpo/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/vapid-rumpo/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.cars.com/research/ford-e250-2012/specs/"
+      ]
+    },
+    "Vapid Sandking XL": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/pickups/vapid-sandking-xl/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/sandking-xl"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.kbb.com/ford/f250-super-duty-crew-cab/2015/"
+      ]
+    },
+    "Vapid Sandking XT": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/pickups/vapid-sandking-xt/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gtascoop.com/wiki/vehicles/",
+        "https://www.youtube.com/watch?v=PEjXfNEs7JU"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/vehicles/sandking.html"
+      ],
+      "price": [
+        "https://www.kbb.com/ford/f450/2021/"
+      ]
+    },
+    "Vapid Shifter": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/vans/vapid-shifter/"
+      ],
+      "money": [],
+      "proto": [
+        "https://tracker.gg/gta6/vehicles/vapid-shrimp-and-save-shifter"
+      ],
+      "trans": [
+        "https://gta6gps.com/map/game/unique-vehicles",
+        "https://gameta.gg/gta6/vehicles/shrimp-and-save-shifter/"
+      ],
+      "price": [
+        "https://www.cars.com/research/ford-transit_150-2021/specs/"
+      ]
+    },
+    "Vapid Shuttle": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/vans/vapid-shuttle/"
+      ],
+      "money": [
+        "https://meowdb.com/gta6/vehicles"
+      ],
+      "proto": [
+        "https://grandtheftauto6wiki.com/wiki/vapid-shuttle/"
+      ],
+      "trans": [
+        "https://grandtheftauto6wiki.com/wiki/vapid-shuttle/"
+      ],
+      "price": [
+        "https://monroneylabels.com/cars/11814129-2020-ford-transit-passenger-wagon/window_sticker.pdf?cfl=5135327958"
+      ]
+    },
+    "Vapid Speedo": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/vans/vapid-speedo/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/speedo",
+        "https://gtaonlinewiki.com/gta6/vehicles/vapid-speedo"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.cars.com/research/chevrolet-express_2500-2005/specs/"
+      ]
+    },
+    "Vapid Stanier G2": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sedans/vapid-stanier-g2/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/stanier-g2"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.cars.com/research/ford-crown_victoria-2011/"
+      ]
+    },
+    "Western Nightblade": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/bikes/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/bikes/western-nightblade/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/nightblade"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.jdpower.com/motorcycles/2013/harley-davidson/vrscdx-night-rod-special-1250cc/values"
+      ]
+    },
+    "Western Sovereign 107": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/bikes/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/bikes/western-sovereign-107/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/vehicles/gta-6/sovereign-107"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/vehicles/Sovereign.html"
+      ],
+      "price": [
+        "https://www.flsheriffs.org/uploads/FSA16-VEL24_0_Bid_Document_9-30-16v3.pdf"
+      ]
+    },
+    "Western Zombie Bobber": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/bikes/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/bikes/western-zombie-bobber/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/western-zombie-bobber/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": []
+    },
+    "Whiffler Airport Bus": {
+      "perf": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "money": [
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+      ],
+      "proto": [
+        "https://www.gta6everything.com/vehicles/airport-bus",
+        "https://www.ign.com/wikis/gta-6/Transport_Vehicles"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": []
+    },
+    "Willard Transient": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/cars/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sedans/willard-transient/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=transient",
+        "https://gta6motors.com/vehicles/willard-transient/"
+      ],
+      "trans": [
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=transient"
+      ],
+      "price": [
+        "https://www.autohome.com.cn/news/201707/904840.html"
+      ]
+    },
+    "Tuff BMX": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://timesaver.gg/tools/gta-6/cars/tuff-bmx",
+        "https://timesaver.gg/tools/gta-6/cars"
+      ],
+      "trans": [
+        "https://www.gamersky.com/handbook/202611/2248965.shtml"
+      ],
+      "price": []
+    },
+    "Walter Cruiser": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/bikes/walter-cruiser/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": []
+    },
+    "Del Perro Erode": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/erode",
+        "https://www.gtabase.com/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://www.gtabase.com/gta-6/vehicles/erode"
+      ],
+      "price": []
+    },
+    "Del Perro Scorcher": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/bikes/del-perro-scorcher/",
+        "https://gtascoop.com/wiki/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": []
+    },
+    "Whiffler Dashound": {
+      "perf": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/service/transport-vehicles/whiffler-dashound/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/service/transport-vehicles/whiffler-dashound/",
+        "https://timesaver.gg/tools/gta-6/cars"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": []
+    },
+    "Whiffler Bus": {
+      "perf": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/service/transport-vehicles/whiffler-bus/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/service/transport-vehicles/whiffler-bus/",
+        "https://www.gtabase.com/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://pub-orangeville.escribemeetings.com/filestream.ashx?DocumentId=17865"
+      ]
+    },
+    "Brute Rental Bus": {
+      "perf": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/service/transport-vehicles/brute-rental-bus/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/service/transport-vehicles/brute-rental-bus/",
+        "https://www.gtabase.com/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/service/transport-vehicles/brute-rental-bus/"
+      ],
+      "price": []
+    },
+    "HVY Bulldozer": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/service/industrial-vehicles/hvy-bulldozer/",
+        "https://timesaver.gg/tools/gta-6/cars"
+      ],
+      "trans": [
+        "https://www.gamersky.com/handbook/202611/2248965.shtml"
+      ],
+      "price": []
+    },
+    "Cartright Biff": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://gta6intel.com/vehicles/cartwright-biff",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/service/trucks/cartright-biff/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.tractorhouse.com/listing/for-sale/260091649/2019-kenworth-t800-day-cab-trucks"
+      ]
+    },
+    "MTL Pumper": {
+      "perf": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/service/emergency-vehicles/mtl-pumper/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/vehicles/gta-6/fire-truck",
+        "https://timesaver.gg/tools/gta-6/cars"
+      ],
+      "trans": [
+        "https://www.gamersky.com/handbook/202611/2248965.shtml"
+      ],
+      "price": []
+    },
+    "Declasse D7700": {
+      "perf": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/service/trucks/declasse-d7700/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/service/trucks/declasse-d7700/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "trans": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/service/trucks/declasse-d7700/"
+      ],
+      "price": []
+    },
+    "Lifta": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/service/utility-vehicles/lifta/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/service/utility-vehicles/lifta/"
+      ],
+      "price": []
+    },
+    "Stanley Furrow TC 2350": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/furrow-tc-2350",
+        "https://www.gtabase.com/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://www.gtabase.com/gta-6/vehicles/furrow-tc-2350"
+      ],
+      "price": []
+    },
+    "Brute Ripley": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/ripley",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": []
+    },
+    "Vapid Guardian TX2": {
+      "perf": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/service/trucks/vapid-guardian-tx2/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/service/trucks/vapid-guardian-tx2/",
+        "https://www.gtabase.com/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": []
+    },
+    "Cartright Hauler": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://retrogems.fr/en/gta-6/vehicles/hauler/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": []
+    },
+    "HVY TH42 Telehandler": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/th42-telehandler",
+        "https://www.gtabase.com/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://www.gtabase.com/gta-6/vehicles/th42-telehandler"
+      ],
+      "price": []
+    },
+    "Hauners Rhino Tank": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/vehicles/gta-6/rhino-tank",
+        "https://timesaver.gg/tools/gta-6/cars"
+      ],
+      "trans": [
+        "https://www.gamersky.com/handbook/202611/2248965.shtml"
+      ],
+      "price": []
+    },
+    "Maibatsu Iota": {
+      "perf": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/service/trucks/maibatsu-iota/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/service/trucks/maibatsu-iota/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/service/trucks/maibatsu-iota/"
+      ],
+      "price": []
+    },
+    "JoBuilt MB2-10": {
+      "perf": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/service/trucks/jobuilt-mb2-10/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/mb2-10",
+        "https://www.gtabase.com/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://www.gtabase.com/gta-6/vehicles/mb2-10"
+      ],
+      "price": [
+        "https://www.truckpaper.com/listings/for-sale/freightliner/business-class-m2-106/cab-and-chassis-trucks/16009/?Year=2024"
+      ]
+    },
+    "Maibatsu Mule": {
+      "perf": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/service/trucks/maibatsu-mule/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/service/trucks/maibatsu-mule/",
+        "https://www.gtabase.com/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": []
+    },
+    "MTL Packer": {
+      "perf": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/service/trucks/mtl-packer/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/service/trucks/mtl-packer/",
+        "https://www.gtabase.com/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.purplewave.com/auction/260402/item/EB1185/1994-International-9200-Trucks-Truck_Chassis-South_Dakota"
+      ]
+    },
+    "JoBuilt Rubble": {
+      "perf": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/service/trucks/jobuilt-rubble/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/vehicles/gta-6/rubble",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": []
+    },
+    "Karin Allander Taxi": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/fr/gta-6/vehicles/allander-taxi",
+        "https://www.gtabase.com/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://www.gtabase.com/fr/gta-6/vehicles/allander-taxi"
+      ],
+      "price": [
+        "https://www.autohome.com.cn/news/201910/948199.html?pvareaid=3311702"
+      ]
+    },
+    "Vapid Stanier G2 Taxi": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://gta6.house/library/vehicles/vapid-stanier-g2-taxi",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "trans": [
+        "https://www.gamersky.com/handbook/202611/2248965.shtml"
+      ],
+      "price": [
+        "https://www.cars.com/research/ford-crown_victoria-2011/"
+      ]
+    },
+    "Karin Vivanite Taxi": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/vivanite-taxi",
+        "https://www.gtabase.com/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.gac-toyota.com.cn/vehicle/detail/siena"
+      ]
+    },
+    "Invetero Coquette D10 Pursuit": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/coquette-d10-pursuit",
+        "https://www.gtabase.com/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://media.chevrolet.com/content/dam/Media/images/US/Release_Images/2019/08-19/2020-corvette-stingray-pricing.pdf"
+      ]
+    },
+    "Dinka Verus Lifeguard": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/verus-lifeguard",
+        "https://www.gtabase.com/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": []
+    },
+    "VCIA Metromule": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/vcia-metromule",
+        "https://www.gtabase.com/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://www.gtabase.com/gta-6/vehicles/vcia-metromule"
+      ],
+      "price": []
+    },
+    "Lampadati Komoda": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/komoda",
+        "https://www.gtabase.com/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://info.xcar.com.cn/201704/news_1972219_1.html?viewtype=all"
+      ]
+    },
+    "MTL CR5013": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/cr5013",
+        "https://www.gtabase.com/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://www.gtabase.com/gta-6/vehicles/cr5013"
+      ],
+      "price": []
+    },
+    "Hauners Brigade": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/brigade",
+        "https://www.gtabase.com/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://www.gtabase.com/gta-6/vehicles/brigade"
+      ],
+      "price": []
+    },
+    "Übermacht Sentinel Classic Cabrio": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://gta6intel.com/vehicles/ubermacht-sentinel-classic-cabrio",
+        "https://gtascoop.com/wiki/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.classic.com/m/bmw/3-series/e30/325i/convertible-manual"
+      ]
+    },
+    "Übermacht Apoc (Cabrio)": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/vehicles/gta-6/zion",
+        "https://www.gtabase.com/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://www.gtabase.com/vehicles/gta-6/zion"
+      ],
+      "price": [
+        "https://www.autohome.com.cn/spec/2169"
+      ]
+    },
+    "Bravado Buffalo STX Pursuit": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/police-cruiser-buffalo-stx",
+        "https://prospective-gg.com/gta-vi/database/vehicles/bravado-buffalo-stx-pursuit",
+        "https://gtascoop.com/wiki/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": []
+    },
+    "Bravado Gauntlet Interceptor": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=gauntlet-interceptor",
+        "https://gtascoop.com/wiki/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://monroneylabels.com/cars/6555407-2018-dodge-challenger/window_sticker.pdf?cfl=3423397082"
+      ]
+    },
+    "Zirconium Stratum": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/stratum",
+        "https://gtascoop.com/wiki/vehicles/"
+      ],
+      "trans": [
+        "https://www.gtacn.org/database/vehicle-stratum"
+      ],
+      "price": [
+        "https://www.jdpower.com/cars/1997/honda/accord-ex/5-door-wagon"
+      ]
+    },
+    "Willard Faction Custom Donk": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/vehicles/gta-6/faction-custom-donk",
+        "https://gtascoop.com/wiki/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.classic.com/m/buick/regal/2nd-gen/grand-national/year-1987/"
+      ]
+    },
+    "Canis Terminus": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/vehicles/gta-6/terminus",
+        "https://gtascoop.com/wiki/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.autohome.com.cn/news/202307/1286779.html?from=m&platform-key=pc"
+      ]
+    },
+    "Vapid Dominator GTX": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/dominator-gtx",
+        "https://gtascoop.com/wiki/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": []
+    },
+    "Western Zombie Chopper": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/vehicles/gta-6/zombie-chopper",
+        "https://gtascoop.com/wiki/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": []
+    },
+    "Dundreary Landstalker XL Police": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=landstalker-xl-police",
+        "https://gtascoop.com/wiki/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.autohome.com.cn/news/201801/912395.html?from=m&platform-key=pc"
+      ]
+    },
+    "Vapid Police Lowline (Interceptor)": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/police-cruiser-interceptor",
+        "https://gtascoop.com/wiki/vehicles/"
+      ],
+      "trans": [
+        "https://www.gtabase.com/gta-6/vehicles/police-cruiser-interceptor"
+      ],
+      "price": []
+    },
+    "Tuff Immortal BMX": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://gamemaps.gg/game/grand-theft-auto-6/guides/standout-vehicle",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "trans": [
+        "https://gamemaps.gg/game/grand-theft-auto-6/guides/standout-vehicle"
+      ],
+      "price": []
+    },
+    "Fruit Outlet Walton": {
+      "perf": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/standout/topper/fruit-outlet-walton/",
+        "https://gameta.gg/gta6/vehicles/fruit-outlet-walton/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/standout/topper/fruit-outlet-walton/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/",
+        "https://gameta.gg/gta6/vehicles/fruit-outlet-walton/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.classic.com/m/chevrolet/s-10-pickup/1st-gen/year-1983/"
+      ]
+    },
+    "Twinstripe Vigero": {
+      "perf": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/standout/street-racer/twinstripe-vigero/"
+      ],
+      "money": [],
+      "proto": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/standout/street-racer/twinstripe-vigero/",
+        "https://gtascoop.com/wiki/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": []
+    },
+    "Shrimp and Save Shifter": {
+      "perf": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/standout/topper/shrimp-and-save-shifter/"
+      ],
+      "money": [
+        "https://tracker.gg/gta6/vehicles/vapid-shrimp-and-save-shifter"
+      ],
+      "proto": [
+        "https://www.dexerto.com/wikis/gta-6/vehicles/standout/topper/shrimp-and-save-shifter/",
+        "https://www.dexerto.com/wikis/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://gta6gps.com/map/game/unique-vehicles",
+        "https://gameta.gg/gta6/vehicles/shrimp-and-save-shifter/"
+      ],
+      "price": [
+        "https://www.cars.com/research/ford-transit_150-2021/specs/"
+      ]
+    },
+    "'90 Annis Venturas BLVD Elegy": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/venturas-blvd-elegy-90",
+        "https://www.rockstargames.com/VI/gta-plus"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.classic.com/m/nissan/skyline/r32/"
+      ]
+    },
+    "Beach Candy Bobcat": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/beach-candy-bobcat/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gameta.gg/gta6/vehicles/beach-candy-bobcat/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://pistonprice.com/cars/1992-chevrolet-k1500-pickup-13"
+      ]
+    },
+    "Black Moth Kamacho": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/black-moth-kamacho/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gameta.gg/gta6/vehicles/black-moth-kamacho/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": []
+    },
+    "Blood Moon Bandito": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/blood-moon-bandito/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gameta.gg/gta6/vehicles/blood-moon-bandito/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "trans": [
+        "https://gameta.gg/gta6/vehicles/blood-moon-bandito/"
+      ],
+      "price": []
+    },
+    "Bugstars Burrito": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/bugstars-burrito/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gameta.gg/gta6/vehicles/bugstars-burrito/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.cars.com/research/chevrolet-express_1500-1998/specs/"
+      ]
+    },
+    "Cousin Carlo’s Akane": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://www.gtavicecityhub.com/vehicles/cousin-carlos-akane",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "trans": [
+        "https://www.gtavicecityhub.com/vehicles/cousin-carlos-akane"
+      ],
+      "price": [
+        "https://www.autohome.com.cn/news/201105/199227-3.html"
+      ]
+    },
+    "Driveshaft Hustler": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/driveshaft-hustler/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gtascoop.com/wiki/vehicles/driveshaft-hustler/",
+        "https://www.gta6everything.com/vehicles",
+        "https://gameta.gg/gta6/vehicles/driveshaft-hustler/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.classic.com/m/ford/model-18-40?status=for_sale"
+      ]
+    },
+    "Enforcer Coquette": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/enforcer-coquette/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gameta.gg/gta6/vehicles/enforcer-coquette/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://media.chevrolet.com/content/dam/Media/images/US/Release_Images/2019/08-19/2020-corvette-stingray-pricing.pdf"
+      ]
+    },
+    "Ghosts Exposed Parkland": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/ghosts-exposed-parkland/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gameta.gg/gta6/vehicles/ghosts-exposed-parkland/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "trans": [
+        "https://gameta.gg/gta6/vehicles/ghosts-exposed-parkland/"
+      ],
+      "price": [
+        "https://www.jdpower.com/cars/1971/buick/estate/4-door-station-wagon"
+      ]
+    },
+    "Magma Cliffhanger": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/magma-cliffhanger/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gameta.gg/gta6/vehicles/magma-cliffhanger/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.classic.com/a/mecum-las-vegas-motorcycles-2026-8p6wg34/lots/1998-harley-davidson-xr750-flat-track-nBkZYZW"
+      ]
+    },
+    "Midnight Sun Avarus": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/midnight-sun-avarus/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gameta.gg/gta6/vehicles/midnight-sun-avarus/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/vehicles/Avarus.html"
+      ],
+      "price": []
+    },
+    "Mountain Yosemite": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/mountain-yosemite/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gameta.gg/gta6/vehicles/mountain-yosemite/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html",
+        "https://gameta.gg/gta6/vehicles/mountain-yosemite/"
+      ],
+      "price": []
+    },
+    "Red Hot Hustler": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://gamemaps.gg/game/grand-theft-auto-6/guides/standout-vehicle",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.classic.com/m/ford/model-18-40?status=for_sale"
+      ]
+    },
+    "Smush! Ganado": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/smush-ganado/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gameta.gg/gta6/vehicles/smush-ganado/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "trans": [
+        "https://store.rockstargames.com/zh-CN/game/buy-gta-vi",
+        "https://gameta.gg/gta6/vehicles/smush-ganado/"
+      ],
+      "price": [
+        "https://www.classic.com/m/ford/ranchero/year-1970/"
+      ]
+    },
+    "Smuggler Caracara": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/smuggler-caracara/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gameta.gg/gta6/vehicles/smuggler-caracara/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.autohome.com.cn/news/202206/1251326.html"
+      ]
+    },
+    "Western Searing Zombie Bobber": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/searing-zombie-bobber/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gameta.gg/gta6/vehicles/searing-zombie-bobber/",
+        "https://www.gta6everything.com/vehicles"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": []
+    },
+    "HVY Forklift": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://gtaonlinewiki.com/gta6/vehicles/hvy-forklift",
+        "https://gtascoop.com/wiki/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": []
+    },
+    "Grotti Itali GTO": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/vehicles/gta-6/itali-gto",
+        "https://gtascoop.com/wiki/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.dongchedi.com/auto/params-carIds-x-503"
+      ]
+    },
+    "Ocelot Locust": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/locust",
+        "https://gtascoop.com/wiki/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": []
+    },
+    "Pegassi Gold Rope Infernus": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/gold-rope-infernus/"
+      ],
+      "money": [
+        "https://meowdb.com/gta6/vehicles/pegassi-gold-rope-infernus",
+        "https://gta6tracker.org/l/pegassi-gold-rope-infernus"
+      ],
+      "proto": [
+        "https://gameta.gg/gta6/vehicles/gold-rope-infernus/",
+        "https://gta6tracker.org/l/pegassi-gold-rope-infernus",
+        "https://damnmodz.com/wiki/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.classic.com/m/lamborghini/diablo/base-model/year-1996/"
+      ]
+    },
+    "Pegassi Charred Toros": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/charred-toros/"
+      ],
+      "money": [
+        "https://meowdb.com/gta6/vehicles/pegassi-charred-toros"
+      ],
+      "proto": [
+        "https://gameta.gg/gta6/vehicles/charred-toros/",
+        "https://meowdb.com/gta6/vehicles/pegassi-charred-toros",
+        "https://damnmodz.com/wiki/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://info.xcar.com.cn/201801/news_1996640_1.html"
+      ]
+    },
+    "Seaspray Emerus": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/seaspray-emerus/"
+      ],
+      "money": [
+        "https://tracker.gg/gta6/vehicles/seaspray-emurus"
+      ],
+      "proto": [
+        "https://gameta.gg/gta6/vehicles/seaspray-emerus/",
+        "https://egamersworld.com/blog/gta-6-standout-vehicles-all-rare-car-types-and-whe-dha39M0YT8",
+        "https://damnmodz.com/wiki/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://www.gamersky.com/handbook/202611/2248965.shtml",
+        "https://gameta.gg/gta6/vehicles/seaspray-emerus/"
+      ],
+      "price": [
+        "https://uk.motor1.com/news/224027/mclaren-senna-revealed/"
+      ]
+    },
+    "Maibatsu Highwayman Sanchez": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/maibatsu-highwayman-sanchez/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gameta.gg/gta6/vehicles/maibatsu-highwayman-sanchez/",
+        "https://gta6bible.com/vehicles/maibatsu-highwayman-sanchez/",
+        "https://damnmodz.com/wiki/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.yamahamotorsports.com/models/24-yz450f"
+      ]
+    },
+    "Berserker Sanchez": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/berserker-sanchez/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gameta.gg/gta6/vehicles/berserker-sanchez/",
+        "https://damnmodz.com/wiki/gta-6/vehicles/motorcycles/",
+        "https://damnmodz.com/wiki/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.yamahamotorsports.com/models/24-yz450f"
+      ]
+    },
+    "Dragon Gate Furia": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/piccia-dragon-gate-furia/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gameta.gg/gta6/vehicles/piccia-dragon-gate-furia/",
+        "https://damnmodz.com/wiki/gta-6/vehicles/furia/",
+        "https://damnmodz.com/wiki/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://www.gamersky.com/handbook/202611/2250677_4.shtml",
+        "https://gameta.gg/gta6/vehicles/piccia-dragon-gate-furia/"
+      ],
+      "price": [
+        "https://cdn.automobili-pininfarina.com/2022_11_10_Battista_Makes_Saudi_Arabia_Debut_EN.pdf"
+      ]
+    },
+    "Big Cat Furia": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/big-cat-furia/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gameta.gg/gta6/vehicles/big-cat-furia/",
+        "https://gamerhour.net/locations/gta-6-piccia-big-cat-furia-special-car-location/",
+        "https://damnmodz.com/wiki/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://www.gamersky.com/handbook/202611/2250677_4.shtml"
+      ],
+      "price": [
+        "https://cdn.automobili-pininfarina.com/2022_11_10_Battista_Makes_Saudi_Arabia_Debut_EN.pdf"
+      ]
+    },
+    "Tsunami Zorrusso": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/tsunami-zorrusso/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gameta.gg/gta6/vehicles/tsunami-zorrusso/",
+        "https://gta6tracker.org/l/granforma-tsunami-zorrusso",
+        "https://damnmodz.com/wiki/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://www.gamersky.com/handbook/202611/2249945_2.shtml",
+        "https://gameta.gg/gta6/vehicles/tsunami-zorrusso/"
+      ],
+      "price": [
+        "https://media.coachbuild.com/index.php/marketplace/category/italdesign"
+      ]
+    },
+    "Splattered Vitello": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/splattered-vitello/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gameta.gg/gta6/vehicles/splattered-vitello/",
+        "https://gamersocialclub.ca/2026/11/20/grand-theft-auto-vi-where-to-find-the-splattered-vitello/",
+        "https://damnmodz.com/wiki/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://www.gamersky.com/handbook/202611/2250533.shtml",
+        "https://gameta.gg/gta6/vehicles/splattered-vitello/"
+      ],
+      "price": [
+        "https://www.autohome.com.cn/news/201104/190187.html"
+      ]
+    },
+    "Soaring Phoenix": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/soaring-phoenix/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gameta.gg/gta6/vehicles/soaring-phoenix/",
+        "https://thegameswiki.com/gta6/wiki/vehicles",
+        "https://damnmodz.com/wiki/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.classic.com/m/pontiac/firebird/2nd-gen/year-1977/"
+      ]
+    },
+    "Sludge Wraith Injection": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/sludge-wraith-injection/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gameta.gg/gta6/vehicles/sludge-wraith-injection/",
+        "https://gta6tracker.org/l/bf-sludge-wraith-injection",
+        "https://damnmodz.com/wiki/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://www.antwen.cn/vehicles/80",
+        "https://gameta.gg/gta6/vehicles/sludge-wraith-injection/"
+      ],
+      "price": [
+        "https://www.classic.com/a/barrett-jackson-scottsdale-2025-Xnlwrg4/lots/1974-volkswagen-beetle-custom-baja-bug-pg966Pn/"
+      ]
+    },
+    "Speedy Boomazoom": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/speedy-boomazoom/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gameta.gg/gta6/vehicles/speedy-boomazoom/",
+        "https://gta6tracker.org/l/maibatsu-speedy-boomazoom",
+        "https://damnmodz.com/wiki/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://www.gamersky.com/handbook/202611/2248965.shtml",
+        "https://gameta.gg/gta6/vehicles/speedy-boomazoom/"
+      ],
+      "price": [
+        "https://www.pridemobility.com/pride-mobility-scooters/maxima-3-wheel/"
+      ]
+    },
+    "Spiderweb Coquette": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/spiderweb-coquette/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gameta.gg/gta6/vehicles/spiderweb-coquette/",
+        "https://thegameswiki.com/gta6/wiki/invetero-spiderweb-coquette",
+        "https://damnmodz.com/wiki/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.cars.com/research/chevrolet-corvette_stingray-2014/specs/"
+      ]
+    },
+    "Survivor Riata": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/survivor-riata/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gameta.gg/gta6/vehicles/survivor-riata/",
+        "https://damnmodz.com/wiki/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://oldbroncos.com/1970-bronco/"
+      ]
+    },
+    "Seafoam Picador": {
+      "perf": [
+        "https://gameta.gg/gta6/vehicles/seafoam-picador/"
+      ],
+      "money": [],
+      "proto": [
+        "https://gameta.gg/gta6/vehicles/seafoam-picador/",
+        "https://damnmodz.com/wiki/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html",
+        "https://gameta.gg/gta6/vehicles/seafoam-picador/"
+      ],
+      "price": [
+        "https://www.hagerty.com/valuation-tools/chevrolet/el%20camino/1972/1972-chevrolet-el%20camino-Base"
+      ]
+    },
+    "Vapid Police Montagne": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/vehicles/gta-6/ford-explorer-suv-police",
+        "https://gta6intel.com/vehicles/vapid-police-montagne",
+        "https://damnmodz.com/wiki/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://www.gtabase.com/vehicles/gta-6/ford-explorer-suv-police"
+      ],
+      "price": [
+        "https://www.ford.com.cn/newsroom/2020/20200616/"
+      ]
+    },
+    "Vapid Police Stanier G2": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://gtaplaybook.com/how-we-work/verification/",
+        "https://gta6bible.com/vehicles/",
+        "https://damnmodz.com/wiki/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://www.cars.com/research/ford-crown_victoria-2011/"
+      ]
+    },
+    "Declasse Police Granger": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://prospective-gg.com/gta-vi/database/vehicles/declasse-granger",
+        "https://gtascoop.com/wiki/vehicles/",
+        "https://damnmodz.com/wiki/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": [
+        "https://utah-das-contract-searchsp.s3.amazonaws.com/full_contract_MA3799_YoungChevroletCompany.pdf"
+      ]
+    },
+    "Nagasaki Blazer Lifeguard": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://gamgem.com/gta-6/vehicles/blazer-lifeguard",
+        "https://thegta.wiki/wiki/blazer/",
+        "https://damnmodz.com/wiki/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": []
+    },
+    "Walter LomBike": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://gta6motors.com/vehicles/walter-lombike/",
+        "https://www.gtabase.com/gta-6/vehicles/best-cycles/",
+        "https://damnmodz.com/wiki/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://gta6motors.com/vehicles/walter-lombike/"
+      ],
+      "price": []
+    },
+    "Endurex Aerobike": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/",
+        "https://heistatlas.com/en/guide/cars/",
+        "https://damnmodz.com/wiki/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://www.gtabase.com/gta-6/vehicles/"
+      ],
+      "price": []
+    },
+    "Hauners Ridgway": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://gta6tracker.org/l/hauners-ridgway",
+        "https://heistatlas.com/en/guide/cars/",
+        "https://damnmodz.com/wiki/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://gta6tracker.org/l/hauners-ridgway"
+      ],
+      "price": []
+    },
+    "MTL Dump": {
+      "perf": [],
+      "money": [],
+      "proto": [
+        "https://www.gtabase.com/gta-6/vehicles/dump",
+        "https://vice-city.app/vehicles/mtl-dump",
+        "https://damnmodz.com/wiki/gta-6/vehicles/"
+      ],
+      "trans": [
+        "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
+      ],
+      "price": []
+    }
+  }
+}
