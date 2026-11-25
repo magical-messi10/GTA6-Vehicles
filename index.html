@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#3d2e44">
 <title>GTA 6 车辆速查</title>
 
-<link rel="stylesheet" href="styles/base.css">
-<link rel="stylesheet" href="styles/brand-logos.css">
-<link rel="stylesheet" href="styles/los-santos.css">
-<link rel="stylesheet" href="styles/sunset.css" id="sunsetStyle" media="all">
-<link rel="stylesheet" href="styles/navigation.css">
-<script src="js/skin.js"></script>
+<link rel="stylesheet" href="styles/base.css?v=20261125i">
+<link rel="stylesheet" href="styles/brand-logos.css?v=20261125g">
+<link rel="stylesheet" href="styles/los-santos.css?v=20261125i">
+<link rel="stylesheet" href="styles/sunset.css?v=20261125i" id="sunsetStyle" media="all">
+<link rel="stylesheet" href="styles/navigation.css?v=20261125i">
+<script src="js/skin.js?v=20261125g"></script>
 </head>
 <body><div class="vc-stage-bg" aria-hidden="true"></div>
 <svg class="vc-palms" viewBox="0 0 480 420" aria-hidden="true">
@@ -40,7 +40,7 @@
 
     <div class="search-wrap">
       <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="10.75" cy="10.75" r="6.75"/><path d="m16 16 4 4"/></svg>
-      <input type="search" id="searchInput" class="search-input" aria-label="搜索车辆" placeholder="搜索车辆" autocomplete="off" enterkeyhint="search">
+      <input type="search" id="searchInput" class="search-input" aria-label="搜索游戏车名、品牌或现实原型" placeholder="车名/品牌/原型" autocomplete="off" enterkeyhint="search">
       <button type="button" id="searchClear" class="search-clear" aria-label="清空搜索">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>
       </button>
@@ -118,9 +118,9 @@
   <details class="filter-shell" id="filterShell">
     <summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h9m4 0h3M4 16h3m4 0h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg>更多筛选</summary>
     <div class="filter-body filter-strip">
-      <div class="filter-choice-row"><span aria-hidden="true">领域</span><div class="filter-options" id="domainTabs" role="group" aria-label="领域"></div></div>
-      <div class="filter-choice-row"><span aria-hidden="true">类型</span><div class="filter-options" id="typeOptions" role="group" aria-label="类型"></div></div>
-      <div class="filter-choice-row"><span aria-hidden="true">追踪器</span><div class="filter-options" id="trackerOptions" role="group" aria-label="追踪器"></div></div>
+      <div class="filter-choice-row"><span aria-hidden="true">领域</span><div class="filter-options" id="domainTabs" role="group" aria-label="领域"></div><select class="filter-select" id="domainSelect" aria-label="领域"></select></div>
+      <div class="filter-choice-row"><span aria-hidden="true">类型</span><div class="filter-options" id="typeOptions" role="group" aria-label="类型"></div><select class="filter-select" id="typeSelect" aria-label="类型"></select></div>
+      <div class="filter-choice-row tracker-filter"><span aria-hidden="true">追踪器</span><div class="filter-options" id="trackerOptions" role="group" aria-label="追踪器"></div></div>
     </div>
   </details>
   </div>
@@ -130,6 +130,7 @@
   <div class="toolbar" id="resultToolbar" tabindex="-1">
     <div class="result-meta">
       <div class="result-heading"><h2 class="result-title" id="resultTitle">车辆列表</h2><span class="result-count" role="status" aria-atomic="true"><strong id="matchCount">0</strong> 辆</span></div>
+      <button type="button" class="result-compare" id="btnCompareResults" aria-haspopup="dialog" aria-controls="compareModalBackdrop">对比 <span id="resultCompareCount">0</span></button>
     </div>
 
 
@@ -229,6 +230,6 @@
 
 
 
-<script src="js/app.js"></script>
+<script src="js/app.js?v=20261125i"></script>
 </body>
 </html>

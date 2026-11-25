@@ -14,3 +14,8 @@
   --hud-accent: inherit;
   --hud-fill: inherit;
 }
+
+:root[data-skin="ios"] .emblem.tone-color:not(.pale-color) { --art-filter: none; }
+:root[data-skin="ios"] .emblem:is(.g-obey, .g-progen, .g-fathom) {
+  --art-filter: brightness(.45) contrast(1.45) saturate(0);
+}
