@@ -342,6 +342,11 @@ html:not([data-kb]) :not(input, textarea):focus-visible { outline: none; }
    6. Vehicle Cards & Inline Performance Strip
    ========================================================================== */
 .cards-grid .lookup-card {
+  --card-top: var(--photo-top);
+  --card-strip-ink: #000;
+  --card-dark-mark-filter: none;
+  --card-light-mark-filter: invert(1);
+  --card-pale-mark-filter: brightness(.58) contrast(1.15);
   --card-paper: transparent;
   --card-surface: transparent;
   position: relative;
@@ -349,6 +354,12 @@ html:not([data-kb]) :not(input, textarea):focus-visible { outline: none; }
   background: rgba(52, 26, 74, .22);
   border: 1px solid rgba(255, 255, 255, .16);
   box-shadow: none;
+}
+.lookup-card:is([data-dark-photo], :has(.card-photo-empty)) {
+  --card-strip-ink: #fff;
+  --card-dark-mark-filter: invert(1) brightness(1.1);
+  --card-light-mark-filter: none;
+  --card-pale-mark-filter: brightness(1.9) contrast(1.2);
 }
 @media (hover: hover) and (pointer: fine) {
   .cards-grid .lookup-card::after {
@@ -387,67 +398,49 @@ html:not([data-kb]) :not(input, textarea):focus-visible { outline: none; }
 }
 .lookup-card .result-card-main:active::after,
 html[data-kb] .lookup-card .result-card-main:focus-visible::after { opacity: 1; }
-:is(.lookup-card .result-card-main:active, html[data-kb] .lookup-card .result-card-main:focus-visible) :is(.card-visual, .card-game-strip, .card-copy) {
+:is(.lookup-card .result-card-main:active, html[data-kb] .lookup-card .result-card-main:focus-visible) .card-copy {
   background: transparent;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-:is(.lookup-card .result-card-main:active, html[data-kb] .lookup-card .result-card-main:focus-visible) :is(
+:is(.lookup-card .result-card-main:active, html[data-kb] .lookup-card .result-card-main:focus-visible) .card-copy :is(
   .result-card-name, .card-en, .card-photo-reference, .card-real-name,
-  .card-amount > strong, .reference-amount > strong, .emblem i, .compare-car
+  .card-amount > strong, .reference-amount > strong, .emblem i
 ) {
   color: #2a2036;
   text-shadow: none;
   transition: none;
 }
-:is(.lookup-card .result-card-main:active, html[data-kb] .lookup-card .result-card-main:focus-visible) .emblem.tone-dark::after { filter: none; }
-:is(.lookup-card .result-card-main:active, html[data-kb] .lookup-card .result-card-main:focus-visible) .emblem.tone-light::after { filter: invert(1); }
+:is(.lookup-card .result-card-main:active, html[data-kb] .lookup-card .result-card-main:focus-visible) .card-copy .emblem.tone-dark::after { filter: none; }
+:is(.lookup-card .result-card-main:active, html[data-kb] .lookup-card .result-card-main:focus-visible) .card-copy .emblem.tone-light::after { filter: invert(1); }
 
-.card-visual {
-  position: relative;
-  background: linear-gradient(var(--photo-top) 0%, var(--photo-top) 74%, rgba(60, 32, 84, .18) 92%, transparent 100%);
-}
+.card-visual { background: var(--photo-top); }
 .card-visual:has(.card-photo-empty) { background: transparent; }
 .card-visual > img {
-  -webkit-mask-image: linear-gradient(#000 0%, #000 78%, transparent 100%);
-  mask-image: linear-gradient(#000 0%, #000 78%, transparent 100%);
+  -webkit-mask-image: none;
+  mask-image: none;
 }
-.card-game-strip {
-  position: absolute;
-  inset: 0 0 auto 0;
-  z-index: 2;
-  height: 36px;
-  background: linear-gradient(180deg, rgba(28, 12, 44, .52) 0%, rgba(28, 12, 44, .18) 68%, transparent 100%);
-  border-bottom: 0;
-}
+.card-game-strip { background: var(--card-top); }
 .card-visual:has(.card-photo-empty) .card-game-strip {
-  position: relative;
   background: rgba(38, 20, 56, .48);
   border-bottom: 1px solid var(--vc-line);
 }
-.card-game-strip .emblem.tone-dark::after { filter: invert(1) brightness(1.1); }
-.card-game-strip .emblem.tone-light::after { filter: none; }
-.card-game-strip .emblem.tone-color:not(.pale-color) { --art-filter: contrast(1.06) drop-shadow(0 1px 2px rgba(18, 6, 28, .55)); }
-.card-game-strip .emblem:is(.g-obey, .g-progen, .g-fathom)::after { filter: brightness(1.9) contrast(1.2); }
-.card-game-strip .emblem i { color: #ffffff; }
+.card-game-strip .emblem.tone-dark::after { filter: var(--card-dark-mark-filter); }
+.card-game-strip .emblem.tone-light::after { filter: var(--card-light-mark-filter); }
+.card-game-strip .emblem:is(.g-obey, .g-progen, .g-fathom, .pale-color)::after { filter: var(--card-pale-mark-filter); }
+.card-game-strip .emblem i { color: var(--card-strip-ink); }
 
 .car-line > .compare-car {
   background: transparent;
-  color: rgba(255, 255, 255, .90);
-  text-shadow: 0 1px 2px rgba(20, 8, 32, .5);
-  border: 0;
-}
-.car-line:has(.card-photo-empty) > .compare-car {
-  background: transparent;
-  color: rgba(255, 255, 255, .78);
+  color: var(--card-strip-ink);
   border: 0;
 }
 .car-line > .compare-car[aria-pressed="true"] {
-  background: #1c1b2e;
+  background: var(--on-accent);
   color: var(--vc-pink);
-  text-shadow: none;
   box-shadow: none;
 }
+html[data-kb] .car-line > .compare-car:focus-visible { outline-color: currentColor; }
 
 .card-copy {
   background: linear-gradient(172deg, rgba(84, 38, 106, .42), rgba(52, 23, 72, .54));
@@ -681,14 +674,8 @@ html[data-kb] .lookup-card .result-card-main:focus-visible::after { opacity: 1; 
 #detailDrawer .vehicle-photo > img {
   transform: none;
   transition: opacity 150ms ease-out;
-  -webkit-mask-image:
-    linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent),
-    linear-gradient(180deg, transparent, #000 6%, #000 84%, transparent);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent),
-    linear-gradient(180deg, transparent, #000 6%, #000 84%, transparent);
-  mask-composite: intersect;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 #detailDrawer #drawerHeaderTitle { gap: 10px; align-items: center; min-width: 0; }

@@ -733,6 +733,15 @@ async function startVehicleIndex() {
     </span>`;
   }
 
+  function hasDarkPhotoTop(color) {
+    const [red, green, blue] = color.slice(1).match(/../g).map(hex => {
+      const channel = parseInt(hex, 16) / 255;
+      return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4;
+    });
+    // Relative luminance at which black and white give equal contrast.
+    return .2126 * red + .7152 * green + .0722 * blue < .179;
+  }
+
   function cardFacts(v, titleId) {
     const name = displayPrototype(v);
     const price = fmtRealPrice(v);
@@ -759,9 +768,10 @@ async function startVehicleIndex() {
       const facts = cardFacts(v,pricesId);
       const tone = cardPhotoTones[v.nameEn];
       const paint = tone ? ` style="--photo-top:${tone[0]};--photo-bottom:${tone[1]}"` : "";
+      const darkPhoto = tone && hasDarkPhotoTop(tone[0]) ? " data-dark-photo" : "";
       const isReference = getVehiclePhoto(v)?.reference;
       const descriptions = [v.nameZh && englishId, pricesId].filter(Boolean).join(" ");
-      return `<article class="lookup-card" data-id="${escHtml(v.id)}"${paint}>
+      return `<article class="lookup-card" data-id="${escHtml(v.id)}"${paint}${darkPhoto}>
         <div class="car-line">
           <button type="button" class="result-card-main" aria-label="查看 ${name} 详情"${descriptions ? ' aria-describedby="' + descriptions + '"' : ''}>
             ${cardPhoto(v)}
