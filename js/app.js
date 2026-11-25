@@ -7,17 +7,17 @@ async function loadData(path) {
 }
 
 async function startVehicleIndex() {
-  const [rawDataset, media, brands, references] = await Promise.all([
+  const [rawDataset, media, brands] = await Promise.all([
     loadData("./data/vehicles.json"),
     loadData("./data/vehicle-media.json"),
     loadData("./data/brands.json"),
-    loadData("./data/references.json").catch(() => ({ modShops: [] })),
   ]);
   const { photos: vehiclePhotoIndex, tones: cardPhotoTones } = media;
   const { art: brandArt, optical: LOGO_OPTICAL_META } = brands;
-  const modShopByDomain = new Map(
-    (references.modShops || []).filter(shop => shop.domain && shop.name).map(shop => [shop.domain, shop])
-  );
+  let modShopByDomain = new Map();
+  let modShopRequest;
+
+  const {rollText, syncMarker, transitionHeight, closeDialogAnimated, readCompareBars, animateComparison, revealGroup} = window.GTA_MOTION;
 
   const STAT_DEFS = [
     { key: "speed", label: "速度" },
@@ -73,40 +73,6 @@ async function startVehicleIndex() {
     return mode === "game" ? [v.gameBrandKey] : v.realBrandKeys;
   }
 
-  let brandViewMotion;
-
-  // Measure the current height so a second tap can reverse the disclosure mid-transition.
-  // Interaction reference: Effect Atlas — Dock Menu Dropdown.
-  function transitionBrandView(update) {
-    const view = document.getElementById("brandView");
-    const from = view.getBoundingClientRect().height;
-    brandViewMotion?.cancel();
-    view.classList.remove("is-resizing");
-    update();
-    if (reducedMotion.matches || !view.animate) return;
-    const to = view.getBoundingClientRect().height;
-    if (Math.abs(to-from) < 1) return;
-    view.classList.add("is-resizing");
-    const motion = view.animate([{height:from+"px"},{height:to+"px"}],
-      {duration:230,easing:"cubic-bezier(.2,.64,.26,1)"});
-    brandViewMotion = motion;
-    motion.onfinish = () => {
-      if (brandViewMotion !== motion) return;
-      brandViewMotion = null;
-      view.classList.remove("is-resizing");
-    };
-  }
-
-  function settleIcon(icon) {
-    if (reducedMotion.matches || !icon?.animate) return;
-    icon.getAnimations().forEach(animation => animation.cancel());
-    icon.animate([
-      {transform:"scale(.92)"},
-      {transform:"scale(1.055)",offset:.53},
-      {transform:"scale(1)",offset:1}
-    ], {duration:729,easing:"cubic-bezier(.2,.69,.28,1)"});
-  }
-
   function vehicleDomain(v) {
     return v.domain || "无";
   }
@@ -133,55 +99,9 @@ async function startVehicleIndex() {
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   let railSignature = "";
 
-  // Finish feedback on the next paint while the newly selected state is already interactive.
-  function revealContent(element, {offset=7, opacity=.78, duration=586, delay=0} = {}) {
-    if (reducedMotion.matches || !element?.animate) return;
-    element.animate(
-      [{opacity, transform:`translateY(${offset}px)`}, {opacity:1, transform:"translateY(0)"}],
-      {duration, delay, fill:"backwards", easing:"cubic-bezier(.18,.78,.25,1)"}
-    );
-  }
-
-  function revealResults(root) {
-    if (reducedMotion.matches) return;
-    const end = document.getElementById("appScroll").getBoundingClientRect().bottom;
-    const rows = root.querySelector(".cards-grid")?.children || root.children;
-    for (let index = 0; index < Math.min(4,rows.length); index++) {
-      if (rows[index].getBoundingClientRect().top >= end) break;
-      revealContent(rows[index], {delay:index*37});
-    }
-  }
-
-  function readCompareBars(table) {
-    if (reducedMotion.matches || table.hidden) return new Map();
-    return new Map(Array.from(table.querySelectorAll("tr[data-field]"), row => [
-      row.dataset.field, Array.from(row.cells).slice(1).map(cell => {
-        const meter = cell.querySelector(".compare-meter");
-        return [cell.dataset.vehicleId, meter?.clientWidth ? meter.firstElementChild.getBoundingClientRect().width / meter.getBoundingClientRect().width : 0];
-      })
-    ]).map(([field, bars]) => [field, new Map(bars)]));
-  }
-
-  function animateComparison(table, previous) {
-    if (reducedMotion.matches) return;
-    const visibleBottom = table.closest(".modal-body").getBoundingClientRect().bottom;
-    for (const row of table.querySelectorAll("tr[data-field]")) {
-      if (openLayer === "compareModalBackdrop" && row.getBoundingClientRect().top > visibleBottom + 60) break;
-      row.classList.add("is-updating");
-      const from = previous.get(row.dataset.field);
-      Array.from(row.cells).slice(1).forEach(cell => {
-        const bar = cell.querySelector(".compare-meter > span");
-        const to = Number.parseFloat(bar?.style.width) / 100;
-        if (!(to > 0) || !bar.animate) return;
-        bar.animate(
-          [{transform:`scaleX(${(from?.get(cell.dataset.vehicleId) ?? Math.max(0,to-.16))/to})`}, {transform:"scaleX(1)"}],
-          {duration:814, easing:"cubic-bezier(.19,.86,.28,1)"}
-        );
-      });
-    }
-  }
-
-
+  const brandPaging = matchMedia("(max-width: 720px)");
+  let brandDirectoryOpen = false;
+  let updateBrandMarker;
 
   function sortedBrandList(mode) {
     if (brandLists.has(mode)) return brandLists.get(mode);
@@ -206,23 +126,19 @@ async function startVehicleIndex() {
   function syncBrandThumb() {
     const rail = document.getElementById("quickBrands");
     const track = document.getElementById("brandTrack");
-    const limit = rail.scrollWidth - rail.clientWidth;
-    track.hidden = rail.hidden || limit < 2;
-    if (track.hidden || !track.clientWidth) return;
-    const width = Math.max(28,track.clientWidth * rail.clientWidth / rail.scrollWidth);
-    const progress = Math.max(0,Math.min(1,rail.scrollLeft / limit));
-    const thumb = track.firstElementChild;
-    thumb.style.width = width + "px";
-    thumb.style.transform = "translateX(" + ((track.clientWidth-width)*progress) + "px)";
+    track.hidden = !brandPaging.matches || rail.children.length < 2;
+    const index = rail.clientWidth ? Math.round(rail.scrollLeft / rail.clientWidth) : 0;
+    Array.from(track.children).forEach((button, page) => {
+      if (page === index) button.setAttribute("aria-current", "true");
+      else button.removeAttribute("aria-current");
+    });
   }
 
   function revealRailTile(tile, smooth) {
     if (!tile) return;
     const rail = document.getElementById("quickBrands");
-    const box = rail.getBoundingClientRect();
-    const item = tile.getBoundingClientRect();
-    const offset = item.left < box.left ? item.left - box.left - 2 : item.right > box.right ? item.right - box.right + 2 : 0;
-    if (offset) rail.scrollBy({ left: offset, behavior: smooth && !reducedMotion.matches ? "smooth" : "auto" });
+    if (brandPaging.matches) rail.scrollTo({left: tile.closest(".brand-page").offsetLeft,
+      behavior: smooth && !reducedMotion.matches ? "smooth" : "instant"});
   }
 
   const brandUsageStorageKey = "vehicleBrandUsage";
@@ -241,7 +157,6 @@ async function startVehicleIndex() {
     const mode = state.brandMode;
     const group = brandModes[mode];
     const selection = state.brandFilters[mode];
-    const directory = document.getElementById("brandDirectory");
     const rail = document.getElementById("quickBrands");
     const all = document.getElementById("allBrands");
     const toggle = document.getElementById("brandDirectoryToggle");
@@ -261,13 +176,15 @@ async function startVehicleIndex() {
       .filter(key => key !== unlabeledBrand && group.brands.has(key))
       .sort((a,b) => brandOrder[mode][b] - brandOrder[mode][a]);
     const baseKeys = [...new Set([...suggested, ...favorites, ...group.pinned, ...sorted.map(b => b.key)])]
-      .filter(key => group.brands.has(key)).slice(0, group.pinned.length);
+      .filter(key => group.brands.has(key)).slice(0, brandPaging.matches ? 16 : 8);
     const keys = (selection && group.brands.has(selection) && !baseKeys.includes(selection))
       ? [...baseKeys.slice(0, -1), selection]
       : baseKeys;
     const signature = mode + "|" + keys.join("|");
     if (signature !== railSignature) {
-      rail.innerHTML = keys.map(key => brandTile(mode,group.brands.get(key))).join("");
+      rail.innerHTML = [keys.slice(0,8), keys.slice(8)].filter(page => page.length).map(page =>
+        '<div class="brand-page">' + page.map(key => brandTile(mode,group.brands.get(key))).join("") + '</div>'
+      ).join("");
       railSignature = signature;
       rail.scrollLeft = contextual ? 0 : railPositions[mode];
     }
@@ -283,15 +200,21 @@ async function startVehicleIndex() {
       button.setAttribute("aria-label", [brand.primary, brand.secondary].filter(Boolean).join(" ") + "，" + count + " 辆");
       if (isRail) button.tabIndex = key === (railFocusKeys[mode] || selection || keys[0]) ? 0 : -1;
     }
-    for (const tile of rail.children) updateTile(tile,true);
-    document.querySelector(".brand-mode").classList.toggle("real-mode",mode === "real");
-    document.querySelectorAll("[data-brand-mode]").forEach(button => button.setAttribute("aria-pressed",String(mode === button.dataset.brandMode)));
-    rail.setAttribute("aria-label",group.label + "索引，可左右滑动");
-    toggle.textContent = directory.hidden ? "展开" : "收起";
-    toggle.setAttribute("aria-label",directory.hidden ? "展开全部" + group.label : "收起品牌目录");
-    toggle.setAttribute("aria-expanded",String(!directory.hidden));
+    const tiles = Array.from(rail.querySelectorAll("[data-brand-key]"));
+    for (const tile of tiles) updateTile(tile,true);
+    if (!tiles.some(tile => tile.tabIndex === 0 && !tile.disabled)) {
+      const firstEnabled = tiles.find(tile => !tile.disabled);
+      if (firstEnabled) firstEnabled.tabIndex = 0;
+    }
 
-    if (!directory.hidden) {
+    document.querySelectorAll("[data-brand-mode]").forEach(button => button.setAttribute("aria-pressed",String(mode === button.dataset.brandMode)));
+    updateBrandMarker?.();
+    rail.setAttribute("aria-label",group.label + (brandPaging.matches ? "索引，可左右滑动" : "索引"));
+    toggle.textContent = !brandDirectoryOpen ? "展开" : "收起";
+    toggle.setAttribute("aria-label",!brandDirectoryOpen ? "展开全部" + group.label : "收起品牌目录");
+    toggle.setAttribute("aria-expanded",String(brandDirectoryOpen));
+
+    if (brandDirectoryOpen) {
       const previousTop = all.scrollTop;
       all.innerHTML = sorted.filter(brand => !keys.includes(brand.key)).map(brand => brandTile(mode,brand)).join("");
       for (const tile of all.querySelectorAll("[data-brand-key]")) updateTile(tile,false);
@@ -299,8 +222,8 @@ async function startVehicleIndex() {
     }
     syncBrandThumb();
     if (focusKey && (fromDirectory || !focused.isConnected)) {
-      const target = fromDirectory && !directory.hidden ? all : rail;
-      const tile = Array.from(target.children).find(item => item.dataset.brandKey === focusKey);
+      const target = fromDirectory && brandDirectoryOpen ? all : rail;
+      const tile = Array.from(target.querySelectorAll("[data-brand-key]")).find(item => item.dataset.brandKey === focusKey);
       (tile || toggle).focus({preventScroll:true});
       if (target === rail) revealRailTile(tile,false);
     }
@@ -312,12 +235,21 @@ async function startVehicleIndex() {
     const toggle = document.getElementById("brandDirectoryToggle");
     const all = document.getElementById("allBrands");
 
-    toggle.addEventListener("click", () => {
-      transitionBrandView(() => {
-        directory.hidden = !directory.hidden;
-        renderBrandOptions();
-      });
+    const selector = document.querySelector(".brand-mode");
+    updateBrandMarker = syncMarker(selector, () => selector.querySelector("[aria-pressed=true]"));
+    function setDirectoryOpen(open) {
+      brandDirectoryOpen = open;
+      transitionHeight(directory, renderBrandOptions, open);
+      if (open) revealGroup(all.children);
+    }
+    toggle.addEventListener("click", () => setDirectoryOpen(!brandDirectoryOpen));
+    document.getElementById("brandTrack").addEventListener("click", event => {
+      const button = event.target.closest("button");
+      if (!button) return;
+      const page = Array.from(button.parentElement.children).indexOf(button);
+      rail.scrollTo({left: page * rail.clientWidth, behavior: reducedMotion.matches ? "instant" : "smooth"});
     });
+    brandPaging.addEventListener("change", renderBrandOptions);
     directory.addEventListener("keydown", event => {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -335,14 +267,14 @@ async function startVehicleIndex() {
       const active = event.target.closest("[data-brand-key]");
       if (!active) return;
       railFocusKeys[state.brandMode] = active.dataset.brandKey;
-      for (const tile of rail.children) tile.tabIndex = tile === active ? 0 : -1;
+      for (const tile of rail.querySelectorAll("[data-brand-key]")) tile.tabIndex = tile === active ? 0 : -1;
     });
     rail.addEventListener("keydown", event => {
-      const tiles = Array.from(rail.children);
+      const tiles = Array.from(rail.querySelectorAll("[data-brand-key]"));
       const i = tiles.indexOf(event.target);
       if (i < 0) return;
       let next;
-      const cols = Math.max(1, getComputedStyle(rail).gridTemplateColumns.split(" ").filter(Boolean).length);
+      const cols = 4;
       if (event.key === "ArrowRight") next = Math.min(i + 1, tiles.length - 1);
       else if (event.key === "ArrowLeft") next = Math.max(0, i - 1);
       else if (event.key === "ArrowDown") next = i + cols < tiles.length ? i + cols : i;
@@ -366,7 +298,8 @@ async function startVehicleIndex() {
         brandOrder[state.brandMode] = {...brandUsage[state.brandMode]};
         all.scrollTop = 0;
         renderBrandOptions();
-        revealContent(directory.hidden ? rail : all, {offset:4,opacity:.74,duration:607});
+        const selected = Array.from(rail.querySelectorAll("[data-brand-key]")).find(tile => tile.getAttribute("aria-pressed") === "true");
+        revealRailTile(selected,false);
         return;
       }
       const chosen = event.target.closest("[data-brand-key]");
@@ -380,15 +313,10 @@ async function startVehicleIndex() {
         try { localStorage.setItem(brandUsageStorageKey, JSON.stringify(brandUsage)); } catch {}
       }
       railFocusKeys[mode] = key;
-      const select = () => {
-        directory.hidden = true;
-        renderMain();
-      };
-      if (fromDirectory) transitionBrandView(select);
-      else select();
-      const tile = Array.from(rail.children).find(item => item.dataset.brandKey === key);
+      if (brandDirectoryOpen) setDirectoryOpen(false);
+      renderMain();
+      const tile = Array.from(rail.querySelectorAll("[data-brand-key]")).find(item => item.dataset.brandKey === key);
       revealRailTile(tile,false);
-      settleIcon(tile?.querySelector(".emblem"));
       if (fromDirectory) (tile || toggle).focus({preventScroll:true});
 
     });
@@ -491,7 +419,7 @@ async function startVehicleIndex() {
     brandMode: "game",
     brandFilters: { game: "", real: "" },
     trackers: new Set(),
-    showCardStats: false,
+    cardExpandMode: "none",
     sortField: "default",
     sortDir: "desc",
     view: "cards",
@@ -563,7 +491,7 @@ async function startVehicleIndex() {
 
   function syncFavoriteCount() {
     const count = VEHICLES.filter(vehicle => isFavorite(state.garage[vehicle.id])).length;
-    document.getElementById("personalFavoriteCount").textContent = count;
+    rollText(document.getElementById("personalFavoriteCount"), count);
   }
 
   function personalLabel(entry) {
@@ -607,6 +535,7 @@ async function startVehicleIndex() {
 
   let toastTimer = null;
   function showToast(msg) {
+    hideCompareNotice();
     const el = document.getElementById("toast");
     el.textContent = msg;
     el.classList.add("show");
@@ -684,7 +613,7 @@ async function startVehicleIndex() {
     return `<button type="button" class="compare-car" aria-pressed="${selected}" data-compare-id="${escHtml(v.id)}" aria-label="${compareButtonLabel(selected)} ${escHtml(v.nameZh || v.nameEn)}">${compareButtonContent(selected)}</button>`;
   }
 
-  function performance(v, ranks = '') {
+  function performance(v) {
     if (!hasAnyStats(v) && v.ratingOnRoad == null && v.ratingOffRoad == null) return '<p class="stat-unavailable">暂无性能记录</p>';
     const bars = hasAnyStats(v) ? STAT_DEFS.map(({key,label}) => {
       const val = v.stats[key];
@@ -692,40 +621,43 @@ async function startVehicleIndex() {
       return `<div class="meter-row"><span>${label}</span><span class="meter-track" aria-hidden="true"><i style="width:${width}%"></i></span><strong>${val == null ? '—' : fmtStat(val)}</strong></div>`;
     }).join('') : '';
     const rating = (name,val) => `<span><small>${name}</small><b>${val == null ? '—' : escHtml(val)}</b></span>`;
-    return `<div class="meters">${bars}</div><div class="ratings">${rating('柏油路评级',v.ratingOnRoad)}${rating('越野评级',v.ratingOffRoad)}</div>${ranks}`;
+    return `<div class="meters">${bars}</div><div class="ratings">${rating('柏油路评级',v.ratingOnRoad)}${rating('越野评级',v.ratingOffRoad)}</div>`;
   }
 
+  const cardNodes = new Map();
+  const cardsGrid = document.createElement("div");
+  const singleCardColumn = matchMedia("(max-width: 351px)");
+  const threeCardColumns = matchMedia("(min-width: 1580px)");
+  const desktopWorkbench = matchMedia("(min-width: 1100px)");
   let cardPhotoObserver;
 
   function getVehiclePhoto(vehicle) {
     return vehiclePhotoIndex[vehicle.nameEn];
   }
 
-  function loadCardPhoto(img) {
-    const vehicle = VEHICLE_MAP[img.closest(".lookup-card").dataset.id];
-    img.src = getVehiclePhoto(vehicle).src;
-  }
-
-  function observeCardPhotos(root) {
-    const photos = root.querySelectorAll(".card-visual>img");
-    if (!("IntersectionObserver" in window)) {
-      photos.forEach(loadCardPhoto);
+  function queueCardPhoto(img, priority = false) {
+    if (!img || img.hasAttribute("src")) return;
+    if (priority || !("IntersectionObserver" in window)) {
+      cardPhotoObserver?.unobserve(img);
+      if (priority) img.fetchPriority = "high";
+      img.src = img.dataset.src;
       return;
     }
     cardPhotoObserver ||= new IntersectionObserver(entries => {
       for (const {target,isIntersecting} of entries) {
         if (!isIntersecting || !target.isConnected) continue;
         cardPhotoObserver.unobserve(target);
-        loadCardPhoto(target);
+        target.src = target.dataset.src;
       }
     }, {root:document.getElementById("appScroll"),rootMargin:"360px 0px"});
-    photos.forEach(img => cardPhotoObserver.observe(img));
+    cardPhotoObserver.observe(img);
   }
 
   function cardPhoto(v) {
     const photo = getVehiclePhoto(v);
     const mark = emblem("game",v.gameBrandKey);
-    const visual = photo ? `<img width="${photo.width}" height="${photo.height}" decoding="async" alt="">`
+    const preservePhoto = ["Vapid Rumpo", "Cartright Biff", "Vapid Dominator GTX"].includes(v.nameEn);
+    const visual = photo ? `<img width="${photo.width}" height="${photo.height}"${preservePhoto ? ' class="photo-contain"' : ""} data-src="${escHtml(photo.src)}" decoding="async" alt="">`
       : '<span class="card-photo-empty">暂无车图</span>';
     return `<span class="card-visual">
       <span class="card-game-strip">${mark}</span>
@@ -733,64 +665,142 @@ async function startVehicleIndex() {
     </span>`;
   }
 
-  function hasDarkPhotoTop(color) {
-    const [red, green, blue] = color.slice(1).match(/../g).map(hex => {
-      const channel = parseInt(hex, 16) / 255;
-      return channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4;
-    });
-    // Relative luminance at which black and white give equal contrast.
-    return .2126 * red + .7152 * green + .0722 * blue < .179;
+  function prototypeRows(v, compact = false) {
+    const text = displayPrototype(v);
+    if (!text) return '<span class="prototype-line is-missing">原型未知</span>';
+    const keys = v.realBrandKeys.filter(key => key !== unlabeledBrand);
+    const groups = new Map();
+    let current = keys[0];
+    const parts = text.split(/／|\s+\/\s+/);
+    for (const part of parts) {
+      current = keys.find(key => part.trimStart().startsWith(key)) || current;
+      const model = compact ? part.replace(/（[^（）]*）/g, "").trim() || part : part;
+      if (!groups.has(current)) groups.set(current, []);
+      groups.get(current).push(model);
+    }
+    if (parts.length === 1 && keys.length > 1) {
+      for (const key of keys.filter(key => key !== current)) {
+        const related = text.match(/（([^（）]+)）/)?.[1];
+        const start = text.indexOf(key);
+        groups.set(key, [related?.startsWith(key) ? related : start >= 0 ? text.slice(start) : key]);
+      }
+    }
+    return Array.from(groups, ([key, models]) => '<span class="prototype-line">' +
+      (key ? emblem("real", key) : "") + '<span>' + escHtml(models.join("／")) + '</span></span>').join("");
   }
 
   function cardFacts(v, titleId) {
-    const name = displayPrototype(v);
-    const price = fmtRealPrice(v);
-    const summary = name.replace(/（[^（）]*）/g, "").trim() || name;
-    const first = summary.split(/[／/]|（/)[0];
-    const brandKey = v.realBrandKeys.find(key => first.includes(key));
-    const brand = brandKey && brandArt.real[brandKey]?.local ? emblem("real",brandKey) : '';
-    const model = name ? `<span class="card-real-name" title="${escHtml(name)}">${escHtml(summary)}</span>`
-      : '<span class="card-real-name is-missing">暂无原型数据</span>';
-    const reference = price ? `<span class="card-amount reference-amount">
-      <span class="visually-hidden">参考价 </span><strong>¥${escHtml(price.slice(0,-2))}<span class="money-unit">万</span></strong>
-    </span>` : '';
-    return `<span class="card-facts" id="${titleId}"><span class="card-origin-info">${brand}
-      <span class="card-origin-text">${model}${reference}</span>
-    </span></span>`;
+    return '<span class="card-facts" id="' + titleId + '">' + prototypeRows(v,true) + '</span>';
+  }
+
+  function cardExpansion(card, vehicle, animate = false) {
+    const mode = state.cardExpandMode;
+    if (card.expandMode === mode) return;
+    card.expandMode = mode;
+    const update = () => {
+      if (mode === "stats" && !card.performance) {
+        card.panels.insertAdjacentHTML("beforeend", '<section class="card-performance" aria-label="车辆性能">' + performance(vehicle) + '</section>');
+        card.performance = card.panels.lastElementChild;
+      }
+      if (mode === "value" && !card.value) {
+        const values = [["登记成本", fmtMoney(vehicle.regFee)], ["出售价值", fmtMoney(vehicle.sellValue)], ["现实参考价", fmtRealPrice(vehicle)]];
+        card.panels.insertAdjacentHTML("beforeend", '<dl class="card-value">' + values.map(([label, price]) =>
+          '<div><dt>' + label + '</dt><dd>' + escHtml(price || "暂无") + '</dd></div>').join("") + '</dl>');
+        card.value = card.panels.lastElementChild;
+      }
+      if (mode !== "none" || !animate) {
+        if (card.performance) card.performance.hidden = mode !== "stats";
+        if (card.value) card.value.hidden = mode !== "value";
+      }
+    };
+    if (animate) transitionHeight(card.panels, update, mode !== "none");
+    else {
+      update();
+      card.panels.hidden = mode === "none";
+      card.panels.inert = mode === "none";
+    }
+  }
+
+  function cardMarkup(v) {
+    const name = escHtml(v.nameZh || v.nameEn);
+    const englishId = 'english-' + v.rowNum;
+    const pricesId = 'prices-' + v.rowNum;
+    const personal = personalLabel(state.garage[v.id]);
+    const facts = cardFacts(v,pricesId);
+    const tone = cardPhotoTones[v.nameEn];
+    const paint = tone ? ` style="--photo-top:${tone[0]};--photo-bottom:${tone[1]}"` : "";
+
+    const isReference = getVehiclePhoto(v)?.reference;
+    const descriptions = [v.nameZh && englishId, pricesId].filter(Boolean).join(" ");
+    return `<article class="lookup-card" data-id="${escHtml(v.id)}"${paint}>
+      <div class="car-line">
+        <button type="button" class="result-card-main" aria-label="查看 ${name} 详情"${descriptions ? ' aria-describedby="' + descriptions + '"' : ''}>
+          ${cardPhoto(v)}
+          <span class="card-copy">
+            <span class="car-words">
+              <strong class="result-card-name">${name}</strong>
+              ${v.nameZh ? `<span class="card-en" id="${englishId}" lang="en">${escHtml(v.nameEn)}</span>` : ''}
+              ${isReference ? '<small class="card-photo-reference">参考图</small>' : ''}
+              ${personal ? '<small class="garage-badge">' + escHtml(personal) + '</small>' : ''}
+            </span>
+            ${facts}
+          </span>
+        </button>
+        ${compareButton(v)}
+      </div>
+      <div class="card-panels" hidden></div>
+    </article>`;
   }
 
   function renderCardsView(root, list) {
-    root.innerHTML = `<div class="cards-grid${state.showCardStats ? ' expanded' : ''}">${list.map(v => {
-      const name = escHtml(v.nameZh || v.nameEn);
-      const englishId = 'english-' + v.rowNum;
-      const pricesId = 'prices-' + v.rowNum;
-      const personal = personalLabel(state.garage[v.id]);
-      const facts = cardFacts(v,pricesId);
-      const tone = cardPhotoTones[v.nameEn];
-      const paint = tone ? ` style="--photo-top:${tone[0]};--photo-bottom:${tone[1]}"` : "";
-      const darkPhoto = tone && hasDarkPhotoTop(tone[0]) ? " data-dark-photo" : "";
-      const isReference = getVehiclePhoto(v)?.reference;
-      const descriptions = [v.nameZh && englishId, pricesId].filter(Boolean).join(" ");
-      return `<article class="lookup-card" data-id="${escHtml(v.id)}"${paint}${darkPhoto}>
-        <div class="car-line">
-          <button type="button" class="result-card-main" aria-label="查看 ${name} 详情"${descriptions ? ' aria-describedby="' + descriptions + '"' : ''}>
-            ${cardPhoto(v)}
-            <span class="card-copy">
-              <span class="car-words">
-                <strong class="result-card-name">${name}</strong>
-                ${v.nameZh ? `<span class="card-en" id="${englishId}" lang="en">${escHtml(v.nameEn)}</span>` : ''}
-                ${isReference ? '<small class="card-photo-reference">GTA Online 参考图</small>' : ''}
-                ${personal ? '<small class="garage-badge">' + escHtml(personal) + '</small>' : ''}
-              </span>
-              ${facts}
-            </span>
-          </button>
-          ${compareButton(v)}
-        </div>
-        ${state.showCardStats ? '<section class="card-performance" aria-label="车辆性能">' + performance(v) + '</section>' : ''}
-      </article>`;
-    }).join('')}</div>`;
-    observeCardPhotos(root);
+    const missing = list.filter(v => !cardNodes.has(v.id));
+    if (missing.length) {
+      const template = document.createElement("template");
+      template.innerHTML = missing.map(cardMarkup).join("");
+      missing.forEach((v, index) => {
+        const node = template.content.children[index];
+        cardNodes.set(v.id, {
+          node,
+          image: node.querySelector(".card-visual > img"),
+          compare: node.querySelector(".compare-car"),
+          panels: node.querySelector(".card-panels"),
+          performance: null,
+          value: null,
+          personal: personalLabel(state.garage[v.id])
+        });
+      });
+    }
+
+    const eagerCount = singleCardColumn.matches ? 1 : threeCardColumns.matches ? 3 : 2;
+    const activeIds = new Set(list.map(v => v.id));
+    for (const node of Array.from(cardsGrid.children)) {
+      if (activeIds.has(node.dataset.id)) continue;
+      const {image} = cardNodes.get(node.dataset.id);
+      if (image && !image.hasAttribute("src")) cardPhotoObserver?.unobserve(image);
+      node.remove();
+    }
+
+    const attachGrid = cardsGrid.parentElement !== root;
+    cardsGrid.className = "cards-grid";
+    cardsGrid.dataset.expand = state.cardExpandMode;
+    let next = cardsGrid.firstElementChild;
+    for (const [index, vehicle] of list.entries()) {
+      const card = cardNodes.get(vehicle.id);
+      const {node, image, compare} = card;
+      const needsObservation = attachGrid || node.parentElement !== cardsGrid;
+      const personal = personalLabel(state.garage[vehicle.id]);
+      if (card.personal !== personal) {
+        updateGarageBadge(node.querySelector(".car-words"), personal);
+        card.personal = personal;
+      }
+      syncCompareButton(compare, vehicle);
+      cardExpansion(card, vehicle);
+
+      if (node === next) next = next.nextElementSibling;
+      else cardsGrid.insertBefore(node, next);
+      if (index < eagerCount || needsObservation) queueCardPhoto(image, index < eagerCount);
+    }
+    if (attachGrid) root.replaceChildren(cardsGrid);
   }
 
   /* ==================== 筛选与排序 ==================== */
@@ -891,6 +901,19 @@ async function startVehicleIndex() {
   }
 
   function bindFilterOptions() {
+    const toggle = document.getElementById("filterToggle");
+    const body = document.getElementById("filterBody");
+    toggle.addEventListener("click", () => {
+      const open = toggle.getAttribute("aria-expanded") !== "true";
+      toggle.setAttribute("aria-expanded", String(open));
+      transitionHeight(body, () => {}, open);
+    });
+    body.addEventListener("keydown", event => {
+      if (event.key !== "Escape" || openLayer) return;
+      event.stopPropagation();
+      toggle.focus({preventScroll:true});
+      toggle.click();
+    });
     document.getElementById("domainSelect").addEventListener("change", event => {
       state.domain = event.target.value;
       refreshTypeOptions();
@@ -957,9 +980,9 @@ async function startVehicleIndex() {
   /* ==================== 主列表渲染 ==================== */
   function renderMain() {
     const filtered = getFilteredVehicles();
-    document.getElementById("resultTitle").textContent = state.favoritesOnly ? "我的收藏" : "车辆列表";
+    document.getElementById("resultTitle").textContent = state.favoritesOnly ? "我的收藏" : "全部载具";
     document.getElementById("btnOpenFavorites").setAttribute("aria-pressed", String(state.favoritesOnly));
-    document.getElementById("matchCount").textContent = filtered.length;
+    rollText(document.getElementById("matchCount"), filtered.length);
     renderBrandOptions();
     syncFilterOptions();
 
@@ -973,8 +996,7 @@ async function startVehicleIndex() {
       const replacement = root.querySelector(`[data-compare-id="${CSS.escape(focusedCompareId)}"]`);
       (replacement || document.getElementById("btnCompareResults")).focus({preventScroll:true});
     };
-    const firstRender = !root.firstElementChild;
-    cardPhotoObserver?.disconnect();
+    if (!filtered.length || state.view !== "cards") cardPhotoObserver?.disconnect();
 
     if (filtered.length === 0) {
       if (state.favoritesOnly && !hasActiveFilters()) {
@@ -984,6 +1006,7 @@ async function startVehicleIndex() {
           renderMain();
         });
         restoreCompareFocus();
+        if (desktopWorkbench.matches) renderEmptyInspector();
         return;
       }
       const keys = recentFilters.filter(key => !key.startsWith("favorites:"));
@@ -1003,6 +1026,7 @@ async function startVehicleIndex() {
           .find(chip => chip.dataset.filterKey === recentKey)?.click();
       });
       restoreCompareFocus();
+      if (desktopWorkbench.matches) renderEmptyInspector();
       return;
     }
 
@@ -1012,16 +1036,29 @@ async function startVehicleIndex() {
       renderTableView(root, filtered);
     }
     restoreCompareFocus();
-    if (firstRender) revealResults(root);
+    if (desktopWorkbench.matches) {
+      const targetId = filtered.some(item => item.id === state.activeDrawerId) ? state.activeDrawerId : filtered[0]?.id;
+      if (targetId && (targetId !== state.activeDrawerId || !document.getElementById("drawerBody").children.length)) {
+        openDrawer(targetId, null, { auto: true, force: true });
+      } else {
+        updateDockedPager(filtered, state.activeDrawerId);
+        syncInspectedCard(state.activeDrawerId);
+      }
+    }
   }
 
   function syncGarageBadge(id) {
     const row = Array.from(document.querySelectorAll('#contentRoot [data-id]')).find(item => item.dataset.id === id);
     const target = row?.querySelector('.car-words, .table-car-main');
     if (!target) return;
+    const personal = personalLabel(state.garage[id]);
+    updateGarageBadge(target, personal);
+    const card = cardNodes.get(id);
+    if (card?.node === row) card.personal = personal;
+  }
+
+  function updateGarageBadge(target, text) {
     const old = target.querySelector('.garage-badge');
-    const item = state.garage[id];
-    const text = personalLabel(item);
     if (old && !text) old.remove();
     if (old && text) old.textContent = text;
     if (!old && text) {
@@ -1074,11 +1111,11 @@ async function startVehicleIndex() {
         <table class="rank-table">
           <thead>
             <tr>
-              <th class="col-name">游戏载具名</th>
-              <th class="col-left">对应现实原型</th>
-              <th aria-sort="${state.sortField === "realPriceMin" ? (state.sortDir === "asc" ? "ascending" : "descending") : "none"}"><button type="button" class="rank-sort" data-sort-col="realPriceMin">现实价(万)${sortArrow("realPriceMin")}</button></th>
-              <th class="col-left">游戏品牌</th>
-              <th class="col-left">类型与领域</th>
+              <th class="col-name">载具</th>
+              <th class="col-left">现实原型</th>
+              <th aria-sort="${state.sortField === "realPriceMin" ? (state.sortDir === "asc" ? "ascending" : "descending") : "none"}"><button type="button" class="rank-sort" data-sort-col="realPriceMin">现实价${sortArrow("realPriceMin")}</button></th>
+              <th class="col-left">品牌</th>
+              <th class="col-left">类型 / 领域</th>
               <th class="col-left">追踪器</th>
               <th aria-sort="${state.sortField === "sellValue" ? (state.sortDir === "asc" ? "ascending" : "descending") : "none"}"><button type="button" class="rank-sort" data-sort-col="sellValue">出售价值${sortArrow("sellValue")}</button></th>
               <th aria-sort="${state.sortField === "regFee" ? (state.sortDir === "asc" ? "ascending" : "descending") : "none"}"><button type="button" class="rank-sort" data-sort-col="regFee">登记成本${sortArrow("regFee")}</button></th>
@@ -1100,7 +1137,7 @@ async function startVehicleIndex() {
     ]},
     {title:'游戏内经济', rows:[
       {label:'出售价值',field:'sellValue',kind:'money'}, {label:'登记成本',field:'regFee',kind:'money',lower:true},
-      {label:'追踪器等级',html:v => escHtml(v.tracker || '—')}
+      {label:'追踪器',html:v => escHtml(v.tracker || '—')}
     ]},
     {title:'车型与原型', rows:[
       {label:'类型与领域',html:v => escHtml(vehicleClassification(v) || '—')},
@@ -1139,6 +1176,14 @@ async function startVehicleIndex() {
     return number + `<div class="compare-meter" aria-hidden="true"><span style="width:${scorePercent(value)}%"></span>${marker}</div>`;
   }
 
+  let compareNoticeTimer;
+  let choosingCompare = true;
+
+  function hideCompareNotice() {
+    clearTimeout(compareNoticeTimer);
+    document.getElementById("compareNotice").hidden = true;
+  }
+
   function toggleCompare(id) {
     if (!VEHICLE_MAP[id]) return;
     const index = state.compareIds.indexOf(id);
@@ -1149,24 +1194,46 @@ async function startVehicleIndex() {
     if (index < 0) state.compareIds.push(id);
     else state.compareIds.splice(index, 1);
     syncComparison();
+    if (!openLayer) {
+      const count = state.compareIds.length;
+      const notice = document.getElementById("compareNotice");
+      notice.hidden = false;
+      document.getElementById("toast").classList.remove("show");
+      document.getElementById("compareNoticeText").textContent = "已选 " + count + " / 4 辆 · 还可添加 " + (4 - count) + " 辆";
+      clearTimeout(compareNoticeTimer);
+      compareNoticeTimer = setTimeout(() => {
+        if (notice.contains(document.activeElement)) document.getElementById("btnCompareResults").focus({preventScroll:true});
+        hideCompareNotice();
+      }, 3500);
+    }
   }
 
   function syncComparison() {
     if (!state.compareIds.includes(state.baselineId)) state.baselineId = state.compareIds[0] || null;
-    document.getElementById("personalCompareCount").textContent = state.compareIds.length;
-    document.getElementById("resultCompareCount").textContent = state.compareIds.length;
-    document.getElementById("btnCompareResults").classList.toggle("has-selection", state.compareIds.length > 0);
-    document.querySelectorAll('#contentRoot [data-compare-id]').forEach(btn => {
-      const id = btn.dataset.compareId;
-      const on = state.compareIds.includes(id);
-      if (btn.getAttribute('aria-pressed') === String(on)) return;
-      btn.setAttribute('aria-pressed', String(on));
-      const vehicle = VEHICLE_MAP[id];
-      btn.setAttribute('aria-label', compareButtonLabel(on) + ' ' + (vehicle.nameZh || vehicle.nameEn));
-      btn.innerHTML = compareButtonContent(on);
-    });
+    const count = state.compareIds.length;
+    const badge = document.getElementById("resultCompareCount");
+    const entrance = document.getElementById("btnCompareResults");
+    badge.hidden = !count;
+    rollText(badge, count);
+    rollText(document.getElementById("personalCompareCount"), count);
+    entrance.classList.toggle("has-selection", count > 0);
+    entrance.setAttribute("aria-label", count ? "车辆对比，已选 " + count + " 辆" : "车辆对比");
+    document.querySelectorAll('#contentRoot [data-compare-id]').forEach(btn => syncCompareButton(btn, VEHICLE_MAP[btn.dataset.compareId]));
     if (state.activeDrawerId) updateDrawerCompareBtn();
     if (openLayer === 'compareModalBackdrop') renderComparison();
+  }
+
+  function syncCompareButton(button, vehicle) {
+    const on = state.compareIds.includes(vehicle.id);
+    if (button.getAttribute("aria-pressed") === String(on)) return;
+    button.setAttribute("aria-pressed", String(on));
+    button.setAttribute("aria-label", compareButtonLabel(on) + " " + (vehicle.nameZh || vehicle.nameEn));
+    button.innerHTML = compareButtonContent(on);
+  }
+
+  function compareThumbnail(vehicle) {
+    const photo = getVehiclePhoto(vehicle);
+    return photo ? '<img src="' + escHtml(photo.src) + '" alt="" loading="lazy" decoding="async">' : '<span class="compare-no-photo" aria-hidden="true"></span>';
   }
 
   function renderPicker() {
@@ -1177,43 +1244,45 @@ async function startVehicleIndex() {
     const list = document.getElementById('compareCandidates');
     list.innerHTML = limited.map(v => {
       const on = state.compareIds.includes(v.id);
-      return `<button type="button" data-pick="${escHtml(v.id)}" aria-pressed="${on}" ${!on && state.compareIds.length === 4 ? 'disabled' : ''}>${emblem('game',v.gameBrandKey)}<span><b>${escHtml(v.nameZh || v.nameEn)}</b><small>${escHtml(displayPrototype(v) || v.nameEn)}</small></span><i aria-hidden="true">${on ? '✓' : '+'}</i></button>`;
+      return `<button type="button" data-pick="${escHtml(v.id)}" aria-pressed="${on}" ${!on && state.compareIds.length === 4 ? 'disabled' : ''}>${compareThumbnail(v)}<span><b>${escHtml(v.nameZh || v.nameEn)}</b><small>${escHtml(displayPrototype(v) || v.nameEn)}</small></span><i aria-hidden="true">${on ? '✓' : '+'}</i></button>`;
     }).join('');
     document.getElementById('pickerMessage').textContent = !limited.length ? '没有找到车辆，试试品牌或英文车名。' : matches.length > limited.length ? '显示前 ' + limited.length + ' 辆，可搜索车名或品牌' : '';
   }
 
   function setComparePickerOpen(open) {
-    document.getElementById('comparePicker').hidden = !open;
-    const button = document.getElementById('btnToggleComparePicker');
-    button.setAttribute('aria-expanded', String(open));
-    if (open) renderPicker();
+    choosingCompare = open;
+    renderComparison();
   }
 
   function renderComparison() {
     const count = state.compareIds.length;
-    document.getElementById('compareCount').textContent = count + ' / 4';
-    document.getElementById('btnClearCompare').hidden = count === 0;
-    document.getElementById('compareSelected').innerHTML = state.compareIds.map(id => {
-      const v=VEHICLE_MAP[id], name=v.nameZh || v.nameEn;
-      return `<button type="button" class="picked-car" data-drop="${escHtml(id)}" aria-label="从对比移除 ${escHtml(name)}">${emblem('game',v.gameBrandKey)}<span>${escHtml(name)}</span><i aria-hidden="true">×</i></button>`;
-    }).join('');
-    const picker = document.getElementById('comparePicker');
-    if (count < 2) setComparePickerOpen(true);
-    else if (!picker.hidden) renderPicker();
-    const hint = document.getElementById('comparisonHint');
-    hint.hidden = count >= 2;
-    hint.textContent = count === 0 ? '选择两辆车，查看它们的性能和价格差异。' : count === 1 ? '再选一辆即可对比。' : '';
-    const table = document.getElementById('comparisonTable');
-    const header = document.getElementById('comparisonHeader');
-    const scroller = document.getElementById('compareModalBody');
+    if (count < 2) choosingCompare = true;
+    rollText(document.getElementById("compareCount"), count + " / 4");
+    document.getElementById("btnClearCompare").hidden = count === 0;
+    const edit = document.getElementById("btnToggleComparePicker");
+    edit.hidden = choosingCompare;
+    edit.setAttribute("aria-expanded", String(choosingCompare));
+    document.getElementById("comparePicker").hidden = !choosingCompare;
+    const table = document.getElementById("comparisonTable");
+    const header = document.getElementById("comparisonHeader");
+    const scroller = document.getElementById("compareModalBody");
     const {scrollLeft, scrollTop} = scroller;
     const previousBars = readCompareBars(table);
-    table.hidden = count < 2;
-    scroller.hidden = table.hidden;
-    header.hidden = table.hidden;
-    if (count < 2) {
-      header.replaceChildren();
-      table.replaceChildren();
+    table.hidden = scroller.hidden = header.hidden = choosingCompare;
+    if (choosingCompare) {
+      document.getElementById("compareSelected").innerHTML = Array.from({length:4}, (_, index) => {
+        const id = state.compareIds[index];
+        if (!id) return '<button type="button" class="compare-empty-slot" data-add>+ 添加第 ' + (index + 1) + ' 辆</button>';
+        const v = VEHICLE_MAP[id];
+        const name = escHtml(v.nameZh || v.nameEn);
+        return '<div class="picked-car">' + compareThumbnail(v) + '<div class="picked-name">' + emblem("game",v.gameBrandKey) +
+          '<b>' + name + '</b></div>' + (id === state.baselineId ? '<small>基准车</small>' : "") +
+          '<button type="button" data-drop="' + escHtml(id) + '" aria-label="移除 ' + name + '">×</button></div>';
+      }).join("");
+      const finish = document.getElementById("btnFinishCompare");
+      finish.disabled = count < 2;
+      finish.textContent = "完成 · 开始对比 (" + count + " / 4)";
+      renderPicker();
       syncCompareViewport();
       return;
     }
@@ -1225,7 +1294,7 @@ async function startVehicleIndex() {
       const isBase = id === base.id;
       return `<th scope="col" class="vehicle-heading"><button type="button" class="baseline-button" data-base-id="${escHtml(id)}" aria-pressed="${isBase}" aria-label="${name}，${isBase ? '当前基准车' : '设为基准车'}">
         <span class="baseline-label">${isBase ? '基准车' : '设为基准'}</span>
-        <strong>${name}</strong></button></th>`;
+        <strong>${name}</strong></button><button type="button" class="compare-remove" data-drop="${escHtml(id)}" aria-label="移除 ${name}">×</button></th>`;
     }).join('');
     const groups = comparisonGroups.map(group => {
       const rows = group.rows.map(row => {
@@ -1239,12 +1308,13 @@ async function startVehicleIndex() {
       return `<tbody><tr class="compare-group"><th scope="rowgroup" colspan="${ids.length + 1}"><span>${group.title}${group.note ? '<small>' + group.note + '</small>' : ''}</span></th></tr>${rows}</tbody>`;
     }).join('');
     const columnLayout = `<colgroup><col class="compare-axis-col">${ids.map(() => '<col>').join('')}</colgroup>`;
-    header.innerHTML = `<table class="compare-table" role="presentation" style="--vehicle-columns:${ids.length}">${columnLayout}<thead><tr><th class="axis-heading" aria-hidden="true">对比指标</th>${heads}</tr></thead></table>`;
+    const addSlot = count < 4 ? '<button type="button" class="compare-add-column" data-add-column aria-label="添加第 ' + (count + 1) + ' 辆">+ 选车</button>' : "";
+    header.innerHTML = `<table class="compare-table" role="presentation" style="--vehicle-columns:${ids.length}">${columnLayout}<thead><tr><th class="axis-heading">项目${addSlot}</th>${heads}</tr></thead></table>`;
     const names = ids.map(id => {
       const v = VEHICLE_MAP[id];
       return `<th scope="col">${escHtml(v.nameZh || v.nameEn)}</th>`;
     }).join('');
-    table.innerHTML = `<table class="compare-table" style="--vehicle-columns:${ids.length}"><caption class="visually-hidden">车辆指标与相对基准车的差值，性能条刻度线表示基准分</caption>${columnLayout}<thead class="visually-hidden"><tr><th scope="col">对比指标</th>${names}</tr></thead>${groups}</table>`;
+    table.innerHTML = `<table class="compare-table" style="--vehicle-columns:${ids.length}"><caption class="visually-hidden">车辆指标与相对基准车的差值，性能条刻度线表示基准分</caption>${columnLayout}<thead class="visually-hidden"><tr><th scope="col">项目</th>${names}</tr></thead>${groups}</table>`;
     scroller.scrollLeft = scrollLeft;
     scroller.scrollTop = scrollTop;
     syncCompareViewport();
@@ -1258,7 +1328,14 @@ async function startVehicleIndex() {
       header.style.width = body.clientWidth + "px";
       header.scrollLeft = body.scrollLeft;
     }
-    document.getElementById("compareScrollHint").hidden = body.hidden || body.scrollWidth <= body.clientWidth + 1;
+    const hint = document.getElementById("compareScrollHint");
+    const extent = body.scrollWidth - body.clientWidth;
+    hint.hidden = body.hidden || extent < 2;
+    if (!hint.hidden) {
+      hint.querySelector("progress").value = body.scrollLeft / extent;
+      hint.firstElementChild.setAttribute("aria-disabled", String(body.scrollLeft < 1));
+      hint.lastElementChild.setAttribute("aria-disabled", String(body.scrollLeft + 1 >= extent));
+    }
   }
 
   const phoneSheet = matchMedia("(max-width:720px)");
@@ -1362,16 +1439,6 @@ async function startVehicleIndex() {
     function resetSheet() {
       sheetDrag = null;
       releaseSheetStyles();
-      if (phoneSheet.matches && state.view === "table") {
-        state.view = "cards";
-        document.querySelectorAll(".view-btn").forEach(b => {
-          const active = b.dataset.view === "cards";
-          b.classList.toggle("active", active);
-          b.setAttribute("aria-pressed", String(active));
-        });
-        document.getElementById("btnToggleCardStats").hidden = false;
-        renderMain();
-      }
     }
     phoneSheet.addEventListener("change",resetSheet);
     reducedMotion.addEventListener("change",resetSheet);
@@ -1382,8 +1449,82 @@ async function startVehicleIndex() {
   let drawerReturn = null;
   let drawerRequest = null;
   let nearbyDrawerPhotos = new Map();
+  let inspectedCardNode = null;
+
+  function syncInspectedCard(id) {
+    if (inspectedCardNode && inspectedCardNode.dataset.id !== id) {
+      inspectedCardNode.classList.remove("is-inspected");
+      inspectedCardNode = null;
+    }
+    if (!desktopWorkbench.matches || !id) return;
+    const next = cardNodes.get(id)?.node || null;
+    if (next && next !== inspectedCardNode) {
+      next.classList.add("is-inspected");
+      inspectedCardNode = next;
+    }
+  }
+
+  function updateDockedPager(list, id) {
+    vehiclePager.hidden = false;
+    const index = list.findIndex(item => item.id === id);
+    rollText(vehiclePager.querySelector("span"), index < 0 ? "" : (index + 1) + " / " + list.length);
+    vehiclePager.querySelectorAll("button").forEach(button => { button.disabled = index < 0 || list.length < 2; });
+    warmDrawerNeighbors(list, index);
+  }
+
+  function renderEmptyInspector() {
+    state.activeDrawerId = null;
+    syncInspectedCard(null);
+    document.getElementById("drawerHeaderTitle").innerHTML = '<span><strong>未选中车辆</strong></span>';
+    detailSheet.querySelector(".drawer-actions").hidden = true;
+    rollText(vehiclePager.querySelector("span"), "0 / 0");
+    vehiclePager.querySelectorAll("button").forEach(btn => { btn.disabled = true; });
+    document.getElementById("drawerBody").innerHTML = '<p class="empty-state">当前筛选下没有可显示的载具详情。</p>';
+  }
+
+  function syncInspectorMode() {
+    const docked = desktopWorkbench.matches;
+    if (docked) {
+      drawerRequest = null;
+      if (openLayer === "detailDrawer") openLayer = null;
+      drawerReturn = null;
+      sheetDrag = null;
+      releaseSheetStyles();
+      detailScrim.classList.remove("open");
+      if (openLayer !== "compareModalBackdrop") {
+        ['appTopbar', 'appMain', 'detailDrawer'].forEach(key => { document.getElementById(key).inert = false; });
+        document.body.classList.remove("layer-open");
+      } else {
+        detailSheet.inert = true;
+      }
+      detailSheet.classList.remove("open");
+      detailSheet.removeAttribute("aria-modal");
+      detailSheet.setAttribute("role", "region");
+      detailSheet.setAttribute("aria-label", "车辆详情");
+      detailSheet.setAttribute("aria-hidden", "false");
+      document.getElementById("btnCloseDrawer").hidden = true;
+      vehiclePager.hidden = false;
+      const list = getFilteredVehicles();
+      const targetId = list.some(v => v.id === state.activeDrawerId) ? state.activeDrawerId : list[0]?.id;
+      if (targetId) openDrawer(targetId, null, { auto: true, force: true });
+      else renderEmptyInspector();
+    } else {
+      syncInspectedCard(null);
+      detailSheet.setAttribute("role", "dialog");
+      detailSheet.setAttribute("aria-modal", "true");
+      detailSheet.removeAttribute("aria-label");
+      document.getElementById("btnCloseDrawer").hidden = false;
+      if (openLayer !== "detailDrawer") {
+        state.activeDrawerId = null;
+        detailSheet.classList.remove("open");
+        detailSheet.setAttribute("aria-hidden", "true");
+        detailSheet.inert = true;
+      }
+    }
+  }
 
   function openOverlay(id, trigger, closeId) {
+    hideCompareNotice();
     const layer = document.getElementById(id);
     const startY = id === "detailDrawer" && phoneSheet.matches ? sheetY() : 0;
     returnFocus = trigger;
@@ -1392,7 +1533,10 @@ async function startVehicleIndex() {
     layer.classList.add('open');
     layer.setAttribute('aria-hidden','false');
     document.getElementById(closeId).focus({preventScroll:true});
-    ['appTopbar','appMain'].forEach(key => {document.getElementById(key).inert = true;});
+    const bgKeys = id === 'compareModalBackdrop' && desktopWorkbench.matches
+      ? ['appTopbar', 'appMain', 'detailDrawer']
+      : ['appTopbar', 'appMain'];
+    bgKeys.forEach(key => {document.getElementById(key).inert = true;});
     document.body.classList.add('layer-open');
     if (id === 'detailDrawer') settleSheet(true,startY,sheetVelocity);
   }
@@ -1420,8 +1564,11 @@ async function startVehicleIndex() {
     sheetDrag = null;
     const drawerId = state.activeDrawerId;
     openLayer = null;
-    state.activeDrawerId = null;
-    ['appTopbar','appMain'].forEach(key => {document.getElementById(key).inert = false;});
+    if (!desktopWorkbench.matches) state.activeDrawerId = null;
+    const bgKeys = desktopWorkbench.matches
+      ? ['appTopbar', 'appMain', 'detailDrawer']
+      : ['appTopbar', 'appMain'];
+    bgKeys.forEach(key => {document.getElementById(key).inert = false;});
     document.body.classList.remove('layer-open');
     document.getElementById('drawerBackdrop').classList.remove('open');
     if (wasDrawer && state.favoritesOnly && !isFavorite(state.garage[drawerId])) renderMain();
@@ -1453,9 +1600,8 @@ async function startVehicleIndex() {
       releaseSheetStyles();
       detailScrim.classList.remove('open');
     }
-    document.getElementById('compareSearch').value = '';
+    document.getElementById("compareSearch").value = "";
     setComparePickerOpen(state.compareIds.length < 2);
-    renderComparison();
     document.getElementById('compareModalBody').scrollTop = 0;
     document.getElementById('compareModalBody').scrollLeft = 0;
     openOverlay('compareModalBackdrop',trigger,'btnCloseCompareModal');
@@ -1469,9 +1615,16 @@ async function startVehicleIndex() {
   function bindCompareEvents() {
     const scroller = document.getElementById('compareModalBody');
     const header = document.getElementById('comparisonHeader');
-    scroller.addEventListener('scroll', () => { header.scrollLeft = scroller.scrollLeft; }, {passive:true});
+    scroller.addEventListener("scroll", syncCompareViewport, {passive:true});
+    document.getElementById("compareScrollHint").addEventListener("click", event => {
+      const button = event.target.closest("[data-compare-step]");
+      if (!button || button.getAttribute("aria-disabled") === "true") return;
+      const column = header.querySelector(".vehicle-heading");
+      scroller.scrollBy({left: Number(button.dataset.compareStep) * column.offsetWidth,
+        behavior: reducedMotion.matches ? "instant" : "smooth"});
+    });
     header.addEventListener('focusin', event => {
-      const button = event.target.closest('[data-base-id]');
+      const button = event.target.closest('.vehicle-heading');
       if (!button) return;
       scroller.scrollLeft = header.scrollLeft;
       const visible = header.getBoundingClientRect();
@@ -1484,9 +1637,20 @@ async function startVehicleIndex() {
     if ("ResizeObserver" in window) {
       new ResizeObserver(syncCompareViewport).observe(scroller);
     }
-    const picker = document.getElementById('comparePicker');
-    const pickerToggle = document.getElementById('btnToggleComparePicker');
-    pickerToggle.addEventListener('click', () => setComparePickerOpen(picker.hidden));
+    const pickerToggle = document.getElementById("btnToggleComparePicker");
+    const search = document.getElementById("compareSearch");
+    const finish = document.getElementById("btnFinishCompare");
+    function openPicker(focusSearch = false) {
+      setComparePickerOpen(true);
+      (focusSearch ? search : document.querySelector("#compareSelected button")).focus({preventScroll:true});
+      revealGroup(document.querySelector("#compareCandidates").children);
+    }
+    pickerToggle.addEventListener("click", () => openPicker());
+    finish.addEventListener("click", () => {
+      setComparePickerOpen(false);
+      pickerToggle.focus({preventScroll:true});
+    });
+    document.getElementById("btnCompareNotice").addEventListener("click", () => openCompareModal(document.getElementById("btnCompareResults")));
     document.getElementById('btnShowDrawerCompare').addEventListener('click', event => openCompareModal(event.currentTarget));
     document.getElementById('btnCompareResults').addEventListener('click', event => openCompareModal(event.currentTarget));
     document.getElementById('btnClearCompare').addEventListener('click', function () {
@@ -1494,35 +1658,42 @@ async function startVehicleIndex() {
       syncComparison();
       document.getElementById('compareSearch').focus({preventScroll:true});
     });
-    document.getElementById('compareSelected').addEventListener('click', function (e) {
-      const item = e.target.closest('[data-drop]');
+    document.getElementById("compareSelected").addEventListener("click", event => {
+      if (event.target.closest("[data-add]")) search.focus({preventScroll:true});
+      const item = event.target.closest("[data-drop]");
       if (!item) return;
+      const index = state.compareIds.indexOf(item.dataset.drop);
       toggleCompare(item.dataset.drop);
-      (e.currentTarget.querySelector('button') || document.getElementById('compareSearch')).focus({preventScroll:true});
+      (event.currentTarget.children[index]?.querySelector("button") || event.currentTarget.children[index] || search).focus({preventScroll:true});
     });
-    header.addEventListener('click', function (e) {
-      const button = e.target.closest('[data-base-id]');
+    header.addEventListener("click", event => {
+      if (event.target.closest("[data-add-column]")) {
+        openPicker(true);
+        return;
+      }
+      const drop = event.target.closest("[data-drop]");
+      if (drop) {
+        const index = state.compareIds.indexOf(drop.dataset.drop);
+        toggleCompare(drop.dataset.drop);
+        const buttons = header.querySelectorAll("[data-drop]");
+        (choosingCompare ? search : buttons[Math.min(index, buttons.length - 1)]).focus({preventScroll:true});
+        return;
+      }
+      const button = event.target.closest("[data-base-id]");
       if (!button || button.dataset.baseId === state.baselineId) return;
       state.baselineId = button.dataset.baseId;
       syncComparison();
-      this.querySelector('[data-base-id][aria-pressed="true"]').focus({preventScroll:true});
+      header.querySelector('[data-base-id][aria-pressed="true"]').focus({preventScroll:true});
     });
-    document.getElementById('compareSearch').addEventListener('input', renderPicker);
-    document.getElementById('compareCandidates').addEventListener('click', function (e) {
-      const item = e.target.closest('[data-pick]');
+    search.addEventListener("input", renderPicker);
+    document.getElementById("compareCandidates").addEventListener("click", event => {
+      const item = event.target.closest("[data-pick]");
       if (!item || item.disabled) return;
-      const list = e.currentTarget;
+      const list = event.currentTarget.parentElement;
       const scroll = list.scrollTop;
-      const id = item.dataset.pick;
-      const wasBelowMin = state.compareIds.length < 2;
-      toggleCompare(id);
-      if (wasBelowMin && state.compareIds.length >= 2 && item.getAttribute('aria-pressed') === 'false') {
-        pickerToggle.focus({preventScroll:true});
-        setComparePickerOpen(false);
-      } else {
-        Array.from(list.querySelectorAll('[data-pick]')).find(btn => btn.dataset.pick === id)?.focus({preventScroll:true});
-        list.scrollTop = scroll;
-      }
+      toggleCompare(item.dataset.pick);
+      event.currentTarget.querySelector('[data-pick="' + CSS.escape(item.dataset.pick) + '"]')?.focus({preventScroll:true});
+      list.scrollTop = scroll;
     });
     ['btnCloseCompareModal','btnCloseDrawer','drawerBackdrop'].forEach(id => {
       document.getElementById(id).addEventListener('click',closeOverlay);
@@ -1583,44 +1754,33 @@ async function startVehicleIndex() {
     trigger.addEventListener("animationcancel",finish);
   }
 
-  function animateDrawerContent() {
-    const panels = document.getElementById("drawerBody").children;
-    Array.from(panels).slice(0,3).forEach((panel,index) => {
-      if (!panel.matches(".vehicle-photo")) revealContent(panel,{offset:4,opacity:.9,duration:170,delay:index*22});
-    });
+  function drawerDomainLabel(domain) {
+    const shop = modShopByDomain.get(domain);
+    const location = shop && [shop.name, shop.county].filter(Boolean).join(" · ");
+    return '<span>' + escHtml(domain === "无" ? "无专属领域" : domain) + '</span>' +
+      (location ? '<small>' + escHtml(location) + '</small>' : "");
   }
 
-
-  function sunsetDetail(v, rankHtml = '') {
- const logos = v.realBrandKeys.map(key => emblem("real", key)).join("");
- const terrainIcon = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1.4" y="1.4" width="15.2" height="15.2"/><path d="m2 13 4.6-6 3.1 4 2.6-5.3 3.7 6.2"/></svg>';
- const roadIcon = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1.4" y="1.4" width="15.2" height="15.2"/><path d="M5 16 7 2m6 14L11 2M9 4v3m0 2v3m0 2v2"/></svg>';
- const metrics=STAT_DEFS.map(({key,label})=>{
-   const value=v.stats?.[key];
-   const fill=value==null?'':`<i style="width:${Math.max(0,Math.min(100,value*10))}%"></i>`;
-   return `<div class="spec-meter"><div>${label}<b>${value==null?'—':Number(value).toFixed(1)}</b></div><span>${fill}</span></div>`;
- }).join('');
- const cell=(label,value)=>`<div><dt>${label}</dt><dd>${escHtml(String(value || '暂无'))}</dd></div>`;
- const domain = vehicleDomain(v);
- const shop = modShopByDomain.get(domain);
- const domainLabel = domain === '无'
-   ? '无专属领域'
-   : shop
-     ? `${domain}（${shop.name}${shop.county ? ` · ${shop.county}` : ''}）`
-     : domain;
- const priceStr = fmtRealPrice(v);
- return `<section class="prototype-showcase" aria-label="现实原型">
-   <div class="prototype-head">
-     <span class="prototype-label">现实原型</span>
-     <span class="prototype-price${priceStr ? '' : ' is-missing'}">${priceStr ? '参考价 ' + escHtml(priceStr) : '参考价暂无'}</span>
-   </div>
-   ${logos ? '<div class="prototype-logos">' + logos + '</div>' : ''}
-   <p class="prototype-name${v.prototype ? '' : ' is-missing'}">${escHtml(displayPrototype(v) || '原型未知')}</p>
- </section>
- <section class="spec-performance" aria-label="车辆性能">${metrics}
- ${rankHtml}<div class="spec-rating"><strong>评级</strong><span>越野 ${v.ratingOffRoad??'—'} ${terrainIcon}</span><span>柏油路 ${v.ratingOnRoad??'—'} ${roadIcon}</span></div></section>
- <dl class="spec-facts">${cell('登记成本',fmtMoney(v.regFee))}${cell('出售价值',fmtMoney(v.sellValue))}${cell('追踪器等级',v.tracker)}${cell('所属改装领域',domainLabel)}</dl>`;
-}
+  function detailSpecifications(v, ranks) {
+    const metric = ({key, label}) => {
+      const value = v.stats?.[key];
+      const width = value == null ? 0 : Math.max(0, Math.min(100, value * 10));
+      return '<div class="spec-meter"><div>' + label + '<b>' + (value == null ? "—" : Number(value).toFixed(1)) +
+        '</b></div><span aria-hidden="true"><i style="width:' + width + '%"' + (width === 0 ? ' data-empty' : "") + '></i></span></div>';
+    };
+    const terrain = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1.4" y="1.4" width="15.2" height="15.2"/><path d="m2 13 4.6-6 3.1 4 2.6-5.3 3.7 6.2"/></svg>';
+    const road = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1.4" y="1.4" width="15.2" height="15.2"/><path d="M5 16 7 2m6 14L11 2M9 4v3m0 2v3m0 2v2"/></svg>';
+    const price = fmtRealPrice(v);
+    const fact = (label, value, className = "") => '<div class="' + className + '"><dt>' + label + '</dt><dd>' + escHtml(value || "暂无") + '</dd></div>';
+    return '<section class="spec-performance" aria-label="车辆性能">' + STAT_DEFS.map(metric).join("") + ranks +
+      '<div class="spec-rating"><strong>评级</strong><span>越野 ' + (v.ratingOffRoad ?? "—") + terrain + '</span><span>柏油路 ' + (v.ratingOnRoad ?? "—") + road + '</span></div></section>' +
+      '<section class="prototype-showcase" aria-label="现实原型"><div class="prototype-head"><span class="prototype-label">现实原型</span>' +
+      '<span class="prototype-price' + (price ? "" : " is-missing") + '">' + (price ? "参考价 " + escHtml(price) : "暂无报价") +
+      '</span></div><div class="prototype-models">' + prototypeRows(v) + '</div></section>' +
+      '<dl class="spec-facts">' + fact("登记成本", fmtMoney(v.regFee)) + fact("出售价值", fmtMoney(v.sellValue)) +
+      fact("追踪器", v.tracker, "spec-tracker") + '<div class="spec-domain"><dt>改装领域</dt><dd id="drawerDomain">' +
+      drawerDomainLabel(vehicleDomain(v)) + '</dd></div></dl>';
+  }
 
   const vehiclePager = document.getElementById("vehiclePager");
   vehiclePager.addEventListener("click", event => {
@@ -1631,48 +1791,40 @@ async function startVehicleIndex() {
     if (index < 0 || list.length < 2) return;
     const next = list[(index + Number(button.dataset.step) + list.length) % list.length];
     syncGarageBadge(state.activeDrawerId);
-    openDrawer(next.id, returnFocus);
+    openDrawer(next.id, returnFocus, { fromPager: true });
   });
 
-  async function openDrawer(id, trigger = document.activeElement) {
+  async function openDrawer(id, trigger = document.activeElement, { auto = false, force = false, fromPager = false } = {}) {
     const v = VEHICLE_MAP[id];
     if (!v) return;
-    const switching = openLayer === "detailDrawer";
-    if (switching && id === state.activeDrawerId) {
+    const docked = desktopWorkbench.matches;
+    const switching = docked || openLayer === "detailDrawer";
+    if (!force && switching && id === state.activeDrawerId) {
       drawerRequest = null;
       return;
     }
     const request = {id};
     drawerRequest = request;
-    if (!switching) animateCardOpening(trigger);
+    if (!switching && !docked) animateCardOpening(trigger);
     let image = nearbyDrawerPhotos.get(id) || createDrawerImage(v);
     const photoReady = image?.decode().then(() => true, () => false);
     // On paging, keep the current photo and vehicle data together until the next photo can paint.
     if (switching && photoReady && !await photoReady) image = null;
     if (drawerRequest !== request) return;
     drawerRequest = null;
-    if (!switching && !trigger?.isConnected) return;
+    if (!docked && !switching && !trigger?.isConnected) return;
     const body = document.getElementById("drawerBody");
-    const previousScroll = switching ? body.scrollTop : 0;
+    const previousScroll = (!docked && switching) || fromPager ? body.scrollTop : 0;
     const title = document.getElementById("drawerHeaderTitle");
     const actions = detailSheet.querySelector(".drawer-actions");
-    const header = detailSheet.querySelector(".drawer-header");
-    header.prepend(title);
-    header.append(actions);
-    const sunset = document.documentElement.dataset.skin === "sunset";
-    vehiclePager.hidden = !sunset;
-    if (sunset) {
-      const list = getFilteredVehicles();
-      const index = list.findIndex(item => item.id === id);
-      vehiclePager.querySelector("span").textContent = index < 0 ? "" : (index + 1) + " / " + list.length;
-      vehiclePager.querySelectorAll("button").forEach(button => { button.disabled = index < 0 || list.length < 2; });
-      warmDrawerNeighbors(list, index);
-    }
+    actions.hidden = false;
+    updateDockedPager(getFilteredVehicles(), id);
     state.activeDrawerId = id;
+    syncInspectedCard(id);
 
-    const typeSub = sunset && v.type ? escHtml(v.type) : "";
+    const typeSub = escHtml(v.type || "");
     const subParts = [v.nameZh ? `<span lang="en">${escHtml(v.nameEn)}</span>` : "", typeSub].filter(Boolean).join(" · ");
-    document.getElementById("drawerHeaderTitle").innerHTML = `
+    title.innerHTML = `
       ${emblem('game',v.gameBrandKey)}<span><strong>${escHtml(v.nameZh || v.nameEn)}</strong>
       ${subParts ? `<small>${subParts}</small>` : ""}</span>`;
     updateDrawerCompareBtn();
@@ -1687,58 +1839,48 @@ async function startVehicleIndex() {
       </div>
     ` : "";
 
-    const priceStr = fmtRealPrice(v);
-    const sellStr = fmtMoney(v.sellValue);
-    const regStr = fmtMoney(v.regFee);
     const g = state.garage[v.id] || { status: "", note: "" };
-
-    const contents = sunset ? sunsetDetail(v, rankHtml) : `
-      <div class="drawer-proto-spotlight">
-        <div class="proto-hero-eyebrow">
-          <span class="proto-tag">现实原型</span>
-          <span class="proto-price-big ${priceStr ? "" : "muted"}" style="font-size:16px;">${priceStr ? escHtml(priceStr) : "参考价暂无"}</span>
-        </div>
-        <div class="proto-name-big ${v.prototype ? "" : "is-empty"}" style="font-size:18px;">${prototypeText(v)}</div>
-        <div class="detail-sub">
-          ${v.brand ? '<span>' + escHtml(v.brand) + '</span>' : ''}
-          <span class="detail-classification">${escHtml(vehicleClassification(v))}</span>
-        </div>
-      </div>
-
-      <section class="drawer-section performance-panel">
-        <h3 class="drawer-section-title">车辆性能</h3>
-        ${performance(v, rankHtml)}
-      </section>
-
-      <section class="drawer-section">
-        <h3 class="drawer-section-title">游戏内信息</h3>
-        <div class="kv-grid">
-          <div class="kv-item">
-            <span class="kv-label">出售价值</span>
-            <span class="kv-value">${sellStr || "暂无"}</span>
-          </div>
-          <div class="kv-item">
-            <span class="kv-label">登记成本</span>
-            <span class="kv-value">${regStr || "暂无"}</span>
-          </div>
-          <div class="kv-item">
-            <span class="kv-label">追踪器等级</span>
-            <span class="kv-value">${v.tracker ? `<span class="tracker-chip ${trackerClass(v.tracker)}">${escHtml(v.tracker)}</span>` : "暂无"}</span>
-          </div>
-        </div>
-      </section>
-
-    `;
+    const contents = detailSpecifications(v, rankHtml);
+    const oldPerformance = switching ? body.querySelector(".spec-performance") : null;
+    const oldBars = oldPerformance ? Array.from(oldPerformance.querySelectorAll(".spec-meter i")) : [];
+    const oldWidths = oldBars.map(bar => getComputedStyle(bar).width);
     body.innerHTML = contents + `<section class="drawer-section personal-record" id="personalRecord" aria-labelledby="personalTitle">
         <h3 id="personalTitle" class="personal-heading">我的笔记<small>仅存本机</small></h3>
         <div class="personal-body">
           ${g.status ? ' <small class="kv-label">' + escHtml(garageLabel(g.status)) + '</small>' : ''}
           <label class="visually-hidden" for="drawerNoteInput">我的笔记</label>
           <textarea id="drawerNoteInput" class="note-textarea" placeholder="记录改装、手感或常见位置">${escHtml(g.note || "")}</textarea>
-          <p>收藏和笔记保存在当前浏览器。 <span id="noteSaveState" role="status"></span></p>
+          <p class="note-save-line"><span id="noteSaveState" role="status"></span></p>
         </div>
       </section>
     `;
+    if (oldPerformance) {
+      const nextPerformance = body.querySelector(".spec-performance");
+      const nextMeters = nextPerformance.querySelectorAll(".spec-meter");
+      const widths = [];
+      oldPerformance.querySelectorAll(".spec-meter").forEach((meter, index) => {
+        meter.querySelector("b").textContent = nextMeters[index].querySelector("b").textContent;
+        const nextBar = nextMeters[index].querySelector("i");
+        widths.push(nextBar.style.width);
+        oldBars[index].toggleAttribute("data-empty", nextBar.hasAttribute("data-empty"));
+        oldBars[index].style.width = oldWidths[index];
+      });
+      oldPerformance.querySelectorAll(".rank-badges, .spec-rating").forEach(element => element.remove());
+      oldPerformance.append(...nextPerformance.querySelectorAll(".rank-badges, .spec-rating"));
+      nextPerformance.replaceWith(oldPerformance);
+      oldPerformance.getBoundingClientRect();
+      oldBars.forEach((bar, index) => { bar.style.width = widths[index]; });
+    }
+    const domain = vehicleDomain(v);
+    if (domain !== "无" && !modShopByDomain.size) {
+      modShopRequest ||= loadData("./data/references.json").then(({modShops = []}) => {
+        modShopByDomain = new Map(modShops.filter(shop => shop.domain && shop.name).map(shop => [shop.domain, shop]));
+      }).catch(() => { modShopRequest = undefined; });
+      const domainField = body.querySelector("#drawerDomain");
+      modShopRequest.then(() => {
+        if (domainField.isConnected) domainField.innerHTML = drawerDomainLabel(domain);
+      });
+    }
     if (image) {
       const figure = document.createElement("figure");
       figure.className = "vehicle-photo";
@@ -1757,37 +1899,19 @@ async function startVehicleIndex() {
       body.prepend(figure);
     }
 
-    if (sunset) {
-      detailSheet.append(vehiclePager);
-    } else {
-      header.after(vehiclePager);
-    }
     const noteInput = document.getElementById("drawerNoteInput");
     noteInput.addEventListener("input", () => {
       updatePersonalRecord(v.id, {note:noteInput.value});
     });
 
     body.scrollTop = previousScroll;
-    document.getElementById("drawerBackdrop").classList.add("open");
-    if (!switching) {
-      openOverlay("detailDrawer", trigger, "btnCloseDrawer");
-    }
-    if (sunset && !reducedMotion.matches) {
-      body.querySelectorAll(".spec-meter i").forEach(bar => {
-        bar.animate(
-          [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
-          { duration: 240, easing: "cubic-bezier(.22, 1, .36, 1)", fill: "backwards" }
-        );
-      });
-      if (switching) {
-        revealContent(vehiclePager.querySelector("span"), { offset: 4, opacity: .65, duration: 170 });
-        revealContent(document.getElementById("drawerHeaderTitle").querySelector("span"), { offset: 5, opacity: .72, duration: 170 });
-        body.querySelectorAll(".prototype-showcase, .spec-facts").forEach((el, idx) =>
-          revealContent(el, { offset: 4, opacity: .88, duration: 165, delay: idx * 18 })
-        );
+    if (!docked) {
+      document.getElementById("drawerBackdrop").classList.add("open");
+      if (!switching) {
+        openOverlay("detailDrawer", trigger, "btnCloseDrawer");
       }
     }
-    if (!sunset) animateDrawerContent();
+    if (!switching && !auto) revealGroup(Array.from(body.children).filter(panel => !panel.matches(".vehicle-photo")), 3);
   }
 
   function updateFavoriteButton() {
@@ -1800,7 +1924,7 @@ async function startVehicleIndex() {
   function updateDrawerCompareBtn() {
     const btn = document.getElementById("drawerCompareBtn");
     const selected = state.compareIds.includes(state.activeDrawerId);
-    btn.textContent = selected ? "已加入对比" : "加入对比";
+    btn.querySelector("span").textContent = selected ? "已加入对比" : "加入对比";
     btn.setAttribute("aria-pressed",String(selected));
     btn.setAttribute("aria-label",selected ? "从对比移除此车" : "加入对比");
     const openBtn = document.getElementById("btnShowDrawerCompare");
@@ -1851,7 +1975,7 @@ async function startVehicleIndex() {
     const trigger = document.getElementById("personalTrigger");
     trigger.addEventListener("click", () => {
       drawerRequest = null;
-      document.getElementById("skinPicker").open = false;
+      hideCompareNotice();
       trigger.focus({preventScroll:true});
       panel.showModal();
       trigger.setAttribute("aria-expanded", "true");
@@ -1859,27 +1983,35 @@ async function startVehicleIndex() {
     panel.addEventListener("close", () => {
       trigger.setAttribute("aria-expanded", String(panel.open));
     });
-    document.getElementById("btnClosePersonal").addEventListener("click", () => panel.close());
+    let closing = false;
+    async function leavePersonal(afterClose) {
+      if (!panel.open || closing) return;
+      closing = true;
+      await closeDialogAnimated(panel);
+      closing = false;
+      trigger.setAttribute("aria-expanded", "false");
+      afterClose?.();
+    }
+    document.getElementById("btnClosePersonal").addEventListener("click", () => leavePersonal());
+    panel.addEventListener("cancel", event => {
+      event.preventDefault();
+      leavePersonal();
+    });
     let pressedBackdrop = false;
     panel.addEventListener("pointerdown", event => { pressedBackdrop = event.target === panel; });
     panel.addEventListener("click", event => {
-      if (pressedBackdrop && event.target === panel) panel.close();
+      if (pressedBackdrop && event.target === panel) leavePersonal();
       pressedBackdrop = false;
     });
-    document.getElementById("btnOpenCompare").addEventListener("click", () => {
-      panel.close();
-      trigger.setAttribute("aria-expanded", "false");
-      openCompareModal(trigger);
-    });
-    document.getElementById("btnOpenFavorites").addEventListener("click", () => {
-      panel.close();
+    document.getElementById("btnOpenCompare").addEventListener("click", () => leavePersonal(() => openCompareModal(trigger)));
+    document.getElementById("btnOpenFavorites").addEventListener("click", () => leavePersonal(() => {
       state.favoritesOnly = !state.favoritesOnly;
       if (state.favoritesOnly) resetFilters();
       else renderMain();
       const toolbar = document.getElementById("resultToolbar");
       toolbar.scrollIntoView({block:"start"});
       toolbar.focus({preventScroll:true});
-    });
+    }));
     window.addEventListener("storage", event => {
       if (event.storageArea !== localStorage || (event.key !== GARAGE_STORAGE_KEY && event.key !== null) || garageSavePending) return;
       state.garage = loadGarage(state.garage);
@@ -1993,10 +2125,43 @@ async function startVehicleIndex() {
 
     document.getElementById("btnResetFilters").addEventListener("click", resetFiltersAndFocusResults);
 
-    document.getElementById("btnToggleCardStats").addEventListener("click", function () {
-      state.showCardStats = !state.showCardStats;
-      this.setAttribute("aria-pressed", String(state.showCardStats));
-      document.getElementById('statToggleLabel').textContent = state.showCardStats ? "收起性能" : "性能";
+    const expansionButtons = {value: document.getElementById("btnToggleCardValue"), stats: document.getElementById("btnToggleCardStats")};
+    for (const [mode, button] of Object.entries(expansionButtons)) {
+      button.addEventListener("click", () => {
+        state.cardExpandMode = state.cardExpandMode === mode ? "none" : mode;
+        for (const [key, control] of Object.entries(expansionButtons)) {
+          control.setAttribute("aria-pressed", String(key === state.cardExpandMode));
+        }
+        const viewport = document.getElementById("appScroll").getBoundingClientRect();
+        const top = document.getElementById("appTopbar").getBoundingClientRect().bottom;
+        const visible = new Set();
+        if (!reducedMotion.matches) {
+          for (const card of cardsGrid.children) {
+            const rect = card.getBoundingClientRect();
+            if (rect.top >= viewport.bottom) break;
+            if (rect.bottom > top) visible.add(card);
+          }
+        }
+        cardsGrid.dataset.expand = state.cardExpandMode;
+        for (const card of cardsGrid.children) cardExpansion(cardNodes.get(card.dataset.id), VEHICLE_MAP[card.dataset.id], visible.has(card));
+      });
+    }
+    const viewSwitch = document.querySelector(".view-switch");
+    const updateViewMarker = syncMarker(viewSwitch, () => viewSwitch.querySelector("[aria-pressed=true]"));
+    const syncView = () => {
+      for (const button of viewSwitch.querySelectorAll("button")) {
+        const active = button.dataset.view === state.view;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
+      }
+      for (const button of Object.values(expansionButtons)) button.hidden = state.view !== "cards";
+      updateViewMarker();
+    };
+    syncView();
+    desktopWorkbench.addEventListener("change", () => {
+      if (desktopWorkbench.matches || state.view === "cards") return;
+      state.view = "cards";
+      syncView();
       renderMain();
     });
 
@@ -2114,12 +2279,19 @@ async function startVehicleIndex() {
         document.documentElement.setAttribute("data-kb", "");
       }
     }, { capture: true });
+    desktopWorkbench.addEventListener("change", syncInspectorMode);
+    if (typeof MutationObserver === "function") {
+      new MutationObserver(() => {
+        if (desktopWorkbench.matches) syncInspectorMode();
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-skin"] });
+    }
   }
 
   initFilterControls();
   if (phoneSheet.matches && state.view === "table") state.view = "cards";
   updateSortButtonUI();
   bindEvents();
+  syncInspectorMode();
   renderMain();
   syncComparison();
   syncFavoriteCount();

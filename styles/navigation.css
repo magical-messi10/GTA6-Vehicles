@@ -12,8 +12,6 @@
   --nav-highlight: #d6e4ca;
   --nav-highlight-ink: #28431c;
   --nav-focus: #466c2a;
-  --nav-popup: #f4f7ef;
-  --nav-popup-tint: #f0f5eca8;
   --nav-panel: linear-gradient(150deg, #eef3e9, #d8e4d0);
   --nav-panel-tint: linear-gradient(150deg, #eef3e999, #d1dec6a8);
   --nav-scrim: #17211338;
@@ -32,10 +30,8 @@
   --nav-highlight: linear-gradient(105deg, #fff, #e6cfe7);
   --nav-highlight-ink: #2e2338;
   --nav-focus: #fff;
-  --nav-popup: #684970;
-  --nav-popup-tint: #4d2c57ad;
   --nav-panel: linear-gradient(145deg, #896792, #52375f 90%);
-  --nav-panel-tint: linear-gradient(145deg, #71497c99, #422950ab 90%);
+  --nav-panel-tint: linear-gradient(145deg, #38274a8f, #251f399e 90%);
   --nav-scrim: #28193444;
   --nav-radius: 0px;
 }
@@ -79,7 +75,7 @@ body { height: var(--app-visible-height, 100%); }
   scroll-padding-top: calc(var(--nav-inset) + 8px);
 }
 
-.lookup-sidebar { top: calc(var(--nav-inset) + 14px); }
+.lookup-sidebar { top: 16px; }
 
 .topbar-utilities {
   position: relative;
@@ -102,12 +98,10 @@ body { height: var(--app-visible-height, 100%); }
   background: transparent;
   color: inherit;
   cursor: pointer;
-  transition: background-color 150ms ease, transform 150ms ease;
+  transition: background-color var(--dur-ui) var(--ease-out), transform var(--dur-ui) var(--ease-out);
 }
 
 .topbar .brand-badge { display: block; width: 36px; height: 30px; }
-.top-action::-webkit-details-marker { display: none; }
-.top-action::marker { content: ""; }
 .topbar svg:not(.brand-badge), .personal-panel button svg { width: 20px; height: 20px; }
 
 .search-wrap { position: relative; flex: 1; min-width: 0; }
@@ -145,53 +139,32 @@ body { height: var(--app-visible-height, 100%); }
 }
 
 .topbar :is(.brand-logo, .top-action, .search-clear):active,
-#btnClosePersonal:active,
-#skinPicker[open] > summary {
-  background: var(--nav-hover);
-}
+#btnClosePersonal:active { background: var(--nav-hover); }
 
-#skinPicker fieldset {
-  position: absolute;
-  inset: calc(100% + (var(--nav-height) - 44px) / 2 + 2px) 0 auto auto;
-  width: 260px;
-  max-width: calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
-  min-width: 0;
-  margin: 0;
-  padding: 9px;
-  border: 1px solid var(--nav-glint);
-  border-radius: var(--nav-radius);
-  background: var(--nav-popup);
-  color: var(--nav-ink);
-  box-shadow: 0 10px 26px -12px #18101f85;
+#btnCompareResults { position: relative; }
+#resultCompareCount {
+  position: absolute; inset: 2px 1px auto auto; min-width: 17px; height: 17px;
+  display: grid; place-items: center; border-radius: var(--nav-radius);
+  background: var(--accent); color: var(--on-accent); font: 600 13px var(--font-barlow);
 }
+:root[data-skin="sunset"] #resultCompareCount { color: #1c1b2e; }
 
-#skinPicker legend {
-  float: left;
-  width: 100%;
-  padding: 4px 8px 9px;
-  font-size: 14px;
-  font-weight: 700;
-}
-
+#skinPicker { border: 0; min-width: 0; margin: 20px 0 0; padding: 0; }
+#skinPicker legend { margin-bottom: 10px; padding: 0; font-size: 14px; font-weight: 600; }
+.skin-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 #skinPicker label {
-  display: grid;
-  grid-template-columns: 46px minmax(0, 1fr) 18px;
-  align-items: center;
-  gap: 10px;
-  clear: both;
-  min-height: 52px;
-  padding: 7px 8px;
-  border-radius: var(--nav-radius);
-  background: var(--nav-hover);
-  cursor: pointer;
+  position: relative; display: grid; gap: 8px; min-width: 0;
+  padding: 7px 7px 9px; border: 1px solid var(--nav-glint);
+  border-radius: var(--nav-radius); background: var(--nav-hover); cursor: pointer;
 }
 
-#skinPicker label + label { margin-top: 5px; }
 #skinPicker label:has(:checked) { background: var(--nav-highlight); color: var(--nav-highlight-ink); }
 #skinPicker label:has(:focus-visible) { outline: 2px solid var(--nav-focus); outline-offset: 2px; }
 #skinPicker input {
   appearance: none;
   -webkit-appearance: none;
+  position: absolute;
+  inset: auto 6px 10px auto;
   display: grid;
   place-items: center;
   width: 18px;
@@ -211,19 +184,18 @@ body { height: var(--app-visible-height, 100%); }
   transform: translateY(-1px) rotate(-45deg);
 }
 
-.skin-name { font-weight: 600; line-height: 1.2; }
+.skin-name { padding-right: 16px; font-size: 13px; font-weight: 600; line-height: 1.2; }
 .skin-name small {
   display: block;
   margin-top: 4px;
-  font-size: 12.5px;
-  font-weight: 400;
+  font: 700 clamp(11px, 2.4vw, 15px) var(--font-barlow);
   opacity: .83;
 }
 
 .skin-preview {
   position: relative;
-  height: 31px;
-  background: linear-gradient(to bottom, #302337aa 0 26%, transparent 26%), linear-gradient(110deg, #c48ebf, #65416f);
+  height: 52px;
+  background: linear-gradient(to bottom, #302337aa 0 26%, transparent 26%), linear-gradient(110deg, #4c5fca, #813dbb, #cc46a0, #f76685, #ff885f, #ffa948);
 }
 
 .skin-preview-santos {
@@ -263,9 +235,7 @@ body { height: var(--app-visible-height, 100%); }
 }
 
 #personalDrawer::backdrop { background: var(--nav-scrim); }
-#personalDrawer[open] { animation: personal-arrive 220ms cubic-bezier(.22, 1, .36, 1); }
 
-@keyframes personal-arrive { from { transform: translateX(100%); opacity: .75; } }
 
 .personal-panel {
   min-height: 100%;
@@ -304,7 +274,16 @@ body { height: var(--app-visible-height, 100%); }
 
 .personal-action + .personal-action { margin-top: 4px; }
 .personal-action .personal-chevron { width: 16px; height: 16px; }
-.personal-count { font-variant-numeric: tabular-nums; font-weight: 500; }
+.personal-count { font: 600 17px var(--font-barlow); font-variant-numeric: tabular-nums; }
+.personal-action { position: relative; }
+.personal-action::before {
+  content: ""; position: absolute; left: 1px; top: 10px; bottom: 10px; width: 2px;
+  background: currentColor; transform: scaleY(0); transform-origin: bottom;
+  transition: transform var(--dur-ui) var(--ease-out);
+}
+.personal-action > span:first-of-type { transition: translate var(--dur-ui) var(--ease-out); }
+.personal-action:is(:hover, :focus-visible)::before { transform: scaleY(1); }
+.personal-action:is(:hover, :focus-visible) > span:first-of-type { translate: 3px 0; }
 .personal-action:is([aria-pressed="true"], :focus-visible, :active) {
   background: var(--nav-highlight);
   color: var(--nav-highlight-ink);
@@ -319,21 +298,29 @@ body { height: var(--app-visible-height, 100%); }
   .personal-action:hover { background: var(--nav-highlight); color: var(--nav-highlight-ink); }
 }
 
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  #skinPicker label {
+    transition: transform var(--dur-ui) var(--ease-out);
+    transform: perspective(500px) rotateX(calc((.5 - var(--py, .5)) * 7deg)) rotateY(calc((var(--px, .5) - .5) * 7deg));
+  }
+  #skinPicker label::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(circle at calc(var(--px, .5) * 100%) calc(var(--py, .5) * 100%), #ffffff42, transparent 68%);
+    opacity: 0; transition: opacity var(--dur-ui) var(--ease-out);
+  }
+  #skinPicker label:hover::after { opacity: 1; }
+}
+
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .topbar::before {
     background: var(--nav-tint);
-    -webkit-backdrop-filter: blur(20px) saturate(120%);
-    backdrop-filter: blur(20px) saturate(120%);
-  }
-  #skinPicker fieldset {
-    background: var(--nav-popup-tint);
-    -webkit-backdrop-filter: blur(20px) saturate(115%);
-    backdrop-filter: blur(20px) saturate(115%);
+    -webkit-backdrop-filter: blur(20px) saturate(125%);
+    backdrop-filter: blur(20px) saturate(125%);
   }
   #personalDrawer {
     background: var(--nav-panel-tint);
-    -webkit-backdrop-filter: blur(22px) saturate(120%);
-    backdrop-filter: blur(22px) saturate(120%);
+    -webkit-backdrop-filter: blur(22px) saturate(125%);
+    backdrop-filter: blur(22px) saturate(125%);
   }
   #personalDrawer::backdrop {
     -webkit-backdrop-filter: blur(4px);
@@ -354,23 +341,10 @@ body { height: var(--app-visible-height, 100%); }
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .topbar::before, #skinPicker fieldset, #personalDrawer, #personalDrawer::backdrop {
+  .topbar::before, #personalDrawer, #personalDrawer::backdrop {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
   .topbar::before { background: var(--nav-base); }
-  #skinPicker fieldset { background: var(--nav-popup); }
   #personalDrawer { background: var(--nav-panel); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #personalDrawer[open] { animation: none; }
-  .topbar :is(.brand-logo, .top-action, .search-clear),
-  #btnClosePersonal { transition: none; }
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 260ms;
-  animation-timing-function: cubic-bezier(.22, 1, .36, 1);
 }

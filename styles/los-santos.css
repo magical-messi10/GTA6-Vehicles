@@ -4,18 +4,13 @@
   --accent-soft: #edf1e8;
   --selected-border: #527d32;
   --warm: #304e20;
-  --hud-fill: linear-gradient(90deg, #8ba66b, #c2d0b4);
   --hud-accent: #c2d0b4;
-}
-
-:root[data-skin="ios"] .meter-track i::after { background: #f4f7ef; }
-
-:root[data-skin="ios"] .performance-panel {
-  --hud-accent: inherit;
-  --hud-fill: inherit;
 }
 
 :root[data-skin="ios"] .emblem.tone-color:not(.pale-color) { --art-filter: none; }
 :root[data-skin="ios"] .emblem:is(.g-obey, .g-progen, .g-fathom) {
   --art-filter: brightness(.45) contrast(1.45) saturate(0);
+}
+:root[data-skin="ios"] .lookup-card.is-inspected {
+  box-shadow: 0 0 0 2px var(--selected-border), 0 14px 27px -17px rgba(35, 32, 52, .25);
 }

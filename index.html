@@ -6,12 +6,16 @@
 <meta name="theme-color" content="#3d2e44">
 <title>GTA 6 车辆速查</title>
 
-<link rel="stylesheet" href="styles/base.css?v=20261125n">
-<link rel="stylesheet" href="styles/brand-logos.css?v=20261125g">
-<link rel="stylesheet" href="styles/los-santos.css?v=20261125i">
-<link rel="stylesheet" href="styles/sunset.css?v=20261125n" id="sunsetStyle" media="all">
-<link rel="stylesheet" href="styles/navigation.css?v=20261125n">
-<script src="js/skin.js?v=20261125n"></script>
+<link rel="stylesheet" href="styles/base.css?v=20261125r">
+<link rel="stylesheet" href="styles/motion.css?v=20261125q">
+<link rel="stylesheet" href="styles/brand-logos.css?v=20261125q">
+<link rel="stylesheet" href="styles/los-santos.css?v=20261125q">
+<link rel="stylesheet" href="styles/sunset.css?v=20261125r" id="sunsetStyle" media="all">
+<link rel="stylesheet" href="styles/navigation.css?v=20261125q">
+<link rel="preload" href="data/vehicles.json" as="fetch" crossorigin>
+<link rel="preload" href="data/vehicle-media.json" as="fetch" crossorigin>
+<link rel="preload" href="data/brands.json" as="fetch" crossorigin>
+<script src="js/skin.js?v=20261125q"></script>
 </head>
 <body><div class="vc-stage-bg" aria-hidden="true"></div>
 <svg class="vc-palms" viewBox="0 0 480 420" aria-hidden="true">
@@ -47,22 +51,7 @@
     </div>
 
     <div class="topbar-utilities">
-      <details id="skinPicker">
-        <summary class="top-action" aria-label="选择界面皮肤" title="界面皮肤"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="m8 3-6 4 3 5 3-2v11h8V10l3 2 3-5-6-4c-.4 3.6-7.6 3.6-8 0Z"/></svg></summary>
-        <fieldset>
-          <legend>界面皮肤</legend>
-          <label>
-            <span class="skin-preview skin-preview-vice" aria-hidden="true"></span>
-            <span class="skin-name">罪城 <small lang="en">Vice City</small></span>
-            <input type="radio" name="vehicleSkin" value="sunset" checked>
-          </label>
-          <label>
-            <span class="skin-preview skin-preview-santos" aria-hidden="true"></span>
-            <span class="skin-name">洛圣都 <small lang="en">Los Santos</small></span>
-            <input type="radio" name="vehicleSkin" value="ios">
-          </label>
-        </fieldset>
-      </details>
+      <button type="button" class="top-action" id="btnCompareResults" aria-label="车辆对比" aria-haspopup="dialog" aria-controls="compareModalBackdrop" title="车辆对比"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M3 7h6m-6 5h4m-4 5h5m7-10h5m-5 5h6m-6 5h4"/></svg><span id="resultCompareCount" hidden>0</span></button>
       <button type="button" id="personalTrigger" class="top-action" aria-label="打开个人侧栏" aria-haspopup="dialog" aria-controls="personalDrawer" aria-expanded="false" title="我的"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></button>
     </div>
   </div>
@@ -87,15 +76,24 @@
         <svg class="personal-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
     </div>
+    <fieldset id="skinPicker">
+      <legend>界面皮肤</legend>
+      <div class="skin-options">
+        <label><span class="skin-preview skin-preview-vice" aria-hidden="true"></span><span class="skin-name">罪城 <small lang="en">VICE CITY</small></span><input type="radio" name="vehicleSkin" value="sunset" checked></label>
+        <label><span class="skin-preview skin-preview-santos" aria-hidden="true"></span><span class="skin-name">洛圣都 <small lang="en">LOS SANTOS</small></span><input type="radio" name="vehicleSkin" value="ios"></label>
+      </div>
+    </fieldset>
   </div>
 </dialog>
 <!-- 主内容区 -->
+<div class="workspace-stage" id="workspaceStage">
 <div class="app-scroll" id="appScroll">
 <main class="container lookup-layout" id="appMain">
   <div class="lookup-sidebar">
   <section class="lookup" aria-labelledby="lookupTitle">
     <header class="lookup-heading">
       <h2 id="lookupTitle">品牌索引</h2>
+      <button type="button" class="brand-directory-toggle" id="brandDirectoryToggle" aria-controls="brandDirectory" aria-expanded="false">展开</button>
     </header>
     <div class="brand-browser" id="brandBrowser">
       <div class="brand-browser-top">
@@ -103,11 +101,10 @@
           <button type="button" data-brand-mode="game" aria-pressed="true">游戏品牌</button>
           <button type="button" data-brand-mode="real" aria-pressed="false">现实品牌</button>
         </div>
-        <button type="button" class="brand-directory-toggle" id="brandDirectoryToggle" aria-controls="brandDirectory" aria-expanded="false">展开</button>
       </div>
       <div id="brandView">
       <div id="quickBrands" class="brand-rail" role="group" aria-label="游戏品牌索引，可左右滑动"></div>
-      <div class="brand-track" id="brandTrack" aria-hidden="true" hidden><span></span></div>
+      <div class="brand-track" id="brandTrack" role="group" aria-label="高频品牌分页" hidden><button type="button" aria-label="第 1 页" aria-current="true"></button><button type="button" aria-label="第 2 页"></button></div>
       <div id="brandDirectory" class="brand-directory" hidden>
         <div id="allBrands" class="directory-grid" role="group" aria-label="其余品牌"></div>
       </div>
@@ -115,27 +112,27 @@
     </div>
   </section>
 
-  <details class="filter-shell" id="filterShell">
-    <summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h9m4 0h3M4 16h3m4 0h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg>更多筛选</summary>
-    <div class="filter-body filter-strip">
+  <div class="filter-shell" id="filterShell">
+    <button type="button" id="filterToggle" aria-expanded="false" aria-controls="filterBody"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h9m4 0h3M4 16h3m4 0h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg>更多筛选</button>
+    <div class="filter-body filter-strip" id="filterBody" hidden>
       <div class="filter-choice-row"><span aria-hidden="true">领域</span><div class="filter-options" id="domainTabs" role="group" aria-label="领域"></div><select class="filter-select" id="domainSelect" aria-label="领域"></select></div>
       <div class="filter-choice-row"><span aria-hidden="true">类型</span><div class="filter-options" id="typeOptions" role="group" aria-label="类型"></div><select class="filter-select" id="typeSelect" aria-label="类型"></select></div>
       <div class="filter-choice-row tracker-filter"><span aria-hidden="true">追踪器</span><div class="filter-options" id="trackerOptions" role="group" aria-label="追踪器"></div></div>
     </div>
-  </details>
+  </div>
   </div>
 
   <section class="results" aria-label="查车结果">
   <!-- 结果计数、性能条全局开关、排序与视图切换 -->
   <div class="toolbar" id="resultToolbar" tabindex="-1">
     <div class="result-meta">
-      <div class="result-heading"><h2 class="result-title" id="resultTitle">车辆列表</h2><span class="result-count" role="status" aria-atomic="true"><strong id="matchCount">0</strong> 辆</span></div>
-      <button type="button" class="result-compare" id="btnCompareResults" aria-haspopup="dialog" aria-controls="compareModalBackdrop">对比 <span id="resultCompareCount">0</span></button>
+      <div class="result-heading"><h2 class="result-title" id="resultTitle">全部载具</h2><span class="result-count" role="status" aria-atomic="true"><strong id="matchCount">0</strong> 辆</span></div>
     </div>
 
 
     <div class="result-tools">
-      <button type="button" class="stat-toggle" id="btnToggleCardStats" aria-pressed="false" aria-label="性能"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M7 16v-4m5 4V8m5 8V4"/></svg><span id="statToggleLabel">性能</span><span class="result-tool-caption">性能</span></button>
+      <button type="button" class="stat-toggle" id="btnToggleCardValue" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18m4-14H9a2.5 2.5 0 0 0 0 5h6a2.5 2.5 0 0 1 0 5H8"/></svg><span>价值</span></button>
+      <button type="button" class="stat-toggle" id="btnToggleCardStats" aria-pressed="false" aria-label="性能"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M7 16v-4m5 4V8m5 8V4"/></svg><span>性能</span></button>
       <div class="view-switch" role="group" aria-label="结果视图" title="切换视图">
         <button type="button" class="view-btn active" data-view="cards" title="速查列表" aria-label="速查列表" aria-pressed="true">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
@@ -195,41 +192,43 @@
     <button type="button" class="btn btn-ghost close-layer" id="btnCloseDrawer" aria-label="关闭详情"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     <div class="drawer-actions" aria-label="车辆操作" role="group">
       <button type="button" class="btn favorite-control" id="favoriteToggle" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1V21l-6-4-6 4z"/></svg><span>收藏</span><small>仅存本机</small></button>
-      <button type="button" class="btn" id="drawerCompareBtn" aria-pressed="false">加入对比</button>
+      <button type="button" class="btn" id="drawerCompareBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M3 7h6m-6 5h4m-4 5h5m7-10h5m-5 5h6m-6 5h4"/></svg><span>加入对比</span></button>
       <button type="button" class="btn btn-ghost" id="btnShowDrawerCompare" hidden>查看对比</button>
     </div>
   </header>
-  <div id="vehiclePager" role="group" aria-label="切换车辆" hidden><button type="button" data-step="-1">‹ 上一辆</button><span aria-live="polite"></span><button type="button" data-step="1">下一辆 ›</button></div>
   <div class="drawer-body" id="drawerBody"></div>
+  <div id="vehiclePager" role="group" aria-label="切换车辆" hidden><button type="button" data-step="-1">‹ 上一辆</button><span aria-live="polite"></span><button type="button" data-step="1">下一辆 ›</button></div>
 </aside>
+</div>
 
 <div id="compareModalBackdrop" inert class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="compareTitle">
   <div class="modal-box">
     <header class="modal-head">
       <h2 class="modal-title" id="compareTitle">车辆对比 <span id="compareCount"></span></h2>
-      <div class="compare-head-actions"><button type="button" id="btnToggleComparePicker" class="btn btn-ghost" aria-controls="comparePicker" aria-expanded="false">选车</button><button type="button" id="btnClearCompare" class="btn btn-ghost" hidden>清空</button><button type="button" class="btn btn-ghost close-layer" id="btnCloseCompareModal" aria-label="关闭对比"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+      <div class="compare-head-actions"><button type="button" id="btnToggleComparePicker" class="btn btn-ghost" aria-controls="comparePicker" aria-expanded="false">编辑选车</button><button type="button" id="btnClearCompare" class="btn btn-ghost" hidden>清空</button><button type="button" class="btn btn-ghost close-layer" id="btnCloseCompareModal" aria-label="关闭对比"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
     </header>
     <div class="picker" id="comparePicker" hidden>
-      <p id="comparisonHint" class="comparison-hint" role="status"></p>
-      <div id="compareSelected" aria-label="已选车辆，点按可移除"></div>
+      <div id="compareSelected" role="group" aria-label="对比车辆槽位"></div>
       <input type="search" id="compareSearch" aria-label="搜索要对比的车辆" placeholder="搜索车名、品牌或现实原型" autocomplete="off">
-      <div id="compareCandidates"></div>
-      <p id="pickerMessage" role="status"></p>
+      <div class="compare-list" role="region" aria-label="候选车辆" tabindex="0"><div id="compareCandidates"></div><p id="pickerMessage" role="status"></p></div>
+      <footer class="compare-picker-foot"><button type="button" id="btnFinishCompare" class="btn" disabled>完成 · 开始对比 (0 / 4)</button></footer>
     </div>
     <div id="comparisonHeader" class="compare-header" hidden></div>
     <div class="modal-body" id="compareModalBody" tabindex="0" role="region" aria-label="车辆对比表" hidden>
       <div id="comparisonTable" hidden></div>
     </div>
-    <p id="compareScrollHint" class="compare-scroll-hint" hidden><span aria-hidden="true">←</span> 车辆列左右滑动 <span aria-hidden="true">→</span></p>
+    <footer id="compareScrollHint" class="compare-scroll-hint" hidden><button type="button" data-compare-step="-1" aria-label="向左查看车辆">←</button><span>左右滑动 <progress aria-label="对比表横向滚动进度" max="1" value="0"></progress></span><button type="button" data-compare-step="1" aria-label="向右查看车辆">→</button></footer>
   </div>
 </div>
 
+<div id="compareNotice" class="compare-notice" hidden><span id="compareNoticeText" role="status"></span><button type="button" id="btnCompareNotice">查看对比</button></div>
 <div id="toast" class="toast" role="status"></div>
 
 
 
 
 
-<script src="js/app.js?v=20261125n"></script>
+<script src="js/motion.js?v=20261125q"></script>
+<script src="js/app.js?v=20261125q"></script>
 </body>
 </html>

@@ -1,0 +1,69 @@
+:root {
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-back: cubic-bezier(.34, 1.56, .64, 1);
+  --dur-press: 90ms;
+  --dur-ui: 280ms;
+  --dur-panel: 380ms;
+  --dur-showcase: 680ms;
+}
+
+@keyframes roll {
+  from { opacity: .6; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes glint {
+  from { opacity: 0; transform: translateX(-110%) skewX(-25deg); }
+  32% { opacity: .5; }
+  to { opacity: 0; transform: translateX(110%) skewX(-25deg); }
+}
+@keyframes personal-arrive {
+  from { translate: 24px 0; opacity: .78; }
+}
+@keyframes personal-leave {
+  from { translate: var(--personal-close-translate, none); opacity: var(--personal-close-opacity, 1); }
+  to { translate: 24px 0; opacity: .78; }
+}
+@keyframes catalog-reveal {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes menu-arrive {
+  from { opacity: 0; transform: translateY(-3px) scale(.97); }
+}
+@keyframes card-light-sweep {
+  0% { transform: scaleX(0); opacity: .08; }
+  62% { transform: scaleX(1); opacity: .66; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+@keyframes scrim-arrive { from { opacity: 0; } }
+@keyframes scrim-leave { to { opacity: 0; } }
+
+:where(#brandDirectory, #filterBody, .card-panels).is-resizing { overflow: clip; }
+.brand-mode::before, .view-switch::before {
+  transition: transform var(--dur-panel) var(--ease-out), width var(--dur-panel) var(--ease-out);
+}
+.brand-directory-toggle::after, #filterToggle::after {
+  transition: transform var(--dur-panel) var(--ease-out);
+}
+#detailDrawer .spec-meter i { transition: width var(--dur-panel) var(--ease-out); }
+#personalDrawer[open] { animation: personal-arrive var(--dur-panel) var(--ease-out) both; }
+#personalDrawer[open].is-leaving { animation: personal-leave var(--dur-panel) var(--ease-out) both; }
+#personalDrawer[open]::backdrop { animation: scrim-arrive var(--dur-panel) var(--ease-out) both; }
+#personalDrawer[open].is-leaving::backdrop { animation: scrim-leave var(--dur-panel) var(--ease-out) both; }
+.compare-notice:not([hidden]) { animation: catalog-reveal var(--dur-ui) var(--ease-out) both; }
+::view-transition-old(root), ::view-transition-new(root) {
+  animation-duration: var(--dur-showcase);
+  animation-timing-function: var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  #personalDrawer::backdrop { animation: none !important; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+}
+
