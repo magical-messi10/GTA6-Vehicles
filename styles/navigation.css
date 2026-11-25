@@ -368,3 +368,9 @@ body { height: var(--app-visible-height, 100%); }
   .topbar :is(.brand-logo, .top-action, .search-clear),
   #btnClosePersonal { transition: none; }
 }
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 260ms;
+  animation-timing-function: cubic-bezier(.22, 1, .36, 1);
+}

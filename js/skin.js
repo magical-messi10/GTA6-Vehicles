@@ -20,9 +20,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
   picker.addEventListener("change", event => {
     const skin = event.target.value;
-    setVehicleSkin(skin);
-    try { localStorage.setItem("vehicle-ui-skin", skin); } catch {}
-    closePicker();
+    const apply = () => {
+      setVehicleSkin(skin);
+      try { localStorage.setItem("vehicle-ui-skin", skin); } catch {}
+      closePicker();
+    };
+    if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.startViewTransition(apply);
+    } else {
+      apply();
+    }
   });
   picker.addEventListener("click", event => {
     if (event.target.matches("input") && event.target.value === document.documentElement.dataset.skin) closePicker();

@@ -376,20 +376,12 @@
 
   .brand-rail {
     display: grid;
-    grid-auto-flow: column;
-    grid-template-rows: repeat(2, auto);
-    grid-auto-columns: clamp(54px, calc((100% - 24px) / 4.62), 104px);
-    gap: var(--space-3) var(--space-2);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-2) var(--space-1);
     min-width: 0;
     width: 100%;
-    overflow-x: auto;
-    overflow-y: hidden;
-    overscroll-behavior-x: contain;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    padding: var(--space-1) 0 var(--space-2);
+    padding: var(--space-1) 0;
   }
-  .brand-rail::-webkit-scrollbar { display: none; }
 
   .brand-track {
     height: 3px;
@@ -825,6 +817,8 @@
     border: 0;
     border-radius: var(--curve-size);
     background: transparent;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 340px;
     box-shadow: 0 14px 27px -17px rgba(35, 32, 52, .25), 0 3px 8px -6px rgba(38, 35, 54, .21);
   }
   :root[data-theme="dark"] .lookup-card {
@@ -1974,7 +1968,7 @@
     .tracker-filter .filter-options { flex-wrap: wrap; overflow: visible; padding: 4px 0; gap: 4px; }
     .tracker-filter .filter-option { padding-inline: 8px; }
 
-    .brand-rail { grid-template-rows: auto; }
+    .brand-rail { gap: 4px; }
     #resultToolbar { flex-wrap: nowrap; gap: 4px; margin-bottom: 0; }
     .result-meta { flex: 1 1 auto; justify-content: flex-start; gap: 4px; min-width: 0; }
     .result-meta .result-compare { margin-inline-start: auto; padding-inline: 7px; }
@@ -2118,7 +2112,7 @@
   }
 
   @media (max-height: 440px) and (max-width: 960px) {
-    .brand-rail { grid-template-rows: auto; }
+    .brand-rail { gap: 4px; }
   }
 
   @media (hover: hover) {

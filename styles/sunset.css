@@ -11,8 +11,8 @@
   --vc-line: rgba(255, 255, 255, .22);
   --vc-glass: rgba(60, 32, 84, .34);
   --vc-rule: linear-gradient(90deg, rgba(255, 255, 255, .55), #ff8fd6 60%, transparent);
-  --vc-press-gradient: linear-gradient(118deg, #fff, #f3eff7 48%, #cac2d6);
-  --vc-pill-grad: linear-gradient(90deg, #fff 0%, #f5f3f9 48%, #9d99ae 100%);
+  --vc-press-gradient: linear-gradient(118deg, #fff, #f3eff7 48%, #e4d6ea);
+  --vc-pill-grad: linear-gradient(100deg, #fff 36%, #f0def3 100%);
   --vc-overlay-solid: linear-gradient(148deg, #94629a, #794f83 49%, #63406e);
   --vc-overlay-tint: linear-gradient(148deg, rgba(167, 115, 174, .74), rgba(125, 79, 139, .78) 49%, rgba(92, 58, 105, .88));
   --vc-overlay-scrim: rgba(28, 16, 38, .22);
@@ -157,20 +157,23 @@ body::after {
   color: #fff;
 }
 
-.brand-browser-top { align-items: stretch; }
-#brandBrowser .brand-mode { gap: 3px; background: transparent; border: 0; padding: 0; }
+.brand-browser-top { align-items: center; }
+#brandBrowser .brand-mode { gap: 2px; background: rgba(20, 9, 32, .28); border: 0; padding: 3px; }
 #brandBrowser .brand-mode::before { display: none; }
 
-/* Shared glass toggle buttons */
-#brandBrowser :is([data-brand-mode], #brandDirectoryToggle),
+/* Segmented & borderless glass controls */
+#brandBrowser [data-brand-mode],
+#brandBrowser #brandDirectoryToggle,
 #appMain :is(.filter-option, .view-btn) {
-  border: 1px solid #ffffff33;
-  background: #ffffff24;
-  color: #fff;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, .82);
   font-weight: 600;
-  transition: background-color 140ms ease-out, color 140ms ease-out, box-shadow 100ms ease-out;
+  transition: background-color 140ms ease-out, color 140ms ease-out;
 }
 #brandBrowser :is([data-brand-mode], #brandDirectoryToggle) { min-height: 44px; }
+#brandBrowser #brandDirectoryToggle { padding-inline: 10px; color: #f6dff5; }
+#appMain .filter-option { background: rgba(255, 255, 255, .08); color: #fff; }
 #appMain .filter-option::before { display: none; }
 
 #brandBrowser :is([data-brand-mode], #brandDirectoryToggle):is([aria-pressed="true"], [aria-expanded="true"], :active),
@@ -180,25 +183,20 @@ body::after {
 }
 #brandBrowser :is([data-brand-mode], #brandDirectoryToggle):active,
 #appMain :is(.filter-option, .view-btn):active {
-  box-shadow: inset 0 0 0 2px #8a779a80;
   transform: none;
 }
 
 .brand-directory-toggle::after { transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
 
-#brandBrowser .brand-rail {
-  padding-top: 3px;
-  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 90%, transparent 100%);
-  mask-image: linear-gradient(90deg, #000 0%, #000 90%, transparent 100%);
-}
+#brandBrowser .brand-rail { padding-top: 3px; }
 #brandBrowser .brand-choice {
   transition: background-color 160ms var(--menu-ease), color 160ms var(--menu-ease), transform 160ms var(--menu-ease);
 }
 #brandBrowser .brand-choice::before { display: none; }
 #brandBrowser .brand-choice .emblem { overflow: visible; }
 #brandBrowser .brand-choice:not([aria-pressed="true"]) {
-  background: rgba(255, 255, 255, .10);
-  border: 1px solid rgba(255, 255, 255, .14);
+  background: transparent;
+  border: 1px solid transparent;
 }
 #brandBrowser .brand-choice[aria-pressed="true"] {
   background: var(--vc-pill-grad);
@@ -207,18 +205,6 @@ body::after {
 #brandBrowser .brand-choice[aria-pressed="true"],
 #brandBrowser .brand-choice[aria-pressed="true"] .brand-primary { color: var(--pill-fg); }
 #brandBrowser .brand-choice[aria-pressed="true"] .brand-secondary { color: var(--pill-fg); opacity: .72; }
-#brandBrowser .brand-choice[aria-pressed="true"]::after {
-  content: "✓";
-  position: absolute;
-  right: 4px;
-  top: 1px;
-  width: auto;
-  height: auto;
-  border: 0;
-  transform: none;
-  font-size: 11.5px;
-  color: #171522;
-}
 #brandBrowser .brand-choice[aria-pressed="true"] .emblem.tone-dark::after { filter: none; }
 #brandBrowser .brand-choice[aria-pressed="true"] .emblem.tone-light::after { filter: invert(1); }
 
@@ -274,26 +260,25 @@ body::after {
 .result-count {
   font-family: var(--vc-font-mono);
   font-variant-numeric: tabular-nums;
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--vc-fg-dim);
-  background: rgba(255, 255, 255, .12);
-  border: 1px solid var(--vc-line);
-  padding: 3px 10px;
+  background: transparent;
+  border: 0;
+  padding: 0 4px;
 }
 .result-count strong { color: #ffffff; font-weight: 700; }
 
 .results .result-compare,
 .results .stat-toggle,
 .results .display-options > summary {
-  background: rgba(255, 255, 255, .14);
-  border: 1px solid rgba(255, 255, 255, .22);
+  background: rgba(255, 255, 255, .11);
+  border: 0;
   color: #ffffff;
   font-weight: 500;
   padding-inline: 14px;
 }
 .results .result-compare.has-selection {
-  background: rgba(255, 255, 255, .22);
-  border-color: rgba(246, 169, 216, .75);
+  background: rgba(255, 255, 255, .20);
 }
 .results .result-compare #resultCompareCount { background: rgba(255, 255, 255, .14); color: #ffffff; }
 .results .result-compare.has-selection #resultCompareCount {
@@ -304,14 +289,13 @@ body::after {
 .results .stat-toggle[aria-pressed="true"],
 .results .display-options[open] > summary {
   background: #ffffff;
-  border-color: #ffffff;
   color: #1c1b2e;
   font-weight: 700;
 }
 
 #btnResetFilters {
   background: rgba(255, 255, 255, .14);
-  border: 1px solid rgba(255, 255, 255, .35);
+  border: 0;
   color: #ffffff;
   font-weight: 500;
 }
@@ -324,13 +308,12 @@ body::after {
 }
 .btn:active { transform: scale(.96); }
 
-.view-switch { background: var(--fill-quaternary); border: 1px solid var(--border-subtle); padding: 0; }
+.view-switch { background: rgba(20, 9, 32, .28); border: 0; padding: 3px; gap: 2px; }
 .view-btn.active {
   background: var(--vc-pill-grad);
-  border-color: transparent;
   color: var(--pill-fg);
   font-weight: 700;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, .35) inset;
+  box-shadow: none;
 }
 
 #resultToolbar #displayOptions .toolbar-controls {
@@ -351,9 +334,26 @@ body::after {
   --card-surface: transparent;
   position: relative;
   overflow: hidden;
-  background: var(--vc-glass);
-  border: 1px solid var(--vc-line);
+  background: rgba(52, 26, 74, .22);
+  border: 1px solid rgba(255, 255, 255, .16);
   box-shadow: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .cards-grid .lookup-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    padding: 1px;
+    pointer-events: none;
+    background: radial-gradient(240px circle at var(--mx, -999px) var(--my, -999px), rgba(255, 236, 252, .72), rgba(246, 169, 216, .24) 42%, transparent 72%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity: 0;
+    transition: opacity 180ms ease-out;
+  }
+  .cards-grid .lookup-card:hover::after { opacity: 1; }
 }
 
 .lookup-card .result-card-main {
@@ -427,9 +427,18 @@ body::after {
 }
 
 .card-copy {
-  background: transparent;
-  border-top: 1px solid var(--vc-line);
+  background: linear-gradient(172deg, rgba(64, 33, 90, .62), rgba(38, 19, 55, .76));
+  border-top: 1px solid rgba(255, 255, 255, .20);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
   padding: 12px 14px 13px;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media not (prefers-reduced-transparency: reduce) {
+    .card-copy {
+      -webkit-backdrop-filter: blur(8px) saturate(115%);
+      backdrop-filter: blur(8px) saturate(115%);
+    }
+  }
 }
 .card-copy::after { display: none; }
 .card-copy .result-card-name { font-weight: 700; color: #ffffff; transition: color 140ms ease-out; }
@@ -693,26 +702,27 @@ body::after {
 .spec-performance .rank-badges { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 10px; }
 .spec-performance .rank-pill {
   padding: 3px 8px;
-  background: #543054;
-  border: 1px solid rgba(255, 255, 255, .20);
+  background: rgba(255, 255, 255, .11);
+  border: 0;
   font-size: 12px;
   font-weight: 600;
   color: #f7e6f9;
 }
+.spec-meter i { transform-origin: left center; }
 .spec-rating { flex-wrap: wrap; gap: 10px; background: #543054; margin: 0 -12px; padding: 7px 12px; }
 .spec-rating strong { margin-right: auto; }
 .spec-rating > span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; font-size: 14px; }
 .spec-rating svg { width: 1.1em; height: 1.1em; flex: none; }
 
-.spec-facts { display: grid; grid-template-columns: 1fr 1fr; background: #ffffff36; gap: 1px; border: 1px solid #ffffff36; }
-.spec-facts div { padding: 10px 12px; background: #50385d; }
+.spec-facts { display: grid; grid-template-columns: 1fr 1fr; background: transparent; gap: 0 16px; border: 0; border-bottom: 1px solid rgba(255, 255, 255, .16); }
+.spec-facts div { padding: 10px 2px; background: transparent; border-top: 1px solid rgba(255, 255, 255, .14); }
 .spec-facts dd { margin-top: 4px; }
 
-#detailDrawer .personal-record { background: #50385d; border: 1px solid var(--vc-sheet-line); box-shadow: none; color: #fbf4ff; }
+#detailDrawer .personal-record { background: rgba(28, 14, 42, .34); border: 0; box-shadow: none; color: #fbf4ff; }
 #detailDrawer .personal-record :is(h3, small, p) { color: #ead9f0; }
-.note-textarea { background: var(--fill-quaternary); border: 1px solid var(--vc-sheet-line); }
+.note-textarea { background: rgba(16, 7, 26, .28); border: 1px solid transparent; }
 .note-textarea::placeholder { color: #ecdaf2a6; opacity: 1; }
-.note-textarea:focus { border-color: var(--accent); outline: none; box-shadow: none; }
+.note-textarea:focus { border-color: rgba(255, 255, 255, .55); outline: none; box-shadow: none; }
 
 /* ==========================================================================
    9. Compare Modal, Floating Return & Toast
@@ -781,19 +791,19 @@ body::after {
    10. Hover, Responsive & Reduced Motion
    ========================================================================== */
 @media (hover: hover) and (pointer: fine) {
-  .results .stat-toggle:not([aria-pressed="true"]):hover,
-  .results .display-options > summary:hover {
-    background: rgba(255, 255, 255, .26);
-    border-color: rgba(255, 255, 255, .40);
+  #brandBrowser #brandDirectoryToggle:hover { background: rgba(255, 255, 255, .14); }
+  #brandBrowser [data-brand-mode]:not([aria-pressed="true"]):hover { background: rgba(255, 255, 255, .10); color: #fff; }
+  .results :is(.result-compare, .stat-toggle:not([aria-pressed="true"]), .display-options > summary):hover {
+    background: rgba(255, 255, 255, .20);
   }
   #btnResetFilters:hover { background: #ffffff; color: #1c1b2e; }
   .btn:not([aria-pressed="true"]):hover,
   .select-ctrl:hover { background: var(--fill-hover); border-color: var(--border-strong); }
   #brandBrowser .brand-choice:not([aria-pressed="true"]):hover {
-    background: var(--fill-hover);
-    border-color: var(--border-subtle);
+    background: rgba(255, 255, 255, .10);
+    border-color: transparent;
   }
-  .cards-grid .lookup-card:hover { border-color: rgba(255, 255, 255, .55); }
+  .cards-grid .lookup-card:hover { border-color: rgba(255, 255, 255, .28); }
   .lookup-card .result-card-main:hover::after { opacity: .14; }
   .lookup-card .result-card-main:is(:active, :focus-visible)::after { opacity: 1; }
   .rank-table tbody tr:hover { background: rgba(255, 255, 255, .12); }

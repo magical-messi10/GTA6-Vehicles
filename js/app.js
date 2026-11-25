@@ -7,13 +7,17 @@ async function loadData(path) {
 }
 
 async function startVehicleIndex() {
-  const [rawDataset, media, brands] = await Promise.all([
+  const [rawDataset, media, brands, references] = await Promise.all([
     loadData("./data/vehicles.json"),
     loadData("./data/vehicle-media.json"),
     loadData("./data/brands.json"),
+    loadData("./data/references.json").catch(() => ({ modShops: [] })),
   ]);
   const { photos: vehiclePhotoIndex, tones: cardPhotoTones } = media;
   const { art: brandArt, optical: LOGO_OPTICAL_META } = brands;
+  const modShopByDomain = new Map(
+    (references.modShops || []).filter(shop => shop.domain && shop.name).map(shop => [shop.domain, shop])
+  );
 
   const STAT_DEFS = [
     { key: "speed", label: "速度" },
@@ -338,13 +342,13 @@ async function startVehicleIndex() {
       const i = tiles.indexOf(event.target);
       if (i < 0) return;
       let next;
-      const rows = getComputedStyle(rail).gridTemplateRows.split(" ").length;
-      if (event.key === "ArrowRight") next = Math.min(i+rows,tiles.length-1);
-      else if (event.key === "ArrowLeft") next = Math.max(0,i-rows);
-      else if (rows > 1 && event.key === "ArrowDown") next = Math.min(i+1,tiles.length-1);
-      else if (rows > 1 && event.key === "ArrowUp") next = Math.max(0,i-1);
+      const cols = Math.max(1, getComputedStyle(rail).gridTemplateColumns.split(" ").filter(Boolean).length);
+      if (event.key === "ArrowRight") next = Math.min(i + 1, tiles.length - 1);
+      else if (event.key === "ArrowLeft") next = Math.max(0, i - 1);
+      else if (event.key === "ArrowDown") next = i + cols < tiles.length ? i + cols : i;
+      else if (event.key === "ArrowUp") next = i - cols >= 0 ? i - cols : i;
       else if (event.key === "Home") next = 0;
-      else if (event.key === "End") next = tiles.length-1;
+      else if (event.key === "End") next = tiles.length - 1;
       else return;
       event.preventDefault();
       const destination = tiles[next].disabled
@@ -1368,6 +1372,58 @@ async function startVehicleIndex() {
   let drawerReturn = null;
   let drawerRequest = null;
   let nearbyDrawerPhotos = new Map();
+  let activePhotoFlight = null;
+
+  function cancelPhotoFlight() {
+    if (!activePhotoFlight) return;
+    activePhotoFlight.cancel();
+    activePhotoFlight = null;
+  }
+
+  function launchPhotoFlight(figure, sourceRect, fallbackImg) {
+    cancelPhotoFlight();
+    if (!figure || !sourceRect || reducedMotion.matches) return;
+    if (sourceRect.width < 12 || sourceRect.height < 12) return;
+    const sheetBox = detailSheet.getBoundingClientRect();
+    const figBox = figure.getBoundingClientRect();
+    if (figBox.width < 12 || figBox.height < 12) return;
+    const destSheetLeft = phoneSheet.matches ? 0 : window.innerWidth - 12 - detailSheet.offsetWidth;
+    const destSheetTop = phoneSheet.matches ? window.innerHeight - detailSheet.offsetHeight : 12;
+    const destLeft = destSheetLeft + (figBox.left - sheetBox.left);
+    const destTop = destSheetTop + (figBox.top - sheetBox.top);
+    const sx = figBox.width / sourceRect.width;
+    const sy = figBox.height / sourceRect.height;
+
+    const imgSource = figure.querySelector("img");
+    const clone = (imgSource?.complete && imgSource.naturalWidth > 0 ? imgSource : fallbackImg)?.cloneNode();
+    if (!clone) return;
+
+    const ghost = document.createElement("div");
+    ghost.className = "photo-flight-ghost";
+    ghost.style.cssText = `position:fixed;left:0;top:0;width:${sourceRect.width}px;height:${sourceRect.height}px;margin:0;pointer-events:none;z-index:95;transform-origin:top left;will-change:transform;overflow:hidden;border-radius:10px;background:var(--photo-placeholder, transparent);`;
+    clone.style.cssText = "width:100%;height:100%;object-fit:cover;display:block;";
+    ghost.append(clone);
+    document.body.append(ghost);
+    figure.style.opacity = "0";
+
+    const anim = ghost.animate(
+      [
+        { transform: `translate3d(${sourceRect.left}px, ${sourceRect.top}px, 0) scale(1, 1)` },
+        { transform: `translate3d(${destLeft}px, ${destTop}px, 0) scale(${sx}, ${sy})` },
+      ],
+      { duration: 280, easing: "cubic-bezier(.22, 1, .36, 1)", fill: "both" }
+    );
+    let cleaned = false;
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      figure.style.opacity = "";
+      ghost.remove();
+      if (activePhotoFlight?.done === cleanup) activePhotoFlight = null;
+    };
+    activePhotoFlight = { done: cleanup, cancel: () => { anim.cancel(); cleanup(); } };
+    anim.finished.then(cleanup, cleanup);
+  }
 
   function openOverlay(id, trigger, closeId) {
     const layer = document.getElementById(id);
@@ -1385,6 +1441,7 @@ async function startVehicleIndex() {
 
   function closeOverlay() {
     drawerRequest = null;
+    cancelPhotoFlight();
     if (!openLayer) return;
     const layer = document.getElementById(openLayer);
     const wasDrawer = openLayer === 'detailDrawer';
@@ -1587,7 +1644,13 @@ async function startVehicleIndex() {
    return `<div class="spec-meter"><div>${label}<b>${value==null?'—':Number(value).toFixed(1)}</b></div><span>${fill}</span></div>`;
  }).join('');
  const cell=(label,value)=>`<div><dt>${label}</dt><dd>${escHtml(String(value || '暂无'))}</dd></div>`;
- const domainLabel = vehicleDomain(v) === '无' ? '无专属领域' : vehicleDomain(v);
+ const domain = vehicleDomain(v);
+ const shop = modShopByDomain.get(domain);
+ const domainLabel = domain === '无'
+   ? '无专属领域'
+   : shop
+     ? `${domain}（${shop.name}${shop.county ? ` · ${shop.county}` : ''}）`
+     : domain;
  const identityMeta = [v.brand, v.type].filter(Boolean).join(' · ');
  const priceStr = fmtRealPrice(v);
  return `<section class="vehicle-identity"><span class="vehicle-type">${escHtml(identityMeta)}</span></section>
@@ -1624,9 +1687,19 @@ async function startVehicleIndex() {
       drawerRequest = null;
       return;
     }
+    cancelPhotoFlight();
     const request = {id};
     drawerRequest = request;
-    if (!switching) animateCardOpening(trigger);
+    const sourceImg = !switching && !reducedMotion.matches
+      ? trigger?.closest?.(".lookup-card")?.querySelector(".card-visual > img")
+      : null;
+    const sourceRect = sourceImg && sourceImg.complete && sourceImg.naturalWidth > 0
+      ? sourceImg.getBoundingClientRect()
+      : null;
+    const sourceInView = sourceRect && sourceRect.bottom > 0 && sourceRect.top < window.innerHeight
+      ? sourceRect
+      : null;
+    if (!switching && !sourceInView) animateCardOpening(trigger);
     let image = nearbyDrawerPhotos.get(id) || createDrawerImage(v);
     const photoReady = image?.decode().then(() => true, () => false);
     // On paging, keep the current photo and vehicle data together until the next photo can paint.
@@ -1752,6 +1825,25 @@ async function startVehicleIndex() {
     document.getElementById("drawerBackdrop").classList.add("open");
     if (!switching) {
       openOverlay("detailDrawer", trigger, "btnCloseDrawer");
+      if (sunset && sourceInView) {
+        const figureEl = body.querySelector(".vehicle-photo");
+        if (figureEl) launchPhotoFlight(figureEl, sourceInView, sourceImg);
+      }
+    }
+    if (sunset && !reducedMotion.matches) {
+      body.querySelectorAll(".spec-meter i").forEach(bar => {
+        bar.animate(
+          [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }],
+          { duration: 240, easing: "cubic-bezier(.22, 1, .36, 1)", fill: "backwards" }
+        );
+      });
+      if (switching) {
+        revealContent(vehiclePager.querySelector("span"), { offset: 4, opacity: .65, duration: 170 });
+        revealContent(document.getElementById("drawerHeaderTitle").querySelector("span"), { offset: 5, opacity: .72, duration: 170 });
+        body.querySelectorAll(".spec-header, .spec-facts").forEach((el, idx) =>
+          revealContent(el, { offset: 4, opacity: .88, duration: 165, delay: idx * 18 })
+        );
+      }
     }
     if (!sunset) animateDrawerContent();
   }
@@ -2019,6 +2111,42 @@ async function startVehicleIndex() {
         openDrawer(trigger.closest("[data-id]").dataset.id, trigger);
       }
     });
+
+    if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      const contentRootEl = document.getElementById("contentRoot");
+      let litCard = null;
+      let pointerRaf = 0;
+      let lastEvent = null;
+      const clearLitCard = () => {
+        if (!litCard) return;
+        litCard.style.removeProperty("--mx");
+        litCard.style.removeProperty("--my");
+        litCard = null;
+      };
+      const applyRim = () => {
+        pointerRaf = 0;
+        if (!lastEvent || reducedMotion.matches || document.documentElement.dataset.skin !== "sunset") {
+          clearLitCard();
+          return;
+        }
+        const card = lastEvent.target.closest?.(".lookup-card");
+        if (litCard && litCard !== card) clearLitCard();
+        if (!card) return;
+        litCard = card;
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${(lastEvent.clientX - rect.left).toFixed(1)}px`);
+        card.style.setProperty("--my", `${(lastEvent.clientY - rect.top).toFixed(1)}px`);
+      };
+      contentRootEl.addEventListener("pointermove", event => {
+        lastEvent = event;
+        if (!pointerRaf) pointerRaf = requestAnimationFrame(applyRim);
+      }, { passive: true });
+      contentRootEl.addEventListener("pointerleave", () => {
+        if (pointerRaf) { cancelAnimationFrame(pointerRaf); pointerRaf = 0; }
+        lastEvent = null;
+        clearLitCard();
+      });
+    }
 
     bindCompareEvents();
 
