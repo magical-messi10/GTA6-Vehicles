@@ -1345,7 +1345,20 @@ async function startVehicleIndex() {
       }
     }
     ["pointerup","pointercancel","lostpointercapture"].forEach(type => detailSheet.addEventListener(type,finish));
-    function resetSheet() { sheetDrag = null; releaseSheetStyles(); }
+    function resetSheet() {
+      sheetDrag = null;
+      releaseSheetStyles();
+      if (phoneSheet.matches && state.view === "table") {
+        state.view = "cards";
+        document.querySelectorAll(".view-btn").forEach(b => {
+          const active = b.dataset.view === "cards";
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-pressed", String(active));
+        });
+        document.getElementById("btnToggleCardStats").hidden = false;
+        renderMain();
+      }
+    }
     phoneSheet.addEventListener("change",resetSheet);
     reducedMotion.addEventListener("change",resetSheet);
   }
@@ -1576,8 +1589,16 @@ async function startVehicleIndex() {
  const cell=(label,value)=>`<div><dt>${label}</dt><dd>${escHtml(String(value || '暂无'))}</dd></div>`;
  const domainLabel = vehicleDomain(v) === '无' ? '无专属领域' : vehicleDomain(v);
  const identityMeta = [v.brand, v.type].filter(Boolean).join(' · ');
+ const priceStr = fmtRealPrice(v);
  return `<section class="vehicle-identity"><span class="vehicle-type">${escHtml(identityMeta)}</span></section>
- <dl class="prototype-facts"><dt>现实原型</dt><dd>${logos ? '<span class="prototype-logos">' + logos + '</span>' : ''}<span>${escHtml(displayPrototype(v) || '原型未知')}</span></dd><dt>现实参考价</dt><dd>${escHtml(fmtRealPrice(v)||'暂无')}</dd></dl>
+ <section class="prototype-showcase" aria-label="现实原型">
+   <div class="prototype-head">
+     <span class="prototype-label">现实原型</span>
+     <span class="prototype-price${priceStr ? '' : ' is-missing'}">${priceStr ? '参考价 ' + escHtml(priceStr) : '参考价暂无'}</span>
+   </div>
+   ${logos ? '<div class="prototype-logos">' + logos + '</div>' : ''}
+   <p class="prototype-name${v.prototype ? '' : ' is-missing'}">${escHtml(displayPrototype(v) || '原型未知')}</p>
+ </section>
  <section class="spec-performance" aria-label="车辆性能">${metrics}
  ${rankHtml}<div class="spec-rating"><strong>评级</strong><span>越野 ${v.ratingOffRoad??'—'} ${terrainIcon}</span><span>柏油路 ${v.ratingOnRoad??'—'} ${roadIcon}</span></div></section>
  <dl class="spec-facts">${cell('登记成本',fmtMoney(v.regFee))}${cell('出售价值',fmtMoney(v.sellValue))}${cell('追踪器等级',v.tracker)}${cell('所属改装领域',domainLabel)}</dl>`;
@@ -1701,17 +1722,16 @@ async function startVehicleIndex() {
     if (image) {
       const figure = document.createElement("figure");
       figure.className = "vehicle-photo";
-      if (switching) {
-        figure.append(image);
+      figure.style.aspectRatio = `${image.width} / ${image.height}`;
+      const tone = cardPhotoTones[v.nameEn]?.[0];
+      if (tone) figure.style.setProperty("--photo-placeholder", tone);
+      figure.append(image);
+      if (switching || (image.complete && image.naturalWidth > 0)) {
+        figure.classList.add("is-ready");
       } else {
-        figure.style.aspectRatio = `${image.width} / ${image.height}`;
-        const tone = cardPhotoTones[v.nameEn]?.[0];
-        if (tone) figure.style.setProperty("--photo-placeholder", tone);
         photoReady.then(ready => {
           if (!ready) { figure.remove(); return; }
-          figure.append(image);
-          figure.style.removeProperty("aspect-ratio");
-          figure.style.removeProperty("--photo-placeholder");
+          figure.classList.add("is-ready");
         });
       }
       body.prepend(figure);
@@ -2018,6 +2038,7 @@ async function startVehicleIndex() {
   }
 
   initFilterControls();
+  if (phoneSheet.matches && state.view === "table") state.view = "cards";
   updateSortButtonUI();
   bindEvents();
   renderMain();

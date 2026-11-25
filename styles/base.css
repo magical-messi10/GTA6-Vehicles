@@ -1443,10 +1443,18 @@
     border: 1px solid var(--border-subtle);
     border-radius: 20px;
   }
+  .vehicle-photo.is-ready { background: transparent; }
   .vehicle-photo > img {
     display: block;
     width: 100%;
     height: auto;
+    opacity: 0;
+    transform: scale(1.015);
+    transition: opacity 200ms ease-out, transform 240ms var(--ease-spring);
+  }
+  .vehicle-photo.is-ready > img {
+    opacity: 1;
+    transform: none;
   }
 
   .drawer-proto-spotlight,
@@ -1967,16 +1975,16 @@
     .tracker-filter .filter-option { padding-inline: 8px; }
 
     .brand-rail { grid-template-rows: auto; }
-    #resultToolbar { gap: 4px; margin-bottom: 0; }
-    .result-meta { flex: 1 0 auto; justify-content: space-between; gap: 4px; }
+    #resultToolbar { flex-wrap: nowrap; gap: 4px; margin-bottom: 0; }
+    .result-meta { flex: 1 1 auto; justify-content: flex-start; gap: 4px; min-width: 0; }
+    .result-meta .result-compare { margin-inline-start: auto; padding-inline: 7px; }
     #resultToolbar .result-heading { gap: 4px; white-space: nowrap; }
     #resultToolbar .result-title { font-size: clamp(16px, 4.6vw, 19px); letter-spacing: 0; }
     #resultToolbar .result-count { font-size: 11.5px; padding: 2px 4px; }
-    #resultToolbar .result-tools { flex-wrap: nowrap; justify-content: flex-end; margin-inline-start: auto; }
+    #resultToolbar .result-tools { flex-wrap: nowrap; justify-content: flex-end; gap: 4px; }
     .result-tools .stat-toggle,
-    .result-tools .display-options > summary { padding: 0 6px; gap: 4px; font-size: 12.5px; white-space: nowrap; }
-    #resultToolbar .view-switch { padding: 0; gap: 0; }
-    #resultToolbar .view-switch .view-btn { min-width: 44px; }
+    .result-tools .display-options > summary { padding: 0 7px; gap: 4px; font-size: 12.5px; white-space: nowrap; }
+    #resultToolbar .view-switch { display: none; }
     #resultToolbar :is(#statToggleLabel, #sortSummary) { display: none; }
     #resultToolbar .result-tool-caption { display: inline; }
     #displayOptions[open] .toolbar-controls {
@@ -2074,12 +2082,12 @@
   }
 
   @media (max-width: 440px) {
-    #resultToolbar { column-gap: 2px; }
-    #resultToolbar :is(.result-meta, .result-tools) { gap: 2px; }
-    #resultToolbar .result-title { font-size: 16px; }
-    #resultToolbar .result-compare { gap: 4px; padding-inline: 5px; }
+    #resultToolbar { column-gap: 3px; }
+    #resultToolbar :is(.result-meta, .result-tools) { gap: 3px; }
+    #resultToolbar .result-title { font-size: 15.5px; }
+    #resultToolbar .result-compare { gap: 3px; padding-inline: 6px; font-size: 12px; }
     #resultCompareCount { min-width: 1.3em; }
-    #resultToolbar :is(.stat-toggle, .display-options > summary) { padding-inline: 5px; font-size: 11.5px; }
+    #resultToolbar :is(.stat-toggle, .display-options > summary) { padding-inline: 6px; font-size: 12px; }
     #resultToolbar :is(.stat-toggle, .display-options > summary) > svg { width: 14px; height: 14px; }
   }
 
