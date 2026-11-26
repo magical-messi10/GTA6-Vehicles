@@ -21,8 +21,8 @@
 :root[data-skin="sunset"] {
   --nav-ink: #fff;
   --nav-note: #f0e1f2;
-  --nav-base: #9c539c;
-  --nav-tint: linear-gradient(180deg, rgba(126, 61, 130, .68), rgba(74, 33, 91, .42));
+  --nav-base: #593a67;
+  --nav-tint: linear-gradient(160deg, rgba(84, 44, 86, .42), rgba(56, 34, 68, .48));
   --nav-edge: rgba(255, 255, 255, .14);
   --nav-glint: rgba(255, 240, 248, .22);
   --nav-search: #fff9ff24;
@@ -38,8 +38,8 @@
 
 body { height: var(--app-visible-height, 100%); }
 
-.vc-stage-bg, .vc-palms { display: none; }
-:root[data-skin="sunset"] :is(.vc-stage-bg, .vc-palms) { display: block; }
+.vc-stage-bg { display: none; }
+:root[data-skin="sunset"] .vc-stage-bg { display: block; }
 
 .topbar {
   position: absolute;
@@ -55,9 +55,9 @@ body { height: var(--app-visible-height, 100%); }
   z-index: -1;
   content: "";
   background: var(--nav-base);
-  bottom: -16px;
-  -webkit-mask-image: linear-gradient(#000 58%, transparent);
-  mask-image: linear-gradient(#000 58%, transparent);
+  bottom: -10px;
+  -webkit-mask-image: linear-gradient(#000 62%, transparent);
+  mask-image: linear-gradient(#000 62%, transparent);
   pointer-events: none;
 }
 
@@ -160,12 +160,8 @@ body.search-overlay-open .app-scroll {
   inset: 0;
   border-radius: var(--nav-radius);
   background: var(--nav-search);
-  border-bottom: 1px solid rgba(255, 255, 255, .14);
   pointer-events: none;
   will-change: clip-path, transform;
-}
-:root[data-skin="ios"] .search-material {
-  border-bottom-color: rgba(48, 78, 32, .16);
 }
 .search-wrap { position: relative; min-width: 0; }
 .search-content {
@@ -702,10 +698,8 @@ html:not([data-kb]) .topbar .search-input:focus-visible { outline: none; }
 @media (max-width: 1099px) {
   .search-track, .search-content { contain: layout style; }
   .search-material {
-    border: 0;
     border-radius: 0;
-    background: linear-gradient(90deg, currentColor, transparent 91%) left bottom / 100% 1px no-repeat;
-    opacity: .26;
+    background: transparent;
     transform: translateX(var(--search-left, 0px)) scaleX(var(--search-scale, 1));
   }
   .search-content {

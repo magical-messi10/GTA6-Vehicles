@@ -5,9 +5,10 @@
   --selected-border: #527d32;
   --warm: #304e20;
   --hud-accent: #c2d0b4;
-  --surface-acrylic-card: rgba(255, 255, 255, .86);
-  --surface-acrylic-drawer: rgba(244, 247, 241, .88);
-  --surface-acrylic-modal: rgba(246, 248, 244, .92);
+  --surface-acrylic-card: linear-gradient(145deg, #ffffffba, #eef2e89c);
+  --card-glass-edge: inset 0 1px #fff9, inset 1px 0 #fff7;
+  --surface-acrylic-drawer: linear-gradient(155deg, #fafcf4d1, #edf1e8c9);
+  --surface-acrylic-modal: linear-gradient(165deg, #fafcf8f2, #eef3e9ed);
   --surface-pill: #466c2a;
   --ink-pill: #ffffff;
   --rule-fade: linear-gradient(90deg, rgba(48, 78, 32, .22), rgba(48, 78, 32, .06) 68%, transparent);
@@ -23,6 +24,16 @@
 :root[data-skin="ios"] .emblem.tone-color:not(.pale-color) { --art-filter: none; }
 :root[data-skin="ios"] .emblem:is(.g-obey, .g-progen, .g-fathom) {
   --art-filter: brightness(.45) contrast(1.45) saturate(0);
+}
+:root[data-skin="ios"] .cards-grid .lookup-card {
+  --card-surface: transparent;
+  background: var(--surface-acrylic-card);
+  box-shadow: var(--card-glass-edge), 0 3px 8px -6px #304e2040;
+}
+:root[data-skin="ios"] .cards-grid .card-facts {
+  padding: 2px 0 0;
+  background: transparent;
+  border: 0;
 }
 :root[data-skin="ios"] .lookup-card.is-inspected {
   box-shadow: 0 0 0 2px var(--selected-border), 0 14px 27px -17px rgba(35, 32, 52, .25);
@@ -75,6 +86,8 @@
 }
 :root[data-skin="ios"] #detailDrawer {
   background: var(--surface-acrylic-drawer);
+  -webkit-backdrop-filter: blur(18px) saturate(115%);
+  backdrop-filter: blur(18px) saturate(115%);
 }
 :root[data-skin="ios"] .spec-facts,
 :root[data-skin="ios"] #detailDrawer .prototype-showcase,
@@ -96,8 +109,18 @@
 :root[data-skin="ios"] #detailDrawer .note-textarea { background: transparent; box-shadow: none; }
 :root[data-skin="ios"] .modal-box {
   background: var(--surface-acrylic-modal);
-  -webkit-backdrop-filter: blur(22px) saturate(135%);
-  backdrop-filter: blur(22px) saturate(135%);
+  -webkit-backdrop-filter: blur(30px) saturate(105%);
+  backdrop-filter: blur(30px) saturate(105%);
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root[data-skin="ios"] .cards-grid .lookup-card,
+  :root[data-skin="ios"] .search-vcard,
+  :root[data-skin="ios"] #detailDrawer,
+  :root[data-skin="ios"] .modal-box {
+    background: var(--bg-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 :root[data-skin="ios"] .filter-row-status:not(:disabled) {
   color: var(--accent);
@@ -143,5 +166,26 @@
 :root[data-skin="ios"] #filterDrawer .filter-option[aria-pressed="true"] { background: #d5e4cc; color: var(--seg-selected-ink); }
 :root[data-skin="ios"] .card-value { background: transparent; border: 0; }
 :root[data-skin="ios"] .card-value div:last-child dd { color: inherit; }
-:root[data-skin="ios"] .card-performance .ratings > span { border: 0; box-shadow: none; background: transparent; }
+:root[data-skin="ios"] .cards-grid .card-performance {
+  --hud-text: var(--text-primary);
+  --hud-muted: var(--text-secondary);
+  --hud-accent: var(--accent-hover);
+  --hud-track: #466c2a33;
+  margin: 0;
+  background: transparent;
+  box-shadow: none;
+}
+:root[data-skin="ios"] .cards-grid .card-performance .meter-track > i,
+:root[data-skin="ios"] .cards-grid .card-performance .meter-track > i::after {
+  background: var(--accent);
+}
+:root[data-skin="ios"] .card-performance .ratings > span {
+  padding: 3px 0;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+:root[data-skin="ios"] .card-performance .ratings > span:last-child { justify-content: flex-end; }
 :root[data-skin="ios"] #detailDrawer :is(.drawer-header,.vehicle-photo,.prototype-showcase) { border: 0; }

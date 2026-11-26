@@ -56,10 +56,10 @@
 :where(#brandDirectory, #filterBody, .card-panels).is-resizing { overflow: clip; }
 .spring-moving { will-change: transform; }
 .roll-digit { display: inline-block; }
-.brand-mode::before, .view-switch::before, .expand-switch::before {
+.brand-mode::before { transition: transform var(--dur-panel) var(--ease-snap); }
+.view-switch::before, .expand-switch::before {
   transition: transform var(--dur-panel) var(--ease-snap), width var(--dur-panel) var(--ease-snap), opacity var(--dur-ui) var(--ease-out);
 }
-.brand-mode[data-marker-empty="true"]::before,
 .view-switch[data-marker-empty="true"]::before,
 .expand-switch[data-marker-empty="true"]::before {
   opacity: 0;

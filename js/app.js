@@ -111,7 +111,6 @@ async function startVehicleIndex() {
 
   const brandPaging = matchMedia("(max-width: 720px)");
   let brandDirectoryOpen = false;
-  let updateBrandMarker;
 
   function sortedBrandList(mode) {
     if (brandLists.has(mode)) return brandLists.get(mode);
@@ -221,7 +220,6 @@ async function startVehicleIndex() {
     }
 
     document.querySelectorAll("[data-brand-mode]").forEach(button => button.setAttribute("aria-pressed",String(mode === button.dataset.brandMode)));
-    updateBrandMarker?.();
     rail.setAttribute("aria-label",group.label + (brandPaging.matches ? "索引，可左右滑动" : "索引"));
     toggle.textContent = !brandDirectoryOpen ? "展开" : "收起";
     toggle.setAttribute("aria-label",!brandDirectoryOpen ? "展开全部" + group.label : "收起品牌目录");
@@ -255,8 +253,6 @@ async function startVehicleIndex() {
     const toggle = document.getElementById("brandDirectoryToggle");
     const all = document.getElementById("allBrands");
 
-    const selector = document.querySelector(".brand-mode");
-    updateBrandMarker = syncMarker(selector, () => selector.querySelector("[aria-pressed=true]"));
     function setDirectoryOpen(open) {
       brandDirectoryOpen = open;
       renderBrandOptions();
@@ -512,6 +508,16 @@ async function startVehicleIndex() {
       .replace(/'/g, "&#39;");
   }
 
+  function vehicleNameMarkup(vehicle) {
+    return escHtml(vehicle.nameZh || vehicle.nameEn).replace(
+      /\s*[（(](?:’|&#39;)\s*(\d{2})[）)]$/,
+      ' <span class="vehicle-model-year" lang="en">(&#39;$1)</span>'
+    ).replace(
+      /^(?:’|&#39;)\s*(\d{2})(?=\s)/,
+      '<span class="vehicle-model-year" lang="en">&#39;$1</span>'
+    );
+  }
+
   function fmtStat(val) {
     if (val === null || val === undefined || isNaN(val)) return "--";
     return Number(val).toFixed(1);
@@ -736,6 +742,7 @@ async function startVehicleIndex() {
   const singleCardColumn = matchMedia("(max-width: 351px)");
   const threeCardColumns = matchMedia("(min-width: 1580px)");
   let cardPhotoObserver;
+  let cardBackdropObserver;
 
   function getVehiclePhoto(vehicle) {
     return vehiclePhotoIndex[vehicle.nameEn];
@@ -857,6 +864,7 @@ async function startVehicleIndex() {
       if (mode === "stats" && !card.performance) {
         card.panels.insertAdjacentHTML("beforeend", '<section class="card-performance" aria-label="车辆性能">' + performance(vehicle) + '</section>');
         card.performance = card.panels.lastElementChild;
+        cardBackdropObserver?.observe(card.performance);
       }
       if (mode === "value" && !card.value) {
         const values = [["登记成本", registrationLabel(vehicle)], ["出售价值", saleLabel(vehicle)], ["现实参考价", fmtRealPrice(vehicle)]];
@@ -898,7 +906,7 @@ async function startVehicleIndex() {
           ${cardPhoto(v, showCornerBrand)}
           <span class="card-copy">
             <span class="car-words">
-              <strong class="result-card-name">${name}</strong>
+              <strong class="result-card-name">${vehicleNameMarkup(v)}</strong>
               ${v.nameZh ? `<span class="card-en" id="${englishId}" lang="en">${escHtml(v.nameEn)}</span>` : ''}
               ${isReference ? '<small class="card-photo-reference">参考图</small>' : ''}
             </span>
@@ -930,6 +938,14 @@ async function startVehicleIndex() {
       cardNodesByVehicle.set(vehicle.id, set);
     }
     set.add(entry);
+    if (typeof IntersectionObserver === "function") {
+      cardBackdropObserver ||= new IntersectionObserver(entries => {
+        for (const {target, isIntersecting} of entries) {
+          target.classList.toggle("has-card-backdrop", isIntersecting);
+        }
+      }, {root: document.getElementById("appScroll")});
+      cardBackdropObserver.observe(node.querySelector(".card-copy"));
+    }
     return entry;
   }
 
@@ -1193,6 +1209,7 @@ async function startVehicleIndex() {
   const filterDrawerEl = document.getElementById("filterDrawer");
   const filterBackdropEl = document.getElementById("filterBackdrop");
   let filterSpring = null;
+  let sortSpring = null;
 
   function syncFilterDrawerMode() {
     const shell = document.getElementById("filterShell");
@@ -2013,6 +2030,7 @@ async function startVehicleIndex() {
     document.body.classList.add('layer-open');
     if (id === 'detailDrawer') detailSpring?.open(startY);
     if (id === 'filterDrawer') filterSpring?.open(0);
+    if (id === 'sortDrawer') sortSpring?.open(0);
   }
 
   function closeOverlay(flingVelocity = null) {
@@ -2021,7 +2039,8 @@ async function startVehicleIndex() {
     const layer = document.getElementById(openLayer);
     const wasDrawer = openLayer === 'detailDrawer';
     const wasFilterDrawer = openLayer === 'filterDrawer';
-    if (!wasDrawer && !wasFilterDrawer && drawerReturn) {
+    const wasSortDrawer = openLayer === 'sortDrawer';
+    if (!wasDrawer && !wasFilterDrawer && !wasSortDrawer && drawerReturn) {
       const {trigger, scrollTop} = drawerReturn;
       drawerReturn = null;
       layer.classList.remove('open');
@@ -2034,7 +2053,7 @@ async function startVehicleIndex() {
       document.getElementById('drawerBody').scrollTop = scrollTop;
       return;
     }
-    const activeSpring = wasDrawer ? detailSpring : wasFilterDrawer ? filterSpring : null;
+    const activeSpring = wasDrawer ? detailSpring : wasFilterDrawer ? filterSpring : wasSortDrawer ? sortSpring : null;
     const startY = activeSpring && phoneSheet.matches ? activeSpring.readY() ?? 0 : 0;
     const velocity = typeof flingVelocity === "number" ? flingVelocity : (activeSpring?.velocity ?? 0);
     const drawerId = state.activeDrawerId || closingDrawerId;
@@ -2058,6 +2077,10 @@ async function startVehicleIndex() {
     if (wasFilterDrawer) {
       filterBackdropEl.classList.remove('open');
       document.getElementById('mobileFilterTrigger')?.setAttribute('aria-expanded', 'false');
+    }
+    if (wasSortDrawer) {
+      document.getElementById('sortBackdrop').classList.remove('open');
+      document.getElementById('mobileSortTrigger').setAttribute('aria-expanded', 'false');
     }
     if (wasDrawer && state.favoritesOnly && !isFavorite(state.garage[drawerId])) renderMain();
     let trigger = returnFocus;
@@ -2382,7 +2405,7 @@ async function startVehicleIndex() {
     const subParts = [v.nameZh ? `<span lang="en">${escHtml(v.nameEn)}</span>` : "", typeSub].filter(Boolean).join(" · ");
     title.getAnimations?.().forEach(a => a.cancel());
     title.innerHTML = `
-      ${emblem('game',v.gameBrandKey)}<span><strong>${escHtml(v.nameZh || v.nameEn)}</strong>
+      ${emblem('game',v.gameBrandKey)}<span><strong>${vehicleNameMarkup(v)}</strong>
       ${subParts ? `<small>${subParts}</small>` : ""}</span>`;
     updateDrawerCompareBtn();
     updateFavoriteButton();
@@ -2670,6 +2693,9 @@ async function startVehicleIndex() {
     const sortSummary = document.getElementById("sortSummary");
     sortSummary.textContent = isDefault ? "排序" : field.textContent + (state.sortDir === "asc" ? " ↑" : " ↓");
     sortSummary.parentElement.setAttribute("aria-label", isDefault ? "排序" : `排序，${sortSummary.textContent}`);
+    const mobileSort = document.getElementById("mobileSortTrigger");
+    mobileSort.querySelector("span").textContent = sortSummary.textContent;
+    mobileSort.setAttribute("aria-label", sortSummary.parentElement.getAttribute("aria-label"));
     if (state.sortDir === "asc") {
       label.textContent = "从低到高";
       icon.style.transform = "rotate(180deg)";
@@ -2677,6 +2703,62 @@ async function startVehicleIndex() {
       label.textContent = "从高到低";
       icon.style.transform = "rotate(0deg)";
     }
+  }
+
+  function bindSortDrawer() {
+    const trigger = document.getElementById("mobileSortTrigger");
+    const panel = document.getElementById("sortDrawer");
+    const backdrop = document.getElementById("sortBackdrop");
+    const form = document.getElementById("sortDrawerForm");
+    const fields = document.getElementById("sortDrawerFields");
+    const direction = document.getElementById("sortDrawerDirection");
+    const select = document.getElementById("sortFieldSelect");
+    const optionMarkup = option => `<label><input type="radio" name="field" value="${escHtml(option.value)}"><span>${escHtml(option.textContent)}</span></label>`;
+    fields.innerHTML = Array.from(select.children, group => {
+      if (group.tagName === "OPTION") return '<div class="sort-choices">' + optionMarkup(group) + '</div>';
+      return `<fieldset><legend>${escHtml(group.label)}</legend><div class="sort-choices">${Array.from(group.children, optionMarkup).join("")}</div></fieldset>`;
+    }).join("");
+    sortSpring = createSpringDrawer({
+      panel,
+      handleSelector: ".sheet-grabber, .filter-drawer-head",
+      scrollEl: form,
+      backdrop,
+      isEnabled: () => phoneSheet.matches,
+      isOpen: () => openLayer === "sortDrawer",
+      onDismissRequest: velocity => closeOverlay(velocity)
+    });
+    trigger.addEventListener("click", () => {
+      form.elements.field.value = state.sortField;
+      form.elements.direction.value = state.sortDir;
+      direction.hidden = state.sortField === "default";
+      form.scrollTop = 0;
+      trigger.setAttribute("aria-expanded", "true");
+      backdrop.classList.add("open");
+      openOverlay("sortDrawer", trigger, "btnCloseSortDrawer");
+    });
+    form.addEventListener("change", event => {
+      if (event.target.name !== "field") return;
+      const field = event.target.value;
+      direction.hidden = field === "default";
+      form.elements.direction.value = field === state.sortField ? state.sortDir : field === "regFee" ? "asc" : "desc";
+    });
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const field = form.elements.field.value;
+      const dir = form.elements.direction.value;
+      closeOverlay();
+      if (field === state.sortField && dir === state.sortDir) return;
+      state.sortField = select.value = field;
+      state.sortDir = dir;
+      updateSortButtonUI();
+      renderMain({ flip: true, reason: "sort" });
+    });
+    document.getElementById("btnCloseSortDrawer").addEventListener("click", () => closeOverlay());
+    backdrop.addEventListener("click", () => closeOverlay());
+    desktopWorkbench.addEventListener("change", () => {
+      if (desktopWorkbench.matches && openLayer === "sortDrawer") closeOverlay();
+      sortSpring.reset();
+    });
   }
 
   function bindPersonalEvents(panel) {
@@ -2884,7 +2966,7 @@ async function startVehicleIndex() {
       };
       const bindSearchCard = (entry, v, eager) => {
         entry.card.dataset.id = v.id;
-        entry.name.textContent = v.nameZh || v.nameEn;
+        entry.name.innerHTML = vehicleNameMarkup(v);
         if (v.nameZh) {
           entry.en.textContent = v.nameEn;
           entry.en.hidden = false;
@@ -3534,6 +3616,7 @@ async function startVehicleIndex() {
     });
 
     bindFilterOptions();
+    bindSortDrawer();
 
     document.getElementById("btnResetFilters").addEventListener("click", resetFiltersAndFocusResults);
 
@@ -3762,28 +3845,32 @@ async function startVehicleIndex() {
       }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-skin"] });
     }
     const appScrollEl = document.getElementById("appScroll");
-    if (appScrollEl) {
+    const stageBackdrop = document.querySelector(".vc-stage-bg");
+    if (appScrollEl && stageBackdrop) {
       let stageRaf = 0;
+      let stageHeight = stageBackdrop.offsetHeight;
       const syncStageBackdrop = () => {
         stageRaf = 0;
-        if (reducedMotion.matches || document.documentElement.dataset.skin !== "sunset") {
-          document.documentElement.style.removeProperty("--palm-y");
-          document.documentElement.style.removeProperty("--stage-y");
+        if (reducedMotion.matches || !stageHeight) {
+          stageBackdrop.style.removeProperty("--stage-progress");
           return;
         }
-        const scrollTop = Math.max(0, appScrollEl.scrollTop);
-        const stageMaxShift = Math.max(0, appScrollEl.clientHeight * 0.78);
-        const stageShift = Math.min(stageMaxShift, scrollTop * 0.42);
-        document.documentElement.style.setProperty("--stage-y", `-${stageShift.toFixed(1)}px`);
-        const maxScroll = Math.max(1, appScrollEl.scrollHeight - appScrollEl.clientHeight);
-        const palmOffset = Math.min(20, (scrollTop / maxScroll) * 20);
-        document.documentElement.style.setProperty("--palm-y", `-${palmOffset.toFixed(1)}px`);
+        const progress = Math.min(1, Math.max(0, appScrollEl.scrollTop / stageHeight));
+        const easedProgress = progress * progress * (3 - 2 * progress);
+        stageBackdrop.style.setProperty("--stage-progress", easedProgress.toFixed(5));
       };
-      appScrollEl.addEventListener("scroll", () => {
-        if (stageRaf) return;
-        stageRaf = requestAnimationFrame(syncStageBackdrop);
-      }, { passive: true });
-      reducedMotion.addEventListener("change", syncStageBackdrop);
+      const scheduleStageBackdrop = () => {
+        if (!stageRaf) stageRaf = requestAnimationFrame(syncStageBackdrop);
+      };
+      appScrollEl.addEventListener("scroll", scheduleStageBackdrop, { passive: true });
+      reducedMotion.addEventListener("change", scheduleStageBackdrop);
+      if (typeof ResizeObserver === "function") {
+        new ResizeObserver(() => {
+          stageHeight = stageBackdrop.offsetHeight;
+          scheduleStageBackdrop();
+        }).observe(stageBackdrop);
+      }
+      scheduleStageBackdrop();
     }
   }
 

@@ -3,38 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#9c539c">
+<meta name="theme-color" content="#593a67">
 <title>GTA 6 车辆速查</title>
 
-<link rel="stylesheet" href="styles/base.css?v=20261126h">
-<link rel="stylesheet" href="styles/motion.css?v=20261126h">
+<link rel="stylesheet" href="styles/base.css?v=20261126o">
+<link rel="stylesheet" href="styles/motion.css?v=20261126o">
 <link rel="stylesheet" href="styles/brand-logos.css?v=20261126h">
-<link rel="stylesheet" href="styles/los-santos.css?v=20261126h">
-<link rel="stylesheet" href="styles/sunset.css?v=20261126h" id="sunsetStyle" media="all">
-<link rel="stylesheet" href="styles/navigation.css?v=20261126h">
+<link rel="stylesheet" href="styles/los-santos.css?v=20261126n">
+<link rel="stylesheet" href="styles/sunset.css?v=20261126r" id="sunsetStyle" media="all">
+<link rel="stylesheet" href="styles/navigation.css?v=20261126q">
 <link rel="preload" href="data/vehicles.json" as="fetch" crossorigin>
 <link rel="preload" href="data/vehicle-media.json" as="fetch" crossorigin>
 <link rel="preload" href="data/brands.json" as="fetch" crossorigin>
-<script src="js/skin.js?v=20261126h"></script>
+<script src="js/skin.js?v=20261126n"></script>
 </head>
 <body><div class="vc-stage-bg" aria-hidden="true"></div>
-<svg class="vc-palms" viewBox="0 0 480 420" aria-hidden="true">
-    <g fill="currentColor">
-      <path d="M286 420c5-88 8-174 3-256h11c5 82 2 168-3 256z"/>
-      <path d="M294 166c-54-46-116-48-168-18 52-10 104 4 168 18z"/>
-      <path d="M294 166c-42-66-92-98-144-90 54 8 98 38 144 90z"/>
-      <path d="M294 166c-12-72-44-122-84-150 38 36 58 84 84 150z"/>
-      <path d="M294 166c16-70 50-116 98-136-42 28-72 78-98 136z"/>
-      <path d="M294 166c50-58 110-72 168-50-56-2-112 18-168 50z"/>
-      <path d="M294 166c58-18 118 2 170 46-52-28-110-44-170-46z"/>
-      <path d="M134 420c3-56 4-112 1-164h8c3 52 2 108-1 164z" opacity="0.72"/>
-      <path d="M139 258c-36-28-76-30-110-10 34-6 68 2 110 10z" opacity="0.72"/>
-      <path d="M139 258c-26-44-60-64-94-58 34 6 64 24 94 58z" opacity="0.72"/>
-      <path d="M139 258c12-46 36-74 68-86-28 18-48 50-68 86z" opacity="0.72"/>
-      <path d="M139 258c34-36 74-44 112-30-38-2-74 10-112 30z" opacity="0.72"/>
-    </g>
-  </svg>
-
 
 <!-- 顶部导航栏 -->
 <header class="topbar" id="appTopbar">
@@ -163,6 +146,9 @@
         </button>
       </div>
       <span class="tool-sep view-sep" aria-hidden="true"></span>
+      <button type="button" id="mobileSortTrigger" class="mobile-sort-trigger" aria-haspopup="dialog" aria-controls="sortDrawer" aria-expanded="false">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 20V4m-4 4 4-4 4 4m6-4v16m-4-4 4 4 4-4"/></svg><span>排序</span>
+      </button>
       <details class="display-options" id="displayOptions">
         <summary><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 20V4m-4 4 4-4 4 4m6-4v16m-4-4 4 4 4-4"/></svg><span id="sortSummary">排序</span></summary>
         <div class="toolbar-controls">
@@ -283,6 +269,28 @@
   </footer>
 </aside>
 
+<div id="sortBackdrop" class="drawer-backdrop"></div>
+<aside id="sortDrawer" inert class="filter-drawer" role="dialog" aria-modal="true" aria-labelledby="sortDrawerTitle" aria-hidden="true">
+  <div class="sheet-grabber" aria-hidden="true"></div>
+  <header class="filter-drawer-head">
+    <h2 id="sortDrawerTitle">排序</h2>
+    <button type="button" class="btn btn-ghost close-layer" id="btnCloseSortDrawer" aria-label="关闭排序"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </header>
+  <form id="sortDrawerForm" class="filter-drawer-body">
+    <div id="sortDrawerFields"></div>
+    <fieldset id="sortDrawerDirection" hidden>
+      <legend>顺序</legend>
+      <div class="sort-choices">
+        <label><input type="radio" name="direction" value="desc"><span>从高到低</span></label>
+        <label><input type="radio" name="direction" value="asc"><span>从低到高</span></label>
+      </div>
+    </fieldset>
+  </form>
+  <footer class="filter-drawer-foot">
+    <button type="submit" form="sortDrawerForm" class="btn filter-drawer-apply">应用排序</button>
+  </footer>
+</aside>
+
 <div id="compareModalBackdrop" inert class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="compareTitle">
   <div class="modal-box">
     <header class="modal-head">
@@ -324,6 +332,6 @@
 
 
 <script src="js/motion.js?v=20261126h"></script>
-<script src="js/app.js?v=20261126h"></script>
+<script src="js/app.js?v=20261126q"></script>
 </body>
 </html>
