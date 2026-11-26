@@ -777,6 +777,80 @@
     };
   }
 
+  function createContinuousSpring({ stiffness = 420, damping = 41, mass = 1, onUpdate, onRest } = {}) {
+    let value = 0;
+    let velocity = 0;
+    let target = 0;
+    let raf = 0;
+    let lastTs = 0;
+
+    function stop() {
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    }
+
+    function snap(nextValue) {
+      stop();
+      target = nextValue;
+      value = nextValue;
+      velocity = 0;
+      onUpdate?.(value, velocity);
+      onRest?.(value);
+    }
+
+    function tick(now) {
+      const dt = Math.min((now - lastTs) / 1000, 0.032);
+      lastTs = now;
+      const steps = 2;
+      const subDt = dt / steps;
+      for (let i = 0; i < steps; i++) {
+        const force = -stiffness * (value - target);
+        const damper = -damping * velocity;
+        const accel = (force + damper) / mass;
+        velocity += accel * subDt;
+        value += velocity * subDt;
+      }
+      const settled = Math.abs(target - value) < 0.0015 && Math.abs(velocity) < 0.002;
+      if (settled) {
+        value = target;
+        velocity = 0;
+        raf = 0;
+        onUpdate?.(value, 0);
+        onRest?.(value);
+      } else {
+        onUpdate?.(value, velocity);
+        raf = requestAnimationFrame(tick);
+      }
+    }
+
+    function setTarget(nextTarget) {
+      target = nextTarget;
+      if (reduced.matches) {
+        snap(nextTarget);
+        return;
+      }
+      if (!raf) {
+        lastTs = performance.now();
+        raf = requestAnimationFrame(tick);
+      }
+    }
+
+    reduced.addEventListener("change", () => {
+      if (reduced.matches && raf) snap(target);
+    });
+
+    return {
+      setTarget,
+      snap,
+      stop,
+      get value() { return value; },
+      get velocity() { return velocity; },
+      get target() { return target; }
+    };
+  }
+
   window.GTA_MOTION = {
     rollText,
     syncMarker,
@@ -789,6 +863,7 @@
     revealGroup,
     captureFlip,
     playFlip,
-    createSpringDrawer
+    createSpringDrawer,
+    createContinuousSpring
   };
 })();

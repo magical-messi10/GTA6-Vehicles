@@ -2,7 +2,7 @@ function setVehicleSkin(value) {
   const skin = value === "ios" ? "ios" : "sunset";
   document.documentElement.dataset.skin = skin;
   document.documentElement.dataset.theme = skin === "ios" ? "light" : "dark";
-  document.querySelector('meta[name="theme-color"]').content = skin === "ios" ? "#dbe5d3" : "#3d2e44";
+  document.querySelector('meta[name="theme-color"]').content = skin === "ios" ? "#dbe5d3" : "#593a67";
   document.getElementById("sunsetStyle").media = skin === "sunset" ? "all" : "not all";
 }
 let savedSkin;

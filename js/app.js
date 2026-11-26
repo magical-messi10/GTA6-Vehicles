@@ -17,7 +17,8 @@ async function startVehicleIndex() {
   let modShopByDomain = new Map();
   let modShopRequest;
 
-  const {rollText, syncMarker, transitionHeight, closeDialogAnimated, readCompareBars, animateComparison, spatialReveal, revealGroup, captureFlip, playFlip, createSpringDrawer} = window.GTA_MOTION;
+  const {rollText, syncMarker, transitionHeight, closeDialogAnimated, readCompareBars, animateComparison, spatialReveal, revealGroup, captureFlip, playFlip, createSpringDrawer, createContinuousSpring} = window.GTA_MOTION;
+  let searchOverlayApi = null;
 
   const STAT_DEFS = [
     { key: "speed", label: "速度" },
@@ -1460,6 +1461,7 @@ async function startVehicleIndex() {
     const row = Array.from(document.querySelectorAll('#contentRoot tr[data-id]')).find(item => item.dataset.id === id);
     const tableTarget = row?.querySelector('.table-car-main');
     if (tableTarget) updateGarageBadge(tableTarget, personal);
+    searchOverlayApi?.syncBookmark(id);
   }
 
   function updateGarageBadge(target, text) {
@@ -1916,6 +1918,7 @@ async function startVehicleIndex() {
   function syncInspectorMode() {
     const docked = desktopWorkbench.matches;
     if (docked) {
+      searchOverlayApi?.onDesktopEnter();
       drawerRequest = null;
       if (openLayer === "detailDrawer") openLayer = null;
       drawerReturn = null;
@@ -1956,10 +1959,14 @@ async function startVehicleIndex() {
     }
   }
 
+  let savedSearchOverlayScroll = 0;
+
   function openOverlay(id, trigger, closeId) {
     hideCompareNotice();
     const layer = document.getElementById(id);
     const startY = id === "detailDrawer" && phoneSheet.matches ? detailSpring?.readY() ?? 0 : 0;
+    const keepSearchBackdrop = Boolean(searchOverlayApi?.isOpen() && !desktopWorkbench.matches);
+    if (keepSearchBackdrop) savedSearchOverlayScroll = document.getElementById('searchScroll')?.scrollTop || 0;
     returnFocus = trigger;
     openLayer = id;
     layer.inert = false;
@@ -1968,7 +1975,9 @@ async function startVehicleIndex() {
     document.getElementById(closeId).focus({preventScroll:true});
     const bgKeys = id === 'compareModalBackdrop' && desktopWorkbench.matches
       ? ['appTopbar', 'appMain', 'detailDrawer']
-      : ['appTopbar', 'appMain'];
+      : keepSearchBackdrop
+        ? ['appTopbar', 'appMain', 'searchOverlay']
+        : ['appTopbar', 'appMain'];
     bgKeys.forEach(key => {document.getElementById(key).inert = true;});
     document.body.classList.add('layer-open');
     if (id === 'detailDrawer') detailSpring?.open(startY);
@@ -2002,10 +2011,17 @@ async function startVehicleIndex() {
     closingDrawerId = keepClosingInteractive ? drawerId : null;
     openLayer = null;
     if (wasDrawer && !desktopWorkbench.matches) state.activeDrawerId = null;
+    const keepSearchBackdrop = Boolean(searchOverlayApi?.isOpen() && !desktopWorkbench.matches);
     const bgKeys = desktopWorkbench.matches
       ? ['appTopbar', 'appMain', 'detailDrawer']
-      : ['appTopbar', 'appMain'];
+      : keepSearchBackdrop
+        ? ['appTopbar', 'searchOverlay']
+        : ['appTopbar', 'appMain'];
     bgKeys.forEach(key => {document.getElementById(key).inert = false;});
+    if (keepSearchBackdrop) {
+      const searchScrollEl = document.getElementById('searchScroll');
+      if (searchScrollEl) searchScrollEl.scrollTop = savedSearchOverlayScroll;
+    }
     document.body.classList.remove('layer-open');
     document.getElementById('drawerBackdrop').classList.remove('open');
     if (wasFilterDrawer) {
@@ -2018,7 +2034,8 @@ async function startVehicleIndex() {
       trigger = Array.from(document.querySelectorAll('#contentRoot [data-id]')).find(row => row.dataset.id === drawerId)
         ?.querySelector('.result-card-main, .table-car-link');
     }
-    (trigger?.isConnected ? trigger : document.getElementById('resultToolbar')).focus({preventScroll:true});
+    const fallbackFocusEl = document.getElementById(keepSearchBackdrop ? 'searchInput' : 'resultToolbar');
+    (trigger?.isConnected ? trigger : fallbackFocusEl).focus({preventScroll:true});
     layer.classList.remove('open');
     layer.setAttribute('aria-hidden','true');
     layer.inert = !keepClosingInteractive;
@@ -2604,7 +2621,9 @@ async function startVehicleIndex() {
     state.trackers.clear();
 
     document.getElementById("searchInput").value = "";
-    document.getElementById("searchClear").classList.remove("show");
+    const resetClearBtn = document.getElementById("searchClear");
+    resetClearBtn.classList.remove("show");
+    resetClearBtn.hidden = true;
     document.querySelectorAll(".filter-options").forEach(row => { row.scrollLeft = 0; });
     renderMain({ flip, reason: "reset" });
   }
@@ -2694,7 +2713,10 @@ async function startVehicleIndex() {
       // Safari can resize the visible area while keeping the layout viewport unchanged.
       const fitSearchViewport = () => {
         const active = document.activeElement;
-        const tracking = active === searchInput || Boolean(active?.matches?.("#drawerNoteInput, #compareSearch"));
+        const tracking = Boolean(
+          (active === searchInput && desktopWorkbench.matches) ||
+          active?.matches?.("#drawerNoteInput, #compareSearch")
+        );
         if (tracking && viewport.scale === 1 && viewport.height < document.documentElement.clientHeight) {
           document.body.style.setProperty("--app-visible-height", viewport.height + "px");
           if (active?.id === "drawerNoteInput") active.scrollIntoView({ block: "nearest" });
@@ -2738,17 +2760,542 @@ async function startVehicleIndex() {
       next.focus({preventScroll:true});
     });
     const searchClear = document.getElementById("searchClear");
+    const syncSearchClearUI = (hasValue) => {
+      searchClear.classList.toggle("show", hasValue);
+      searchClear.hidden = !hasValue;
+    };
+    syncSearchClearUI(searchInput.value.length > 0);
+
+    searchOverlayApi = (() => {
+      const HISTORY_KEY = "gta6_recent_searches_v1";
+      const VIEWED_KEY = "gta6_recent_viewed_v1";
+      const topbarEl = document.getElementById("appTopbar");
+      const brandSlot = document.getElementById("brandHome");
+      const searchTrack = document.getElementById("searchTrack");
+      const searchMaterial = document.getElementById("searchMaterial");
+      const searchContent = document.getElementById("searchContent");
+      const actionsSlot = document.getElementById("actionsSlot");
+      const cancelSlot = document.getElementById("cancelSlot");
+      const cancelBtn = document.getElementById("searchCancelBtn");
+      const searchOverlay = document.getElementById("searchOverlay");
+      const searchScroll = document.getElementById("searchScroll");
+      const searchIdle = document.getElementById("searchIdle");
+      const regionRecentSearch = document.getElementById("regionRecentSearch");
+      const recentChips = document.getElementById("recentChips");
+      const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+      const regionRecentViewed = document.getElementById("regionRecentViewed");
+      const recentViewedGrid = document.getElementById("recentViewedGrid");
+      const clearViewedBtn = document.getElementById("clearViewedBtn");
+      const searchResults = document.getElementById("searchResults");
+      const searchResultCountTitle = document.getElementById("searchResultCountTitle");
+      const searchResultGrid = document.getElementById("searchResultGrid");
+      const searchEmpty = document.getElementById("searchEmpty");
+      const appScrollEl = document.getElementById("appScroll");
+      const appMainEl = document.getElementById("appMain");
+      if (!topbarEl || !brandSlot || !searchTrack || !searchMaterial || !searchContent || !actionsSlot || !cancelSlot || !cancelBtn || !searchOverlay || !searchScroll) {
+        return null;
+      }
+
+      const idleEmptyEl = document.createElement("p");
+      idleEmptyEl.className = "search-empty-box";
+      idleEmptyEl.hidden = true;
+      idleEmptyEl.textContent = "输入车名、品牌或现实原型开始搜索";
+      searchIdle.appendChild(idleEmptyEl);
+
+      const clamp01 = (x) => Math.max(0, Math.min(1, x));
+      const smooth01 = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
+      const range01 = (p, a, b) => clamp01((p - a) / (b - a));
+
+      const loadStoredList = (key, maxLen, filterFn) => {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(key) || "[]");
+          if (!Array.isArray(parsed)) return [];
+          const out = parsed.filter(item => typeof item === "string" && (!filterFn || filterFn(item)));
+          return out.slice(0, maxLen);
+        } catch {
+          return [];
+        }
+      };
+      const saveStoredList = (key, list) => {
+        try { localStorage.setItem(key, JSON.stringify(list)); } catch {}
+      };
+
+      let recentSearches = loadStoredList(HISTORY_KEY, 8, s => s.trim().length > 0);
+      let recentViewedIds = loadStoredList(VIEWED_KEY, 6, id => Boolean(VEHICLE_MAP[id]));
+
+      const viewedPool = [];
+      const resultPool = [];
+      const createSearchCardNode = () => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "search-vcard";
+        card.innerHTML =
+          '<span class="search-vthumb-wrap">' +
+            '<img class="search-vthumb" alt="" decoding="async">' +
+            '<span class="search-vthumb-empty" hidden>暂无车图</span>' +
+          '</span>' +
+          '<span class="search-vcopy">' +
+            '<strong class="search-vname"></strong>' +
+            '<span class="search-ven" lang="en"></span>' +
+            '<span class="search-vproto-row">' +
+              '<span class="search-vproto-text"></span>' +
+              '<svg class="search-vbookmark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><path d="M6 4.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1V21l-6-4-6 4z"/></svg>' +
+            '</span>' +
+          '</span>';
+        return {
+          card,
+          img: card.querySelector(".search-vthumb"),
+          empty: card.querySelector(".search-vthumb-empty"),
+          name: card.querySelector(".search-vname"),
+          en: card.querySelector(".search-ven"),
+          proto: card.querySelector(".search-vproto-text"),
+          bookmark: card.querySelector(".search-vbookmark")
+        };
+      };
+      const acquireCardEntry = (pool, index) => {
+        if (!pool[index]) pool[index] = createSearchCardNode();
+        return pool[index];
+      };
+      const bindSearchCard = (entry, v, eager) => {
+        entry.card.dataset.id = v.id;
+        entry.name.textContent = v.nameZh || v.nameEn;
+        if (v.nameZh) {
+          entry.en.textContent = v.nameEn;
+          entry.en.hidden = false;
+        } else {
+          entry.en.textContent = "";
+          entry.en.hidden = true;
+        }
+        entry.proto.textContent = displayPrototype(v) || "原型待补充";
+        entry.bookmark.toggleAttribute("hidden", !isFavorite(state.garage[v.id]));
+        const photo = getVehiclePhoto(v);
+        if (photo?.src) {
+          if (entry.img.getAttribute("src") !== photo.src) entry.img.src = photo.src;
+          entry.img.loading = eager ? "eager" : "lazy";
+          entry.img.hidden = false;
+          entry.empty.hidden = true;
+        } else {
+          entry.img.removeAttribute("src");
+          entry.img.hidden = true;
+          entry.empty.hidden = false;
+        }
+        return entry.card;
+      };
+
+      const renderIdleState = () => {
+        const fragChips = document.createDocumentFragment();
+        recentSearches.forEach(term => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "history-chip";
+          btn.dataset.query = term;
+          btn.textContent = term;
+          fragChips.appendChild(btn);
+        });
+        recentChips.replaceChildren(fragChips);
+        regionRecentSearch.hidden = recentSearches.length === 0;
+
+        recentViewedIds = recentViewedIds.filter(id => Boolean(VEHICLE_MAP[id]));
+        const viewedNodes = recentViewedIds.map((id, idx) =>
+          bindSearchCard(acquireCardEntry(viewedPool, idx), VEHICLE_MAP[id], true)
+        );
+        recentViewedGrid.replaceChildren(...viewedNodes);
+        regionRecentViewed.hidden = viewedNodes.length === 0;
+        idleEmptyEl.hidden = recentSearches.length > 0 || viewedNodes.length > 0;
+      };
+
+      let isSearchOpen = false;
+      let overlayVisible = false;
+      let savedAppScrollTop = 0;
+      let lastRenderedQuery = "\x00";
+      let lastTopbarWidth = 0;
+      let isComposing = false;
+      let pendingCompositionRender = false;
+      const geom = { trackWidth: 0, restLeftInset: 0, restRightInset: 0 };
+
+      const renderSearchResults = (forceScrollReset = false) => {
+        const raw = searchInput.value;
+        const trimmed = raw.trim();
+        if (!trimmed) {
+          searchIdle.hidden = false;
+          searchResults.hidden = true;
+          searchEmpty.hidden = true;
+          renderIdleState();
+          if (forceScrollReset || lastRenderedQuery !== "") searchScroll.scrollTop = 0;
+          lastRenderedQuery = "";
+          return;
+        }
+        const tokens = normalizeText(trimmed).split(" ").filter(Boolean);
+        const matches = tokens.length
+          ? VEHICLES.filter(v => matchesText(tokens, v._searchNorm, v._searchCompact))
+          : [];
+        searchIdle.hidden = true;
+        if (matches.length === 0) {
+          searchResults.hidden = true;
+          searchEmpty.hidden = false;
+          searchResultGrid.replaceChildren();
+        } else {
+          searchEmpty.hidden = true;
+          searchResults.hidden = false;
+          searchResultCountTitle.textContent = `匹配到 ${matches.length} 辆载具`;
+          const nodes = matches.map((v, idx) =>
+            bindSearchCard(acquireCardEntry(resultPool, idx), v, idx < 6)
+          );
+          searchResultGrid.replaceChildren(...nodes);
+        }
+        if (forceScrollReset || raw !== lastRenderedQuery) {
+          searchScroll.scrollTop = 0;
+        }
+        lastRenderedQuery = raw;
+      };
+
+      const measureTopbarGeometry = () => {
+        if (desktopWorkbench.matches) return;
+        const left = searchTrack.offsetLeft;
+        geom.trackWidth = searchTrack.offsetWidth;
+        geom.restLeftInset = Math.max(0, brandSlot.offsetLeft + brandSlot.offsetWidth + 10 - left);
+        geom.restRightInset = Math.max(0, left + geom.trackWidth - actionsSlot.offsetLeft + 8);
+        lastTopbarWidth = topbarEl.clientWidth;
+      };
+
+      const applyTransitionFrame = (rawP) => {
+        if (desktopWorkbench.matches) return;
+        const p = clamp01(rawP);
+        const safeLeft = Math.max(0, geom.restLeftInset * (1 - p));
+        const safeRight = Math.max(0, geom.restRightInset * (1 - p));
+        searchMaterial.style.clipPath = `inset(0px ${safeRight.toFixed(2)}px 0px ${safeLeft.toFixed(2)}px)`;
+        searchContent.style.left = `${safeLeft.toFixed(3)}px`;
+        searchContent.style.right = `${safeRight.toFixed(3)}px`;
+
+        const sideOut = Math.min(1, p * 1.35);
+        const sideAlpha = 1 - sideOut;
+        brandSlot.style.opacity = sideAlpha.toFixed(3);
+        brandSlot.style.transform = `translate3d(${(-10 * sideOut).toFixed(2)}px,0,0) scale(${(1 - 0.08 * sideOut).toFixed(4)})`;
+        actionsSlot.style.opacity = sideAlpha.toFixed(3);
+        actionsSlot.style.transform = `translate3d(${(12 * sideOut).toFixed(2)}px,0,0) scale(${(1 - 0.08 * sideOut).toFixed(4)})`;
+        const sideInteractive = p <= 0.2;
+        brandSlot.style.pointerEvents = sideInteractive ? "auto" : "none";
+        actionsSlot.style.pointerEvents = sideInteractive ? "auto" : "none";
+        brandSlot.inert = !sideInteractive;
+        actionsSlot.inert = !sideInteractive;
+
+        const cancelIn = Math.max(0, (p - 0.15) / 0.85);
+        cancelSlot.style.opacity = cancelIn.toFixed(3);
+        cancelSlot.style.transform = `translate3d(${(18 * (1 - cancelIn)).toFixed(2)}px,-50%,0)`;
+        const cancelReady = p > 0.45 && isSearchOpen;
+        cancelSlot.style.pointerEvents = cancelReady ? "auto" : "none";
+        cancelSlot.inert = !cancelReady;
+      };
+
+      const paintOverlay = (rawP) => {
+        if (desktopWorkbench.matches) return;
+        const p = clamp01(rawP);
+        const fade = smooth01(range01(p, 0, 0.92));
+        const fog = smooth01(range01(p, 0.04, 0.98));
+        searchOverlay.style.setProperty("--blur-alpha", fade.toFixed(3));
+        searchOverlay.style.setProperty("--tint-alpha", (0.16 * fog).toFixed(3));
+        searchOverlay.style.setProperty("--foreground-alpha", smooth01(range01(p, 0.16, 0.76)).toFixed(3));
+        const r1 = smooth01(range01(p, 0.18, 0.91));
+        const r2 = smooth01(range01(p, 0.27, 0.96));
+        regionRecentSearch.style.opacity = r1.toFixed(3);
+        regionRecentSearch.style.transform = `translate3d(0,${(10 * (1 - r1)).toFixed(2)}px,0)`;
+        regionRecentViewed.style.opacity = r2.toFixed(3);
+        regionRecentViewed.style.transform = `translate3d(0,${(14 * (1 - r2)).toFixed(2)}px,0)`;
+      };
+
+      const finishCloseOverlay = () => {
+        if (!overlayVisible) return;
+        overlayVisible = false;
+        searchOverlay.classList.remove("is-visible");
+        searchOverlay.setAttribute("aria-hidden", "true");
+        searchOverlay.inert = true;
+        document.body.classList.remove("search-overlay-open");
+        if (appMainEl) appMainEl.inert = false;
+        if (appScrollEl) appScrollEl.scrollTop = savedAppScrollTop;
+        if (state.search) {
+          state.search = "";
+          renderMain({ flip: false, reason: "clear-search" });
+        }
+      };
+
+      const searchSpring = createContinuousSpring({
+        stiffness: 420,
+        damping: 41,
+        mass: 1,
+        onUpdate(val, velocity) {
+          applyTransitionFrame(val);
+          paintOverlay(val);
+          if (!isSearchOpen && val <= 0.008 && Math.abs(velocity) < 0.35 && overlayVisible) {
+            finishCloseOverlay();
+          }
+        },
+        onRest(val) {
+          applyTransitionFrame(val);
+          paintOverlay(val);
+          if (!isSearchOpen && overlayVisible) {
+            finishCloseOverlay();
+          }
+        }
+      });
+
+      const openSearch = () => {
+        if (desktopWorkbench.matches || isSearchOpen) return;
+        if (!overlayVisible) {
+          savedAppScrollTop = appScrollEl ? appScrollEl.scrollTop : 0;
+          measureTopbarGeometry();
+          document.body.classList.add("search-overlay-open");
+          if (appMainEl) appMainEl.inert = true;
+          overlayVisible = true;
+          searchOverlay.inert = false;
+          searchOverlay.setAttribute("aria-hidden", "false");
+          searchOverlay.classList.add("is-visible");
+        }
+        isSearchOpen = true;
+        lastRenderedQuery = "\x00";
+        renderSearchResults(true);
+        searchSpring.setTarget(1);
+      };
+
+      const closeSearch = () => {
+        if (!isSearchOpen && !overlayVisible) return;
+        isSearchOpen = false;
+        if (document.activeElement === searchInput) searchInput.blur();
+        searchInput.value = "";
+        syncSearchClearUI(false);
+        lastRenderedQuery = "\x00";
+        searchSpring.setTarget(0);
+      };
+
+      const commitRecentSearch = (rawQuery) => {
+        const q = String(rawQuery || "").trim();
+        if (!q) return;
+        recentSearches = [q, ...recentSearches.filter(item => item !== q)].slice(0, 8);
+        saveStoredList(HISTORY_KEY, recentSearches);
+        if (overlayVisible && !searchInput.value.trim()) renderIdleState();
+      };
+
+      const recordViewed = (id) => {
+        if (!id || !VEHICLE_MAP[id]) return;
+        recentViewedIds = [id, ...recentViewedIds.filter(item => item !== id)].slice(0, 6);
+        saveStoredList(VIEWED_KEY, recentViewedIds);
+        if (overlayVisible && !searchInput.value.trim()) renderIdleState();
+      };
+
+      const syncBookmark = (id) => {
+        if (!id) return;
+        const fav = isFavorite(state.garage[id]);
+        [viewedPool, resultPool].forEach(pool => {
+          pool.forEach(entry => {
+            if (entry.card.dataset.id === id) entry.bookmark.toggleAttribute("hidden", !fav);
+          });
+        });
+      };
+
+      const onDesktopEnter = () => {
+        if (!isSearchOpen && !overlayVisible) {
+          brandSlot.inert = false;
+          actionsSlot.inert = false;
+          cancelSlot.inert = true;
+          return;
+        }
+        searchSpring.stop();
+        isSearchOpen = false;
+        overlayVisible = false;
+        searchOverlay.classList.remove("is-visible");
+        searchOverlay.setAttribute("aria-hidden", "true");
+        searchOverlay.inert = true;
+        document.body.classList.remove("search-overlay-open");
+        brandSlot.inert = false;
+        actionsSlot.inert = false;
+        cancelSlot.inert = true;
+        const currentQ = searchInput.value;
+        if (state.search !== currentQ) {
+          state.search = currentQ;
+          renderMain({ flip: false, reason: "search-input" });
+        }
+      };
+
+      let vvRaf = 0;
+      const syncVisualViewport = () => {
+        vvRaf = 0;
+        if (desktopWorkbench.matches) {
+          document.documentElement.style.removeProperty("--vv-height");
+          document.documentElement.style.removeProperty("--vv-offset-top");
+          return;
+        }
+        const vv = window.visualViewport;
+        const h = Math.round(vv ? vv.height : window.innerHeight);
+        const top = Math.round(vv ? vv.offsetTop : 0);
+        document.documentElement.style.setProperty("--vv-height", h + "px");
+        document.documentElement.style.setProperty("--vv-offset-top", top + "px");
+      };
+      const scheduleVvSync = () => {
+        if (!vvRaf) vvRaf = requestAnimationFrame(syncVisualViewport);
+      };
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener("resize", scheduleVvSync);
+        window.visualViewport.addEventListener("scroll", scheduleVvSync);
+      }
+      window.addEventListener("resize", () => {
+        scheduleVvSync();
+        if (!desktopWorkbench.matches && topbarEl.clientWidth !== lastTopbarWidth) {
+          measureTopbarGeometry();
+          if (!isSearchOpen && !overlayVisible) applyTransitionFrame(0);
+        }
+      });
+      desktopWorkbench.addEventListener("change", () => {
+        scheduleVvSync();
+        if (!desktopWorkbench.matches) {
+          measureTopbarGeometry();
+          if (!isSearchOpen && !overlayVisible) {
+            applyTransitionFrame(0);
+            paintOverlay(0);
+          }
+        }
+      });
+
+      searchInput.addEventListener("focus", () => {
+        if (!desktopWorkbench.matches) openSearch();
+      });
+      searchInput.addEventListener("click", () => {
+        if (!desktopWorkbench.matches && !isSearchOpen) openSearch();
+      });
+      searchInput.addEventListener("compositionstart", () => {
+        isComposing = true;
+      });
+      searchInput.addEventListener("compositionend", () => {
+        isComposing = false;
+        if (!desktopWorkbench.matches && isSearchOpen && pendingCompositionRender) {
+          pendingCompositionRender = false;
+          requestAnimationFrame(() => renderSearchResults(false));
+        }
+      });
+
+      cancelBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        closeSearch();
+      });
+
+      clearHistoryBtn.addEventListener("click", () => {
+        recentSearches = [];
+        saveStoredList(HISTORY_KEY, recentSearches);
+        renderIdleState();
+      });
+      clearViewedBtn.addEventListener("click", () => {
+        recentViewedIds = [];
+        saveStoredList(VIEWED_KEY, recentViewedIds);
+        renderIdleState();
+      });
+
+      recentChips.addEventListener("click", (e) => {
+        const chip = e.target.closest(".history-chip[data-query]");
+        if (!chip) return;
+        searchInput.value = chip.dataset.query;
+        syncSearchClearUI(true);
+        renderSearchResults(true);
+        searchInput.focus({ preventScroll: true });
+      });
+
+      const handleSearchCardClick = (e) => {
+        const card = e.target.closest(".search-vcard[data-id]");
+        if (!card) return;
+        const id = card.dataset.id;
+        if (!id || !VEHICLE_MAP[id]) return;
+        if (searchInput.value.trim()) commitRecentSearch(searchInput.value);
+        recordViewed(id);
+        if (document.activeElement === searchInput) searchInput.blur();
+        openDrawer(id, card);
+      };
+      recentViewedGrid.addEventListener("click", handleSearchCardClick);
+      searchResultGrid.addEventListener("click", handleSearchCardClick);
+
+      let touchStartX = 0, touchStartY = 0, touchIgnore = false;
+      searchScroll.addEventListener("touchstart", (e) => {
+        if (e.touches.length !== 1 || e.target.closest(".chips-row")) {
+          touchIgnore = true;
+          return;
+        }
+        touchIgnore = false;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+      const dismissKeyboardOnTouchEnd = (e) => {
+        if (touchIgnore || isComposing || document.activeElement !== searchInput) return;
+        const t = e.changedTouches?.[0];
+        if (!t) return;
+        const dx = Math.abs(t.clientX - touchStartX);
+        const dy = Math.abs(t.clientY - touchStartY);
+        const scrollable = searchScroll.scrollHeight - searchScroll.clientHeight > 8;
+        if (scrollable && searchScroll.scrollTop > 0 && dy > 24 && dy > dx * 1.4) {
+          searchInput.blur();
+        }
+      };
+      searchScroll.addEventListener("touchend", dismissKeyboardOnTouchEnd, { passive: true });
+      searchScroll.addEventListener("touchcancel", () => { touchIgnore = true; }, { passive: true });
+
+      syncVisualViewport();
+      if (!desktopWorkbench.matches) {
+        measureTopbarGeometry();
+        applyTransitionFrame(0);
+        paintOverlay(0);
+      }
+
+      return {
+        isOpen: () => isSearchOpen || overlayVisible,
+        close: closeSearch,
+        recordViewed,
+        syncBookmark,
+        onDesktopEnter,
+        handleInput: (q) => {
+          syncSearchClearUI(q.length > 0);
+          if (!desktopWorkbench.matches) {
+            if (!isSearchOpen) openSearch();
+            if (isComposing) { pendingCompositionRender = true; return; }
+            renderSearchResults(false);
+            return;
+          }
+          state.search = q;
+          renderMain({ flip: false, reason: "search-input" });
+        },
+        handleClear: () => {
+          searchInput.value = "";
+          syncSearchClearUI(false);
+          if (!desktopWorkbench.matches) {
+            if (!isSearchOpen) openSearch();
+            renderSearchResults(true);
+            searchInput.focus({ preventScroll: true });
+            return;
+          }
+          state.search = "";
+          searchInput.focus();
+          renderMain({ flip: true, reason: "clear-search" });
+        },
+        submitEnter: () => {
+          commitRecentSearch(searchInput.value);
+          searchInput.blur();
+        }
+      };
+    })();
+
     searchInput.addEventListener("input", function () {
-      state.search = searchInput.value;
-      searchClear.classList.toggle("show", state.search.length > 0);
-      renderMain({ flip: false, reason: "search-input" });
+      if (searchOverlayApi) {
+        searchOverlayApi.handleInput(searchInput.value);
+      } else {
+        state.search = searchInput.value;
+        syncSearchClearUI(state.search.length > 0);
+        renderMain({ flip: false, reason: "search-input" });
+      }
     });
     searchClear.addEventListener("click", function () {
-      searchInput.value = "";
-      state.search = "";
-      searchClear.classList.remove("show");
-      searchInput.focus();
-      renderMain({ flip: true, reason: "clear-search" });
+      if (searchOverlayApi) {
+        searchOverlayApi.handleClear();
+      } else {
+        searchInput.value = "";
+        state.search = "";
+        syncSearchClearUI(false);
+        searchInput.focus();
+        renderMain({ flip: true, reason: "clear-search" });
+      }
     });
 
     const GLOSSARY_TERMS = {
@@ -2895,6 +3442,9 @@ async function startVehicleIndex() {
           e.preventDefault();
           document.getElementById("displayOptions").open = false;
           document.querySelector("#displayOptions summary").focus();
+        } else if (!desktopWorkbench.matches && searchOverlayApi?.isOpen()) {
+          e.preventDefault();
+          searchOverlayApi.close();
         } else if (document.activeElement === searchInput) {
           e.preventDefault();
           searchInput.blur();
@@ -2939,6 +3489,10 @@ async function startVehicleIndex() {
     searchInput.addEventListener("keydown", function (e) {
       if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return;
       e.preventDefault();
+      if (!desktopWorkbench.matches && searchOverlayApi?.isOpen()) {
+        searchOverlayApi.submitEnter();
+        return;
+      }
       const first = getFilteredVehicles()[0];
       if (first && desktopWorkbench.matches) {
         inspectedCardKey = null;
@@ -3054,6 +3608,7 @@ async function startVehicleIndex() {
       if (trigger && window.getSelection()?.isCollapsed !== false) {
         const cardEl = trigger.closest("[data-id]");
         inspectedCardKey = cardEl.dataset.cardKey || null;
+        searchOverlayApi?.recordViewed(cardEl.dataset.id);
         openDrawer(cardEl.dataset.id, trigger);
       }
     });
@@ -3161,20 +3716,27 @@ async function startVehicleIndex() {
     }
     const appScrollEl = document.getElementById("appScroll");
     if (appScrollEl) {
-      let palmRaf = 0;
+      let stageRaf = 0;
+      const syncStageBackdrop = () => {
+        stageRaf = 0;
+        if (reducedMotion.matches || document.documentElement.dataset.skin !== "sunset") {
+          document.documentElement.style.removeProperty("--palm-y");
+          document.documentElement.style.removeProperty("--stage-y");
+          return;
+        }
+        const scrollTop = Math.max(0, appScrollEl.scrollTop);
+        const stageMaxShift = Math.max(0, appScrollEl.clientHeight * 0.78);
+        const stageShift = Math.min(stageMaxShift, scrollTop * 0.42);
+        document.documentElement.style.setProperty("--stage-y", `-${stageShift.toFixed(1)}px`);
+        const maxScroll = Math.max(1, appScrollEl.scrollHeight - appScrollEl.clientHeight);
+        const palmOffset = Math.min(20, (scrollTop / maxScroll) * 20);
+        document.documentElement.style.setProperty("--palm-y", `-${palmOffset.toFixed(1)}px`);
+      };
       appScrollEl.addEventListener("scroll", () => {
-        if (palmRaf) return;
-        palmRaf = requestAnimationFrame(() => {
-          palmRaf = 0;
-          if (reducedMotion.matches || document.documentElement.dataset.skin !== "sunset") {
-            document.documentElement.style.removeProperty("--palm-y");
-            return;
-          }
-          const maxScroll = Math.max(1, appScrollEl.scrollHeight - appScrollEl.clientHeight);
-          const offset = Math.min(20, Math.max(0, (appScrollEl.scrollTop / maxScroll) * 20));
-          document.documentElement.style.setProperty("--palm-y", `-${offset.toFixed(1)}px`);
-        });
+        if (stageRaf) return;
+        stageRaf = requestAnimationFrame(syncStageBackdrop);
       }, { passive: true });
+      reducedMotion.addEventListener("change", syncStageBackdrop);
     }
   }
 
@@ -3187,7 +3749,9 @@ async function startVehicleIndex() {
       if (q) {
         state.search = q;
         document.getElementById("searchInput").value = q;
-        document.getElementById("searchClear").classList.toggle("show", q.length > 0);
+        const restoreClearBtn = document.getElementById("searchClear");
+        restoreClearBtn.classList.toggle("show", q.length > 0);
+        restoreClearBtn.hidden = q.length === 0;
       }
       const bm = params.get("brandMode");
       if (bm === "game" || bm === "real") state.brandMode = bm;
