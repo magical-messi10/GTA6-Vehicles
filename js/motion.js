@@ -122,26 +122,35 @@
   }
 
   function transitionHeight(container, update, open = true) {
-    const from = container.hidden ? 0 : container.getBoundingClientRect().height;
-    cancelElementMotion(container);
-    container.classList.remove("is-resizing");
-    container.hidden = false;
-    container.inert = !open;
-    update();
-    const to = open ? container.getBoundingClientRect().height : 0;
-    if (reduced.matches || Math.abs(to - from) < 1 || !container.animate) {
-      container.hidden = !open;
-      return;
-    }
-    container.classList.add("is-resizing");
-    const motion = container.animate([{ height: from + "px" }, { height: to + "px" }], { duration: panel, easing });
-    active.set(container, motion);
-    motion.onfinish = () => {
-      if (active.get(container) !== motion) return;
-      container.hidden = !open;
+    transitionHeights([{container, update, open}]);
+  }
+
+  function transitionHeights(changes) {
+    const fromHeights = changes.map(({container}) => container.hidden ? 0 : container.getBoundingClientRect().height);
+    for (const {container, update, open} of changes) {
+      cancelElementMotion(container);
       container.classList.remove("is-resizing");
-      active.delete(container);
-    };
+      container.hidden = false;
+      container.inert = !open;
+      update();
+    }
+    const toHeights = changes.map(({container, open}) => open ? container.getBoundingClientRect().height : 0);
+    changes.forEach(({container, open}, index) => {
+      const from = fromHeights[index], to = toHeights[index];
+      if (reduced.matches || Math.abs(to - from) < 1 || !container.animate) {
+        container.hidden = !open;
+        return;
+      }
+      container.classList.add("is-resizing");
+      const motion = container.animate([{height: from + "px"}, {height: to + "px"}], {duration: panel, easing});
+      active.set(container, motion);
+      motion.onfinish = () => {
+        if (active.get(container) !== motion) return;
+        container.hidden = !open;
+        container.classList.remove("is-resizing");
+        active.delete(container);
+      };
+    });
   }
 
   function closeDialogAnimated(dialog, leavingClass = "is-leaving") {
@@ -855,6 +864,7 @@
     rollText,
     syncMarker,
     transitionHeight,
+    transitionHeights,
     closeDialogAnimated,
     bindPointerGlow,
     readCompareBars,

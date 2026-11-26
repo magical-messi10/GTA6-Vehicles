@@ -3,19 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#593a67">
+<meta name="theme-color" content="#9c539c">
 <title>GTA 6 车辆速查</title>
 
-<link rel="stylesheet" href="styles/base.css?v=20261126g">
-<link rel="stylesheet" href="styles/motion.css?v=20261126g">
-<link rel="stylesheet" href="styles/brand-logos.css?v=20261126g">
-<link rel="stylesheet" href="styles/los-santos.css?v=20261126g">
-<link rel="stylesheet" href="styles/sunset.css?v=20261126g" id="sunsetStyle" media="all">
-<link rel="stylesheet" href="styles/navigation.css?v=20261126g">
+<link rel="stylesheet" href="styles/base.css?v=20261126h">
+<link rel="stylesheet" href="styles/motion.css?v=20261126h">
+<link rel="stylesheet" href="styles/brand-logos.css?v=20261126h">
+<link rel="stylesheet" href="styles/los-santos.css?v=20261126h">
+<link rel="stylesheet" href="styles/sunset.css?v=20261126h" id="sunsetStyle" media="all">
+<link rel="stylesheet" href="styles/navigation.css?v=20261126h">
 <link rel="preload" href="data/vehicles.json" as="fetch" crossorigin>
 <link rel="preload" href="data/vehicle-media.json" as="fetch" crossorigin>
 <link rel="preload" href="data/brands.json" as="fetch" crossorigin>
-<script src="js/skin.js?v=20261126g"></script>
+<script src="js/skin.js?v=20261126h"></script>
 </head>
 <body><div class="vc-stage-bg" aria-hidden="true"></div>
 <svg class="vc-palms" viewBox="0 0 480 420" aria-hidden="true">
@@ -125,14 +125,10 @@
 
   <div class="filter-shell" id="filterShell">
     <button type="button" id="filterToggle" aria-expanded="true" aria-controls="filterBody"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h9m4 0h3M4 16h3m4 0h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg>更多筛选</button>
-    <button type="button" id="mobileFilterTrigger" class="mobile-filter-trigger" aria-haspopup="dialog" aria-controls="filterDrawer" aria-expanded="false">
-      <span class="mobile-filter-left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h9m4 0h3M4 16h3m4 0h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg><span>筛选</span><span id="mobileFilterCount" class="mobile-filter-count" hidden>0</span></span>
-      <span id="mobileFilterSummary" class="mobile-filter-summary">全部车型</span>
-    </button>
     <div class="filter-body filter-strip" id="filterBody">
       <div class="filter-choice-row" data-filter-group="type"><div class="filter-row-head"><span class="filter-row-title">类型</span><button type="button" class="filter-row-status" data-filter-status="type" data-clear-group="type" disabled>全部</button></div><div class="filter-options" id="typeOptions" role="group" aria-label="类型"></div></div>
-      <div class="filter-choice-row tracker-filter" data-filter-group="tracker"><div class="filter-row-head"><span class="filter-row-title">追踪器 <button type="button" class="term-help" data-term="tracker" aria-label="追踪器说明" aria-expanded="false">?</button></span><button type="button" class="filter-row-status" data-filter-status="tracker" data-clear-group="tracker" disabled>全部</button></div><div class="filter-options" id="trackerOptions" role="group" aria-label="追踪器"></div></div>
-      <div class="filter-choice-row" data-filter-group="domain"><div class="filter-row-head"><span class="filter-row-title">领域 <button type="button" class="term-help" data-term="domain" aria-label="改装领域说明" aria-expanded="false">?</button></span><button type="button" class="filter-row-status" data-filter-status="domain" data-clear-group="domain" disabled>全部</button></div><div class="filter-options" id="domainTabs" role="group" aria-label="领域"></div></div>
+      <div class="filter-choice-row tracker-filter" data-filter-group="tracker"><div class="filter-row-head"><span class="filter-row-title">追踪器</span><button type="button" class="filter-row-status" data-filter-status="tracker" data-clear-group="tracker" disabled>全部</button></div><div class="filter-options" id="trackerOptions" role="group" aria-label="追踪器"></div></div>
+      <div class="filter-choice-row" data-filter-group="domain"><div class="filter-row-head"><button type="button" class="filter-row-title term-help" data-term="domain" aria-label="领域说明" aria-expanded="false">领域</button><button type="button" class="filter-row-status" data-filter-status="domain" data-clear-group="domain" disabled>全部</button></div><div class="filter-options" id="domainTabs" role="group" aria-label="领域"></div></div>
     </div>
   </div>
   </div>
@@ -147,6 +143,10 @@
     </div>
 
     <div class="result-tools">
+    <button type="button" id="mobileFilterTrigger" class="mobile-filter-trigger" aria-haspopup="dialog" aria-controls="filterDrawer" aria-expanded="false">
+      <span class="mobile-filter-left"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h9m4 0h3M4 16h3m4 0h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/></svg><span>筛选</span><span id="mobileFilterCount" class="mobile-filter-count" hidden>0</span></span>
+    </button>
+
       <div class="expand-switch" id="expandSwitch" role="group" aria-label="卡片详情展开模式">
         <button type="button" class="stat-toggle" id="btnToggleCardValue" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18m4-14H9a2.5 2.5 0 0 0 0 5h6a2.5 2.5 0 0 1 0 5H8"/></svg><span>价值</span></button>
         <button type="button" class="stat-toggle" id="btnToggleCardStats" aria-pressed="false" aria-label="性能"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M7 16v-4m5 4V8m5 8V4"/></svg><span>性能</span></button>
@@ -170,7 +170,7 @@
       <select id="sortFieldSelect" class="select-ctrl" aria-label="排序字段">
         <option value="default">默认顺序</option>
         <optgroup label="价格与价值">
-          <option value="realPriceMin">现实参考价 (万)</option>
+          <option value="realPriceMin">现实参考价（人民币）</option>
           <option value="sellValue">出售价值</option>
           <option value="regFee">登记成本</option>
         </optgroup>
@@ -274,11 +274,11 @@
   <div class="sheet-grabber" aria-hidden="true"></div>
   <header class="filter-drawer-head">
     <h2 id="filterDrawerTitle">筛选条件</h2>
+    <button type="button" class="btn btn-ghost" id="btnFilterDrawerReset">重置</button>
     <button type="button" class="btn btn-ghost close-layer" id="btnCloseFilterDrawer" aria-label="关闭筛选"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
   </header>
   <div class="filter-drawer-body" id="filterDrawerBody"></div>
   <footer class="filter-drawer-foot">
-    <button type="button" class="btn" id="btnFilterDrawerReset">重置</button>
     <button type="button" class="btn filter-drawer-apply" id="btnFilterDrawerApply">查看 <strong id="filterDrawerCount">0</strong> 辆</button>
   </footer>
 </aside>
@@ -323,7 +323,7 @@
 
 
 
-<script src="js/motion.js?v=20261126g"></script>
-<script src="js/app.js?v=20261126g"></script>
+<script src="js/motion.js?v=20261126h"></script>
+<script src="js/app.js?v=20261126h"></script>
 </body>
 </html>

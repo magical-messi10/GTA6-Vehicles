@@ -17,7 +17,7 @@ async function startVehicleIndex() {
   let modShopByDomain = new Map();
   let modShopRequest;
 
-  const {rollText, syncMarker, transitionHeight, closeDialogAnimated, readCompareBars, animateComparison, spatialReveal, revealGroup, captureFlip, playFlip, createSpringDrawer, createContinuousSpring} = window.GTA_MOTION;
+  const {rollText, syncMarker, transitionHeight, transitionHeights, closeDialogAnimated, readCompareBars, animateComparison, spatialReveal, revealGroup, captureFlip, playFlip, createSpringDrawer, createContinuousSpring} = window.GTA_MOTION;
   let searchOverlayApi = null;
 
   const STAT_DEFS = [
@@ -332,7 +332,7 @@ async function startVehicleIndex() {
         state.brandMode = modeButton.dataset.brandMode;
         brandOrder[state.brandMode] = {...brandUsage[state.brandMode]};
         all.scrollTop = 0;
-        renderBrandOptions();
+        renderMain({ reason: "brand-mode" });
         spatialReveal(rail.querySelectorAll("[data-brand-key]"), {
           origin: state.brandMode === "real" ? "right" : "left",
           columns: desktopWorkbench.matches ? 3 : 4,
@@ -400,6 +400,7 @@ async function startVehicleIndex() {
     const searchBlob = [
       v.nameZh,
       v.nameEn,
+      ...(v.searchAliases || []),
       v.brand,
       v.brandZh,
       v.brandEn,
@@ -534,11 +535,19 @@ async function startVehicleIndex() {
   function fmtRealPrice(v) {
     const min = v.realPriceMin;
     const max = v.realPriceMax;
-    if (min === null || min === undefined) return null;
+    if (min == null) return v.realPriceSource || (v.realPriceStatus === "not-public" ? "无公开市价" : null);
     if (max !== null && max !== undefined && max > min) {
       return trimPriceNum(min) + "–" + trimPriceNum(max) + " 万";
     }
     return trimPriceNum(min) + " 万";
+  }
+
+  function saleLabel(v) {
+    return fmtMoney(v.sellValue) || (v.sellValueSource ? "样本 " + v.sellValueSource : null);
+  }
+
+  function registrationLabel(v) {
+    return v.regFeeStatus === "not-applicable" ? "不可登记" : fmtMoney(v.regFee);
   }
 
   function trackerClass(tracker) {
@@ -705,15 +714,18 @@ async function startVehicleIndex() {
     return `<button type="button" class="compare-car" aria-pressed="${selected}" data-compare-id="${escHtml(v.id)}" aria-label="${compareButtonLabel(selected)} ${escHtml(v.nameZh || v.nameEn)}">${compareButtonContent(selected)}</button>`;
   }
 
+  const terrainGlyph = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1.4" y="1.4" width="15.2" height="15.2"/><path d="m2 13 4.6-6 3.1 4 2.6-5.3 3.7 6.2"/></svg>';
+  const roadGlyph = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1.4" y="1.4" width="15.2" height="15.2"/><path d="M5 16 7 2m6 14L11 2M9 4v3m0 2v3m0 2v2"/></svg>';
+
   function performance(v) {
     if (!hasAnyStats(v) && v.ratingOnRoad == null && v.ratingOffRoad == null) return '<p class="stat-unavailable">暂无性能记录</p>';
-    const bars = hasAnyStats(v) ? STAT_DEFS.map(({key,label}) => {
-      const val = v.stats[key];
+    const bars = STAT_DEFS.map(({key,label}) => {
+      const val = v.stats?.[key];
       const width = val == null ? 0 : Math.min(100, Math.max(0, val * 10));
       return `<div class="meter-row"><span>${label}</span><span class="meter-track" aria-hidden="true"><i style="width:${width}%"></i></span><strong>${val == null ? '—' : fmtStat(val)}</strong></div>`;
-    }).join('') : '';
-    const rating = (name,val) => `<span><small>${name}</small><b>${val == null ? '—' : escHtml(val)}</b></span>`;
-    return `<div class="meters">${bars}</div><div class="ratings">${rating('柏油路评级',v.ratingOnRoad)}${rating('越野评级',v.ratingOffRoad)}</div>`;
+    }).join('');
+    const rating = (name,val,icon) => `<span aria-label="${name}评级 ${val ?? '暂无'}"><small>${name}</small><b>${icon}${val ?? '—'}</b></span>`;
+    return `<div class="meters">${bars}</div><div class="ratings">${rating('柏油',v.ratingOnRoad,roadGlyph)}${rating('越野',v.ratingOffRoad,terrainGlyph)}</div>`;
   }
 
   const cardNodes = new Map();
@@ -748,32 +760,15 @@ async function startVehicleIndex() {
   }
 
   const cardFavGlyph = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1V21l-6-4-6 4z"/></svg>';
-  const cardNoteGlyph = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h9l5 5v11.5a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 19.5Z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg>';
-  const cardAvoidGlyph = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg>';
-
-  function cardStatusState(personal) {
-    if (personal === "已收藏") return { cls: "is-favorite", svg: cardFavGlyph };
-    if (personal === "有笔记") return { cls: "has-note", svg: cardNoteGlyph };
-    if (personal === "避坑") return { cls: "is-avoid", svg: cardAvoidGlyph };
-    return null;
+  function updateCardStatusIcon(element, favorite) {
+    element.toggleAttribute("hidden", !favorite);
+    const button = element.closest(".result-card-main");
+    const refs = button.getAttribute("aria-describedby").split(" ").filter(id => id !== element.id);
+    if (favorite) refs.push(element.id);
+    button.setAttribute("aria-describedby", refs.join(" "));
   }
 
-  function updateCardStatusIcon(el, personal) {
-    if (!el) return;
-    const info = cardStatusState(personal);
-    el.className = info ? "card-status-icon " + info.cls : "card-status-icon";
-    if (info) {
-      el.hidden = false;
-      el.title = personal;
-      el.innerHTML = info.svg;
-    } else {
-      el.hidden = true;
-      el.removeAttribute("title");
-      el.innerHTML = "";
-    }
-  }
-
-  function cardPhoto(v, personal = "", showCornerBrand = false) {
+  function cardPhoto(v, showCornerBrand = false) {
     const photo = getVehiclePhoto(v);
     const mark = emblem("game", v.gameBrandKey);
     const preservePhoto = ["Vapid Rumpo", "Cartright Biff", "Vapid Dominator GTX"].includes(v.nameEn);
@@ -781,15 +776,9 @@ async function startVehicleIndex() {
     const imgClasses = [preservePhoto ? "photo-contain" : "", isStudio ? "is-studio" : ""].filter(Boolean).join(" ");
     const visual = photo ? `<img width="${photo.width}" height="${photo.height}"${imgClasses ? ` class="${imgClasses}"` : ""} data-src="${escHtml(photo.src)}" decoding="async" alt="">`
       : '<span class="card-photo-empty">暂无车图</span>';
-    const info = cardStatusState(personal);
-    const statusMarkup = info
-      ? `<span class="card-status-icon ${info.cls}" title="${escHtml(personal)}" aria-hidden="true">${info.svg}</span>`
-      : '<span class="card-status-icon" hidden aria-hidden="true"></span>';
     const cornerBrand = showCornerBrand && mark ? `<span class="card-corner-brand" aria-hidden="true">${mark}</span>` : "";
     return `<span class="card-visual">
       ${cornerBrand}
-      <span class="card-top-scrim" aria-hidden="true"></span>
-      ${statusMarkup}
       ${visual}
     </span>`;
   }
@@ -822,28 +811,68 @@ async function startVehicleIndex() {
     return '<span class="card-facts" id="' + titleId + '">' + prototypeRows(v,true) + '</span>';
   }
 
-  function cardExpansion(card, vehicle, animate = false) {
+  const expandedCardNodes = new Set();
+  const pendingCardExpansions = new Set();
+  let cardExpansionObserver;
+  let cardExpansionFrame = 0;
+
+  function flushCardExpansions() {
+    cardExpansionFrame = 0;
+    let count = 0;
+    for (const node of pendingCardExpansions) {
+      pendingCardExpansions.delete(node);
+      if (!node.isConnected || state.cardExpandMode === "none") continue;
+      cardExpansion(cardNodes.get(node.dataset.cardKey), VEHICLE_MAP[node.dataset.id]);
+      if (++count >= 8) break;
+    }
+    if (pendingCardExpansions.size) cardExpansionFrame = requestAnimationFrame(flushCardExpansions);
+  }
+
+  function queueCardExpansion(card) {
+    if (card.expandMode === state.cardExpandMode) return;
+    if (!("IntersectionObserver" in window)) {
+      cardExpansion(card, VEHICLE_MAP[card.id]);
+      return;
+    }
+    cardExpansionObserver ||= new IntersectionObserver(entries => {
+      for (const {target,isIntersecting} of entries) {
+        if (!isIntersecting || !target.isConnected) continue;
+        cardExpansionObserver.unobserve(target);
+        pendingCardExpansions.add(target);
+      }
+      if (!cardExpansionFrame && pendingCardExpansions.size) {
+        cardExpansionFrame = requestAnimationFrame(flushCardExpansions);
+      }
+    }, {root: document.getElementById("appScroll"), rootMargin: "85% 0px"});
+    cardExpansionObserver.observe(card.node);
+  }
+
+  function cardExpansion(card, vehicle, transitions) {
     const mode = state.cardExpandMode;
     if (card.expandMode === mode) return;
     card.expandMode = mode;
+    if (mode === "none") expandedCardNodes.delete(card);
+    else expandedCardNodes.add(card);
     const update = () => {
       if (mode === "stats" && !card.performance) {
         card.panels.insertAdjacentHTML("beforeend", '<section class="card-performance" aria-label="车辆性能">' + performance(vehicle) + '</section>');
         card.performance = card.panels.lastElementChild;
       }
       if (mode === "value" && !card.value) {
-        const values = [["登记成本", fmtMoney(vehicle.regFee)], ["出售价值", fmtMoney(vehicle.sellValue)], ["现实参考价", fmtRealPrice(vehicle)]];
+        const values = [["登记成本", registrationLabel(vehicle)], ["出售价值", saleLabel(vehicle)], ["现实参考价", fmtRealPrice(vehicle)]];
         card.panels.insertAdjacentHTML("beforeend", '<dl class="card-value">' + values.map(([label, price]) =>
           '<div><dt>' + label + '</dt><dd>' + escHtml(price || "暂无") + '</dd></div>').join("") + '</dl>');
         card.value = card.panels.lastElementChild;
       }
-      if (mode !== "none" || !animate) {
+      if (mode !== "none" || !transitions) {
         if (card.performance) card.performance.hidden = mode !== "stats";
         if (card.value) card.value.hidden = mode !== "value";
       }
     };
-    if (animate) transitionHeight(card.panels, update, mode !== "none");
+    if (transitions) transitions.push({container: card.panels, update, open: mode !== "none"});
     else {
+      for (const motion of card.panels.getAnimations()) motion.cancel();
+      card.panels.classList.remove("is-resizing");
       update();
       card.panels.hidden = mode === "none";
       card.panels.inert = mode === "none";
@@ -852,21 +881,21 @@ async function startVehicleIndex() {
 
   function cardMarkup(v, groupKey = "flat", showCornerBrand = true) {
     const name = escHtml(v.nameZh || v.nameEn);
-    const englishId = 'english-' + v.rowNum;
-    const pricesId = 'prices-' + v.rowNum;
-    const personal = personalLabel(state.garage[v.id]);
+    const suffix = encodeURIComponent(groupKey) + "-" + v.rowNum;
+    const englishId = "english-" + suffix;
+    const pricesId = "prices-" + suffix;
+    const favorite = isFavorite(state.garage[v.id]);
     const facts = cardFacts(v,pricesId);
     const tone = cardPhotoTones[v.nameEn];
     const paint = tone ? ` style="--photo-top:${tone[0]};--photo-bottom:${tone[1]}"` : "";
-    const compared = state.compareIds.includes(v.id);
     const cardKey = groupKey + "|" + v.id;
 
     const isReference = getVehiclePhoto(v)?.reference;
-    const descriptions = [v.nameZh && englishId, pricesId].filter(Boolean).join(" ");
-    return `<article class="lookup-card${compared ? ' is-compared' : ''}" data-id="${escHtml(v.id)}" data-card-key="${escHtml(cardKey)}"${paint}>
+    const descriptions = [v.nameZh && englishId, pricesId, favorite && "favorite-" + suffix].filter(Boolean).join(" ");
+    return `<article class="lookup-card" data-id="${escHtml(v.id)}" data-card-key="${escHtml(cardKey)}"${paint}>
       <div class="car-line">
         <button type="button" class="result-card-main" aria-label="查看 ${name} 详情"${descriptions ? ' aria-describedby="' + descriptions + '"' : ''}>
-          ${cardPhoto(v, personal, showCornerBrand)}
+          ${cardPhoto(v, showCornerBrand)}
           <span class="card-copy">
             <span class="car-words">
               <strong class="result-card-name">${name}</strong>
@@ -874,9 +903,9 @@ async function startVehicleIndex() {
               ${isReference ? '<small class="card-photo-reference">参考图</small>' : ''}
             </span>
             ${facts}
+            <span class="card-bookmark" id="favorite-${suffix}"${favorite ? "" : " hidden"}>${cardFavGlyph}<span class="visually-hidden">已收藏</span></span>
           </span>
         </button>
-        ${compareButton(v)}
       </div>
       <div class="card-panels" hidden></div>
     </article>`;
@@ -888,12 +917,11 @@ async function startVehicleIndex() {
       id: vehicle.id,
       node,
       image: node.querySelector(".card-visual > img"),
-      status: node.querySelector(".card-status-icon"),
-      compare: node.querySelector(".compare-car"),
+      status: node.querySelector(".card-bookmark"),
       panels: node.querySelector(".card-panels"),
       performance: null,
       value: null,
-      personal: personalLabel(state.garage[vehicle.id])
+      favorite: isFavorite(state.garage[vehicle.id])
     };
     cardNodes.set(cardKey, entry);
     let set = cardNodesByVehicle.get(vehicle.id);
@@ -975,16 +1003,15 @@ async function startVehicleIndex() {
     let remaining = eagerRemaining;
     for (const vehicle of list) {
       const card = cardNodes.get(groupKey + "|" + vehicle.id);
-      const { node, image, compare, status } = card;
+      const {node, image, status} = card;
       const needsObservation = !grid.isConnected || node.parentElement !== grid;
-      const personal = personalLabel(state.garage[vehicle.id]);
-      if (card.personal !== personal) {
-        updateCardStatusIcon(status, personal);
-        card.personal = personal;
+      const favorite = isFavorite(state.garage[vehicle.id]);
+      if (card.favorite !== favorite) {
+        updateCardStatusIcon(status, favorite);
+        card.favorite = favorite;
       }
-      node.classList.toggle("is-compared", state.compareIds.includes(vehicle.id));
-      syncCompareButton(compare, vehicle);
-      cardExpansion(card, vehicle);
+      if (state.cardExpandMode !== "none") queueCardExpansion(card);
+      else if (expandedCardNodes.has(card)) cardExpansion(card, vehicle);
       if (node === next) next = next.nextElementSibling;
       else grid.insertBefore(node, next);
       const priority = remaining > 0;
@@ -995,6 +1022,8 @@ async function startVehicleIndex() {
   }
 
   function renderCardsView(root, list) {
+    cardExpansionObserver?.disconnect();
+    pendingCardExpansions.clear();
     const eagerCount = singleCardColumn.matches ? 2 : threeCardColumns.matches ? 4 : 3;
     if (state.sortField === "default") {
       const groups = groupVehiclesByBrand(list);
@@ -1126,7 +1155,7 @@ async function startVehicleIndex() {
     return counts;
   }
 
-  function syncFilterOptions() {
+  function syncFilterOptions(resultCount) {
     const dims = [
       ["typeOptions", state.types, countDimensionMatches("types", v => v.type || "未分类"), "type"],
       ["trackerOptions", state.trackers, countDimensionMatches("trackers", v => v.tracker || ""), "tracker"],
@@ -1153,20 +1182,12 @@ async function startVehicleIndex() {
       }
     }
 
-    const activeCount = advancedFilterCount();
     const badge = document.getElementById("mobileFilterCount");
-    const summary = document.getElementById("mobileFilterSummary");
-    if (badge) {
-      badge.hidden = activeCount === 0;
-      badge.textContent = String(activeCount);
-    }
-    if (summary) {
-      const parts = [];
-      if (state.types.size) parts.push([...state.types].join(" / "));
-      if (state.trackers.size) parts.push([...state.trackers].join(" / "));
-      if (state.domains.size) parts.push([...state.domains].map(d => d === "无" ? "无领域" : d).join(" / "));
-      summary.textContent = parts.length ? parts.join(" · ") : "全部车型";
-    }
+    const count = resultCount ?? getFilteredVehicles().length;
+    const active = hasActiveFilters() || state.favoritesOnly;
+    badge.hidden = !active;
+    badge.textContent = String(count);
+    document.getElementById("mobileFilterTrigger").setAttribute("aria-label", active ? `筛选，${count} 辆` : "筛选");
   }
 
   const filterDrawerEl = document.getElementById("filterDrawer");
@@ -1369,7 +1390,7 @@ async function startVehicleIndex() {
     const filterDrawerCountEl = document.getElementById("filterDrawerCount");
     if (filterDrawerCountEl) rollText(filterDrawerCountEl, filtered.length, { instant: instantCount });
     renderBrandOptions();
-    syncFilterOptions();
+    syncFilterOptions(filtered.length);
 
     renderActiveFilters();
     document.getElementById("btnResetFilters").hidden = !hasActiveFilters();
@@ -1382,7 +1403,11 @@ async function startVehicleIndex() {
       const replacement = root.querySelector(`[data-compare-id="${CSS.escape(focusedCompareId)}"]`);
       (replacement || document.getElementById("btnCompareResults")).focus({preventScroll:true});
     };
-    if (!filtered.length || state.view !== "cards") cardPhotoObserver?.disconnect();
+    if (!filtered.length || state.view !== "cards") {
+      cardPhotoObserver?.disconnect();
+      cardExpansionObserver?.disconnect();
+      pendingCardExpansions.clear();
+    }
 
     if (filtered.length === 0) {
       if (state.favoritesOnly && !hasActiveFilters()) {
@@ -1454,8 +1479,8 @@ async function startVehicleIndex() {
     const cards = cardNodesByVehicle.get(id);
     if (cards) {
       for (const card of cards) {
-        updateCardStatusIcon(card.status, personal);
-        card.personal = personal;
+        card.favorite = isFavorite(state.garage[id]);
+        updateCardStatusIcon(card.status, card.favorite);
       }
     }
     const row = Array.from(document.querySelectorAll('#contentRoot tr[data-id]')).find(item => item.dataset.id === id);
@@ -1504,8 +1529,8 @@ async function startVehicleIndex() {
           <td class="col-left">${escHtml(v.brand)}</td>
           <td class="col-left">${escHtml(vehicleClassification(v) || "--")}</td>
           <td class="col-left">${trackerHtml}</td>
-          <td>${v.sellValue !== null ? fmtMoney(v.sellValue) : '<span class="cell-null">--</span>'}</td>
-          <td>${v.regFee !== null ? fmtMoney(v.regFee) : '<span class="cell-null">--</span>'}</td>
+          <td>${saleLabel(v) ? escHtml(saleLabel(v)) : '<span class="cell-null">--</span>'}</td>
+          <td>${registrationLabel(v) ? escHtml(registrationLabel(v)) : '<span class="cell-null">--</span>'}</td>
           <td>${v.ratingOnRoad !== null ? v.ratingOnRoad : '<span class="cell-null">--</span>'}</td>
           <td>${v.ratingOffRoad !== null ? v.ratingOffRoad : '<span class="cell-null">--</span>'}</td>
           <td>${compareButton(v)}</td>
@@ -1563,9 +1588,18 @@ async function startVehicleIndex() {
     return Math.max(0, Math.min(100, Math.round(value * 10)));
   }
 
+  function comparisonTextFallback(vehicle, field) {
+    if (field === "regFee") return registrationLabel(vehicle);
+    if (field === "sellValue") return saleLabel(vehicle);
+    return null;
+  }
+
   function comparisonMetric(vehicle, base, row) {
     const value = getSortValue(vehicle, row.field);
-    if (value == null) return '<span class="metric-missing" aria-label="暂无数据">—</span>';
+    if (value == null) {
+      const label = comparisonTextFallback(vehicle, row.field);
+      return label ? escHtml(label) : '<span class="metric-missing" aria-label="暂无数据">—</span>';
+    }
     const benchmark = getSortValue(base, row.field);
     const showDelta = vehicle.id !== base.id && benchmark != null;
     let delta = '';
@@ -1630,9 +1664,6 @@ async function startVehicleIndex() {
     entrance.classList.toggle("has-selection", count > 0);
     entrance.setAttribute("aria-label", count ? "车辆对比，已选 " + count + " 辆" : "车辆对比");
     document.querySelectorAll('#contentRoot [data-compare-id]').forEach(btn => syncCompareButton(btn, VEHICLE_MAP[btn.dataset.compareId]));
-    document.querySelectorAll('#contentRoot .lookup-card').forEach(node => {
-      node.classList.toggle("is-compared", state.compareIds.includes(node.dataset.id));
-    });
     if (state.activeDrawerId) updateDrawerCompareBtn();
     if (openLayer === 'compareModalBackdrop') renderComparison();
   }
@@ -1727,7 +1758,7 @@ async function startVehicleIndex() {
           const v = VEHICLE_MAP[id];
           if (row.field) {
             const num = getSortValue(v, row.field);
-            return { key: num == null ? "__null__" : formatCompareValue(num, row.kind), num: typeof num === "number" && Number.isFinite(num) ? num : null };
+            return { key: num == null ? comparisonTextFallback(v, row.field) || "__null__" : formatCompareValue(num, row.kind), num: typeof num === "number" && Number.isFinite(num) ? num : null };
           }
           const html = row.html ? row.html(v) : "";
           return { key: String(html).replace(/<[^>]+>/g, "").trim() || "—", num: null };
@@ -2263,20 +2294,14 @@ async function startVehicleIndex() {
     const metric = ({key, label}) => {
       const value = v.stats?.[key];
       const width = value == null ? 0 : Math.max(0, Math.min(100, value * 10));
-      const help = key === "rigidity"
-        ? ' <button type="button" class="term-help" data-term="rigidity" aria-label="刚度说明" aria-expanded="false">?</button>'
-        : "";
-      return '<div class="spec-meter"><div><span>' + label + help + '</span><b>' + (value == null ? "—" : Number(value).toFixed(1)) +
+      return '<div class="spec-meter"><div><span>' + label + '</span><b>' + (value == null ? "—" : Number(value).toFixed(1)) +
         '</b></div><span aria-hidden="true"><i style="width:' + width + '%"' + (width === 0 ? ' data-empty' : "") + '></i></span></div>';
     };
-    const terrain = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1.4" y="1.4" width="15.2" height="15.2"/><path d="m2 13 4.6-6 3.1 4 2.6-5.3 3.7 6.2"/></svg>';
-    const road = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1.4" y="1.4" width="15.2" height="15.2"/><path d="M5 16 7 2m6 14L11 2M9 4v3m0 2v3m0 2v2"/></svg>';
     const price = fmtRealPrice(v);
-    const helpBtn = term => term ? ` <button type="button" class="term-help" data-term="${term}" aria-label="术语说明" aria-expanded="false">?</button>` : "";
-    const fact = (label, value, tone = "value", className = "", term = "") =>
-      '<div class="spec-fact spec-fact--' + tone + (className ? " " + className : "") + '"><dt>' + label + helpBtn(term) + '</dt><dd>' + escHtml(value) + '</dd></div>';
-    const regFee = fmtMoney(v.regFee);
-    const sellValue = fmtMoney(v.sellValue);
+    const fact = (label, value, tone = "value", className = "") =>
+      '<div class="spec-fact spec-fact--' + tone + (className ? " " + className : "") + '"><dt>' + label + '</dt><dd>' + escHtml(value) + '</dd></div>';
+    const regFee = registrationLabel(v);
+    const sellValue = saleLabel(v);
     const trackerText = !v.tracker ? "暂无" : (v.tracker === "无" ? "无追踪器" : v.tracker);
     const trackerTone = !v.tracker ? "missing" : (v.tracker === "无" ? "none" : "value");
     const domain = vehicleDomain(v);
@@ -2285,12 +2310,12 @@ async function startVehicleIndex() {
       '<span class="prototype-price' + (price ? "" : " is-missing") + '">' + (price ? "参考价 " + escHtml(price) : "暂无报价") +
       '</span></div><div class="prototype-models">' + prototypeRows(v) + '</div></section>' +
       '<section class="spec-performance" aria-label="车辆性能">' + STAT_DEFS.map(metric).join("") + ranks +
-      '<div class="spec-rating"><strong>评级</strong><span class="spec-rating-values"><span class="spec-rating-item">' + (v.ratingOffRoad ?? "—") + ' ' + terrain + '</span><span class="spec-rating-item">' + (v.ratingOnRoad ?? "—") + ' ' + road + '</span></span></div></section>' +
+      '<div class="spec-rating"><strong>评级</strong><span class="spec-rating-values"><span class="spec-rating-item" aria-label="柏油评级 ' + (v.ratingOnRoad ?? "暂无") + '">' + roadGlyph + (v.ratingOnRoad ?? "—") + '</span><span class="spec-rating-item" aria-label="越野评级 ' + (v.ratingOffRoad ?? "暂无") + '">' + terrainGlyph + (v.ratingOffRoad ?? "—") + '</span></span></div></section>' +
       '<dl class="spec-facts">' +
-      fact("登记成本", regFee || "暂无", regFee ? "value" : "missing", "", "regFee") +
+      fact("登记成本", regFee || "暂无", v.regFeeStatus ? "none" : regFee ? "value" : "missing") +
       fact("出售价值", sellValue || "暂无", sellValue ? "value" : "missing") +
-      fact("追踪器", trackerText, trackerTone, "spec-tracker", "tracker") +
-      '<div class="spec-fact spec-fact--' + domainTone + ' spec-domain"><dt>改装领域' + helpBtn("domain") + '</dt><dd id="drawerDomain">' +
+      fact("追踪器", trackerText, trackerTone, "spec-tracker") +
+      '<div class="spec-fact spec-fact--' + domainTone + ' spec-domain"><dt><button type="button" class="term-help" data-term="domain" aria-label="改装领域说明" aria-expanded="false">改装领域</button></dt><dd id="drawerDomain">' +
       drawerDomainLabel(domain) + '</dd></div></dl>';
   }
 
@@ -2366,8 +2391,8 @@ async function startVehicleIndex() {
     const offRank = getSubTypeRank(v, "offRoad");
     const rankHtml = (onRank || offRank) ? `
       <div class="rank-lines">
-        ${onRank ? `<span>${escHtml(v.type)} 柏油路 #${onRank.rank} / ${onRank.total}</span>` : ""}
-        ${offRank ? `<span>${escHtml(v.type)} 越野 #${offRank.rank} / ${offRank.total}</span>` : ""}
+        ${onRank ? `<span>${escHtml(v.type)}柏油 第${onRank.rank}/${onRank.total}</span>` : ""}
+        ${offRank ? `<span>${escHtml(v.type)}越野 第${offRank.rank}/${offRank.total}</span>` : ""}
       </div>
     ` : "";
 
@@ -2419,7 +2444,7 @@ async function startVehicleIndex() {
       oldBars.forEach((bar, index) => { bar.style.width = widths[index]; });
     }
     const domain = vehicleDomain(v);
-    if (domain !== "无" && !modShopByDomain.size) {
+    if (domain && domain !== "无" && !modShopByDomain.size) {
       modShopRequest ||= loadData("./data/references.json").then(({modShops = []}) => {
         modShopByDomain = new Map(modShops.filter(shop => shop.domain && shop.name).map(shop => [shop.domain, shop]));
       }).catch(() => { modShopRequest = undefined; });
@@ -2515,6 +2540,7 @@ async function startVehicleIndex() {
       saveState.textContent = garageSavePending
         ? "此浏览器当前无法保存"
         : (input.value.trim() ? "✓ 已存本机" : "");
+      if (wasEmpty) return;
       input.focus({ preventScroll: true });
       const end = input.value.length;
       try { input.setSelectionRange(end, end); } catch {}
@@ -2866,7 +2892,8 @@ async function startVehicleIndex() {
           entry.en.textContent = "";
           entry.en.hidden = true;
         }
-        entry.proto.textContent = displayPrototype(v) || "原型待补充";
+        entry.proto.innerHTML = prototypeRows(v, true);
+        entry.card.setAttribute("aria-label", [v.nameZh || v.nameEn, displayPrototype(v), isFavorite(state.garage[v.id]) ? "已收藏" : ""].filter(Boolean).join("，"));
         entry.bookmark.toggleAttribute("hidden", !isFavorite(state.garage[v.id]));
         const photo = getVehiclePhoto(v);
         if (photo?.src) {
@@ -2963,9 +2990,9 @@ async function startVehicleIndex() {
         const p = clamp01(rawP);
         const safeLeft = Math.max(0, geom.restLeftInset * (1 - p));
         const safeRight = Math.max(0, geom.restRightInset * (1 - p));
-        searchMaterial.style.clipPath = `inset(0px ${safeRight.toFixed(2)}px 0px ${safeLeft.toFixed(2)}px)`;
-        searchContent.style.left = `${safeLeft.toFixed(3)}px`;
-        searchContent.style.right = `${safeRight.toFixed(3)}px`;
+        searchTrack.style.setProperty("--search-left", safeLeft.toFixed(2) + "px");
+        searchTrack.style.setProperty("--search-right", (safeLeft + safeRight).toFixed(2) + "px");
+        searchTrack.style.setProperty("--search-scale", String(Math.max(0, geom.trackWidth - safeLeft - safeRight) / (geom.trackWidth || 1)));
 
         const sideOut = Math.min(1, p * 1.35);
         const sideAlpha = 1 - sideOut;
@@ -2991,10 +3018,10 @@ async function startVehicleIndex() {
         if (desktopWorkbench.matches) return;
         const p = clamp01(rawP);
         const fade = smooth01(range01(p, 0, 0.92));
-        const fog = smooth01(range01(p, 0.04, 0.98));
+        const fog = smooth01(range01(p, 0.03, 0.73));
         searchOverlay.style.setProperty("--blur-alpha", fade.toFixed(3));
-        searchOverlay.style.setProperty("--tint-alpha", (0.16 * fog).toFixed(3));
-        searchOverlay.style.setProperty("--foreground-alpha", smooth01(range01(p, 0.16, 0.76)).toFixed(3));
+        searchOverlay.style.setProperty("--tint-alpha", (0.96 * fog).toFixed(3));
+        searchOverlay.style.setProperty("--foreground-alpha", smooth01(range01(p, 0.32, 0.86)).toFixed(3));
         const r1 = smooth01(range01(p, 0.18, 0.91));
         const r2 = smooth01(range01(p, 0.27, 0.96));
         regionRecentSearch.style.opacity = r1.toFixed(3);
@@ -3086,7 +3113,10 @@ async function startVehicleIndex() {
         const fav = isFavorite(state.garage[id]);
         [viewedPool, resultPool].forEach(pool => {
           pool.forEach(entry => {
-            if (entry.card.dataset.id === id) entry.bookmark.toggleAttribute("hidden", !fav);
+            if (entry.card.dataset.id !== id) return;
+            entry.bookmark.toggleAttribute("hidden", !fav);
+            const vehicle = VEHICLE_MAP[id];
+            entry.card.setAttribute("aria-label", [vehicle.nameZh || vehicle.nameEn, displayPrototype(vehicle), fav ? "已收藏" : ""].filter(Boolean).join("，"));
           });
         });
       };
@@ -3519,21 +3549,38 @@ async function startVehicleIndex() {
         updateExpandMarker();
         const viewport = document.getElementById("appScroll").getBoundingClientRect();
         const top = document.getElementById("appTopbar").getBoundingClientRect().bottom;
-        const grids = Array.from(document.querySelectorAll("#contentRoot .cards-grid"));
+        const grids = document.querySelectorAll("#contentRoot .cards-grid");
         const visible = new Set();
-        if (!reducedMotion.matches) {
-          for (const grid of grids) {
-            for (const card of grid.children) {
-              const rect = card.getBoundingClientRect();
-              if (rect.top >= viewport.bottom) break;
-              if (rect.bottom > top) visible.add(card);
-            }
+        for (const grid of grids) {
+          const bounds = grid.getBoundingClientRect();
+          if (bounds.bottom < top || bounds.top > viewport.bottom) continue;
+          for (const node of grid.children) {
+            if (visible.size === 12) break;
+            const bounds = node.getBoundingClientRect();
+            if (bounds.top >= viewport.bottom) break;
+            if (bounds.bottom > top) visible.add(node);
           }
         }
-        for (const grid of grids) {
-          grid.dataset.expand = state.cardExpandMode;
-          for (const card of grid.children) {
-            cardExpansion(cardNodes.get(card.dataset.cardKey), VEHICLE_MAP[card.dataset.id], visible.has(card));
+        cardExpansionObserver?.disconnect();
+        pendingCardExpansions.clear();
+        for (const card of expandedCardNodes) {
+          if (visible.has(card.node)) continue;
+          for (const motion of card.panels.getAnimations()) motion.cancel();
+          card.panels.classList.remove("is-resizing");
+          card.panels.hidden = true;
+          card.panels.inert = true;
+          card.expandMode = "none";
+          expandedCardNodes.delete(card);
+        }
+        for (const grid of grids) grid.dataset.expand = state.cardExpandMode;
+        const transitions = reducedMotion.matches ? undefined : [];
+        for (const node of visible) {
+          cardExpansion(cardNodes.get(node.dataset.cardKey), VEHICLE_MAP[node.dataset.id], transitions);
+        }
+        if (transitions?.length) transitionHeights(transitions);
+        if (state.cardExpandMode !== "none") {
+          for (const grid of grids) {
+            for (const node of grid.children) queueCardExpansion(cardNodes.get(node.dataset.cardKey));
           }
         }
       });

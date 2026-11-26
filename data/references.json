@@ -133,7 +133,9 @@
       "perf": [
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/coupes/maibatsu-penumbra/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Coupes"
+      ],
       "proto": [
         "https://www.gtabase.com/gta-6/vehicles/penumbra",
         "https://thegta.wiki/wiki/penumbra/"
@@ -143,7 +145,19 @@
       ],
       "price": [
         "https://www.12365auto.com/series/731/index.shtml"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$1,265",
+          "evidence": "[IGN Coupes](https://www.ign.com/wikis/gta-6/Coupes)",
+          "note": "Tracker: None，Body Condition: Top，2000s Modern"
+        },
+        "regFee": {
+          "value": "$4,250",
+          "evidence": "[IGN Coupes](https://www.ign.com/wikis/gta-6/Coupes)",
+          "note": "Tracker: None，Body Condition: Top"
+        }
+      }
     },
     "Obey Animus": {
       "perf": [
@@ -193,7 +207,9 @@
       "perf": [
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sedans/coil-raiden/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Sedans"
+      ],
       "proto": [
         "https://www.gtabase.com/vehicles/gta-6/raiden"
       ],
@@ -202,7 +218,19 @@
       ],
       "price": [
         "https://www.ithome.com/0/665/941.htm"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$8,250",
+          "evidence": "[IGN Sedans](https://www.ign.com/wikis/gta-6/Sedans)",
+          "note": "Tracker: Standard，Body Condition: Top，2010s Modern"
+        },
+        "regFee": {
+          "value": "$27,750",
+          "evidence": "[IGN Sedans](https://www.ign.com/wikis/gta-6/Sedans)",
+          "note": "Tracker: Standard，Body Condition: Top"
+        }
+      }
     },
     "Grotti Carbonizzare": {
       "perf": [
@@ -249,7 +277,9 @@
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/pickups/karin-contender/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Pickups"
+      ],
       "proto": [
         "https://www.gtabase.com/gta-6/vehicles/contender",
         "https://www.leonidakit.com/en/vehicules/vapid-contender.html",
@@ -259,7 +289,19 @@
       "trans": [],
       "price": [
         "https://monroneylabels.com/cars/14716537-2021-toyota-tundra-4wd/window_sticker.pdf?cfl=5098540201"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$12,320",
+          "evidence": "[IGN Pickups](https://www.ign.com/wikis/gta-6/Pickups)",
+          "note": "Tracker: Standard，Body Condition: Good，2010s Modern"
+        },
+        "regFee": {
+          "value": "$29,150",
+          "evidence": "[IGN Pickups](https://www.ign.com/wikis/gta-6/Pickups)",
+          "note": "Tracker: Standard，Body Condition: Good"
+        }
+      }
     },
     "Karin Allander": {
       "perf": [
@@ -321,7 +363,9 @@
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://timesaver.gg/tools/gta-6/cars/progen-emerus"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Supercars"
+      ],
       "proto": [
         "https://www.gtabase.com/vehicles/gta-6/emerus"
       ],
@@ -330,7 +374,19 @@
       ],
       "price": [
         "https://uk.motor1.com/news/224027/mclaren-senna-revealed/"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$21,890",
+          "evidence": "[IGN Supercars](https://www.ign.com/wikis/gta-6/Supercars)",
+          "note": "Tracker: Advanced，Body Condition: Top，2010s Current"
+        },
+        "regFee": {
+          "value": "$59,900",
+          "evidence": "[IGN Supercars](https://www.ign.com/wikis/gta-6/Supercars)",
+          "note": "Tracker: Advanced，Body Condition: Top"
+        }
+      }
     },
     "Maibatsu Sanchez": {
       "perf": [
@@ -356,17 +412,36 @@
       "money": [],
       "proto": [
         "https://gta6motors.com/vehicles/hvy-wastelander/",
-        "https://meowdb.com/gta6/vehicles"
+        "https://meowdb.com/gta6/vehicles",
+        "https://gta.fandom.com/wiki/Wastelander",
+        "https://battlepass.ru/gta6/transport/vnedorozhniki/wastelander"
       ],
       "trans": [],
-      "price": []
+      "price": [],
+      "phase3": {
+        "translation": [
+          {
+            "field": "简中品牌",
+            "value": "游戏内保留英文（HVY）"
+          }
+        ],
+        "realPrototype": {
+          "prototype": "\"Mongo\" Heist Truck（《速度与激情 5》定制劫车卡车）",
+          "year": "2011 电影道具",
+          "quote": "无公开市售价（非量产道具车）",
+          "context": "2026-11 核实｜原型：[GTA Wiki](https://gta.fandom.com/wiki/Wastelander) / [BattlePass](https://battlepass.ru/gta6/transport/vnedorozhniki/wastelander)｜单台电影定制道具车，无公开指导价或二手行情"
+        }
+      }
     },
     "Invetero Coquette": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sports-cars/invetero-coquette/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Sports_Cars",
+        "https://metaforge.app/gta-6/gta-6-how-to-sell-register-cars-trackers"
+      ],
       "proto": [
         "https://www.gtabase.com/vehicles/gta-6/coquette"
       ],
@@ -375,7 +450,19 @@
       ],
       "price": [
         "https://www.cars.com/research/chevrolet-corvette_stingray-2014/specs/"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$7,205（IGN）；$6,550（MetaForge）",
+          "evidence": "[IGN Sports Cars](https://www.ign.com/wikis/gta-6/Sports_Cars)；[MetaForge](https://metaforge.app/gta-6/gta-6-how-to-sell-register-cars-trackers)",
+          "note": "IGN：Tracker: Standard，Top；MetaForge：Key Cloner，Alarmed，Standard"
+        },
+        "regFee": {
+          "value": "$24,000",
+          "evidence": "[IGN Sports Cars](https://www.ign.com/wikis/gta-6/Sports_Cars)；[MetaForge](https://metaforge.app/gta-6/gta-6-how-to-sell-register-cars-trackers)",
+          "note": "两站一致"
+        }
+      }
     },
     "'70 Vapid Ganado": {
       "perf": [
@@ -798,7 +885,15 @@
       ],
       "price": [
         "https://oldcarsdata.com/oldsmobile/cutlass/year/1968"
-      ]
+      ],
+      "phase3": {
+        "translation": [
+          {
+            "field": "简中品牌",
+            "value": "卡拉斯科"
+          }
+        ]
+      }
     },
     "'69 Bravado Gauntlet Custom": {
       "perf": [
@@ -851,7 +946,9 @@
       "perf": [
         "https://gameta.gg/gta6/vehicles/cars/"
       ],
-      "money": [],
+      "money": [
+        "https://www.pushsquare.com/guides/gta-6-wymans-classic-car-locations"
+      ],
       "proto": [
         "https://www.gtabase.com/vehicles/gta-6/riata-classic"
       ],
@@ -860,7 +957,14 @@
       ],
       "price": [
         "https://oldbroncos.com/1970-bronco/"
-      ]
+      ],
+      "phase3": {
+        "regFee": {
+          "value": "$100（Wyman 修复车于 Pay 'n' Spray 登记；另需 BuckMe 支付 Wyman 修复费 $1,500）",
+          "evidence": "[Push Square - Wyman's Classic Cars](https://www.pushsquare.com/guides/gta-6-wymans-classic-car-locations)",
+          "note": "终极版 Wyman 经典车修复支线车辆；出售价值未查到"
+        }
+      }
     },
     "'71 Declasse Parkland": {
       "perf": [
@@ -952,12 +1056,24 @@
       ],
       "money": [],
       "proto": [
-        "https://fivestarintel.com/vehicles/schyster-deviant/"
+        "https://fivestarintel.com/vehicles/schyster-deviant/",
+        "https://gta.fandom.com/wiki/Deviant"
       ],
       "trans": [
         "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
       ],
-      "price": []
+      "price": [
+        "https://bringatrailer.com/listing/1972-amc-javelin-amx-2/",
+        "https://www.classic.com/m/amc/javelin/year-1972/"
+      ],
+      "phase3": {
+        "realPrototype": {
+          "prototype": "1972 AMC Javelin AMX 401（Ringbrothers Defiant 基础车）",
+          "year": "1972 款",
+          "quote": "USD $29,000",
+          "context": "成交价｜2026-11-05｜原型：[GTA Wiki](https://gta.fandom.com/wiki/Deviant)；价格：[Bring a Trailer](https://bringatrailer.com/listing/1972-amc-javelin-amx-2/) / [Classic.com](https://www.classic.com/m/amc/javelin/year-1972/)｜游戏造型参考 Ringbrothers 定制孤品 Defiant，市价采用原厂 1972 AMX 成交价"
+        }
+      }
     },
     "'72 Western Cliffhanger": {
       "perf": [
@@ -995,7 +1111,15 @@
       ],
       "price": [
         "https://www.classic.com/a/barrett-jackson-scottsdale-2025-Xnlwrg4/lots/1974-volkswagen-beetle-custom-baja-bug-pg966Pn/"
-      ]
+      ],
+      "phase3": {
+        "translation": [
+          {
+            "field": "简中品牌",
+            "value": "毕福"
+          }
+        ]
+      }
     },
     "'74 Bravado Youga": {
       "perf": [
@@ -1083,7 +1207,19 @@
       "trans": [
         "https://www.pcgamer.com/games/grand-theft-auto/gta-6-bf-bandito-location/"
       ],
-      "price": []
+      "price": [],
+      "phase3": {
+        "translation": [
+          {
+            "field": "简中品牌",
+            "value": "毕福"
+          },
+          {
+            "field": "简中车名",
+            "value": "匪徒（GTA Online 延续译名参考）"
+          }
+        ]
+      }
     },
     "'77 Imponte Phoenix": {
       "perf": [
@@ -1138,12 +1274,23 @@
       ],
       "proto": [
         "https://gta6motors.com/vehicles/",
-        "https://www.ign.com/wikis/gta-6/Vans"
+        "https://www.ign.com/wikis/gta-6/Vans",
+        "https://tracker.gg/gta6/vehicles/journey"
       ],
       "trans": [
         "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
       ],
-      "price": []
+      "price": [
+        "https://www.rvtrader.com/1979-1989-Fleetwood-Pace-Arrow/rvs-for-sale?make=Fleetwood%7C305435&model=PACE%20ARROW%7C764834821&year=1979%3A1989"
+      ],
+      "phase3": {
+        "realPrototype": {
+          "prototype": "Fleetwood Pace Arrow",
+          "year": "1979–1981 代（1984 款样本）",
+          "quote": "USD $10,900（全系二手区间 $15,196–$154,940）",
+          "context": "挂牌价｜2026｜原型：[Tracker.gg](https://tracker.gg/gta6/vehicles/journey)；价格：[RV Trader](https://www.rvtrader.com/1979-1989-Fleetwood-Pace-Arrow/rvs-for-sale?make=Fleetwood%7C305435&model=PACE%20ARROW%7C764834821&year=1979%3A1989)｜同代老款房车在售挂牌价"
+        }
+      }
     },
     "'79 Bravado Youga XL": {
       "perf": [
@@ -1194,12 +1341,30 @@
         "https://www.gtabase.com/gta-6/vehicles/yankee-80"
       ],
       "proto": [
-        "https://gta6db.io/vehicles/80-interstate-yankee"
+        "https://gta6db.io/vehicles/80-interstate-yankee",
+        "https://tracker.gg/gta6/vehicles/tow-truck"
       ],
       "trans": [
         "https://gta6db.io/vehicles/80-interstate-yankee"
       ],
-      "price": []
+      "price": [
+        "https://www.hgviolet.com/inventory/?/listings/international-s1900-service-trucks-slash-utility-trucks-slash-mechanic-trucks-for-sale-in-ohio/?Category=16043&Manufacturer=INTERNATIONAL&Model=S1900&State=OHIO&dlr=1&excludedcatids=1100%2C1234%2C1108%2C1109%2C1110%2C1111%2C1171%2C1188%2C27%2C28%2C1101%2C1112%2C300000%2C300002%2C1102%2C300050%2C1117%2C300060%2C300080%2C1118%2C1119%2C1103%2C1122%2C1123%2C300043%2C1104%2C300037%2C1126%2C1127%2C1199%2C1129%2C1131%2C1105%2C1172%2C1132%2C1133%2C1134%2C1135%2C1137%2C1055%2C153000&dscompanyid=6042&settingscrmid=31461",
+        "https://www.msequipment.com/inventory/?/listings/for-sale/international/s1700/trucks/16000?dscompanyid=2218&settingscrmid=303867"
+      ],
+      "phase3": {
+        "translation": [
+          {
+            "field": "简中车名",
+            "value": "民间译名：洋基（保留英文原名 Yankee）"
+          }
+        ],
+        "realPrototype": {
+          "prototype": "International Harvester S-Series（S1700 / S1900）",
+          "year": "1982–1988 款",
+          "quote": "USD $16,900–$36,500",
+          "context": "挂牌价｜2026-09 至 2026-11｜原型：[Tracker.gg](https://tracker.gg/gta6/vehicles/tow-truck)；价格：[HG Violet (1982 S1900)](https://www.hgviolet.com/inventory/?/listings/international-s1900-service-trucks-slash-utility-trucks-slash-mechanic-trucks-for-sale-in-ohio/?Category=16043&Manufacturer=INTERNATIONAL&Model=S1900&State=OHIO&dlr=1&excludedcatids=1100%2C1234%2C1108%2C1109%2C1110%2C1111%2C1171%2C1188%2C27%2C28%2C1101%2C1112%2C300000%2C300002%2C1102%2C300050%2C1117%2C300060%2C300080%2C1118%2C1119%2C1103%2C1122%2C1123%2C300043%2C1104%2C300037%2C1126%2C1127%2C1199%2C1129%2C1131%2C1105%2C1172%2C1132%2C1133%2C1134%2C1135%2C1137%2C1055%2C153000&dscompanyid=6042&settingscrmid=31461) / [MS Equipment (1988 S1700)](https://www.msequipment.com/inventory/?/listings/for-sale/international/s1700/trucks/16000?dscompanyid=2218&settingscrmid=303867)｜1980 年代 S-Series 商用/救援卡车二手市场挂牌区间"
+        }
+      }
     },
     "'81 Declasse Walton": {
       "perf": [
@@ -1295,12 +1460,24 @@
         "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
       ],
       "proto": [
-        "https://gta6motors.com/vehicles/maibatsu-caddy/"
+        "https://gta6motors.com/vehicles/maibatsu-caddy/",
+        "https://gta.fandom.com/wiki/Caddy"
       ],
       "trans": [
         "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
       ],
-      "price": []
+      "price": [
+        "https://www.atvtrader.com/Used-Club-Car-Ds-Electric-Golf-Car/atvs-for-sale?make=Club%20Car%7C121113488&model=DS%20ELECTRIC%20GOLF%20CAR%7C764855319&condition=U",
+        "https://golfcartresource.com/golf-carts-for-sale/model/ds/"
+      ],
+      "phase3": {
+        "realPrototype": {
+          "prototype": "Club Car DS / E-Z-GO Marathon",
+          "year": "1980s 起各年款",
+          "quote": "USD $325–$7,900（均价 $4,595）",
+          "context": "挂牌价｜2026｜原型：[GTA Wiki](https://gta.fandom.com/wiki/Caddy)；价格：[ATV Trader](https://www.atvtrader.com/Used-Club-Car-Ds-Electric-Golf-Car/atvs-for-sale?make=Club%20Car%7C121113488&model=DS%20ELECTRIC%20GOLF%20CAR%7C764855319&condition=U) / [GolfCartResource](https://golfcartresource.com/golf-carts-for-sale/model/ds/)｜老款高尔夫球车二手市场挂牌区间"
+        }
+      }
     },
     "'83 Willard Moocher": {
       "perf": [
@@ -1575,7 +1752,11 @@
       ],
       "money": [
         "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
-        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=patriot-92"
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=patriot-92",
+        "https://www.ign.com/wikis/gta-6/Military_Vehicles",
+        "https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register",
+        "https://overgear.com/guides/gta-6/most-expensive-vehicles/",
+        "https://www.reddit.com/r/GTA6unmoderated/comments/1y1li9u/can_you_actually_register_the_mammoth_patriot/"
       ],
       "proto": [
         "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=patriot-92"
@@ -1585,7 +1766,14 @@
       ],
       "price": [
         "https://www.classic.com/m/hummer/h1?page=1"
-      ]
+      ],
+      "phase3": {
+        "regFee": {
+          "value": "不适用（确认不可登记）",
+          "evidence": "[IGN Military Vehicles](https://www.ign.com/wikis/gta-6/Military_Vehicles)；[MetaForge](https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register)；[Overgear](https://overgear.com/guides/gta-6/most-expensive-vehicles/)；[Reddit 实测贴](https://www.reddit.com/r/GTA6unmoderated/comments/1y1li9u/can_you_actually_register_the_mammoth_patriot/)",
+          "note": "IGN（Tracker: Military，Top）留空、MetaForge 标 Not listed、Overgear 标 N/A；Reddit 实测 WAiNK 无登记项，且 70% 进度后于 Pay 'n' Spray / Mod Shop / Randy's 仍不可登记（另 Reddit 军用版 WAiNK 售价样本为 $10,000，与已录 $10,835 略有差异）"
+        }
+      }
     },
     "'92 Willard Grouse": {
       "perf": [
@@ -1679,7 +1867,9 @@
         "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
       ],
       "money": [
-        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://www.ign.com/wikis/gta-6/Off-Road_Vehicles",
+        "https://www.reddit.com/r/GTA6/comments/1y2cdoz/rockstar_youve_gotta_be_kitten_me/"
       ],
       "proto": [
         "https://gta6intel.com/vehicles/bravado-bison-900-95-lifted",
@@ -1690,7 +1880,14 @@
       ],
       "price": [
         "https://www.cargurus.com/research/1995-Dodge-RAM-1500-c5456"
-      ]
+      ],
+      "phase3": {
+        "regFee": {
+          "value": "不适用（确认不可登记）",
+          "evidence": "[IGN Off-Road Vehicles](https://www.ign.com/wikis/gta-6/Off-Road_Vehicles)；[Reddit 实测贴](https://www.reddit.com/r/GTA6/comments/1y2cdoz/rockstar_youve_gotta_be_kitten_me/)",
+          "note": "IGN（Tracker: None，Body Condition: Top）登记成本留空；Reddit 玩家实测所有预装升高悬挂（Lifted）皮卡均不可直接登记，需先登记普通版再去越野改装店升高"
+        }
+      }
     },
     "'95 Declasse Impaler SZ": {
       "perf": [
@@ -1743,12 +1940,24 @@
       ],
       "proto": [
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/vans/95-willard-trotter/",
-        "https://www.ign.com/wikis/gta-6/Vans"
+        "https://www.ign.com/wikis/gta-6/Vans",
+        "https://battlepass.ru/gta6/transport/furgony/trotter-95"
       ],
       "trans": [
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/vans/95-willard-trotter/"
       ],
-      "price": []
+      "price": [
+        "https://teamauctions.com/completed-auctions/26EH-rv-and-atv-auction-1076/motorhome-travel-trailers-732",
+        "https://www.rvtrader.com/Rexhall/rvs-for-sale?make=Rexhall%7C357263"
+      ],
+      "phase3": {
+        "realPrototype": {
+          "prototype": "Rexhall Rose Air",
+          "year": "1999 / 2002 款",
+          "quote": "CAD $18,500（1999 款成交价）/ USD $24,900（2002 款挂牌价）",
+          "context": "成交价 / 挂牌价｜2026-05 / 2026｜原型：[BattlePass](https://battlepass.ru/gta6/transport/furgony/trotter-95)；价格：[Team Auctions](https://teamauctions.com/completed-auctions/26EH-rv-and-atv-auction-1076/motorhome-travel-trailers-732) / [RV Trader](https://www.rvtrader.com/Rexhall/rvs-for-sale?make=Rexhall%7C357263)｜Rexhall 全系二手挂牌区间 USD $10,200–$59,310"
+        }
+      }
     },
     "'96 Pegassi Infernus": {
       "perf": [
@@ -1882,19 +2091,33 @@
         "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
       ],
       "proto": [
-        "https://www.dexerto.com/wikis/gta-6/vehicles/service/industrial-vehicles/99-jack-sheepe-fieldmaster/"
+        "https://www.dexerto.com/wikis/gta-6/vehicles/service/industrial-vehicles/99-jack-sheepe-fieldmaster/",
+        "https://gta.fandom.com/es/wiki/Fieldmaster"
       ],
       "trans": [
         "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
       ],
-      "price": []
+      "price": [
+        "https://www.machinerytrader.com/listings/for-sale/john-deere/7810/tractors/1100"
+      ],
+      "phase3": {
+        "realPrototype": {
+          "prototype": "John Deere 7810",
+          "year": "1999 款",
+          "quote": "USD $57,900–$72,500（全系 1997–2003 区间 $36,000–$119,900）",
+          "context": "挂牌价｜2026｜原型：[GTA Wiki (ES)](https://gta.fandom.com/es/wiki/Fieldmaster)；价格：[MachineryTrader](https://www.machinerytrader.com/listings/for-sale/john-deere/7810/tractors/1100)｜1999 同年份实车挂牌区间，受工时影响较大"
+        }
+      }
     },
     "Albany Cavalcade XL": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/suvs/albany-cavalcade-xl/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/SUVs",
+        "https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -1903,14 +2126,28 @@
       ],
       "price": [
         "https://news.cadillac.com/newsroom.detail.html/Pages/news/us/en/2022/may/0511-escaladev.html"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$9,735（IGN）；$8,850（MetaForge）",
+          "evidence": "[IGN SUVs](https://www.ign.com/wikis/gta-6/SUVs)；[MetaForge](https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register)",
+          "note": "IGN：Tracker: Standard，Body Condition: Good，2020s Current"
+        },
+        "regFee": {
+          "value": "$28,250",
+          "evidence": "[IGN SUVs](https://www.ign.com/wikis/gta-6/SUVs)",
+          "note": "Tracker: Standard，Body Condition: Good"
+        }
+      }
     },
     "Albany Primo": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sedans/albany-primo/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Sedans"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -1919,14 +2156,28 @@
       ],
       "price": [
         "https://www.jdpower.com/cars/2002/cadillac/seville-sts/4-door-sedan"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$660",
+          "evidence": "[IGN Sedans](https://www.ign.com/wikis/gta-6/Sedans)",
+          "note": "Tracker: None，Body Condition: Top，2000s Modern"
+        },
+        "regFee": {
+          "value": "$2,250",
+          "evidence": "[IGN Sedans](https://www.ign.com/wikis/gta-6/Sedans)",
+          "note": "Tracker: None，Body Condition: Top"
+        }
+      }
     },
     "Albany V-STR": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sedans/albany-v-str/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Sedans"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -1935,7 +2186,19 @@
       ],
       "price": [
         "https://www.cars.com/research/cadillac-cts_v-2019/specs/"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$4,400",
+          "evidence": "[IGN Sedans](https://www.ign.com/wikis/gta-6/Sedans)",
+          "note": "Tracker: Standard，Body Condition: Top，2010s Modern"
+        },
+        "regFee": {
+          "value": "$14,750",
+          "evidence": "[IGN Sedans](https://www.ign.com/wikis/gta-6/Sedans)",
+          "note": "Tracker: Standard，Body Condition: Top"
+        }
+      }
     },
     "Ascot Paragon": {
       "perf": [
@@ -1999,7 +2262,10 @@
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sports-cars/benefactor-schafter-v12/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Sports_Cars",
+        "https://tracker.gg/gta6/vehicles/schafter-v12"
+      ],
       "proto": [
         "https://www.gtabase.com/gta-6/vehicles/schafter-v12",
         "https://gta6motors.com/vehicles/"
@@ -2009,27 +2275,63 @@
       ],
       "price": [
         "https://www.autoblog.gr/2009/09/19/frankfurt-2009-brabus-e-v12/"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$3,190（IGN）；$1,870（Tracker.gg）",
+          "evidence": "[IGN Sports Cars](https://www.ign.com/wikis/gta-6/Sports_Cars)；[Tracker.gg](https://tracker.gg/gta6/vehicles/schafter-v12)",
+          "note": "IGN：Tracker: Standard，Top，2000s Modern；Tracker.gg 标 Launch 1.0"
+        },
+        "regFee": {
+          "value": "$10,650",
+          "evidence": "[IGN Sports Cars](https://www.ign.com/wikis/gta-6/Sports_Cars)；[Tracker.gg](https://tracker.gg/gta6/vehicles/schafter-v12)",
+          "note": "两站一致"
+        }
+      }
     },
     "Benefactor Schutzen": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/cars/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Coupes"
+      ],
       "proto": [
-        "https://gta6motors.com/vehicles/"
+        "https://gta6motors.com/vehicles/",
+        "https://battlepass.ru/gta6/transport/kupe/schutzen",
+        "https://m.youtube.com/watch?v=gAq0Wto1fwQ"
       ],
       "trans": [
         "https://gta6motors.com/vehicles/"
       ],
-      "price": []
+      "price": [],
+      "phase3": {
+        "sellValue": {
+          "value": "$16,610",
+          "evidence": "[IGN Coupes](https://www.ign.com/wikis/gta-6/Coupes)",
+          "note": "Tracker: Advanced，Body Condition: Top，2010s Modern"
+        },
+        "regFee": {
+          "value": "$31,750",
+          "evidence": "[IGN Coupes](https://www.ign.com/wikis/gta-6/Coupes)",
+          "note": "Tracker: Advanced，Body Condition: Top"
+        },
+        "realPrototype": {
+          "prototype": "Vision Mercedes-Maybach 6 Cabriolet",
+          "year": "2017 概念车",
+          "quote": "无公开市售价（非量产概念车）",
+          "context": "2026-11 核实｜原型：[BattlePass](https://battlepass.ru/gta6/transport/kupe/schutzen) / [YouTube 实机对比](https://m.youtube.com/watch?v=gAq0Wto1fwQ)｜梅赛德斯-迈巴赫孤品展示概念车，从未量产"
+        }
+      }
     },
     "Benefactor Spritz": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/vans/benefactor-spritz/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Vans"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -2038,14 +2340,23 @@
       ],
       "price": [
         "https://monroneylabels.com/cars/14815409-2024-mercedes-benz-sprinter-passenger-van/window_sticker.pdf?cfl=5250279028"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$4,235",
+          "evidence": "[IGN Vans](https://www.ign.com/wikis/gta-6/Vans)",
+          "note": "Body Condition: Top，Tracker: Standard，2010s Current；登记成本未查到"
+        }
+      }
     },
     "Benefactor XLS": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/suvs/benefactor-xls/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/SUVs"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -2054,14 +2365,28 @@
       ],
       "price": [
         "https://www.autohome.com.cn/spec/17653"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$4,785",
+          "evidence": "[IGN SUVs](https://www.ign.com/wikis/gta-6/SUVs)",
+          "note": "Tracker: Standard，Body Condition: Top，2010s Modern"
+        },
+        "regFee": {
+          "value": "$16,000",
+          "evidence": "[IGN SUVs](https://www.ign.com/wikis/gta-6/SUVs)",
+          "note": "Tracker: Standard，Body Condition: Top"
+        }
+      }
     },
     "BF Greta": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sedans/bf-greta/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Sedans"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -2070,7 +2395,25 @@
       ],
       "price": [
         "https://www.autohome.com.cn/news/201203/303722.html?from=m&platform-key=pc"
-      ]
+      ],
+      "phase3": {
+        "translation": [
+          {
+            "field": "简中品牌",
+            "value": "毕福"
+          }
+        ],
+        "sellValue": {
+          "value": "$825",
+          "evidence": "[IGN Sedans](https://www.ign.com/wikis/gta-6/Sedans)",
+          "note": "Tracker: None，Body Condition: Top，2010s Modern"
+        },
+        "regFee": {
+          "value": "$2,900",
+          "evidence": "[IGN Sedans](https://www.ign.com/wikis/gta-6/Sedans)",
+          "note": "Tracker: None，Body Condition: Top"
+        }
+      }
     },
     "Bravado Aphid": {
       "perf": [
@@ -2089,7 +2432,9 @@
       "perf": [
         "https://gameta.gg/gta6/vehicles/cars/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Sports_Cars"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -2098,7 +2443,19 @@
       ],
       "price": [
         "https://www.cars.com/research/dodge-viper-2017/specs/"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$7,315",
+          "evidence": "[IGN Sports Cars](https://www.ign.com/wikis/gta-6/Sports_Cars)",
+          "note": "Tracker: Standard，Body Condition: Top，2000s Modern"
+        },
+        "regFee": {
+          "value": "$24,500",
+          "evidence": "[IGN Sports Cars](https://www.ign.com/wikis/gta-6/Sports_Cars)",
+          "note": "Tracker: Standard，Body Condition: Top"
+        }
+      }
     },
     "Bravado Bison": {
       "perf": [
@@ -2143,7 +2500,9 @@
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/pickups/bravado-bison-3800/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Pickups"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -2152,14 +2511,28 @@
       ],
       "price": [
         "https://monroneylabels.com/cars/14272933-2024-ram-3500/window_sticker.pdf?cfl=3498181408&replica=1"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$4,015",
+          "evidence": "[IGN Pickups](https://www.ign.com/wikis/gta-6/Pickups)",
+          "note": "Tracker: Standard，Body Condition: Top，2010s Current"
+        },
+        "regFee": {
+          "value": "$13,500",
+          "evidence": "[IGN Pickups](https://www.ign.com/wikis/gta-6/Pickups)",
+          "note": "Tracker: Standard，Body Condition: Top"
+        }
+      }
     },
     "Bravado Bogan": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sedans/bravado-bogan/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Sedans"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -2168,14 +2541,28 @@
       ],
       "price": [
         "https://www.nj.gov/treasury/purchase/noa/attachments/a0099-s3.pdf"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$660",
+          "evidence": "[IGN Sedans](https://www.ign.com/wikis/gta-6/Sedans)",
+          "note": "Tracker: None，Body Condition: Good，2000s Modern"
+        },
+        "regFee": {
+          "value": "$2,150",
+          "evidence": "[IGN Sedans](https://www.ign.com/wikis/gta-6/Sedans)",
+          "note": "Tracker: None，Body Condition: Good"
+        }
+      }
     },
     "Bravado Dorado": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/suvs/bravado-dorado/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/SUVs"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -2184,14 +2571,28 @@
       ],
       "price": [
         "https://www.cars.com/research/dodge-durango-2002/specs/"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$1,210",
+          "evidence": "[IGN SUVs](https://www.ign.com/wikis/gta-6/SUVs)",
+          "note": "Tracker: None，Body Condition: Top，2000s Modern"
+        },
+        "regFee": {
+          "value": "$4,000",
+          "evidence": "[IGN SUVs](https://www.ign.com/wikis/gta-6/SUVs)",
+          "note": "Tracker: None，Body Condition: Top"
+        }
+      }
     },
     "Bravado Gauntlet Hellfire": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/muscle-cars/bravado-gauntlet-hellfire/"
       ],
-      "money": [],
+      "money": [
+        "https://metaforge.app/gta-6/database/vehicles/bravado-gauntlet-hellfire"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -2200,14 +2601,28 @@
       ],
       "price": [
         "https://monroneylabels.com/cars/6555407-2018-dodge-challenger/window_sticker.pdf?cfl=3423397082"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$10,120",
+          "evidence": "[MetaForge 单车页](https://metaforge.app/gta-6/database/vehicles/bravado-gauntlet-hellfire)",
+          "note": "2010s Modern，Access: Key Cloner，Security: Alarmed，Tracker: None"
+        },
+        "regFee": {
+          "value": "$28,400",
+          "evidence": "[MetaForge 单车页](https://metaforge.app/gta-6/database/vehicles/bravado-gauntlet-hellfire)",
+          "note": "同上样本"
+        }
+      }
     },
     "Bravado Gresley XT": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/suvs/bravado-gresley-xt/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/SUVs"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -2216,14 +2631,28 @@
       ],
       "price": [
         "https://www.cars.com/research/dodge-durango-2020/specs/"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$4,345",
+          "evidence": "[IGN SUVs](https://www.ign.com/wikis/gta-6/SUVs)",
+          "note": "Tracker: Standard，Body Condition: Top，2010s Current"
+        },
+        "regFee": {
+          "value": "$14,500",
+          "evidence": "[IGN SUVs](https://www.ign.com/wikis/gta-6/SUVs)",
+          "note": "Tracker: Standard，Body Condition: Top"
+        }
+      }
     },
     "Bravado Sojourn": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/vans/bravado-sojourn/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Vans"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -2232,7 +2661,19 @@
       ],
       "price": [
         "https://www.cargurus.com/research/2020-Dodge-Grand-Caravan-c29714"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$1,980",
+          "evidence": "[IGN Vans](https://www.ign.com/wikis/gta-6/Vans)",
+          "note": "Body Condition: Top，Tracker: None，2010s Modern"
+        },
+        "regFee": {
+          "value": "$6,500",
+          "evidence": "[IGN Vans](https://www.ign.com/wikis/gta-6/Vans)",
+          "note": "同上样本"
+        }
+      }
     },
     "Bravado Swamp Blaster": {
       "perf": [
@@ -2241,12 +2682,22 @@
       ],
       "money": [],
       "proto": [
-        "https://gta6motors.com/vehicles/"
+        "https://gta6motors.com/vehicles/",
+        "https://battlepass.ru/gta6/transport/vnedorozhniki/swamp-blaster",
+        "https://www.machinerytrader.com/listings/sport-slash-recreation-utility-vehicles-for-sale-in-crawfordville-florida/?Category=151010&State=FLORIDA&City=CRAWFORDVILLE"
       ],
       "trans": [
         "https://gta6motors.com/vehicles/"
       ],
-      "price": []
+      "price": [],
+      "phase3": {
+        "realPrototype": {
+          "prototype": "Palm Beach Swamp Buggy",
+          "year": "2000s 定制车",
+          "quote": "无公开统一市售价（手工定制非标车）",
+          "context": "2026-11 核实｜原型：[BattlePass](https://battlepass.ru/gta6/transport/vnedorozhniki/swamp-blaster)；参考页：[MachineryTrader](https://www.machinerytrader.com/listings/sport-slash-recreation-utility-vehicles-for-sale-in-crawfordville-florida/?Category=151010&State=FLORIDA&City=CRAWFORDVILLE)｜佛罗里达沼泽手工定制车，无标准 MSRP"
+        }
+      }
     },
     "Brute Boxville": {
       "perf": [
@@ -2268,7 +2719,10 @@
       "perf": [
         "https://timesaver.gg/tools/gta-6/cars/data.json"
       ],
-      "money": [],
+      "money": [
+        "https://gamewith.jp/gta6/589487",
+        "https://www.ign.com/wikis/gta-6/Emergency_Vehicles"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -2277,7 +2731,14 @@
       ],
       "price": [
         "https://www.cityofml.com/AgendaCenter/ViewFile/Agenda/_03102026-959"
-      ]
+      ],
+      "phase3": {
+        "regFee": {
+          "value": "不适用",
+          "evidence": "[GameWith 警车攻略](https://gamewith.jp/gta6/589487)；[IGN Emergency Vehicles](https://www.ign.com/wikis/gta-6/Emergency_Vehicles)",
+          "note": "警用车辆不被改装店与 Pay 'n' Spray 受理，不可登记；出售价值未查到明文"
+        }
+      }
     },
     "Buckingham Jubilee": {
       "perf": [
@@ -2324,21 +2785,45 @@
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/suvs/canis-kamacho/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/SUVs"
+      ],
       "proto": [
-        "https://gta6motors.com/vehicles/"
+        "https://gta6motors.com/vehicles/",
+        "https://gta.fandom.com/wiki/Kamacho",
+        "https://tracker.gg/gta6/vehicles/kamacho"
       ],
       "trans": [
         "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
       ],
-      "price": []
+      "price": [],
+      "phase3": {
+        "sellValue": {
+          "value": "$6,555",
+          "evidence": "[IGN SUVs](https://www.ign.com/wikis/gta-6/SUVs)",
+          "note": "Tracker: Standard，Body Condition: Good，2010s Modern"
+        },
+        "regFee": {
+          "value": "$22,250",
+          "evidence": "[IGN SUVs](https://www.ign.com/wikis/gta-6/SUVs)",
+          "note": "Tracker: Standard，Body Condition: Good"
+        },
+        "realPrototype": {
+          "prototype": "Jeep Crew Chief 715 Concept",
+          "year": "2016 概念车",
+          "quote": "无公开市售价（非量产概念车）",
+          "context": "2026-11 核实｜原型：[GTA Wiki](https://gta.fandom.com/wiki/Kamacho) / [Tracker.gg](https://tracker.gg/gta6/vehicles/kamacho)｜2016 Easter Jeep Safari 单台官方概念车，从未量产（其致敬原型 1968 Kaiser-Jeep M715 成交价见 #247）"
+        }
+      }
     },
     "Canis Mesa": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/suvs/canis-mesa/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/SUVs"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -2347,7 +2832,19 @@
       ],
       "price": [
         "https://www.autohome.com.cn/news/202307/1286779.html"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$2,365",
+          "evidence": "[IGN SUVs](https://www.ign.com/wikis/gta-6/SUVs)",
+          "note": "Tracker: None，Body Condition: Top，2020s Current"
+        },
+        "regFee": {
+          "value": "$8,000",
+          "evidence": "[IGN SUVs](https://www.ign.com/wikis/gta-6/SUVs)",
+          "note": "Tracker: None，Body Condition: Top"
+        }
+      }
     },
     "Declasse Akane": {
       "perf": [
@@ -2383,19 +2880,33 @@
       ],
       "proto": [
         "https://www.gtabase.com/gta-6/vehicles/ambulance-90s",
-        "https://www.ign.com/wikis/gta-6/Emergency_Vehicles"
+        "https://www.ign.com/wikis/gta-6/Emergency_Vehicles",
+        "https://gta.fandom.com/wiki/Ambulance_(3D_Universe)"
       ],
       "trans": [
         "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
       ],
-      "price": []
+      "price": [
+        "https://bringatrailer.com/listing/1997-ford-f-350-56/",
+        "https://www.rbauction.co.uk/cp/ambulance"
+      ],
+      "phase3": {
+        "realPrototype": {
+          "prototype": "1990s Chevrolet Van / Ford F-350 救护车",
+          "year": "1995–1997 款",
+          "quote": "USD $20,000（1997 F-350 成交价）/ USD $15,000（1995 款挂牌价）",
+          "context": "成交价 / 挂牌价｜2023-08-09 / 2026｜原型：[GTA Wiki](https://gta.fandom.com/wiki/Ambulance_\\(3D_Universe\\))；价格：[Bring a Trailer](https://bringatrailer.com/listing/1997-ford-f-350-56/) / [Ritchie Bros](https://www.rbauction.co.uk/cp/ambulance)｜90 年代美式退役救护车二手行情"
+        }
+      }
     },
     "Declasse Granger": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/suvs/declasse-granger/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/SUVs"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -2404,13 +2915,27 @@
       ],
       "price": [
         "https://utah-das-contract-searchsp.s3.amazonaws.com/full_contract_MA3799_YoungChevroletCompany.pdf"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$1,925",
+          "evidence": "[IGN SUVs](https://www.ign.com/wikis/gta-6/SUVs)",
+          "note": "Tracker: None，Body Condition: Top，2000s Modern"
+        },
+        "regFee": {
+          "value": "$6,400",
+          "evidence": "[IGN SUVs](https://www.ign.com/wikis/gta-6/SUVs)",
+          "note": "Tracker: None，Body Condition: Top"
+        }
+      }
     },
     "Declasse Granger 3600LX": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/cars/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/SUVs"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -2419,7 +2944,19 @@
       ],
       "price": [
         "https://www.cars.com/research/chevrolet-suburban-2015/trims/"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$2,420",
+          "evidence": "[IGN SUVs](https://www.ign.com/wikis/gta-6/SUVs)",
+          "note": "Tracker: None，Body Condition: Top，2010s Modern"
+        },
+        "regFee": {
+          "value": "$8,150",
+          "evidence": "[IGN SUVs](https://www.ign.com/wikis/gta-6/SUVs)",
+          "note": "Tracker: None，Body Condition: Top"
+        }
+      }
     },
     "Declasse Vigero ZX Convertible": {
       "perf": [
@@ -2442,7 +2979,10 @@
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/pickups/declasse-yosemite-1500/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Pickups",
+        "https://tracker.gg/gta6/vehicles/yosemite-1500"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -2451,7 +2991,19 @@
       ],
       "price": [
         "https://www.hagerty.com/valuation-tools/chevrolet/c1500/1998/1998-chevrolet-c1500-1%21%212_ton?id=aCn1I000000CxudSAC"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$1,705（IGN）；$1,045（Tracker.gg）",
+          "evidence": "[IGN Pickups](https://www.ign.com/wikis/gta-6/Pickups)；[Tracker.gg](https://tracker.gg/gta6/vehicles/yosemite-1500)",
+          "note": "IGN：Tracker: None，Top，2000s Modern；Tracker.gg 标 Launch 1.0"
+        },
+        "regFee": {
+          "value": "$5,750",
+          "evidence": "[IGN Pickups](https://www.ign.com/wikis/gta-6/Pickups)；[Tracker.gg](https://tracker.gg/gta6/vehicles/yosemite-1500)",
+          "note": "两站一致"
+        }
+      }
     },
     "Dinka B3000 Excavator": {
       "perf": [
@@ -2475,7 +3027,11 @@
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sedans/dinka-chavos-xs/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Sedans",
+        "https://metaforge.app/gta-6/gta-6-how-to-sell-register-cars-trackers",
+        "https://space4games.com/en/games-en/gta-6-vice-city-make-money-chapter-3-guide/"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -2484,7 +3040,19 @@
       ],
       "price": [
         "https://auto.people.com.cn/n/2014/0228/c1005-24494736.html"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$1,210（IGN）；$1,100（MetaForge）；$1,145（Space4games 实售）",
+          "evidence": "[IGN Sedans](https://www.ign.com/wikis/gta-6/Sedans)；[MetaForge](https://metaforge.app/gta-6/gta-6-how-to-sell-register-cars-trackers)；[Space4games](https://space4games.com/en/games-en/gta-6-vice-city-make-money-chapter-3-guide/)",
+          "note": "IGN：Tracker: None，Good；Space4games 为第 3 章 Pay 'n' Spray 实售成交价"
+        },
+        "regFee": {
+          "value": "$4,000",
+          "evidence": "[IGN Sedans](https://www.ign.com/wikis/gta-6/Sedans)；[MetaForge](https://metaforge.app/gta-6/gta-6-how-to-sell-register-cars-trackers)",
+          "note": "两站一致"
+        }
+      }
     },
     "Dinka Double-T": {
       "perf": [
@@ -2507,7 +3075,9 @@
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sedans/dinka-sugoi/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Sedans"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -2516,14 +3086,29 @@
       ],
       "price": [
         "https://hondanews.com/en-US/honda-automobiles/releases/release-5ae6ff05a0c64601a277d42673f5db6a-2018-honda-civic-type-r-pricing-and-epa-data?selectedTabId=release-5ae6ff05a0c64601a277d42673f5db6a-photos"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$3,465",
+          "evidence": "[IGN Sedans](https://www.ign.com/wikis/gta-6/Sedans)",
+          "note": "Tracker: Standard，Body Condition: Top，2020s Modern"
+        },
+        "regFee": {
+          "value": "$11,650",
+          "evidence": "[IGN Sedans](https://www.ign.com/wikis/gta-6/Sedans)",
+          "note": "Tracker: Standard，Body Condition: Top"
+        }
+      }
     },
     "Dinka Verus": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/bikes/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/bikes/dinka-verus/"
       ],
-      "money": [],
+      "money": [
+        "https://metaforge.app/gta-6/database/vehicles/dinka-verus",
+        "https://metaforge.app/gta-6/gta-6-standout-vehicles-locations"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -2532,7 +3117,19 @@
       ],
       "price": [
         "https://powersports.honda.com/offers/atv/recutility/trx420tm1r"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$1,045",
+          "evidence": "[MetaForge 单车页](https://metaforge.app/gta-6/database/vehicles/dinka-verus)",
+          "note": "Body Condition: Average，Tracker: None，Access: Locked，Security: None"
+        },
+        "regFee": {
+          "value": "$3,500",
+          "evidence": "[MetaForge 单车页](https://metaforge.app/gta-6/database/vehicles/dinka-verus)",
+          "note": "同上样本；[MetaForge Standout](https://metaforge.app/gta-6/gta-6-standout-vehicles-locations) 一致"
+        }
+      }
     },
     "Dundreary Landstalker XL": {
       "perf": [
@@ -2558,7 +3155,10 @@
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sports-cars/emperor-sultan/"
       ],
       "money": [
-        "https://www.gta6everything.com/vehicles"
+        "https://www.gta6everything.com/vehicles",
+        "https://www.ign.com/wikis/gta-6/Sports_Cars",
+        "https://tracker.gg/gta6/vehicles/sultan",
+        "https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register"
       ],
       "proto": [
         "https://gta6motors.com/vehicles/"
@@ -2568,14 +3168,34 @@
       ],
       "price": [
         "https://www.garagescout.ai/markets/toyota/altezza/altezza-rs200"
-      ]
+      ],
+      "phase3": {
+        "translation": [
+          {
+            "field": "简中品牌",
+            "value": "皇霸天"
+          }
+        ],
+        "sellValue": {
+          "value": "$1,595（IGN）；$1,460（Tracker.gg）",
+          "evidence": "[IGN Sports Cars](https://www.ign.com/wikis/gta-6/Sports_Cars)；[Tracker.gg](https://tracker.gg/gta6/vehicles/sultan)",
+          "note": "基础款（IGN 标为 Sport 类，Tracker: None，Body Condition: Top；Tracker.gg 标 Launch 1.0）。另注：独特款 Emperor Moses' Sultan 售价为 $3,800（[MetaForge](https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register)）"
+        },
+        "regFee": {
+          "value": "$5,400（冲突：已录 $1,600 实为 Moses' Sultan）",
+          "evidence": "[IGN Sports Cars](https://www.ign.com/wikis/gta-6/Sports_Cars)；[Tracker.gg](https://tracker.gg/gta6/vehicles/sultan)；[MetaForge](https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register)",
+          "note": "IGN 与 Tracker.gg 对基础款均录为 $5,400；已录 $1,600 实际对应摩西任务赠车独特款 Emperor Moses' Sultan（Sell $3,800 / Register $1,600）"
+        }
+      }
     },
     "Emperor Vectre": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/coupes/emperor-vectre/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Coupes"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -2584,14 +3204,28 @@
       ],
       "price": [
         "https://www.autohome.com.cn/news/201509/879578.html"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$4,400",
+          "evidence": "[IGN Coupes](https://www.ign.com/wikis/gta-6/Coupes)",
+          "note": "Tracker: Standard，Body Condition: Top，2020s Current"
+        },
+        "regFee": {
+          "value": "$14,750",
+          "evidence": "[IGN Coupes](https://www.ign.com/wikis/gta-6/Coupes)",
+          "note": "Tracker: Standard，Body Condition: Top"
+        }
+      }
     },
     "Fathom FR36": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/coupes/fathom-fr36/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Coupes"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -2600,7 +3234,19 @@
       ],
       "price": [
         "https://monroneylabels.com/cars/13564383-2006-infiniti-g35-coupe/window_sticker.pdf?cfl=5244905638"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$1,000",
+          "evidence": "[IGN Coupes](https://www.ign.com/wikis/gta-6/Coupes)",
+          "note": "Tracker: None，Body Condition: Top，2000s Modern"
+        },
+        "regFee": {
+          "value": "$3,650",
+          "evidence": "[IGN Coupes](https://www.ign.com/wikis/gta-6/Coupes)",
+          "note": "Tracker: None，Body Condition: Top"
+        }
+      }
     },
     "Gallivanter Baller": {
       "perf": [
@@ -2637,14 +3283,24 @@
       ],
       "price": [
         "https://media.coachbuild.com/index.php/marketplace/category/italdesign"
-      ]
+      ],
+      "phase3": {
+        "translation": [
+          {
+            "field": "简中品牌",
+            "value": "格兰馥玛（冲突纠偏：原录“格兰福玛”）"
+          }
+        ]
+      }
     },
     "Grotti Itali RSX": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/supercars/grotti-itali-rsx/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Supercars"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -2653,22 +3309,52 @@
       ],
       "price": [
         "https://auto.sina.com.cn/newcar/j/2019-10-29/detail-iicezuev5669760.shtml"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$18,260",
+          "evidence": "[IGN Supercars](https://www.ign.com/wikis/gta-6/Supercars)",
+          "note": "Tracker: Advanced，Body Condition: Top，2020s Current"
+        },
+        "regFee": {
+          "value": "$40,650",
+          "evidence": "[IGN Supercars](https://www.ign.com/wikis/gta-6/Supercars)",
+          "note": "Tracker: Advanced，Body Condition: Top"
+        }
+      }
     },
     "Hauners APC": {
       "perf": [
         "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
       ],
       "money": [
-        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/"
+        "https://jessirocks.tv/guide/gta-6-fahrzeuge-werte/",
+        "https://gamewith.jp/gta6/588311",
+        "https://www.ign.com/wikis/gta-6/Military_Vehicles"
       ],
       "proto": [
-        "https://gta6.house/library/vehicles/hauners-apc"
+        "https://gta6.house/library/vehicles/hauners-apc",
+        "https://gta.fandom.com/wiki/APC"
       ],
       "trans": [
         "https://www.gamersky.com/handbook/202611/2250533_2.shtml"
       ],
-      "price": []
+      "price": [
+        "https://en.wikipedia.org/wiki/Stryker"
+      ],
+      "phase3": {
+        "regFee": {
+          "value": "不适用",
+          "evidence": "[GameWith 战车攻略](https://gamewith.jp/gta6/588311)；[IGN Military Vehicles](https://www.ign.com/wikis/gta-6/Military_Vehicles)",
+          "note": "无法在 Pay 'n' Spray 登记或保管，军用追踪器不可移除；出售价值未查到明文"
+        },
+        "realPrototype": {
+          "prototype": "Stryker M1126 步兵输送车",
+          "year": "2002–现役",
+          "quote": "USD $4,900,000",
+          "context": "军方采购单价｜2012 年美元｜原型：[GTA Wiki](https://gta.fandom.com/wiki/APC)；价格：[Wikipedia (Stryker)](https://en.wikipedia.org/wiki/Stryker)｜GTA VI 中 APC 由四轮改为八轮构型，原型对应 Stryker M1126"
+        }
+      }
     },
     "HVY Airtug": {
       "perf": [
@@ -2685,7 +3371,15 @@
       ],
       "price": [
         "https://www.machinio.com/clark/ct30/airport-ground-support/united-states"
-      ]
+      ],
+      "phase3": {
+        "translation": [
+          {
+            "field": "简中品牌",
+            "value": "游戏内保留英文（HVY）"
+          }
+        ]
+      }
     },
     "Interstate Ambulance": {
       "perf": [
@@ -2710,7 +3404,11 @@
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sports-cars/invetero-coquette-d10/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Sports_Cars",
+        "https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register",
+        "https://tracker.gg/gta6/vehicles/coquette-d10"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -2719,7 +3417,19 @@
       ],
       "price": [
         "https://media.chevrolet.com/content/dam/Media/images/US/Release_Images/2019/08-19/2020-corvette-stingray-pricing.pdf"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$9,350（IGN / MetaForge）；$5,000（Tracker.gg）",
+          "evidence": "[IGN Sports Cars](https://www.ign.com/wikis/gta-6/Sports_Cars)；[MetaForge](https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register)；[Tracker.gg](https://tracker.gg/gta6/vehicles/coquette-d10)",
+          "note": "IGN：Tracker: Advanced，Top，2020s Current；Tracker.gg 标 Launch 1.0"
+        },
+        "regFee": {
+          "value": "$28,150",
+          "evidence": "[IGN Sports Cars](https://www.ign.com/wikis/gta-6/Sports_Cars)；[MetaForge](https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register)；[Tracker.gg](https://tracker.gg/gta6/vehicles/coquette-d10)",
+          "note": "三站一致"
+        }
+      }
     },
     "Karin Asterope GZ": {
       "perf": [
@@ -2746,7 +3456,9 @@
       "perf": [
         "https://gameta.gg/gta6/vehicles/cars/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Sedans"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -2755,14 +3467,28 @@
       ],
       "price": [
         "https://consumerguide.com/used/2002-06-infiniti-q45/"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$825",
+          "evidence": "[IGN Sedans](https://www.ign.com/wikis/gta-6/Sedans)",
+          "note": "Tracker: None，Body Condition: Good，2000s Modern"
+        },
+        "regFee": {
+          "value": "$2,750",
+          "evidence": "[IGN Sedans](https://www.ign.com/wikis/gta-6/Sedans)",
+          "note": "Tracker: None，Body Condition: Good"
+        }
+      }
     },
     "Karin Vivanite": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/vans/karin-vivanite/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Vans"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -2771,7 +3497,19 @@
       ],
       "price": [
         "https://www.gac-toyota.com.cn/vehicle/detail/siena"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$2,970",
+          "evidence": "[IGN Vans](https://www.ign.com/wikis/gta-6/Vans)",
+          "note": "Body Condition: Top，Tracker: None，2020s Current"
+        },
+        "regFee": {
+          "value": "$9,900",
+          "evidence": "[IGN Vans](https://www.ign.com/wikis/gta-6/Vans)",
+          "note": "同上样本"
+        }
+      }
     },
     "LCC Avarus": {
       "perf": [
@@ -2780,12 +3518,30 @@
       ],
       "money": [],
       "proto": [
-        "https://gta6motors.com/vehicles/"
+        "https://gta6motors.com/vehicles/",
+        "https://gta.fandom.com/wiki/Avarus"
       ],
       "trans": [
         "https://docs.82lf.cn/Vehicle/vehicles/Avarus.html"
       ],
-      "price": []
+      "price": [
+        "https://bringatrailer.com/listing/2017-harley-davidson-softail-9/",
+        "https://bringatrailer.com/listing/2016-orange-county-choppers/"
+      ],
+      "phase3": {
+        "translation": [
+          {
+            "field": "简中品牌",
+            "value": "游戏内保留英文（LCC）"
+          }
+        ],
+        "realPrototype": {
+          "prototype": "Orange County Choppers (OCC) 定制 Chopper",
+          "year": "2016–2017 款样本",
+          "quote": "USD $13,500（成交价）/ USD $18,500（最高出价）",
+          "context": "成交价｜2026-04-13｜原型：[GTA Wiki](https://gta.fandom.com/wiki/Avarus)；价格：[Bring a Trailer (2017)](https://bringatrailer.com/listing/2017-harley-davidson-softail-9/) / [Bring a Trailer (2016)](https://bringatrailer.com/listing/2016-orange-county-choppers/)｜OCC 定制机车无统一指导价，取 BaT 实拍行情"
+        }
+      }
     },
     "Maibatsu Boomazoom": {
       "perf": [
@@ -2807,7 +3563,9 @@
         "https://gameta.gg/gta6/vehicles/bikes/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/bikes/maibatsu-manchez/"
       ],
-      "money": [],
+      "money": [
+        "https://metaforge.app/gta-6/gta-6-how-to-sell-register-cars-trackers"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -2816,14 +3574,28 @@
       ],
       "price": [
         "https://www.jdpower.com/motorcycles/2024/ktm/500-exc-f-510cc/values"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$425",
+          "evidence": "[MetaForge 售车指南](https://metaforge.app/gta-6/gta-6-how-to-sell-register-cars-trackers)",
+          "note": "实机扫描样本；Access: Unlocked，Security: None，Tracker: None"
+        },
+        "regFee": {
+          "value": "$2,700",
+          "evidence": "[MetaForge 售车指南](https://metaforge.app/gta-6/gta-6-how-to-sell-register-cars-trackers)",
+          "note": "同上样本"
+        }
+      }
     },
     "Mer-Can Blast": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/off-road-vehicles/mer-can-blast/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Off-Road_Vehicles"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -2832,7 +3604,14 @@
       ],
       "price": [
         "https://www.jdpower.com/motorcycles/2024/can-am/defender-hd7-650cc/values"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$1,430",
+          "evidence": "[IGN Off-Road Vehicles](https://www.ign.com/wikis/gta-6/Off-Road_Vehicles)",
+          "note": "Tracker: None，Body Condition: Top，2020s Modern；IGN 表格中登记成本留空（未查到）"
+        }
+      }
     },
     "Mer-Can Outlaw": {
       "perf": [
@@ -2891,12 +3670,24 @@
       ],
       "money": [],
       "proto": [
-        "https://gta6db.io/vehicles/nagasaki-sfb-1000"
+        "https://gta6db.io/vehicles/nagasaki-sfb-1000",
+        "https://battlepass.ru/gta6/transport/motocikly/sfb-1000"
       ],
       "trans": [
         "https://gta6db.io/vehicles/nagasaki-sfb-1000"
       ],
-      "price": []
+      "price": [
+        "https://www.cycleworld.com/suzuki/gsx-r1000-r1000r-r1000rz/",
+        "https://www.cycleworld.com/ducati/panigale-v2/"
+      ],
+      "phase3": {
+        "realPrototype": {
+          "prototype": "Suzuki GSX-R1000（前）+ Ducati Panigale V2（尾）",
+          "year": "2025 款",
+          "quote": "USD $16,499（GSX-R1000）/ USD $15,995（Panigale V2）",
+          "context": "厂商指导价 MSRP｜2024-08 / 2024-11｜原型：[BattlePass](https://battlepass.ru/gta6/transport/motocikly/sfb-1000)；价格：[Cycle World (GSX-R1000)](https://www.cycleworld.com/suzuki/gsx-r1000-r1000r-r1000rz/) / [Cycle World (Panigale V2)](https://www.cycleworld.com/ducati/panigale-v2/)｜两款高配版 MSRP 分别为 $18,649 与 $18,995"
+        }
+      }
     },
     "Nagasaki Street Blazer": {
       "perf": [
@@ -2959,7 +3750,9 @@
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/supercars/pegassi-tempesta/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Supercars"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -2968,7 +3761,19 @@
       ],
       "price": [
         "https://www.autohome.com.cn/news/201401/702470.html"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$17,930",
+          "evidence": "[IGN Supercars](https://www.ign.com/wikis/gta-6/Supercars)",
+          "note": "Tracker: Advanced，Body Condition: Good，2010s Modern"
+        },
+        "regFee": {
+          "value": "$38,750",
+          "evidence": "[IGN Supercars](https://www.ign.com/wikis/gta-6/Supercars)",
+          "note": "Tracker: Advanced，Body Condition: Good"
+        }
+      }
     },
     "Pegassi Toros": {
       "perf": [
@@ -2977,7 +3782,8 @@
       ],
       "money": [
         "https://www.gtaboss.gg/gta-6/vehicles/pegassi-toros",
-        "https://insider-gaming.com/where-to-find-the-pegassi-toros-in-gta-6/"
+        "https://insider-gaming.com/where-to-find-the-pegassi-toros-in-gta-6/",
+        "https://www.ign.com/wikis/gta-6/SUVs"
       ],
       "proto": [
         "https://gta6motors.com/vehicles/"
@@ -2987,7 +3793,19 @@
       ],
       "price": [
         "https://info.xcar.com.cn/201801/news_1996640_1.html"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$14,575",
+          "evidence": "[IGN SUVs](https://www.ign.com/wikis/gta-6/SUVs)",
+          "note": "Tracker: Advanced，Body Condition: Good，2010s Current"
+        },
+        "regFee": {
+          "value": "$29,000",
+          "evidence": "[IGN SUVs](https://www.ign.com/wikis/gta-6/SUVs)",
+          "note": "Tracker: Advanced，Body Condition: Good"
+        }
+      }
     },
     "Pegassi Vitello": {
       "perf": [
@@ -2995,7 +3813,9 @@
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/supercars/pegassi-vitello/"
       ],
       "money": [
-        "https://www.aoeah.com/news/4946--gta-6-car-tier-list--fastest-cars--best-vehicles-early--endgame"
+        "https://www.aoeah.com/news/4946--gta-6-car-tier-list--fastest-cars--best-vehicles-early--endgame",
+        "https://www.ign.com/wikis/gta-6/Supercars",
+        "https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register"
       ],
       "proto": [
         "https://gta6motors.com/vehicles/"
@@ -3005,7 +3825,25 @@
       ],
       "price": [
         "https://www.autohome.com.cn/news/201104/190187.html"
-      ]
+      ],
+      "phase3": {
+        "translation": [
+          {
+            "field": "简中车名",
+            "value": "佩嘉西 小牛（原库录“佩加西 维特罗”）"
+          }
+        ],
+        "sellValue": {
+          "value": "$18,865",
+          "evidence": "[IGN Supercars](https://www.ign.com/wikis/gta-6/Supercars)；[MetaForge](https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register)",
+          "note": "Tracker: Advanced，Body Condition: Top，2010s Modern，两站一致"
+        },
+        "regFee": {
+          "value": "$43,750",
+          "evidence": "[IGN Supercars](https://www.ign.com/wikis/gta-6/Supercars)；[MetaForge](https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register)",
+          "note": "两站一致"
+        }
+      }
     },
     "Pfister Astron": {
       "perf": [
@@ -3054,7 +3892,9 @@
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sports-cars/pfister-growler/"
       ],
       "money": [
-        "https://www.aoeah.com/news/4946--gta-6-car-tier-list--fastest-cars--best-vehicles-early--endgame"
+        "https://www.aoeah.com/news/4946--gta-6-car-tier-list--fastest-cars--best-vehicles-early--endgame",
+        "https://www.ign.com/wikis/gta-6/Sports_Cars",
+        "https://metaforge.app/gta-6/gta-6-how-to-sell-register-cars-trackers"
       ],
       "proto": [
         "https://gta6motors.com/vehicles/"
@@ -3064,7 +3904,19 @@
       ],
       "price": [
         "https://www.dongchedi.com/auto/params-carIds-79703"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$13,310（IGN）；$12,100（MetaForge）",
+          "evidence": "[IGN Sports Cars](https://www.ign.com/wikis/gta-6/Sports_Cars)；[MetaForge](https://metaforge.app/gta-6/gta-6-how-to-sell-register-cars-trackers)",
+          "note": "基础款（Tracker: Standard，Top）；注：剧情独特款 Vanessa's Growler 另见 IGN $22,660 / MetaForge $20,600（免费登记）"
+        },
+        "regFee": {
+          "value": "$29,450",
+          "evidence": "[IGN Sports Cars](https://www.ign.com/wikis/gta-6/Sports_Cars)；[MetaForge](https://metaforge.app/gta-6/gta-6-how-to-sell-register-cars-trackers)",
+          "note": "两站一致"
+        }
+      }
     },
     "Pfister Neon": {
       "perf": [
@@ -3090,7 +3942,10 @@
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/supercars/piccia-furia/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Supercars",
+        "https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -3100,7 +3955,19 @@
       ],
       "price": [
         "https://cdn.automobili-pininfarina.com/2022_11_10_Battista_Makes_Saudi_Arabia_Debut_EN.pdf"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$23,045",
+          "evidence": "[IGN Supercars](https://www.ign.com/wikis/gta-6/Supercars)；[MetaForge](https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register)",
+          "note": "Tracker: Advanced，Body Condition: Top，2020s Current，两站一致"
+        },
+        "regFee": {
+          "value": "$66,250",
+          "evidence": "[IGN Supercars](https://www.ign.com/wikis/gta-6/Supercars)；[MetaForge](https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register)",
+          "note": "两站一致"
+        }
+      }
     },
     "Principe Alvino V1": {
       "perf": [
@@ -3125,12 +3992,24 @@
       ],
       "money": [],
       "proto": [
-        "https://gta6motors.com/vehicles/"
+        "https://gta6motors.com/vehicles/",
+        "https://gta.fandom.com/wiki/Esskey"
       ],
       "trans": [
         "https://docs.82lf.cn/Vehicle/vehicles/Esskey.html"
       ],
-      "price": []
+      "price": [
+        "https://www.jdpower.com/motorcycles/2015/ducati/scrambler-icon-yellow-803cc/values",
+        "https://www.cycletrader.com/2015-Ducati-Scrambler/motorcycles-for-sale?make=Ducati%7C2316082&model=SCRAMBLER%7C764855678&year=2015"
+      ],
+      "phase3": {
+        "realPrototype": {
+          "prototype": "Ducati Scrambler (Icon / Classic)",
+          "year": "2015 款",
+          "quote": "USD $8,595（原厂 MSRP）/ USD $4,215–$6,690（二手挂牌，均价 $4,999）",
+          "context": "厂商指导价 MSRP / 挂牌价｜2015 / 2026｜原型：[GTA Wiki](https://gta.fandom.com/wiki/Esskey)；价格：[J.D. Power](https://www.jdpower.com/motorcycles/2015/ducati/scrambler-icon-yellow-803cc/values) / [Cycle Trader](https://www.cycletrader.com/2015-Ducati-Scrambler/motorcycles-for-sale?make=Ducati%7C2316082&model=SCRAMBLER%7C764855678&year=2015)｜GTA Wiki 明确指向 2015 款 Ducati Scrambler"
+        }
+      }
     },
     "Principe Lectro": {
       "perf": [
@@ -3169,7 +4048,8 @@
         "https://gameta.gg/gta6/vehicles/cars/"
       ],
       "money": [
-        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=comet-s2&vehicle2=kit-car"
+        "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=comet-s2&vehicle2=kit-car",
+        "https://www.pushsquare.com/guides/gta-6-wymans-classic-car-locations"
       ],
       "proto": [
         "https://www.gta6everything.com/vehicles/reynolds-kit-car",
@@ -3178,13 +4058,22 @@
       "trans": [
         "https://www.gta6everything.com/vehicles/reynolds-kit-car"
       ],
-      "price": []
+      "price": [],
+      "phase3": {
+        "regFee": {
+          "value": "$100（Pay 'n' Spray 登记费；另需 BuckMe 支付 Wyman 技师修复费 $1,500）",
+          "evidence": "[Push Square - Wyman's Classic Cars](https://www.pushsquare.com/guides/gta-6-wymans-classic-car-locations)",
+          "note": "终极版 Wyman 经典车修复支线车辆；出售价值未查到"
+        }
+      }
     },
     "Schyster PMP 700": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/cars/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Sedans"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -3193,7 +4082,19 @@
       ],
       "price": [
         "https://www.autohome.com.cn/news/201206/356635.html"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$1,595",
+          "evidence": "[IGN Sedans](https://www.ign.com/wikis/gta-6/Sedans)",
+          "note": "Tracker: None，Body Condition: Top，2010s Current"
+        },
+        "regFee": {
+          "value": "$5,400",
+          "evidence": "[IGN Sedans](https://www.ign.com/wikis/gta-6/Sedans)",
+          "note": "Tracker: None，Body Condition: Top"
+        }
+      }
     },
     "Shift-E FAN-E": {
       "perf": [
@@ -3214,7 +4115,9 @@
         "https://gameta.gg/gta6/vehicles/bikes/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/bikes/taci-ragno/"
       ],
-      "money": [],
+      "money": [
+        "https://metaforge.app/gta-6/database/vehicles/taci-ragno"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -3223,13 +4126,27 @@
       ],
       "price": [
         "https://www.vespa.cn/models/gts-new/"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$660",
+          "evidence": "[MetaForge 单车页](https://metaforge.app/gta-6/database/vehicles/taci-ragno)",
+          "note": "Body Condition: Top，Tracker: None，Access: Locked，Security: None"
+        },
+        "regFee": {
+          "value": "$2,250",
+          "evidence": "[MetaForge 单车页](https://metaforge.app/gta-6/database/vehicles/taci-ragno)",
+          "note": "同上样本"
+        }
+      }
     },
     "Truffade Thrax": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/cars/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Supercars"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -3238,7 +4155,19 @@
       ],
       "price": [
         "https://newsroom.bugatti.com/api/en/press-releases/pdf/world-premiere-for-the-divo"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$23,375",
+          "evidence": "[IGN Supercars](https://www.ign.com/wikis/gta-6/Supercars)",
+          "note": "Tracker: Advanced，Body Condition: Top，2010s Modern"
+        },
+        "regFee": {
+          "value": "$100,000",
+          "evidence": "[IGN Supercars](https://www.ign.com/wikis/gta-6/Supercars)",
+          "note": "Tracker: Advanced，Body Condition: Top"
+        }
+      }
     },
     "Übermacht APOC": {
       "perf": [
@@ -3324,7 +4253,9 @@
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/pickups/vapid-caracara-4x4/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Pickups"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -3333,14 +4264,28 @@
       ],
       "price": [
         "https://www.autohome.com.cn/news/202206/1251326.html"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$5,500",
+          "evidence": "[IGN Pickups](https://www.ign.com/wikis/gta-6/Pickups)",
+          "note": "Tracker: Standard，Body Condition: Good，2010s Modern"
+        },
+        "regFee": {
+          "value": "$18,500",
+          "evidence": "[IGN Pickups](https://www.ign.com/wikis/gta-6/Pickups)",
+          "note": "Tracker: Standard，Body Condition: Good"
+        }
+      }
     },
     "Vapid Dominator": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/muscle-cars/vapid-dominator/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Muscle_Cars"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -3349,7 +4294,19 @@
       ],
       "price": [
         "https://monroneylabels.com/cars/3957822-2014-ford-mustang"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$2,970",
+          "evidence": "[IGN Muscle Cars](https://www.ign.com/wikis/gta-6/Muscle_Cars)",
+          "note": "Tracker: None，Body Condition: Good，2000s Modern"
+        },
+        "regFee": {
+          "value": "$9,900",
+          "evidence": "[IGN Muscle Cars](https://www.ign.com/wikis/gta-6/Muscle_Cars)",
+          "note": "同上样本"
+        }
+      }
     },
     "Vapid Dominator ASP": {
       "perf": [
@@ -3388,7 +4345,9 @@
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sedans/vapid-lowline/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Sedans"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -3397,7 +4356,19 @@
       ],
       "price": [
         "https://monroneylabels.com/cars/2146608-2015-ford-taurus"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$1,430",
+          "evidence": "[IGN Sedans](https://www.ign.com/wikis/gta-6/Sedans)",
+          "note": "Tracker: None，Body Condition: Top，2010s Modern"
+        },
+        "regFee": {
+          "value": "$4,750",
+          "evidence": "[IGN Sedans](https://www.ign.com/wikis/gta-6/Sedans)",
+          "note": "Tracker: None，Body Condition: Top"
+        }
+      }
     },
     "Vapid Marshall": {
       "perf": [
@@ -3419,7 +4390,9 @@
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/suvs/vapid-montagne/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/SUVs"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/"
       ],
@@ -3428,14 +4401,28 @@
       ],
       "price": [
         "https://www.ford.com.cn/newsroom/2020/20200616/"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$770",
+          "evidence": "[IGN SUVs](https://www.ign.com/wikis/gta-6/SUVs)",
+          "note": "Tracker: None，Body Condition: Top，2010s Current"
+        },
+        "regFee": {
+          "value": "$2,650",
+          "evidence": "[IGN SUVs](https://www.ign.com/wikis/gta-6/SUVs)",
+          "note": "Tracker: None，Body Condition: Top"
+        }
+      }
     },
     "Vapid Montagne Pickup": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/pickups/vapid-montagne-pickup/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Pickups"
+      ],
       "proto": [
         "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=montagne-pickup"
       ],
@@ -3444,7 +4431,19 @@
       ],
       "price": [
         "https://www.cars.com/research/ford-explorer_sport_trac-2004/specs/"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$1,595",
+          "evidence": "[IGN Pickups](https://www.ign.com/wikis/gta-6/Pickups)",
+          "note": "Tracker: None，Body Condition: Top，2010s Modern"
+        },
+        "regFee": {
+          "value": "$5,400",
+          "evidence": "[IGN Pickups](https://www.ign.com/wikis/gta-6/Pickups)",
+          "note": "Tracker: None，Body Condition: Top"
+        }
+      }
     },
     "Vapid Montagne XL": {
       "perf": [
@@ -3469,7 +4468,9 @@
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/pickups/vapid-reclaimer/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Pickups"
+      ],
       "proto": [
         "https://www.gtabase.com/vehicles/gta-6/reclaimer"
       ],
@@ -3479,27 +4480,64 @@
       ],
       "price": [
         "https://www.cars.com/research/ford-ranger-2020/specs/"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$3,245",
+          "evidence": "[IGN Pickups](https://www.ign.com/wikis/gta-6/Pickups)",
+          "note": "Tracker: Standard，Body Condition: Top，2010s Current"
+        },
+        "regFee": {
+          "value": "$10,750",
+          "evidence": "[IGN Pickups](https://www.ign.com/wikis/gta-6/Pickups)",
+          "note": "Tracker: Standard，Body Condition: Top"
+        }
+      }
     },
     "Vapid Riata": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/cars/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Pickups",
+        "https://metaforge.app/gta-6/gta-6-how-to-sell-register-cars-trackers"
+      ],
       "proto": [
-        "https://www.gta-6-wiki.com/vehicles/vapid-riata-classic"
+        "https://www.gta-6-wiki.com/vehicles/vapid-riata-classic",
+        "https://gta.fandom.com/wiki/Riata"
       ],
       "trans": [
         "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
       ],
-      "price": []
+      "price": [],
+      "phase3": {
+        "sellValue": {
+          "value": "$3,355（基础款）；$1,800（Moses' Riata 样车）",
+          "evidence": "[IGN Pickups](https://www.ign.com/wikis/gta-6/Pickups)；[MetaForge](https://metaforge.app/gta-6/gta-6-how-to-sell-register-cars-trackers)",
+          "note": "IGN 归入 Pickup 类（Tracker: Standard，Body Condition: Top，2010s Modern）；MetaForge 与 Nettoge 所录 $1,800 为任务样车 Moses' Riata"
+        },
+        "regFee": {
+          "value": "$11,250",
+          "evidence": "[IGN Pickups](https://www.ign.com/wikis/gta-6/Pickups)；[MetaForge](https://metaforge.app/gta-6/gta-6-how-to-sell-register-cars-trackers)",
+          "note": "基础款与任务样车登记成本一致"
+        },
+        "realPrototype": {
+          "prototype": "Ford Bronco Concept by Bronco6G.com",
+          "year": "2016 车迷概念图",
+          "quote": "无公开市售价（非量产概念渲染车）",
+          "context": "2026-11 核实｜原型：[GTA Wiki](https://gta.fandom.com/wiki/Riata)｜源自论坛非官方概念渲染图，无量产实车"
+        }
+      }
     },
     "Vapid Rumpo": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/vans/vapid-rumpo/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Vans",
+        "https://metaforge.app/gta-6/database/vehicles/vapid-rumpo"
+      ],
       "proto": [
         "https://gta6motors.com/vehicles/vapid-rumpo/"
       ],
@@ -3508,14 +4546,29 @@
       ],
       "price": [
         "https://www.cars.com/research/ford-e250-2012/specs/"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$770",
+          "evidence": "[IGN Vans](https://www.ign.com/wikis/gta-6/Vans)；[MetaForge 单车页](https://metaforge.app/gta-6/database/vehicles/vapid-rumpo)",
+          "note": "Body Condition: Good，Tracker: None，2000s Modern，两站一致"
+        },
+        "regFee": {
+          "value": "$2,500",
+          "evidence": "[IGN Vans](https://www.ign.com/wikis/gta-6/Vans)；[MetaForge 单车页](https://metaforge.app/gta-6/database/vehicles/vapid-rumpo)",
+          "note": "两站一致"
+        }
+      }
     },
     "Vapid Sandking XL": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/pickups/vapid-sandking-xl/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Pickups",
+        "https://metaforge.app/gta-6/gta-6-how-to-sell-register-cars-trackers"
+      ],
       "proto": [
         "https://www.gtabase.com/gta-6/vehicles/sandking-xl"
       ],
@@ -3524,14 +4577,28 @@
       ],
       "price": [
         "https://www.kbb.com/ford/f250-super-duty-crew-cab/2015/"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$4,400（IGN）；$2,350（MetaForge）",
+          "evidence": "[IGN Pickups](https://www.ign.com/wikis/gta-6/Pickups)；[MetaForge](https://metaforge.app/gta-6/gta-6-how-to-sell-register-cars-trackers)",
+          "note": "IGN：Tracker: Standard，Top；MetaForge：Key Cloner，Alarmed，Standard"
+        },
+        "regFee": {
+          "value": "$14,750",
+          "evidence": "[IGN Pickups](https://www.ign.com/wikis/gta-6/Pickups)；[MetaForge](https://metaforge.app/gta-6/gta-6-how-to-sell-register-cars-trackers)",
+          "note": "两站一致"
+        }
+      }
     },
     "Vapid Sandking XT": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/pickups/vapid-sandking-xt/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Pickups"
+      ],
       "proto": [
         "https://gtascoop.com/wiki/vehicles/",
         "https://www.youtube.com/watch?v=PEjXfNEs7JU"
@@ -3541,14 +4608,28 @@
       ],
       "price": [
         "https://www.kbb.com/ford/f450/2021/"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$6,270",
+          "evidence": "[IGN Pickups](https://www.ign.com/wikis/gta-6/Pickups)",
+          "note": "Tracker: Standard，Body Condition: Top，2020s Current"
+        },
+        "regFee": {
+          "value": "$21,000",
+          "evidence": "[IGN Pickups](https://www.ign.com/wikis/gta-6/Pickups)",
+          "note": "Tracker: Standard，Body Condition: Top"
+        }
+      }
     },
     "Vapid Shifter": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/vans/vapid-shifter/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Vans"
+      ],
       "proto": [
         "https://tracker.gg/gta6/vehicles/vapid-shrimp-and-save-shifter"
       ],
@@ -3558,7 +4639,19 @@
       ],
       "price": [
         "https://www.cars.com/research/ford-transit_150-2021/specs/"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$2,145",
+          "evidence": "[IGN Vans](https://www.ign.com/wikis/gta-6/Vans)",
+          "note": "Body Condition: Top，Tracker: None，2020s Current"
+        },
+        "regFee": {
+          "value": "$7,250",
+          "evidence": "[IGN Vans](https://www.ign.com/wikis/gta-6/Vans)",
+          "note": "同上样本"
+        }
+      }
     },
     "Vapid Shuttle": {
       "perf": [
@@ -3583,7 +4676,9 @@
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/vans/vapid-speedo/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Vans"
+      ],
       "proto": [
         "https://www.gtabase.com/gta-6/vehicles/speedo",
         "https://gtaonlinewiki.com/gta6/vehicles/vapid-speedo"
@@ -3593,14 +4688,28 @@
       ],
       "price": [
         "https://www.cars.com/research/chevrolet-express_2500-2005/specs/"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$2,035",
+          "evidence": "[IGN Vans](https://www.ign.com/wikis/gta-6/Vans)",
+          "note": "Body Condition: Good，Tracker: None，2010s Current"
+        },
+        "regFee": {
+          "value": "$6,750",
+          "evidence": "[IGN Vans](https://www.ign.com/wikis/gta-6/Vans)",
+          "note": "同上样本"
+        }
+      }
     },
     "Vapid Stanier G2": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sedans/vapid-stanier-g2/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Sedans"
+      ],
       "proto": [
         "https://www.gtabase.com/gta-6/vehicles/stanier-g2"
       ],
@@ -3609,14 +4718,28 @@
       ],
       "price": [
         "https://www.cars.com/research/ford-crown_victoria-2011/"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$1,100",
+          "evidence": "[IGN Sedans](https://www.ign.com/wikis/gta-6/Sedans)",
+          "note": "Tracker: None，Body Condition: Good，2000s Modern"
+        },
+        "regFee": {
+          "value": "$3,650",
+          "evidence": "[IGN Sedans](https://www.ign.com/wikis/gta-6/Sedans)",
+          "note": "Tracker: None，Body Condition: Good"
+        }
+      }
     },
     "Western Nightblade": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/bikes/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/bikes/western-nightblade/"
       ],
-      "money": [],
+      "money": [
+        "https://metaforge.app/gta-6/database/vehicles/western-nightblade"
+      ],
       "proto": [
         "https://www.gtabase.com/gta-6/vehicles/nightblade"
       ],
@@ -3625,7 +4748,14 @@
       ],
       "price": [
         "https://www.jdpower.com/motorcycles/2013/harley-davidson/vrscdx-night-rod-special-1250cc/values"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$7,150",
+          "evidence": "[MetaForge 单车页](https://metaforge.app/gta-6/database/vehicles/western-nightblade)",
+          "note": "Body Condition: Good，Tracker: None，Locked，Alarmed；登记成本未查到"
+        }
+      }
     },
     "Western Sovereign 107": {
       "perf": [
@@ -3650,12 +4780,24 @@
       ],
       "money": [],
       "proto": [
-        "https://gta6motors.com/vehicles/western-zombie-bobber/"
+        "https://gta6motors.com/vehicles/western-zombie-bobber/",
+        "https://gta.fandom.com/wiki/Zombie_Bobber"
       ],
       "trans": [
         "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
       ],
-      "price": []
+      "price": [
+        "https://www.cycleworld.com/motorcycle-reviews/top-bobber-motorcycles-to-buy/",
+        "https://www.jdpower.com/motorcycles/2022/harley-davidson/xl883n-iron-883-883cc/values"
+      ],
+      "phase3": {
+        "realPrototype": {
+          "prototype": "Harley-Davidson Fat Bob 114 / Sportster Iron 883",
+          "year": "2023 / 2022 款",
+          "quote": "USD $18,899（Fat Bob 114 MSRP）/ USD $10,849（Iron 883 MSRP，二手均价 $6,845）",
+          "context": "厂商指导价 MSRP / 二手估值｜2023-06 / 2022｜原型：[GTA Wiki](https://gta.fandom.com/wiki/Zombie_Bobber)；价格：[Cycle World](https://www.cycleworld.com/motorcycle-reviews/top-bobber-motorcycles-to-buy/) / [J.D. Power](https://www.jdpower.com/motorcycles/2022/harley-davidson/xl883n-iron-883-883cc/values)｜哈雷 Bobber 风格对照车型"
+        }
+      }
     },
     "Whiffler Airport Bus": {
       "perf": [
@@ -3666,19 +4808,32 @@
       ],
       "proto": [
         "https://www.gta6everything.com/vehicles/airport-bus",
-        "https://www.ign.com/wikis/gta-6/Transport_Vehicles"
+        "https://www.ign.com/wikis/gta-6/Transport_Vehicles",
+        "https://gta.fandom.com/wiki/Airport_Bus"
       ],
       "trans": [
         "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
       ],
-      "price": []
+      "price": [
+        "https://nacto.org/wp-content/uploads/characteristics_brt.pdf"
+      ],
+      "phase3": {
+        "realPrototype": {
+          "prototype": "NABI 40-LFW / NABI CompoBus",
+          "year": "2000s–2010s",
+          "quote": "USD $300,000–$350,000（40-LFW）/ $300,000–$370,000（CompoBus）",
+          "context": "厂商采购基准价｜NACTO BRT 报告｜原型：[GTA Wiki](https://gta.fandom.com/wiki/Airport_Bus)；价格：[NACTO BRT 报告](https://nacto.org/wp-content/uploads/characteristics_brt.pdf)｜机场摆渡涂装变体，沿用 NABI 城市巴士采购基准价"
+        }
+      }
     },
     "Willard Transient": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/cars/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/cars/sedans/willard-transient/"
       ],
-      "money": [],
+      "money": [
+        "https://www.ign.com/wikis/gta-6/Sedans"
+      ],
       "proto": [
         "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=transient",
         "https://gta6motors.com/vehicles/willard-transient/"
@@ -3688,7 +4843,19 @@
       ],
       "price": [
         "https://www.autohome.com.cn/news/201707/904840.html"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$2,145",
+          "evidence": "[IGN Sedans](https://www.ign.com/wikis/gta-6/Sedans)",
+          "note": "Tracker: None，Body Condition: Good，2010s Current"
+        },
+        "regFee": {
+          "value": "$7,150",
+          "evidence": "[IGN Sedans](https://www.ign.com/wikis/gta-6/Sedans)",
+          "note": "Tracker: None，Body Condition: Good"
+        }
+      }
     },
     "Tuff BMX": {
       "perf": [],
@@ -3724,19 +4891,44 @@
       "trans": [
         "https://www.gtabase.com/gta-6/vehicles/erode"
       ],
-      "price": []
+      "price": [],
+      "phase3": {
+        "translation": [
+          {
+            "field": "简中品牌",
+            "value": "佩罗（地名官方译名参考，待实机核实）"
+          }
+        ]
+      }
     },
     "Del Perro Scorcher": {
       "perf": [],
       "money": [],
       "proto": [
         "https://www.dexerto.com/wikis/gta-6/vehicles/bikes/del-perro-scorcher/",
-        "https://gtascoop.com/wiki/vehicles/"
+        "https://gtascoop.com/wiki/vehicles/",
+        "https://battlepass.ru/gta6/transport/motocikly/scorcher"
       ],
       "trans": [
         "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
       ],
-      "price": []
+      "price": [
+        "https://www.mbr.co.uk/reviews/hardtail/saracen-zen-review"
+      ],
+      "phase3": {
+        "translation": [
+          {
+            "field": "简中品牌",
+            "value": "佩罗（地名官方译名参考，待实机核实）"
+          }
+        ],
+        "realPrototype": {
+          "prototype": "Saracen Zen 硬尾山地车",
+          "year": "2014 款",
+          "quote": "GBP £1,499.99",
+          "context": "厂商指导价 MSRP｜2014-03-10｜原型：[BattlePass](https://battlepass.ru/gta6/transport/motocikly/scorcher)；价格：[MBR 评测](https://www.mbr.co.uk/reviews/hardtail/saracen-zen-review)｜2010 年代款 Saracen Zen 山地车官方零售价"
+        }
+      }
     },
     "Whiffler Dashound": {
       "perf": [
@@ -3745,12 +4937,24 @@
       "money": [],
       "proto": [
         "https://www.dexerto.com/wikis/gta-6/vehicles/service/transport-vehicles/whiffler-dashound/",
-        "https://timesaver.gg/tools/gta-6/cars"
+        "https://timesaver.gg/tools/gta-6/cars",
+        "https://tracker.gg/gta6/vehicles/dashound"
       ],
       "trans": [
         "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
       ],
-      "price": []
+      "price": [
+        "https://www.truckpaper.com/listings/mci-heavy-duty-passenger-bus-for-sale/?class=11&Category=16033&Manufacturer=MCI",
+        "https://www.commercialtrucktrader.com/Mci-Bus/trucks-for-sale?make=Mci%7C178687412&category=Bus%7C2000551"
+      ],
+      "phase3": {
+        "realPrototype": {
+          "prototype": "MCI Renaissance E4500（MCI E-Series）",
+          "year": "1999–2011 款样本",
+          "quote": "USD $10,000–$149,500（Commercial Truck Trader $42,900–$163,000）",
+          "context": "挂牌价｜2026-11｜原型：[Tracker.gg](https://tracker.gg/gta6/vehicles/dashound)；价格：[TruckPaper](https://www.truckpaper.com/listings/mci-heavy-duty-passenger-bus-for-sale/?class=11&Category=16033&Manufacturer=MCI) / [Commercial Truck Trader](https://www.commercialtrucktrader.com/Mci-Bus/trucks-for-sale?make=Mci%7C178687412&category=Bus%7C2000551)｜MCI 大型长途客车二手挂牌区间"
+        }
+      }
     },
     "Whiffler Bus": {
       "perf": [
@@ -3775,24 +4979,54 @@
       "money": [],
       "proto": [
         "https://www.dexerto.com/wikis/gta-6/vehicles/service/transport-vehicles/brute-rental-bus/",
-        "https://www.gtabase.com/gta-6/vehicles/"
+        "https://www.gtabase.com/gta-6/vehicles/",
+        "https://tracker.gg/gta6/vehicles/rental-shuttle-bus"
       ],
       "trans": [
         "https://www.dexerto.com/wikis/gta-6/vehicles/service/transport-vehicles/brute-rental-bus/"
       ],
-      "price": []
+      "price": [
+        "https://www.purplewave.com/inventory/passenger-vehicles-boats-and-rvs/transit-vehicles/chevrolet/for-sale/near-greeley-colorado",
+        "https://www.copart.com/vehicle-search-model/chevrolet/express-g2500"
+      ],
+      "phase3": {
+        "realPrototype": {
+          "prototype": "Chevrolet Express 3500 接驳巴士",
+          "year": "1996–2002 代（2003 / 2005 样本）",
+          "quote": "USD $6,600（2003 款成交价）/ USD $18,955（2005 款估值）",
+          "context": "成交价 / 零售估值｜2025-04-15 / 2026｜原型：[Tracker.gg](https://tracker.gg/gta6/vehicles/rental-shuttle-bus)；价格：[Purple Wave Auction](https://www.purplewave.com/inventory/passenger-vehicles-boats-and-rvs/transit-vehicles/chevrolet/for-sale/near-greeley-colorado) / [Copart](https://www.copart.com/vehicle-search-model/chevrolet/express-g2500)｜雪佛兰 Express 3500 底盘接驳巴士拍卖及零售参考"
+        }
+      }
     },
     "HVY Bulldozer": {
       "perf": [],
       "money": [],
       "proto": [
         "https://www.dexerto.com/wikis/gta-6/vehicles/service/industrial-vehicles/hvy-bulldozer/",
-        "https://timesaver.gg/tools/gta-6/cars"
+        "https://timesaver.gg/tools/gta-6/cars",
+        "https://gta.fandom.com/wiki/Dozer"
       ],
       "trans": [
         "https://www.gamersky.com/handbook/202611/2248965.shtml"
       ],
-      "price": []
+      "price": [
+        "https://www.constructionequipmentguide.com/used-crawler-loaders-for-sale/caterpillar/model/963d",
+        "https://catused.cat.com/sprzet-budowlany/ladowarki-gasienicowe/cat-963-d/d8617d06-40e5-4624-8c8f-ceef7c1abe6d.html"
+      ],
+      "phase3": {
+        "translation": [
+          {
+            "field": "简中品牌",
+            "value": "游戏内保留英文（HVY）"
+          }
+        ],
+        "realPrototype": {
+          "prototype": "Caterpillar 963D 履带装载推土机",
+          "year": "2011 / 2015 款",
+          "quote": "USD $125,000–$128,606",
+          "context": "挂牌价｜2026-11｜原型：[GTA Wiki](https://gta.fandom.com/wiki/Dozer)；价格：[Construction Equipment Guide](https://www.constructionequipmentguide.com/used-crawler-loaders-for-sale/caterpillar/model/963d) / [Cat Used](https://catused.cat.com/sprzet-budowlany/ladowarki-gasienicowe/cat-963-d/d8617d06-40e5-4624-8c8f-ceef7c1abe6d.html)｜履带装载推土机常见对应型号二手挂牌价"
+        }
+      }
     },
     "Cartright Biff": {
       "perf": [],
@@ -3816,12 +5050,30 @@
       "money": [],
       "proto": [
         "https://www.gtabase.com/vehicles/gta-6/fire-truck",
-        "https://timesaver.gg/tools/gta-6/cars"
+        "https://timesaver.gg/tools/gta-6/cars",
+        "https://battlepass.ru/gta6/transport/ekstrennye-sluzhby/pumper"
       ],
       "trans": [
         "https://www.gamersky.com/handbook/202611/2248965.shtml"
       ],
-      "price": []
+      "price": [
+        "https://www.commercialtrucktrader.com/Pierce-Other/trucks-for-sale?make=Pierce%7C2313624&model=OTHER%7C764868284",
+        "https://www.firetruckmall.com/listing/14045/2017-pierce-arrow-xt-custom-pumper"
+      ],
+      "phase3": {
+        "translation": [
+          {
+            "field": "简中品牌",
+            "value": "游戏内保留英文（MTL）"
+          }
+        ],
+        "realPrototype": {
+          "prototype": "Pierce Arrow XT Rescue Pumper",
+          "year": "2012 款（2006–2014 样本）",
+          "quote": "USD $50,000–$298,500（2013 款 $298,500）",
+          "context": "挂牌价｜2026｜原型：[BattlePass](https://battlepass.ru/gta6/transport/ekstrennye-sluzhby/pumper)；价格：[Commercial Truck Trader](https://www.commercialtrucktrader.com/Pierce-Other/trucks-for-sale?make=Pierce%7C2313624&model=OTHER%7C764868284) / [Fire Truck Mall](https://www.firetruckmall.com/listing/14045/2017-pierce-arrow-xt-custom-pumper)｜GTA VI 泵浦消防车对应 Pierce Arrow XT"
+        }
+      }
     },
     "Declasse D7700": {
       "perf": [
@@ -3830,12 +5082,24 @@
       "money": [],
       "proto": [
         "https://www.dexerto.com/wikis/gta-6/vehicles/service/trucks/declasse-d7700/",
-        "https://www.gta6everything.com/vehicles"
+        "https://www.gta6everything.com/vehicles",
+        "https://battlepass.ru/gta6/transport/gruzoviki/d7700"
       ],
       "trans": [
         "https://www.dexerto.com/wikis/gta-6/vehicles/service/trucks/declasse-d7700/"
       ],
-      "price": []
+      "price": [
+        "https://www.truckpaper.com/listings/for-sale/chevrolet/kodiak/trucks-and-trailers",
+        "https://www.machinerytrader.com/listings/gmc-topkick-medium-duty-trucks-for-sale/?Class=10&Category=16000&Manufacturer=GMC&ModelGroup=TOPKICK"
+      ],
+      "phase3": {
+        "realPrototype": {
+          "prototype": "Chevrolet Kodiak / GMC TopKick",
+          "year": "2005–2009 款",
+          "quote": "USD $9,500–$58,500（C4500/C5500 常规 $12,500–$20,000）",
+          "context": "挂牌价｜2026-10 至 2026-11｜原型：[BattlePass](https://battlepass.ru/gta6/transport/gruzoviki/d7700)；价格：[TruckPaper](https://www.truckpaper.com/listings/for-sale/chevrolet/kodiak/trucks-and-trailers) / [MachineryTrader](https://www.machinerytrader.com/listings/gmc-topkick-medium-duty-trucks-for-sale/?Class=10&Category=16000&Manufacturer=GMC&ModelGroup=TOPKICK)｜通用中型商用卡车二手挂牌区间"
+        }
+      }
     },
     "Lifta": {
       "perf": [],
@@ -3866,12 +5130,24 @@
       "money": [],
       "proto": [
         "https://www.gtabase.com/gta-6/vehicles/ripley",
-        "https://www.gta6everything.com/vehicles"
+        "https://www.gta6everything.com/vehicles",
+        "https://gta.fandom.com/wiki/Ripley"
       ],
       "trans": [
         "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
       ],
-      "price": []
+      "price": [
+        "https://www.machinio.com/manufacturer/schopf",
+        "https://www.truck1.eu/ground-support-equipment/pushback-tractors/schopf-f180-a8593208.html"
+      ],
+      "phase3": {
+        "realPrototype": {
+          "prototype": "SCHOPF F-180 机场飞机牵引推车",
+          "year": "2000s–2010s",
+          "quote": "USD $43,766–$48,142（SCHOPF 同厂牵引车二手挂牌）",
+          "context": "挂牌价｜2026｜原型：[GTA Wiki](https://gta.fandom.com/wiki/Ripley)；价格：[Machinio](https://www.machinio.com/manufacturer/schopf) / [Truck1](https://www.truck1.eu/ground-support-equipment/pushback-tractors/schopf-f180-a8593208.html)｜F-180 航材现车多为询价，取同厂牵引车公开挂牌区间"
+        }
+      }
     },
     "Vapid Guardian TX2": {
       "perf": [
@@ -3880,24 +5156,47 @@
       "money": [],
       "proto": [
         "https://www.dexerto.com/wikis/gta-6/vehicles/service/trucks/vapid-guardian-tx2/",
-        "https://www.gtabase.com/gta-6/vehicles/"
+        "https://www.gtabase.com/gta-6/vehicles/",
+        "https://gta.fandom.com/wiki/Guardian"
       ],
       "trans": [
         "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
       ],
-      "price": []
+      "price": [
+        "https://bringatrailer.com/listing/2008-ford-f-650-2/",
+        "https://www.truckpaper.com/listings/for-sale/ford/f650/water-tank-trucks/16059"
+      ],
+      "phase3": {
+        "realPrototype": {
+          "prototype": "Ford F-650 Super Duty",
+          "year": "2005–2015 款",
+          "quote": "USD $65,000（2008 4×4 改装皮卡成交价）/ USD $29,500–$69,950（商用底盘挂牌）",
+          "context": "成交价 / 挂牌价｜2025-04-23 / 2026｜原型：[GTA Wiki](https://gta.fandom.com/wiki/Guardian)；价格：[Bring a Trailer](https://bringatrailer.com/listing/2008-ford-f-650-2/) / [TruckPaper](https://www.truckpaper.com/listings/for-sale/ford/f650/water-tank-trucks/16059)｜沿用 Vapid Guardian 系列公认原型 Ford F-650"
+        }
+      }
     },
     "Cartright Hauler": {
       "perf": [],
       "money": [],
       "proto": [
         "https://retrogems.fr/en/gta-6/vehicles/hauler/",
-        "https://www.dexerto.com/wikis/gta-6/vehicles/"
+        "https://www.dexerto.com/wikis/gta-6/vehicles/",
+        "https://gta.fandom.com/wiki/Hauler"
       ],
       "trans": [
         "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
       ],
-      "price": []
+      "price": [
+        "https://www.truckpaper.com/listings/for-sale/kenworth/k100/trucks-and-trailers"
+      ],
+      "phase3": {
+        "realPrototype": {
+          "prototype": "Kenworth K100 平头牵引车",
+          "year": "1976–1991 款",
+          "quote": "USD $9,000–$40,900（精品翻新高达 $130,500–$139,383）",
+          "context": "挂牌价｜2026-10｜原型：[GTA Wiki](https://gta.fandom.com/wiki/Hauler)；价格：[TruckPaper](https://www.truckpaper.com/listings/for-sale/kenworth/k100/trucks-and-trailers)｜前作 JoBuilt Hauler 改属 Cartright，原型不变"
+        }
+      }
     },
     "HVY TH42 Telehandler": {
       "perf": [],
@@ -3909,19 +5208,46 @@
       "trans": [
         "https://www.gtabase.com/gta-6/vehicles/th42-telehandler"
       ],
-      "price": []
+      "price": [],
+      "phase3": {
+        "translation": [
+          {
+            "field": "简中品牌",
+            "value": "游戏内保留英文（HVY）"
+          }
+        ]
+      }
     },
     "Hauners Rhino Tank": {
       "perf": [],
-      "money": [],
+      "money": [
+        "https://gamewith.jp/gta6/588311",
+        "https://promptowy.com/en/gta-6/gta-6-garages-guide/"
+      ],
       "proto": [
         "https://www.gtabase.com/vehicles/gta-6/rhino-tank",
-        "https://timesaver.gg/tools/gta-6/cars"
+        "https://timesaver.gg/tools/gta-6/cars",
+        "https://gta.fandom.com/wiki/Rhino_(HD_Universe)"
       ],
       "trans": [
         "https://www.gamersky.com/handbook/202611/2248965.shtml"
       ],
-      "price": []
+      "price": [
+        "https://en.wikipedia.org/wiki/Leopard_2"
+      ],
+      "phase3": {
+        "regFee": {
+          "value": "不适用",
+          "evidence": "[GameWith 战车攻略](https://gamewith.jp/gta6/588311)；[Promptowy Garages](https://promptowy.com/en/gta-6/gta-6-garages-guide/)",
+          "note": "不可登记且不可入标准车库，带不可移除军用追踪器；出售价值未查到明文"
+        },
+        "realPrototype": {
+          "prototype": "Krauss-Maffei Leopard 2A4 / Leopard 2 系列主战坦克",
+          "year": "1979–2023 款",
+          "quote": "EUR €5,740,000（2A6 二手 FY2007）至 €29,000,000（2A8 新车 2023）",
+          "context": "军购公开单价｜2007–2023｜原型：[GTA Wiki](https://gta.fandom.com/wiki/Rhino_\\(HD_Universe\\))；价格：[Wikipedia (Leopard 2)](https://en.wikipedia.org/wiki/Leopard_2)｜军用主战坦克无民用市价，附公开军购单价"
+        }
+      }
     },
     "Maibatsu Iota": {
       "perf": [
@@ -3960,12 +5286,23 @@
       "money": [],
       "proto": [
         "https://www.dexerto.com/wikis/gta-6/vehicles/service/trucks/maibatsu-mule/",
-        "https://www.gtabase.com/gta-6/vehicles/"
+        "https://www.gtabase.com/gta-6/vehicles/",
+        "https://gta.fandom.com/wiki/Mule"
       ],
       "trans": [
         "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
       ],
-      "price": []
+      "price": [
+        "https://www.commercialtrucktrader.com/Mitsubishi-Fuso-Box-Straight/trucks-for-sale?make=Mitsubishi%20Fuso%7C2313146&category=Box%20Truck%20-%20Straight%20Truck%7C2002281"
+      ],
+      "phase3": {
+        "realPrototype": {
+          "prototype": "Mitsubishi Fuso Canter / FE 系列厢式卡车",
+          "year": "2006–2020 款样本",
+          "quote": "USD $9,625–$32,425（均价 $17,912）",
+          "context": "挂牌价｜2026｜原型：[GTA Wiki](https://gta.fandom.com/wiki/Mule)；价格：[Commercial Truck Trader](https://www.commercialtrucktrader.com/Mitsubishi-Fuso-Box-Straight/trucks-for-sale?make=Mitsubishi%20Fuso%7C2313146&category=Box%20Truck%20-%20Straight%20Truck%7C2002281)｜以北美同系 Mitsubishi Fuso 厢式货车挂牌区间作参考"
+        }
+      }
     },
     "MTL Packer": {
       "perf": [
@@ -3981,7 +5318,15 @@
       ],
       "price": [
         "https://www.purplewave.com/auction/260402/item/EB1185/1994-International-9200-Trucks-Truck_Chassis-South_Dakota"
-      ]
+      ],
+      "phase3": {
+        "translation": [
+          {
+            "field": "简中品牌",
+            "value": "游戏内保留英文（MTL）"
+          }
+        ]
+      }
     },
     "JoBuilt Rubble": {
       "perf": [
@@ -3990,12 +5335,23 @@
       "money": [],
       "proto": [
         "https://www.gtabase.com/vehicles/gta-6/rubble",
-        "https://www.dexerto.com/wikis/gta-6/vehicles/"
+        "https://www.dexerto.com/wikis/gta-6/vehicles/",
+        "https://gta.fandom.com/wiki/Rubble"
       ],
       "trans": [
         "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
       ],
-      "price": []
+      "price": [
+        "https://www.truckpaper.com/listings/for-sale/peterbilt/359/dump-trucks/16014"
+      ],
+      "phase3": {
+        "realPrototype": {
+          "prototype": "Peterbilt 359 EXHD 自卸卡车",
+          "year": "1978–1987 款（含 1984 款）",
+          "quote": "USD $14,900–$150,000（均价 $83,950；1984 款 $25,900）",
+          "context": "挂牌价｜2026-11｜原型：[GTA Wiki](https://gta.fandom.com/wiki/Rubble)；价格：[TruckPaper](https://www.truckpaper.com/listings/for-sale/peterbilt/359/dump-trucks/16014)｜对应 Peterbilt 359 自卸车"
+        }
+      }
     },
     "Karin Allander Taxi": {
       "perf": [],
@@ -4041,7 +5397,9 @@
     },
     "Invetero Coquette D10 Pursuit": {
       "perf": [],
-      "money": [],
+      "money": [
+        "https://gamewith.jp/gta6/589487"
+      ],
       "proto": [
         "https://www.gtabase.com/gta-6/vehicles/coquette-d10-pursuit",
         "https://www.gtabase.com/gta-6/vehicles/"
@@ -4051,19 +5409,37 @@
       ],
       "price": [
         "https://media.chevrolet.com/content/dam/Media/images/US/Release_Images/2019/08-19/2020-corvette-stingray-pricing.pdf"
-      ]
+      ],
+      "phase3": {
+        "regFee": {
+          "value": "不适用",
+          "evidence": "[GameWith 警车攻略](https://gamewith.jp/gta6/589487)",
+          "note": "同上，警用追捕车不可登记；出售价值未查到明文"
+        }
+      }
     },
     "Dinka Verus Lifeguard": {
       "perf": [],
       "money": [],
       "proto": [
         "https://www.gtabase.com/gta-6/vehicles/verus-lifeguard",
-        "https://www.gtabase.com/gta-6/vehicles/"
+        "https://www.gtabase.com/gta-6/vehicles/",
+        "https://gta.fandom.com/wiki/Verus"
       ],
       "trans": [
         "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
       ],
-      "price": []
+      "price": [
+        "https://powersports.honda.com/atv/recutility/fourtrax-rancher"
+      ],
+      "phase3": {
+        "realPrototype": {
+          "prototype": "Honda FourTrax Rancher",
+          "year": "2027 款",
+          "quote": "USD $6,299（另加 $620 运费）",
+          "context": "厂商指导价 MSRP｜2026｜原型：[GTA Wiki](https://gta.fandom.com/wiki/Verus)；价格：[Honda Powersports](https://powersports.honda.com/atv/recutility/fourtrax-rancher)｜基础原型为 Honda FourTrax Rancher，海滩救生涂装版"
+        }
+      }
     },
     "VCIA Metromule": {
       "perf": [],
@@ -4101,7 +5477,15 @@
       "trans": [
         "https://www.gtabase.com/gta-6/vehicles/cr5013"
       ],
-      "price": []
+      "price": [],
+      "phase3": {
+        "translation": [
+          {
+            "field": "简中品牌",
+            "value": "游戏内保留英文（MTL）"
+          }
+        ]
+      }
     },
     "Hauners Brigade": {
       "perf": [],
@@ -4131,7 +5515,9 @@
     },
     "Übermacht Apoc (Cabrio)": {
       "perf": [],
-      "money": [],
+      "money": [
+        "https://metaforge.app/gta-6/database/vehicles/ubermacht-apoc"
+      ],
       "proto": [
         "https://www.gtabase.com/vehicles/gta-6/zion",
         "https://www.gtabase.com/gta-6/vehicles/"
@@ -4141,24 +5527,57 @@
       ],
       "price": [
         "https://www.autohome.com.cn/spec/2169"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$1,760",
+          "evidence": "[MetaForge - Übermacht Apoc](https://metaforge.app/gta-6/database/vehicles/ubermacht-apoc)",
+          "note": "Style: Convertible，Era: 2000s Modern，Mod Shop: Tuner"
+        },
+        "regFee": {
+          "value": "$6,000",
+          "evidence": "[MetaForge - Übermacht Apoc](https://metaforge.app/gta-6/database/vehicles/ubermacht-apoc)",
+          "note": "同上样本"
+        }
+      }
     },
     "Bravado Buffalo STX Pursuit": {
       "perf": [],
-      "money": [],
+      "money": [
+        "https://gamewith.jp/gta6/589487"
+      ],
       "proto": [
         "https://www.gtabase.com/gta-6/vehicles/police-cruiser-buffalo-stx",
         "https://prospective-gg.com/gta-vi/database/vehicles/bravado-buffalo-stx-pursuit",
-        "https://gtascoop.com/wiki/vehicles/"
+        "https://gtascoop.com/wiki/vehicles/",
+        "https://gta.fandom.com/wiki/Buffalo_STX"
       ],
       "trans": [
         "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
       ],
-      "price": []
+      "price": [
+        "https://www.kbb.com/dodge/charger/2022/",
+        "https://chicagomotors.com/512344"
+      ],
+      "phase3": {
+        "regFee": {
+          "value": "不适用",
+          "evidence": "[GameWith 警车攻略](https://gamewith.jp/gta6/589487)",
+          "note": "同上，警用追捕车不可登记；出售价值未查到明文"
+        },
+        "realPrototype": {
+          "prototype": "Dodge Charger (LD) / Charger Pursuit",
+          "year": "2022 款",
+          "quote": "民用 MSRP USD $34,095–$89,274；退役警用版挂牌 USD $19,995–$22,950",
+          "context": "厂商指导价 MSRP / 挂牌价｜2026-11｜原型：[GTA Wiki](https://gta.fandom.com/wiki/Buffalo_STX)；价格：[KBB](https://www.kbb.com/dodge/charger/2022/) / [Chicago Motors](https://chicagomotors.com/512344)｜2015–2023 道奇 Charger 及其警用追逐版"
+        }
+      }
     },
     "Bravado Gauntlet Interceptor": {
       "perf": [],
-      "money": [],
+      "money": [
+        "https://gamewith.jp/gta6/589487"
+      ],
       "proto": [
         "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=gauntlet-interceptor",
         "https://gtascoop.com/wiki/vehicles/"
@@ -4168,7 +5587,14 @@
       ],
       "price": [
         "https://monroneylabels.com/cars/6555407-2018-dodge-challenger/window_sticker.pdf?cfl=3423397082"
-      ]
+      ],
+      "phase3": {
+        "regFee": {
+          "value": "不适用",
+          "evidence": "[GameWith 警车攻略](https://gamewith.jp/gta6/589487)",
+          "note": "同上，警用拦截车不可登记；出售价值未查到明文"
+        }
+      }
     },
     "Zirconium Stratum": {
       "perf": [],
@@ -4217,28 +5643,53 @@
       "money": [],
       "proto": [
         "https://www.gtabase.com/gta-6/vehicles/dominator-gtx",
-        "https://gtascoop.com/wiki/vehicles/"
+        "https://gtascoop.com/wiki/vehicles/",
+        "https://www.coches.net/noticias/coches-gta-6-vi"
       ],
       "trans": [
         "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
       ],
-      "price": []
+      "price": [
+        "https://www.kbb.com/ford/mustang/2023/"
+      ],
+      "phase3": {
+        "realPrototype": {
+          "prototype": "Ford Mustang (S550 第六代)",
+          "year": "2023 款",
+          "quote": "GT Coupe MSRP USD $41,315（全系 MSRP $30,740–$58,395；KBB 购入估值 $35,700）",
+          "context": "厂商指导价 MSRP / 市场估值｜2026-11｜原型：[Coches.net](https://www.coches.net/noticias/coches-gta-6-vi)；价格：[KBB](https://www.kbb.com/ford/mustang/2023/)｜第六代福特野马 S550"
+        }
+      }
     },
     "Western Zombie Chopper": {
       "perf": [],
       "money": [],
       "proto": [
         "https://www.gtabase.com/vehicles/gta-6/zombie-chopper",
-        "https://gtascoop.com/wiki/vehicles/"
+        "https://gtascoop.com/wiki/vehicles/",
+        "https://gta.fandom.com/wiki/Zombie"
       ],
       "trans": [
         "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
       ],
-      "price": []
+      "price": [
+        "https://www.jdpower.com/motorcycles/2020/harley-davidson/xl883n-iron-883-883cc/values",
+        "https://www.forbes.com/2007/12/12/hollywood-motorcycles-celebrities-cz_ds_1211motorcycles_slide.html"
+      ],
+      "phase3": {
+        "realPrototype": {
+          "prototype": "Harley-Davidson XL883N Iron 883（兼 Exile Cycles Hot Rod）",
+          "year": "2020 款",
+          "quote": "USD $9,999（MSRP）/ $4,445–$5,850（二手零售估值）",
+          "context": "厂商指导价 MSRP / 二手估值｜2026｜原型：[GTA Wiki](https://gta.fandom.com/wiki/Zombie)；价格：[J.D. Power](https://www.jdpower.com/motorcycles/2020/harley-davidson/xl883n-iron-883-883cc/values) / [Forbes](https://www.forbes.com/2007/12/12/hollywood-motorcycles-celebrities-cz_ds_1211motorcycles_slide.html)｜Exile 手工定制车区间另参考 USD $25,000–$300,000"
+        }
+      }
     },
     "Dundreary Landstalker XL Police": {
       "perf": [],
-      "money": [],
+      "money": [
+        "https://gamewith.jp/gta6/589487"
+      ],
       "proto": [
         "https://www.gtabase.com/gta-6/vehicles/comparison/?vehicle1=landstalker-xl-police",
         "https://gtascoop.com/wiki/vehicles/"
@@ -4248,19 +5699,45 @@
       ],
       "price": [
         "https://www.autohome.com.cn/news/201801/912395.html?from=m&platform-key=pc"
-      ]
+      ],
+      "phase3": {
+        "regFee": {
+          "value": "不适用",
+          "evidence": "[GameWith 警车攻略](https://gamewith.jp/gta6/589487)",
+          "note": "同上，警用 SUV 不可登记；出售价值未查到明文"
+        }
+      }
     },
     "Vapid Police Lowline (Interceptor)": {
       "perf": [],
-      "money": [],
+      "money": [
+        "https://gamewith.jp/gta6/589487"
+      ],
       "proto": [
         "https://www.gtabase.com/gta-6/vehicles/police-cruiser-interceptor",
-        "https://gtascoop.com/wiki/vehicles/"
+        "https://gtascoop.com/wiki/vehicles/",
+        "https://www.coches.net/noticias/coches-gta-6-vi"
       ],
       "trans": [
         "https://www.gtabase.com/gta-6/vehicles/police-cruiser-interceptor"
       ],
-      "price": []
+      "price": [
+        "https://www.kbb.com/ford/taurus/",
+        "https://www.edmunds.com/ford/taurus/2019/"
+      ],
+      "phase3": {
+        "regFee": {
+          "value": "不适用",
+          "evidence": "[GameWith 警车攻略](https://gamewith.jp/gta6/589487)",
+          "note": "同上，警用拦截车不可登记；出售价值未查到明文"
+        },
+        "realPrototype": {
+          "prototype": "Ford Taurus / Ford Police Interceptor Sedan (FPIS)",
+          "year": "2019 款",
+          "quote": "原厂 MSRP USD $28,895–$44,865；KBB 二手估值 $10,650–$18,650",
+          "context": "厂商指导价 MSRP / 市场估值｜2026｜原型：[Coches.net](https://www.coches.net/noticias/coches-gta-6-vi)；价格：[KBB](https://www.kbb.com/ford/taurus/) / [Edmunds](https://www.edmunds.com/ford/taurus/2019/)｜第六代福特金牛座警用拦截版"
+        }
+      }
     },
     "Tuff Immortal BMX": {
       "perf": [],
@@ -4279,7 +5756,9 @@
         "https://www.dexerto.com/wikis/gta-6/vehicles/standout/topper/fruit-outlet-walton/",
         "https://gameta.gg/gta6/vehicles/fruit-outlet-walton/"
       ],
-      "money": [],
+      "money": [
+        "https://metaforge.app/gta-6/database/vehicles/declasse-fruit-outlet-walton"
+      ],
       "proto": [
         "https://www.dexerto.com/wikis/gta-6/vehicles/standout/topper/fruit-outlet-walton/",
         "https://www.dexerto.com/wikis/gta-6/vehicles/",
@@ -4290,7 +5769,14 @@
       ],
       "price": [
         "https://www.classic.com/m/chevrolet/s-10-pickup/1st-gen/year-1983/"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$970",
+          "evidence": "[MetaForge 单车页](https://metaforge.app/gta-6/database/vehicles/declasse-fruit-outlet-walton)",
+          "note": "Standout（Topper），Unlocked，Security: None，Tracker: None，Body Condition: Poor；登记成本未查到"
+        }
+      }
     },
     "Twinstripe Vigero": {
       "perf": [
@@ -4299,19 +5785,31 @@
       "money": [],
       "proto": [
         "https://www.dexerto.com/wikis/gta-6/vehicles/standout/street-racer/twinstripe-vigero/",
-        "https://gtascoop.com/wiki/vehicles/"
+        "https://gtascoop.com/wiki/vehicles/",
+        "https://gta.fandom.com/wiki/Vigero"
       ],
       "trans": [
         "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
       ],
-      "price": []
+      "price": [
+        "https://www.hagerty.com/valuation-tools/chevrolet/camaro/1968/1968-chevrolet-camaro-ss"
+      ],
+      "phase3": {
+        "realPrototype": {
+          "prototype": "Chevrolet Camaro（第一代，1968 Sport Coupe）",
+          "year": "1968 款",
+          "quote": "Hagerty #3 良好估值 USD $32,500；2026-11-13 BaT 成交价 $50,925",
+          "context": "市场估值 / 成交价｜2026-10 至 2026-11｜原型：[GTA Wiki](https://gta.fandom.com/wiki/Vigero)；价格：[Hagerty](https://www.hagerty.com/valuation-tools/chevrolet/camaro/1968/1968-chevrolet-camaro-ss)｜Declasse Vigero 独特涂装变体，原型与基础款一致"
+        }
+      }
     },
     "Shrimp and Save Shifter": {
       "perf": [
         "https://www.dexerto.com/wikis/gta-6/vehicles/standout/topper/shrimp-and-save-shifter/"
       ],
       "money": [
-        "https://tracker.gg/gta6/vehicles/vapid-shrimp-and-save-shifter"
+        "https://tracker.gg/gta6/vehicles/vapid-shrimp-and-save-shifter",
+        "https://metaforge.app/gta-6/database/vehicles/vapid-shrimp-and-save-shifter"
       ],
       "proto": [
         "https://www.dexerto.com/wikis/gta-6/vehicles/standout/topper/shrimp-and-save-shifter/",
@@ -4323,7 +5821,14 @@
       ],
       "price": [
         "https://www.cars.com/research/ford-transit_150-2021/specs/"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$2,145（MetaForge）vs. $1,150（Tracker.gg，冲突）",
+          "evidence": "[MetaForge 单车页](https://metaforge.app/gta-6/database/vehicles/vapid-shrimp-and-save-shifter)；[Tracker.gg](https://tracker.gg/gta6/vehicles/vapid-shrimp-and-save-shifter)",
+          "note": "两站登记成本均未录入；MetaForge 记为 Topper 独特车（Body Condition: Top，Access: Locked，Security: Alarmed），与已录/Tracker.gg 的 $1,150 存在数值冲突"
+        }
+      }
     },
     "'90 Annis Venturas BLVD Elegy": {
       "perf": [],
@@ -4343,7 +5848,9 @@
       "perf": [
         "https://gameta.gg/gta6/vehicles/beach-candy-bobcat/"
       ],
-      "money": [],
+      "money": [
+        "https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register"
+      ],
       "proto": [
         "https://gameta.gg/gta6/vehicles/beach-candy-bobcat/",
         "https://www.gta6everything.com/vehicles"
@@ -4353,27 +5860,67 @@
       ],
       "price": [
         "https://pistonprice.com/cars/1992-chevrolet-k1500-pickup-13"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$2,145",
+          "evidence": "[MetaForge](https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register)",
+          "note": "Standout 独特车"
+        },
+        "regFee": {
+          "value": "$2,150",
+          "evidence": "[MetaForge](https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register)",
+          "note": "Standout 独特车"
+        }
+      }
     },
     "Black Moth Kamacho": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/black-moth-kamacho/"
       ],
-      "money": [],
+      "money": [
+        "https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register",
+        "https://metaforge.app/gta-6/database/vehicles/canis-black-moth-kamacho"
+      ],
       "proto": [
         "https://gameta.gg/gta6/vehicles/black-moth-kamacho/",
-        "https://www.gta6everything.com/vehicles"
+        "https://www.gta6everything.com/vehicles",
+        "https://gta.fandom.com/wiki/Kamacho"
       ],
       "trans": [
         "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
       ],
-      "price": []
+      "price": [
+        "https://bringatrailer.com/kaiser/jeep-m715/",
+        "https://www.hagerty.com/valuation-tools/past-sales/1968-kaiser~jeep-m715/20042/cfbd8ed8-34e6-4e9e-8292-b9d6e9d6e052"
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$16,315",
+          "evidence": "[MetaForge](https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register)；[MetaForge 单车页](https://metaforge.app/gta-6/database/vehicles/canis-black-moth-kamacho)",
+          "note": "Standout（All-Terrain），Access: Unlocked，Security: Deactivated，Tracker: None，Body Condition: Average"
+        },
+        "regFee": {
+          "value": "$6,700",
+          "evidence": "[MetaForge](https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register)",
+          "note": "Standout 独特车登记成本低于基础款 Kamacho（$22,250）"
+        },
+        "realPrototype": {
+          "prototype": "Jeep Crew Chief 715 Concept（致敬 1967–1969 Kaiser-Jeep M715）",
+          "year": "1968 款 M715 样本",
+          "quote": "USD $6,600（2026-05-19）至 $13,650（2024-04-12）",
+          "context": "成交价｜2024-04 至 2026-05｜原型：[GTA Wiki](https://gta.fandom.com/wiki/Kamacho)；价格：[Bring a Trailer](https://bringatrailer.com/kaiser/jeep-m715/) / [Hagerty](https://www.hagerty.com/valuation-tools/past-sales/1968-kaiser~jeep-m715/20042/cfbd8ed8-34e6-4e9e-8292-b9d6e9d6e052)｜Canis Kamacho 独特变体；直接概念原型未量产，附鼻祖车型 M715 实拍成交价"
+        }
+      }
     },
     "Blood Moon Bandito": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/blood-moon-bandito/"
       ],
-      "money": [],
+      "money": [
+        "https://metaforge.app/gta-6/database/vehicles/bf-blood-moon-bandito",
+        "https://metaforge.app/gta-6/gta-6-standout-vehicles-locations"
+      ],
       "proto": [
         "https://gameta.gg/gta6/vehicles/blood-moon-bandito/",
         "https://www.gta6everything.com/vehicles"
@@ -4381,13 +5928,38 @@
       "trans": [
         "https://gameta.gg/gta6/vehicles/blood-moon-bandito/"
       ],
-      "price": []
+      "price": [],
+      "phase3": {
+        "translation": [
+          {
+            "field": "简中品牌",
+            "value": "毕福"
+          },
+          {
+            "field": "简中车名",
+            "value": "匪徒（GTA Online 延续译名参考）"
+          }
+        ],
+        "sellValue": {
+          "value": "$1,650",
+          "evidence": "[MetaForge 单车页](https://metaforge.app/gta-6/database/vehicles/bf-blood-moon-bandito)；[MetaForge Standout](https://metaforge.app/gta-6/gta-6-standout-vehicles-locations)",
+          "note": "Standout（All-Terrain），Access: Unlocked，Security: None，Tracker: None，Body Condition: Poor"
+        },
+        "regFee": {
+          "value": "$4,750",
+          "evidence": "[MetaForge 单车页](https://metaforge.app/gta-6/database/vehicles/bf-blood-moon-bandito)；[MetaForge Standout](https://metaforge.app/gta-6/gta-6-standout-vehicles-locations)",
+          "note": "同上样本"
+        }
+      }
     },
     "Bugstars Burrito": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/bugstars-burrito/"
       ],
-      "money": [],
+      "money": [
+        "https://metaforge.app/gta-6/database/vehicles/declasse-bugstars-burrito",
+        "https://tracker.gg/gta6/vehicles/bugstars-burrito"
+      ],
       "proto": [
         "https://gameta.gg/gta6/vehicles/bugstars-burrito/",
         "https://www.gta6everything.com/vehicles"
@@ -4397,11 +5969,26 @@
       ],
       "price": [
         "https://www.cars.com/research/chevrolet-express_1500-1998/specs/"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$2,260（MetaForge）；$2,365（Tracker.gg）",
+          "evidence": "[MetaForge 单车页](https://metaforge.app/gta-6/database/vehicles/declasse-bugstars-burrito)；[Tracker.gg](https://tracker.gg/gta6/vehicles/bugstars-burrito)",
+          "note": "多源样本差异：Standout 独特车，MetaForge 车况 Average（$2,260），Tracker.gg Launch 1.0（$2,365）"
+        },
+        "regFee": {
+          "value": "$2,400",
+          "evidence": "[MetaForge 单车页](https://metaforge.app/gta-6/database/vehicles/declasse-bugstars-burrito)；[Tracker.gg](https://tracker.gg/gta6/vehicles/bugstars-burrito)",
+          "note": "两站一致"
+        }
+      }
     },
     "Cousin Carlo’s Akane": {
       "perf": [],
-      "money": [],
+      "money": [
+        "https://metaforge.app/gta-6/database/vehicles/declasse-cousin-carlos-akane",
+        "https://tracker.gg/gta6/vehicles/declasse-cousin-carlos-akane"
+      ],
       "proto": [
         "https://www.gtavicecityhub.com/vehicles/cousin-carlos-akane",
         "https://www.gta6everything.com/vehicles"
@@ -4411,7 +5998,14 @@
       ],
       "price": [
         "https://www.autohome.com.cn/news/201105/199227-3.html"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$1,595（MetaForge）；$850（Tracker.gg）",
+          "evidence": "[MetaForge 单车页](https://metaforge.app/gta-6/database/vehicles/declasse-cousin-carlos-akane)；[Tracker.gg](https://tracker.gg/gta6/vehicles/declasse-cousin-carlos-akane)",
+          "note": "Standout（Topper），MetaForge：Top，Unlocked，Deactivated，Tracker: None；登记成本两站均未录入"
+        }
+      }
     },
     "Driveshaft Hustler": {
       "perf": [
@@ -4444,13 +6038,24 @@
       ],
       "price": [
         "https://media.chevrolet.com/content/dam/Media/images/US/Release_Images/2019/08-19/2020-corvette-stingray-pricing.pdf"
-      ]
+      ],
+      "phase3": {
+        "translation": [
+          {
+            "field": "简中变体名 / 简中车名",
+            "value": "执法者（实机完整显示：非凡 执法者艳妇）"
+          }
+        ]
+      }
     },
     "Ghosts Exposed Parkland": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/ghosts-exposed-parkland/"
       ],
-      "money": [],
+      "money": [
+        "https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register",
+        "https://tracker.gg/gta6/vehicles/ghosts-exposed-parkland"
+      ],
       "proto": [
         "https://gameta.gg/gta6/vehicles/ghosts-exposed-parkland/",
         "https://www.gta6everything.com/vehicles"
@@ -4460,13 +6065,27 @@
       ],
       "price": [
         "https://www.jdpower.com/cars/1971/buick/estate/4-door-station-wagon"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$3,135",
+          "evidence": "[MetaForge](https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register)；[Tracker.gg](https://tracker.gg/gta6/vehicles/ghosts-exposed-parkland)",
+          "note": "Standout 独特车，两站一致"
+        },
+        "regFee": {
+          "value": "$10,500",
+          "evidence": "[MetaForge](https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register)；[Tracker.gg](https://tracker.gg/gta6/vehicles/ghosts-exposed-parkland)",
+          "note": "两站一致"
+        }
+      }
     },
     "Magma Cliffhanger": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/magma-cliffhanger/"
       ],
-      "money": [],
+      "money": [
+        "https://metaforge.app/gta-6/database/vehicles/western-magma-cliffhanger"
+      ],
       "proto": [
         "https://gameta.gg/gta6/vehicles/magma-cliffhanger/",
         "https://www.gta6everything.com/vehicles"
@@ -4476,40 +6095,107 @@
       ],
       "price": [
         "https://www.classic.com/a/mecum-las-vegas-motorcycles-2026-8p6wg34/lots/1998-harley-davidson-xr750-flat-track-nBkZYZW"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$2,805",
+          "evidence": "[MetaForge 单车页](https://metaforge.app/gta-6/database/vehicles/western-magma-cliffhanger)",
+          "note": "Standout 独特车，Body Condition: Good，Tracker: None，Access: Locked"
+        },
+        "regFee": {
+          "value": "$9,400",
+          "evidence": "[MetaForge 单车页](https://metaforge.app/gta-6/database/vehicles/western-magma-cliffhanger)",
+          "note": "同上样本"
+        }
+      }
     },
     "Midnight Sun Avarus": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/midnight-sun-avarus/"
       ],
-      "money": [],
+      "money": [
+        "https://metaforge.app/gta-6/database/vehicles/lcc-midnight-sun-avarus",
+        "https://metaforge.app/gta-6/gta-6-standout-vehicles-locations"
+      ],
       "proto": [
         "https://gameta.gg/gta6/vehicles/midnight-sun-avarus/",
-        "https://www.gta6everything.com/vehicles"
+        "https://www.gta6everything.com/vehicles",
+        "https://gta.fandom.com/wiki/Avarus"
       ],
       "trans": [
         "https://docs.82lf.cn/Vehicle/vehicles/Avarus.html"
       ],
-      "price": []
+      "price": [
+        "https://bringatrailer.com/listing/2009-orange-county-choppers-black-widow/"
+      ],
+      "phase3": {
+        "translation": [
+          {
+            "field": "简中品牌",
+            "value": "游戏内保留英文（LCC）"
+          }
+        ],
+        "sellValue": {
+          "value": "$2,475",
+          "evidence": "[MetaForge 单车页](https://metaforge.app/gta-6/database/vehicles/lcc-midnight-sun-avarus)；[MetaForge Standout](https://metaforge.app/gta-6/gta-6-standout-vehicles-locations)",
+          "note": "Standout 独特车，Access: Locked"
+        },
+        "regFee": {
+          "value": "$7,000",
+          "evidence": "[MetaForge 单车页](https://metaforge.app/gta-6/database/vehicles/lcc-midnight-sun-avarus)；[MetaForge Standout](https://metaforge.app/gta-6/gta-6-standout-vehicles-locations)",
+          "note": "同上样本"
+        },
+        "realPrototype": {
+          "prototype": "Orange County Choppers (OCC) 定制 Chopper",
+          "year": "2009 款（Black Widow 样本）",
+          "quote": "USD $23,500（新车定制原价约 $60,000）",
+          "context": "成交价｜2024-10-27｜原型：[GTA Wiki](https://gta.fandom.com/wiki/Avarus)；价格：[Bring a Trailer](https://bringatrailer.com/listing/2009-orange-county-choppers-black-widow/)｜LCC Avarus 独特变体，原型与基础款一致"
+        }
+      }
     },
     "Mountain Yosemite": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/mountain-yosemite/"
       ],
-      "money": [],
+      "money": [
+        "https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register"
+      ],
       "proto": [
         "https://gameta.gg/gta6/vehicles/mountain-yosemite/",
-        "https://www.gta6everything.com/vehicles"
+        "https://www.gta6everything.com/vehicles",
+        "https://gta.fandom.com/wiki/Yosemite_1500"
       ],
       "trans": [
         "https://docs.82lf.cn/Vehicle/All_Vehicle.html",
         "https://gameta.gg/gta6/vehicles/mountain-yosemite/"
       ],
-      "price": []
+      "price": [
+        "https://www.classic.com/m/chevrolet/silverado/year-2000/"
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$2,200",
+          "evidence": "[MetaForge](https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register)",
+          "note": "Standout 独特车"
+        },
+        "regFee": {
+          "value": "$6,250",
+          "evidence": "[MetaForge](https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register)",
+          "note": "Standout 独特车"
+        },
+        "realPrototype": {
+          "prototype": "Chevrolet Silverado 1500 (GMT800)",
+          "year": "2000 款（1999–2002 代）",
+          "quote": "USD $4,650–$28,600（收藏车最高 $49,000）",
+          "context": "成交价 / 挂牌价｜2026-07 至 2026-11｜原型：[GTA Wiki](https://gta.fandom.com/wiki/Yosemite_1500)；价格：[Classic.com](https://www.classic.com/m/chevrolet/silverado/year-2000/)｜Declasse Yosemite 1500 独特变体，原型与基础款一致"
+        }
+      }
     },
     "Red Hot Hustler": {
       "perf": [],
-      "money": [],
+      "money": [
+        "https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register"
+      ],
       "proto": [
         "https://gamemaps.gg/game/grand-theft-auto-6/guides/standout-vehicle",
         "https://www.gta6everything.com/vehicles"
@@ -4519,7 +6205,19 @@
       ],
       "price": [
         "https://www.classic.com/m/ford/model-18-40?status=for_sale"
-      ]
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$6,545",
+          "evidence": "[MetaForge](https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register)",
+          "note": "Standout 独特车"
+        },
+        "regFee": {
+          "value": "$6,550",
+          "evidence": "[MetaForge](https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register)",
+          "note": "Standout 独特车"
+        }
+      }
     },
     "Smush! Ganado": {
       "perf": [
@@ -4542,7 +6240,9 @@
       "perf": [
         "https://gameta.gg/gta6/vehicles/smuggler-caracara/"
       ],
-      "money": [],
+      "money": [
+        "https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register"
+      ],
       "proto": [
         "https://gameta.gg/gta6/vehicles/smuggler-caracara/",
         "https://www.gta6everything.com/vehicles"
@@ -4552,33 +6252,93 @@
       ],
       "price": [
         "https://www.autohome.com.cn/news/202206/1251326.html"
-      ]
+      ],
+      "phase3": {
+        "translation": [
+          {
+            "field": "简中变体名 / 简中车名",
+            "value": "走私客（走私客卡拉卡拉）"
+          }
+        ],
+        "sellValue": {
+          "value": "$5,855",
+          "evidence": "[MetaForge](https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register)",
+          "note": "Standout 独特车"
+        },
+        "regFee": {
+          "value": "$5,550",
+          "evidence": "[MetaForge](https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register)",
+          "note": "Standout 独特车"
+        }
+      }
     },
     "Western Searing Zombie Bobber": {
       "perf": [
         "https://gameta.gg/gta6/vehicles/searing-zombie-bobber/"
       ],
-      "money": [],
+      "money": [
+        "https://metaforge.app/gta-6/database/vehicles/western-searing-zombie-bobber",
+        "https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register"
+      ],
       "proto": [
         "https://gameta.gg/gta6/vehicles/searing-zombie-bobber/",
-        "https://www.gta6everything.com/vehicles"
+        "https://www.gta6everything.com/vehicles",
+        "https://metaforge.app/gta-6/database/vehicles/western-searing-zombie-bobber",
+        "https://gta.fandom.com/wiki/Zombie_Bobber"
       ],
       "trans": [
         "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
       ],
-      "price": []
+      "price": [
+        "https://www.harley-davidson.com/us/en/motorcycles/street-bob.html"
+      ],
+      "phase3": {
+        "sellValue": {
+          "value": "$9,625",
+          "evidence": "[MetaForge 单车页](https://metaforge.app/gta-6/database/vehicles/western-searing-zombie-bobber)；[MetaForge Best Cars](https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register)",
+          "note": "Standout 独特车，Unlocked，Security: None"
+        },
+        "regFee": {
+          "value": "$3,750",
+          "evidence": "[MetaForge 单车页](https://metaforge.app/gta-6/database/vehicles/western-searing-zombie-bobber)",
+          "note": "独特车登记成本低于出售价值"
+        },
+        "realPrototype": {
+          "prototype": "Harley-Davidson Street Bob（哈雷 Bobber 代表车）",
+          "year": "2027 款",
+          "quote": "USD $14,999 起",
+          "context": "厂商指导价 MSRP｜2026｜原型：[MetaForge](https://metaforge.app/gta-6/database/vehicles/western-searing-zombie-bobber) / [GTA Wiki](https://gta.fandom.com/wiki/Zombie_Bobber)；价格：[Harley-Davidson USA](https://www.harley-davidson.com/us/en/motorcycles/street-bob.html)｜Western Zombie Bobber 独特变体"
+        }
+      }
     },
     "HVY Forklift": {
       "perf": [],
       "money": [],
       "proto": [
         "https://gtaonlinewiki.com/gta6/vehicles/hvy-forklift",
-        "https://gtascoop.com/wiki/vehicles/"
+        "https://gtascoop.com/wiki/vehicles/",
+        "https://gta.fandom.com/wiki/Forklift_(HD_Universe)"
       ],
       "trans": [
         "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
       ],
-      "price": []
+      "price": [
+        "https://www.machinerytrader.com/listings/for-sale/yale/glp060vx/pneumatic-tire-forklifts/13050"
+      ],
+      "phase3": {
+        "translation": [
+          {
+            "field": "简中品牌",
+            "value": "游戏内保留英文（HVY）"
+          }
+        ],
+        "realPrototype": {
+          "prototype": "Yale GLP060VX 叉车",
+          "year": "2013–2021 款",
+          "quote": "USD $9,950–$24,950",
+          "context": "挂牌价｜2026｜原型：[GTA Wiki](https://gta.fandom.com/wiki/Forklift_\\(HD_Universe\\))；价格：[MachineryTrader](https://www.machinerytrader.com/listings/for-sale/yale/glp060vx/pneumatic-tire-forklifts/13050)｜6,000 lb 级工业叉车二手挂牌区间"
+        }
+      }
     },
     "Grotti Itali GTO": {
       "perf": [],
@@ -4599,12 +6359,24 @@
       "money": [],
       "proto": [
         "https://www.gtabase.com/gta-6/vehicles/locust",
-        "https://gtascoop.com/wiki/vehicles/"
+        "https://gtascoop.com/wiki/vehicles/",
+        "https://gta.fandom.com/wiki/Locust_(HD_Universe)"
       ],
       "trans": [
         "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
       ],
-      "price": []
+      "price": [
+        "https://www.evo.co.uk/lotus/16243/lotus-3-eleven-pricing-and-specification-confirmed",
+        "https://www.classic.com/m/lotus/3-eleven/"
+      ],
+      "phase3": {
+        "realPrototype": {
+          "prototype": "Lotus 3-Eleven",
+          "year": "2016–2017 款",
+          "quote": "2016 英国 MSRP GBP £82,500（公路）/ £116,500（赛道）；2017 二手挂牌 USD $135,999",
+          "context": "厂商指导价 MSRP / 挂牌价｜2016-01 / 2026-04｜原型：[GTA Wiki](https://gta.fandom.com/wiki/Locust_\\(HD_Universe\\))；价格：[Evo](https://www.evo.co.uk/lotus/16243/lotus-3-eleven-pricing-and-specification-confirmed) / [Classic.com](https://www.classic.com/m/lotus/3-eleven/)｜全球限量 311 辆"
+        }
+      }
     },
     "Pegassi Gold Rope Infernus": {
       "perf": [
@@ -4624,7 +6396,15 @@
       ],
       "price": [
         "https://www.classic.com/m/lamborghini/diablo/base-model/year-1996/"
-      ]
+      ],
+      "phase3": {
+        "translation": [
+          {
+            "field": "简中变体名 / 简中车名",
+            "value": "金线（金线炼狱魔）"
+          }
+        ]
+      }
     },
     "Pegassi Charred Toros": {
       "perf": [
@@ -4643,7 +6423,15 @@
       ],
       "price": [
         "https://info.xcar.com.cn/201801/news_1996640_1.html"
-      ]
+      ],
+      "phase3": {
+        "translation": [
+          {
+            "field": "简中变体名 / 简中车名",
+            "value": "焦黑（实机完整显示：佩嘉西 焦黑奔牛）"
+          }
+        ]
+      }
     },
     "Seaspray Emerus": {
       "perf": [
@@ -4663,7 +6451,15 @@
       ],
       "price": [
         "https://uk.motor1.com/news/224027/mclaren-senna-revealed/"
-      ]
+      ],
+      "phase3": {
+        "translation": [
+          {
+            "field": "简中变体名",
+            "value": "民间译名：海沫竞赛版（保留英文原名 Seaspray）"
+          }
+        ]
+      }
     },
     "Maibatsu Highwayman Sanchez": {
       "perf": [
@@ -4715,7 +6511,15 @@
       ],
       "price": [
         "https://cdn.automobili-pininfarina.com/2022_11_10_Battista_Makes_Saudi_Arabia_Debut_EN.pdf"
-      ]
+      ],
+      "phase3": {
+        "translation": [
+          {
+            "field": "简中变体名",
+            "value": "民间译名：龙门版（保留英文原名 Dragon Gate）"
+          }
+        ]
+      }
     },
     "Big Cat Furia": {
       "perf": [
@@ -4738,7 +6542,9 @@
       "perf": [
         "https://gameta.gg/gta6/vehicles/tsunami-zorrusso/"
       ],
-      "money": [],
+      "money": [
+        "https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register"
+      ],
       "proto": [
         "https://gameta.gg/gta6/vehicles/tsunami-zorrusso/",
         "https://gta6tracker.org/l/granforma-tsunami-zorrusso",
@@ -4750,7 +6556,29 @@
       ],
       "price": [
         "https://media.coachbuild.com/index.php/marketplace/category/italdesign"
-      ]
+      ],
+      "phase3": {
+        "translation": [
+          {
+            "field": "简中品牌",
+            "value": "格兰馥玛（冲突纠偏：原录“格兰福玛”）"
+          },
+          {
+            "field": "简中变体名 / 简中车名",
+            "value": "海啸（实机完整显示：格兰馥玛 海啸佐路索）"
+          }
+        ],
+        "sellValue": {
+          "value": "$23,375",
+          "evidence": "[MetaForge](https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register)",
+          "note": "Standout 独特车（与基础款 Zorrusso 一致）"
+        },
+        "regFee": {
+          "value": "$87,400",
+          "evidence": "[MetaForge](https://metaforge.app/gta-6/gta-6-best-cars-to-sell-and-register)",
+          "note": "Standout 独特车（与基础款 Zorrusso 一致）"
+        }
+      }
     },
     "Splattered Vitello": {
       "perf": [
@@ -4768,7 +6596,15 @@
       ],
       "price": [
         "https://www.autohome.com.cn/news/201104/190187.html"
-      ]
+      ],
+      "phase3": {
+        "translation": [
+          {
+            "field": "简中变体名",
+            "value": "民间译名：泼漆版（保留英文原名 Splattered）"
+          }
+        ]
+      }
     },
     "Soaring Phoenix": {
       "perf": [
@@ -4791,7 +6627,10 @@
       "perf": [
         "https://gameta.gg/gta6/vehicles/sludge-wraith-injection/"
       ],
-      "money": [],
+      "money": [
+        "https://metaforge.app/gta-6/database/vehicles/bf-sludge-wraith-injection",
+        "https://metaforge.app/gta-6/gta-6-standout-vehicles-locations"
+      ],
       "proto": [
         "https://gameta.gg/gta6/vehicles/sludge-wraith-injection/",
         "https://gta6tracker.org/l/bf-sludge-wraith-injection",
@@ -4803,7 +6642,25 @@
       ],
       "price": [
         "https://www.classic.com/a/barrett-jackson-scottsdale-2025-Xnlwrg4/lots/1974-volkswagen-beetle-custom-baja-bug-pg966Pn/"
-      ]
+      ],
+      "phase3": {
+        "translation": [
+          {
+            "field": "简中品牌",
+            "value": "毕福"
+          }
+        ],
+        "sellValue": {
+          "value": "$1,650",
+          "evidence": "[MetaForge 单车页](https://metaforge.app/gta-6/database/vehicles/bf-sludge-wraith-injection)；[MetaForge Standout](https://metaforge.app/gta-6/gta-6-standout-vehicles-locations)",
+          "note": "Standout，Access: Unlocked，Tracker: None，Body Condition: Top"
+        },
+        "regFee": {
+          "value": "$4,650",
+          "evidence": "[MetaForge 单车页](https://metaforge.app/gta-6/database/vehicles/bf-sludge-wraith-injection)；[MetaForge Standout](https://metaforge.app/gta-6/gta-6-standout-vehicles-locations)",
+          "note": "同上样本"
+        }
+      }
     },
     "Speedy Boomazoom": {
       "perf": [
@@ -4875,7 +6732,9 @@
     },
     "Vapid Police Montagne": {
       "perf": [],
-      "money": [],
+      "money": [
+        "https://gamewith.jp/gta6/589487"
+      ],
       "proto": [
         "https://www.gtabase.com/vehicles/gta-6/ford-explorer-suv-police",
         "https://gta6intel.com/vehicles/vapid-police-montagne",
@@ -4886,11 +6745,20 @@
       ],
       "price": [
         "https://www.ford.com.cn/newsroom/2020/20200616/"
-      ]
+      ],
+      "phase3": {
+        "regFee": {
+          "value": "不适用",
+          "evidence": "[GameWith 警车攻略](https://gamewith.jp/gta6/589487)",
+          "note": "同上，警用 SUV 不可登记；出售价值未查到明文"
+        }
+      }
     },
     "Vapid Police Stanier G2": {
       "perf": [],
-      "money": [],
+      "money": [
+        "https://gamewith.jp/gta6/589487"
+      ],
       "proto": [
         "https://gtaplaybook.com/how-we-work/verification/",
         "https://gta6bible.com/vehicles/",
@@ -4901,11 +6769,20 @@
       ],
       "price": [
         "https://www.cars.com/research/ford-crown_victoria-2011/"
-      ]
+      ],
+      "phase3": {
+        "regFee": {
+          "value": "不适用",
+          "evidence": "[GameWith 警车攻略](https://gamewith.jp/gta6/589487)",
+          "note": "同上，警用轿车不可登记；出售价值未查到明文"
+        }
+      }
     },
     "Declasse Police Granger": {
       "perf": [],
-      "money": [],
+      "money": [
+        "https://gamewith.jp/gta6/589487"
+      ],
       "proto": [
         "https://prospective-gg.com/gta-vi/database/vehicles/declasse-granger",
         "https://gtascoop.com/wiki/vehicles/",
@@ -4916,7 +6793,14 @@
       ],
       "price": [
         "https://utah-das-contract-searchsp.s3.amazonaws.com/full_contract_MA3799_YoungChevroletCompany.pdf"
-      ]
+      ],
+      "phase3": {
+        "regFee": {
+          "value": "不适用",
+          "evidence": "[GameWith 警车攻略](https://gamewith.jp/gta6/589487)",
+          "note": "同上，警用 SUV 不可登记；出售价值未查到明文"
+        }
+      }
     },
     "Nagasaki Blazer Lifeguard": {
       "perf": [],
@@ -4924,12 +6808,24 @@
       "proto": [
         "https://gamgem.com/gta-6/vehicles/blazer-lifeguard",
         "https://thegta.wiki/wiki/blazer/",
-        "https://damnmodz.com/wiki/gta-6/vehicles/"
+        "https://damnmodz.com/wiki/gta-6/vehicles/",
+        "https://gta.fandom.com/wiki/Blazer_Lifeguard"
       ],
       "trans": [
         "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
       ],
-      "price": []
+      "price": [
+        "https://www.jdpower.com/motorcycles/1986/honda/trx350-fourtrax-4x4-350cc/values",
+        "https://bringatrailer.com/listing/1986-honda-trx350a-fourtrax-4x4/"
+      ],
+      "phase3": {
+        "realPrototype": {
+          "prototype": "Honda FourTrax 4x4 (TRX350) / 1984 TRX200",
+          "year": "1986 款",
+          "quote": "J.D. Power 二手估值 USD $285–$1,945；收藏车 BaT 成交价 $16,000",
+          "context": "市场估值 / 成交价｜2026-10｜原型：[GTA Wiki](https://gta.fandom.com/wiki/Blazer_Lifeguard)；价格：[J.D. Power](https://www.jdpower.com/motorcycles/1986/honda/trx350-fourtrax-4x4-350cc/values) / [Bring a Trailer](https://bringatrailer.com/listing/1986-honda-trx350a-fourtrax-4x4/)｜海滩救生 ATV"
+        }
+      }
     },
     "Walter LomBike": {
       "perf": [],
@@ -4959,7 +6855,10 @@
     },
     "Hauners Ridgway": {
       "perf": [],
-      "money": [],
+      "money": [
+        "https://gamewith.jp/gta6/588311",
+        "https://www.ign.com/wikis/gta-6/Military_Vehicles"
+      ],
       "proto": [
         "https://gta6tracker.org/l/hauners-ridgway",
         "https://heistatlas.com/en/guide/cars/",
@@ -4968,7 +6867,14 @@
       "trans": [
         "https://gta6tracker.org/l/hauners-ridgway"
       ],
-      "price": []
+      "price": [],
+      "phase3": {
+        "regFee": {
+          "value": "不适用",
+          "evidence": "[GameWith 战车攻略](https://gamewith.jp/gta6/588311)；[IGN Military Vehicles](https://www.ign.com/wikis/gta-6/Military_Vehicles)",
+          "note": "隐藏地堡载具不可登记（地堡自动刷新）；出售价值未查到明文"
+        }
+      }
     },
     "MTL Dump": {
       "perf": [],
@@ -4976,12 +6882,30 @@
       "proto": [
         "https://www.gtabase.com/gta-6/vehicles/dump",
         "https://vice-city.app/vehicles/mtl-dump",
-        "https://damnmodz.com/wiki/gta-6/vehicles/"
+        "https://damnmodz.com/wiki/gta-6/vehicles/",
+        "https://gta.fandom.com/wiki/Dump"
       ],
       "trans": [
         "https://docs.82lf.cn/Vehicle/All_Vehicle.html"
       ],
-      "price": []
+      "price": [
+        "https://www.rockanddirt.com/listings/2000-caterpillar-777d-29197474",
+        "https://www.machinerytrader.com/listings/for-sale/caterpillar/777d/construction-equipment"
+      ],
+      "phase3": {
+        "translation": [
+          {
+            "field": "简中品牌",
+            "value": "游戏内保留英文（MTL）"
+          }
+        ],
+        "realPrototype": {
+          "prototype": "Caterpillar 777D 矿用自卸车",
+          "year": "2000–2003 款",
+          "quote": "USD $134,000–$170,000（常规二手）；$700,000（2024 原厂认证翻新）",
+          "context": "挂牌价｜2025 至 2026-11｜原型：[GTA Wiki](https://gta.fandom.com/wiki/Dump)；价格：[Rock & Dirt](https://www.rockanddirt.com/listings/2000-caterpillar-777d-29197474) / [MachineryTrader](https://www.machinerytrader.com/listings/for-sale/caterpillar/777d/construction-equipment)｜100 吨级矿用自卸车"
+        }
+      }
     },
     "Reynolds Revival Kit Car": {
       "perf": [
@@ -4989,13 +6913,22 @@
         "https://metaforge.app/gta-6/gta-6-wymans-cars-classic-car-locations"
       ],
       "money": [
-        "https://www.gtabase.com/gta-6/vehicles/revival-kit-car"
+        "https://www.gtabase.com/gta-6/vehicles/revival-kit-car",
+        "https://www.pushsquare.com/guides/gta-6-wymans-classic-car-locations",
+        "https://metaforge.app/gta-6/database/vehicles/reynolds-revival-kit-car"
       ],
       "proto": [
         "https://www.gtabase.com/gta-6/vehicles/revival-kit-car"
       ],
       "trans": [],
-      "price": []
+      "price": [],
+      "phase3": {
+        "regFee": {
+          "value": "$100（同 #166 Wyman 修复车于 Pay 'n' Spray 登记；修复费 $1,500）",
+          "evidence": "[Push Square - Wyman's Classic Cars](https://www.pushsquare.com/guides/gta-6-wymans-classic-car-locations)；[MetaForge 单车页](https://metaforge.app/gta-6/database/vehicles/reynolds-revival-kit-car)",
+          "note": "终极版 Wyman 修复支线 Standout 独特车；出售价值未查到"
+        }
+      }
     },
     "Grotti Preziosa Cheetah": {
       "perf": [
@@ -5005,10 +6938,22 @@
         "https://www.gtabase.com/gta-6/vehicles/preziosa-cheetah"
       ],
       "proto": [
-        "https://www.gtabase.com/gta-6/vehicles/preziosa-cheetah"
+        "https://www.gtabase.com/gta-6/vehicles/preziosa-cheetah",
+        "https://gta.fandom.com/wiki/Cheetah_Classic",
+        "https://www.autoscout24.it/informare/novita/gta-vi-le-auto-tornano-protagoniste-a-vice-city-anche-un-semaforo-puo-cambiare-la-storia/"
       ],
       "trans": [],
-      "price": []
+      "price": [
+        "https://www.classic.com/m/ferrari/testarossa/"
+      ],
+      "phase3": {
+        "realPrototype": {
+          "prototype": "Ferrari Testarossa / 512 TR",
+          "year": "1984–1992 款",
+          "quote": "Classic.com 市场基准价 USD $180,780（2026-11 拍卖成交区间 $157,000–$308,000）",
+          "context": "市场基准价 / 成交价｜2026-11｜原型：[GTA Wiki](https://gta.fandom.com/wiki/Cheetah_Classic) / [AutoScout24](https://www.autoscout24.it/informare/novita/gta-vi-le-auto-tornano-protagoniste-a-vice-city-anche-un-semaforo-puo-cambiare-la-storia/)；价格：[Classic.com](https://www.classic.com/m/ferrari/testarossa/)｜终极版 `'95 Grotti Cheetah` 独特变体，原型为法拉利 Testarossa / 512 TR"
+        }
+      }
     },
     "Declasse Endurance Mamba GT": {
       "perf": [
@@ -5019,10 +6964,22 @@
         "https://www.gtabase.com/gta-6/vehicles/endurance-mamba-gt"
       ],
       "proto": [
-        "https://www.gtabase.com/gta-6/vehicles/endurance-mamba-gt"
+        "https://www.gtabase.com/gta-6/vehicles/endurance-mamba-gt",
+        "https://tracker.gg/gta6/vehicles/mamba-gt",
+        "https://www.hagerty.com/media/entertainment/7-cool-cars-wed-rock-in-grand-theft-auto-vi/"
       ],
       "trans": [],
-      "price": []
+      "price": [
+        "https://www.hagerty.com/media/market-trends/sotw-monterey-edition/"
+      ],
+      "phase3": {
+        "realPrototype": {
+          "prototype": "Shelby Cobra Daytona Coupe",
+          "year": "1964 款",
+          "quote": "USD $42,905,000",
+          "context": "成交价｜2026-08-16｜原型：[Tracker.gg](https://tracker.gg/gta6/vehicles/mamba-gt) / [Hagerty Media](https://www.hagerty.com/media/entertainment/7-cool-cars-wed-rock-in-grand-theft-auto-vi/)；价格：[Hagerty Media](https://www.hagerty.com/media/market-trends/sotw-monterey-edition/)｜`'64 Declasse Mamba GT` 独特变体，原型全球仅存 6 辆，2026 蒙特雷拍卖创纪录"
+        }
+      }
     },
     "Schyster Born Free Deviant": {
       "perf": [
@@ -5031,10 +6988,21 @@
       ],
       "money": [],
       "proto": [
-        "https://www.gtabase.com/gta-6/vehicles/born-free-deviant"
+        "https://www.gtabase.com/gta-6/vehicles/born-free-deviant",
+        "https://gta.fandom.com/wiki/Deviant"
       ],
       "trans": [],
-      "price": []
+      "price": [
+        "https://bringatrailer.com/listing/1972-amc-javelin-amx-2/"
+      ],
+      "phase3": {
+        "realPrototype": {
+          "prototype": "1972 AMC Javelin AMX 401（Ringbrothers Defiant 基础车）",
+          "year": "1972 款",
+          "quote": "USD $29,000",
+          "context": "成交价｜2026-11-05｜原型：[GTA Wiki](https://gta.fandom.com/wiki/Deviant)；价格：[Bring a Trailer](https://bringatrailer.com/listing/1972-amc-javelin-amx-2/)｜`'72 Schyster Deviant` 独特变体，原型与基础款 #44 一致"
+        }
+      }
     },
     "Sirius Axanthic Transgressor": {
       "perf": [
@@ -5045,10 +7013,22 @@
         "https://www.gtabase.com/gta-6/vehicles/axanthic-transgressor"
       ],
       "proto": [
-        "https://www.gtabase.com/gta-6/vehicles/axanthic-transgressor"
+        "https://www.gtabase.com/gta-6/vehicles/axanthic-transgressor",
+        "https://www.hagerty.com/media/entertainment/7-cool-cars-wed-rock-in-grand-theft-auto-vi/",
+        "https://www.coches.net/noticias/coches-gta-6-vi"
       ],
       "trans": [],
-      "price": []
+      "price": [
+        "https://www.classic.com/m/mercury/cougar/year-1967/"
+      ],
+      "phase3": {
+        "realPrototype": {
+          "prototype": "Mercury Cougar（第一代）",
+          "year": "1967 款",
+          "quote": "USD $15,000–$46,200（稀缺 427 Wildcat 达 $189,000）",
+          "context": "成交价 / 挂牌价｜2026-01 至 2026-11｜原型：[Hagerty Media](https://www.hagerty.com/media/entertainment/7-cool-cars-wed-rock-in-grand-theft-auto-vi/) / [Coches.net](https://www.coches.net/noticias/coches-gta-6-vi)；价格：[Classic.com](https://www.classic.com/m/mercury/cougar/year-1967/)｜`'67 Sirius Transgressor` 独特变体，对应 1967 Mercury Cougar"
+        }
+      }
     },
     "Ocelot Bloodless Jugular": {
       "perf": [
@@ -5059,10 +7039,28 @@
         "https://www.youtube.com/watch?v=5R-JU8o5IWw&t=223s"
       ],
       "proto": [
-        "https://www.gtabase.com/gta-6/vehicles/bloodless-jugular"
+        "https://www.gtabase.com/gta-6/vehicles/bloodless-jugular",
+        "https://gta.fandom.com/wiki/Jugular_(HD_Universe)",
+        "https://www.pcgamer.com/games/grand-theft-auto/gta-6-ocelot-bloodless-jugular-location/"
       ],
       "trans": [],
-      "price": []
+      "price": [
+        "https://www.classic.com/m/jaguar/xe/sv-project-8/"
+      ],
+      "phase3": {
+        "translation": [
+          {
+            "field": "简中变体名 / 简中车名",
+            "value": "民间译名：无血 / 无血扼喉（保留英文原名 Bloodless）"
+          }
+        ],
+        "realPrototype": {
+          "prototype": "Jaguar XE SV Project 8",
+          "year": "2018–2019 款",
+          "quote": "USD $134,980",
+          "context": "市场基准价｜2026｜原型：[GTA Wiki](https://gta.fandom.com/wiki/Jugular_\\(HD_Universe\\)) / [PC Gamer](https://www.pcgamer.com/games/grand-theft-auto/gta-6-ocelot-bloodless-jugular-location/)；价格：[Classic.com](https://www.classic.com/m/jaguar/xe/sv-project-8/)｜Ocelot Jugular 独特变体，全球限量 300 辆"
+        }
+      }
     }
   }
 }
