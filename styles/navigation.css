@@ -63,9 +63,9 @@ body { height: var(--app-visible-height, 100%); }
 .topbar-inner {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
   min-height: var(--nav-height);
-  max-width: 1256px;
+  width: 100%;
   margin: auto;
   padding-inline: var(--space-5);
 }
@@ -105,6 +105,27 @@ body { height: var(--app-visible-height, 100%); }
 .topbar svg:not(.brand-badge), .personal-panel button svg { width: 20px; height: 20px; }
 
 .search-wrap { position: relative; flex: 1; min-width: 0; }
+.search-kbd {
+  display: none;
+  position: absolute;
+  inset: 50% 10px auto auto;
+  transform: translateY(-50%);
+  padding: 2px 6px;
+  font: 500 11px/1.2 var(--font-outfit);
+  letter-spacing: .02em;
+  color: var(--nav-note);
+  border: 1px solid var(--nav-glint);
+  border-radius: var(--nav-radius);
+  pointer-events: none;
+  opacity: .78;
+}
+@media (min-width: 1100px) {
+  .topbar-inner { justify-content: space-between; }
+  .search-wrap { flex: 0 1 clamp(280px, 34vw, 460px); margin-inline: auto auto; }
+  .search-kbd { display: inline-flex; align-items: center; }
+  .search-wrap:has(.search-clear.show) .search-kbd,
+  .search-input:focus ~ .search-kbd { display: none; }
+}
 .search-icon {
   position: absolute;
   inset: 50% auto auto 10px;
@@ -144,7 +165,7 @@ body { height: var(--app-visible-height, 100%); }
 #btnCompareResults { position: relative; }
 #resultCompareCount {
   position: absolute; inset: 2px 1px auto auto; min-width: 17px; height: 17px;
-  display: grid; place-items: center; border-radius: var(--nav-radius);
+  display: grid; place-items: center; overflow: clip; border-radius: var(--nav-radius);
   background: var(--accent); color: var(--on-accent); font: 600 12px var(--font-outfit);
   font-variant-numeric: tabular-nums;
 }
@@ -275,7 +296,7 @@ body { height: var(--app-visible-height, 100%); }
 
 .personal-action + .personal-action { margin-top: 4px; }
 .personal-action .personal-chevron { width: 16px; height: 16px; }
-.personal-count { font: 600 15.5px var(--font-outfit); font-variant-numeric: tabular-nums; }
+.personal-count { display: inline-block; overflow: clip; font: 600 15.5px var(--font-outfit); font-variant-numeric: tabular-nums; }
 .personal-action { position: relative; }
 .personal-action::before {
   content: ""; position: absolute; left: 1px; top: 10px; bottom: 10px; width: 2px;

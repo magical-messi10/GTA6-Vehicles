@@ -386,6 +386,7 @@
     isEnabled = () => true,
     isOpen = () => true,
     onDismissRequest = null,
+    onReopen = null,
     onSettled = null,
     stiffness = 380,
     damping = 39,
@@ -479,6 +480,7 @@
 
     function settle(to, from = position, initialVelocity = 0) {
       stop();
+      if (to === 0 && !isOpen()) onReopen?.();
       if (!isEnabled() || reduced.matches) {
         finish(to);
         return;
@@ -544,13 +546,16 @@
 
     const listen = (el, type, fn, opts) => el.addEventListener(type, fn, { ...opts, signal: events.signal });
 
+    const canGrab = () => isEnabled() && (isOpen() || state === "closing");
+
     listen(sheet, "pointerdown", event => {
-      if (!isEnabled() || !isOpen() || !event.isPrimary || event.button !== 0 || isControl(event.target)) return;
+      if (!canGrab() || !event.isPrimary || event.button !== 0 || isControl(event.target)) return;
       const inHandle = !handleSelector || Boolean(event.target.closest(handleSelector));
       const inScrollFallback = Boolean(scrollEl && event.pointerType !== "touch" && scrollEl.contains(event.target) && scrollEl.scrollTop <= 0);
       if (!inHandle && !inScrollFallback) return;
 
       const y = readY();
+      const caughtClosing = state === "closing";
       stop();
       measure();
       position = y;
@@ -565,6 +570,7 @@
         startY: event.clientY,
         offset: y,
         fromScroll: !inHandle,
+        caughtClosing,
         dragging: false
       };
       try { sheet.setPointerCapture?.(event.pointerId); } catch {}
@@ -599,7 +605,7 @@
       if (!drag || drag.id !== event.pointerId) return;
       releasePointerDrag();
       const vel = event.type === "pointerup" ? getVelocity() : 0;
-      if (event.type === "pointerup" && drag.dragging && shouldDismiss(vel)) {
+      if (event.type === "pointerup" && (drag.dragging || drag.caughtClosing) && shouldDismiss(vel)) {
         velocity = vel;
         if (onDismissRequest) onDismissRequest(vel, position);
         else close(position, vel);
@@ -615,14 +621,17 @@
         scrollEl,
         "touchstart",
         event => {
-          if (!isEnabled() || !isOpen() || event.touches.length !== 1 || isControl(event.target)) return;
+          if (!canGrab() || event.touches.length !== 1 || isControl(event.target)) return;
           if (scrollEl.scrollTop > 0) return;
           const t = event.touches[0];
+          const caughtClosing = state === "closing";
+          if (caughtClosing) stop();
           touchDrag = {
             id: t.identifier,
             startX: t.clientX,
             startY: t.clientY,
             offset: readY(),
+            caughtClosing,
             lockedScroll: false,
             dragging: false
           };
@@ -672,9 +681,9 @@
         if (!touchDrag) return;
         const drag = touchDrag;
         touchDrag = null;
-        if (!drag.dragging) return;
+        if (!drag.dragging && !drag.caughtClosing) return;
         const vel = event.type === "touchend" ? getVelocity() : 0;
-        if (event.type === "touchend" && shouldDismiss(vel)) {
+        if (event.type === "touchend" && (drag.dragging || drag.caughtClosing) && shouldDismiss(vel)) {
           velocity = vel;
           if (onDismissRequest) onDismissRequest(vel, position);
           else close(position, vel);
