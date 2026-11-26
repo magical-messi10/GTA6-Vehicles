@@ -377,9 +377,6 @@ html[data-kb] .lookup-card .result-card-main:focus-visible::after { opacity: 1; 
 :is(.lookup-card .result-card-main:active, html[data-kb] .lookup-card .result-card-main:focus-visible, .lookup-card.is-inspected) .card-copy {
   background: var(--vc-pill-grad);
 }
-:is(.lookup-card .result-card-main:active, html[data-kb] .lookup-card .result-card-main:focus-visible) .card-copy {
-  background: transparent;
-}
 :is(.lookup-card .result-card-main:active, html[data-kb] .lookup-card .result-card-main:focus-visible, .lookup-card.is-inspected) .card-copy :is(
   .result-card-name, .card-en, .card-photo-reference, .prototype-line,
   .emblem i
@@ -402,10 +399,16 @@ html[data-kb] .lookup-card .result-card-main:focus-visible::after { opacity: 1; 
   -webkit-mask-image: linear-gradient(transparent, #000 6%);
   mask-image: linear-gradient(transparent, #000 6%);
 }
-.card-game-strip { background: linear-gradient(180deg, #eee5f0, var(--card-top)); }
+.card-game-strip {
+  padding-inline: 9px 40px;
+  background: linear-gradient(180deg, #eee5f0, var(--card-top));
+}
 .card-visual:has(.card-photo-empty) .card-game-strip {
   background: linear-gradient(180deg, #eee5f0, var(--card-top));
 }
+.card-status-icon.is-favorite { color: #9c1f5d; }
+.card-status-icon.has-note,
+.card-status-icon.is-avoid { color: rgba(28, 27, 46, .74); }
 .card-game-strip .emblem.tone-dark::after { filter: var(--card-dark-mark-filter); }
 .card-game-strip .emblem.tone-light::after { filter: var(--card-light-mark-filter); }
 .card-game-strip .emblem:is(.g-obey, .g-progen, .g-fathom, .pale-color)::after { filter: var(--card-pale-mark-filter); }
@@ -431,6 +434,7 @@ html[data-kb] .car-line > .compare-car:focus-visible { outline-color: currentCol
   background: linear-gradient(172deg, #3123438f, #291f429e);
   border-top: 0;
   box-shadow: inset 0 1px #ffffff33;
+  -webkit-backdrop-filter: blur(20px) saturate(125%);
   backdrop-filter: blur(20px) saturate(125%);
   padding: 12px 14px 13px;
 }
@@ -447,16 +451,14 @@ html[data-kb] .car-line > .compare-car:focus-visible { outline-color: currentCol
 .card-copy .card-en { font-family: var(--font-outfit); font-size: 11.5px; color: var(--vc-fg-dim); transition: color var(--dur-ui) var(--ease-out); }
 
 .garage-badge {
-  position: absolute;
-  top: 34px;
-  left: 9px;
-  z-index: 2;
-  padding: 2px 7px;
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
   font-size: 10.5px;
   font-weight: 700;
-  background: rgba(24, 12, 38, .78);
+  background: rgba(246, 169, 216, .16);
   color: var(--vc-pink);
-  border: 1px solid rgba(255, 255, 255, .24);
+  border: 1px solid rgba(246, 169, 216, .34);
 }
 .card-photo-reference { background: transparent; border: 1px solid var(--vc-line); color: var(--vc-fg-dim); }
 
@@ -597,12 +599,10 @@ html[data-kb] .car-line > .compare-car:focus-visible { outline-color: currentCol
 }
 
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  @media not (prefers-reduced-transparency: reduce) {
-    #detailDrawer {
-      background: var(--vc-overlay-tint);
-      -webkit-backdrop-filter: blur(24px) saturate(125%);
-      backdrop-filter: blur(24px) saturate(125%);
-    }
+  #detailDrawer {
+    background: var(--vc-overlay-tint);
+    -webkit-backdrop-filter: blur(24px) saturate(125%);
+    backdrop-filter: blur(24px) saturate(125%);
   }
 }
 
@@ -638,7 +638,7 @@ html[data-kb] .car-line > .compare-car:focus-visible { outline-color: currentCol
   border: 0;
   border-top: 1px solid rgba(255, 255, 255, .20);
   background: rgba(34, 26, 56, .48);
-  padding: 2px max(12px, env(safe-area-inset-right, 0px)) max(4px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+  padding: 2px max(12px, env(safe-area-inset-right, 0px)) max(10px, calc(4px + env(safe-area-inset-bottom, 0px))) max(12px, env(safe-area-inset-left, 0px));
 }
 #detailDrawer #vehiclePager[hidden] { display: none; }
 #vehiclePager button { min-height: 44px; padding-inline: 8px; background: transparent; border: 0; color: var(--rail-fg); font: inherit; font-weight: 600; }
@@ -740,8 +740,10 @@ html[data-kb] .car-line > .compare-car:focus-visible { outline-color: currentCol
   box-shadow: var(--vc-overlay-glow);
 }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  @media not (prefers-reduced-transparency: reduce) {
-    .modal-box { background: var(--vc-overlay-tint); }
+  .modal-box {
+    background: var(--vc-overlay-tint);
+    -webkit-backdrop-filter: blur(24px) saturate(125%);
+    backdrop-filter: blur(24px) saturate(125%);
   }
 }
 .modal-head { background: transparent; border-bottom: 1px solid var(--vc-sheet-line); }
@@ -771,6 +773,7 @@ html[data-kb] .car-line > .compare-car:focus-visible { outline-color: currentCol
 }
 #compareModalBackdrop .compare-table td { background: #40284a26; }
 #compareModalBackdrop .compare-table th { border-radius: 0; }
+#compareModalBackdrop .compare-table tbody th[scope="row"] { background: #473650; }
 #compareModalBackdrop .compare-table thead th { background: #473650; }
 #compareModalBackdrop .compare-table thead th:has([aria-pressed="true"]) { background: #514056; }
 #compareModalBackdrop .compare-header { background: #473650; }
@@ -891,21 +894,53 @@ html[data-kb] .car-line > .compare-car:focus-visible { outline-color: currentCol
 .compare-picker-foot .btn { background: var(--vc-pill-grad); color: var(--pill-fg); }
 .compare-notice { background: #2c2138db; color: #fff; border-color: #ffffff36; }
 
-@supports (backdrop-filter: blur(1px)) {
-  @media not (prefers-reduced-transparency: reduce) {
-    #appMain .lookup, #appMain #filterShell {
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #appMain .lookup, #appMain #filterShell {
+    background: var(--vc-acrylic);
+    -webkit-backdrop-filter: blur(22px) saturate(125%);
+    backdrop-filter: blur(22px) saturate(125%);
+    box-shadow: inset 0 1px #ffffff33;
+  }
+  @media (min-width: 1100px) {
+    #appMain .lookup-sidebar, #detailDrawer, #detailDrawer.open, #detailDrawer:not(.open) {
       background: var(--vc-acrylic);
-      backdrop-filter: blur(22px) saturate(125%);
+      -webkit-backdrop-filter: blur(24px) saturate(125%);
+      backdrop-filter: blur(24px) saturate(125%);
       box-shadow: inset 0 1px #ffffff33;
     }
-    @media (min-width: 1100px) {
-      #appMain .lookup-sidebar, #detailDrawer, #detailDrawer.open, #detailDrawer:not(.open) {
-        background: var(--vc-acrylic);
-        backdrop-filter: blur(24px) saturate(125%);
-        box-shadow: inset 0 1px #ffffff33;
-      }
-      #appMain .lookup, #appMain #filterShell { background: none; backdrop-filter: none; box-shadow: none; }
+    #appMain .lookup, #appMain #filterShell {
+      background: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      box-shadow: none;
     }
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .card-copy,
+  .table-wrap,
+  .empty-state,
+  #detailDrawer,
+  #detailDrawer.open,
+  #detailDrawer:not(.open),
+  .modal-box,
+  .brand-return,
+  #appMain .lookup,
+  #appMain #filterShell,
+  #appMain .lookup-sidebar {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .card-copy { background: linear-gradient(172deg, #312343, #291f42); }
+  .table-wrap, .empty-state { background: #2d2040; }
+  .brand-return { background: #241036; }
+  #detailDrawer, .modal-box { background: var(--vc-overlay-solid); }
+  #appMain .lookup, #appMain #filterShell { background: var(--vc-panel); }
+  @media (min-width: 1100px) {
+    #appMain .lookup-sidebar { background: var(--vc-panel); }
+    #detailDrawer, #detailDrawer.open, #detailDrawer:not(.open) { background: var(--vc-night); }
+    #appMain .lookup, #appMain #filterShell { background: none; }
   }
 }
 

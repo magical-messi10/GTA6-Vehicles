@@ -336,7 +336,8 @@
     letter-spacing: -.035em;
   }
 
-  .brand-browser-top { margin-bottom: 9px; }
+  .brand-browser { min-width: 0; max-width: 100%; }
+  .brand-browser-top { margin-bottom: 9px; min-width: 0; max-width: 100%; }
 
   .brand-mode,
   .view-switch {
@@ -348,9 +349,11 @@
     background: var(--bg-surface-3);
     position: relative;
     isolation: isolate;
+    box-sizing: border-box;
+    max-width: 100%;
   }
 
-  .brand-browser-top .brand-mode { flex: 1; width: auto; min-width: 0; }
+  .brand-browser-top .brand-mode { flex: 1; width: auto; min-width: 0; max-width: 100%; }
   .brand-mode::before, .view-switch::before {
     content: ""; position: absolute; z-index: -1;
     inset: 3px auto 3px 0;
@@ -408,7 +411,8 @@
 
   #brandView { display: flow-root; }
 
-  .brand-rail { position: relative; min-width: 0; width: 100%; padding: var(--space-1) 0; }
+  .brand-rail { position: relative; min-width: 0; width: 100%; padding: var(--space-1) 0; scrollbar-width: none; }
+  .brand-rail::-webkit-scrollbar { display: none; }
   .brand-page { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 4px; }
   .brand-track { display: none; }
   .brand-track button { flex: 1; min-height: 24px; padding: 0; color: var(--border-strong); }
@@ -916,10 +920,24 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 6px;
     height: var(--card-brand-strip);
-    padding-inline: 9px 70px;
+    padding-inline: 9px 74px;
     background: linear-gradient(var(--card-top), var(--photo-top));
   }
+  .card-status-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 14px;
+    height: 14px;
+    pointer-events: none;
+  }
+  .card-status-icon svg { width: 13px; height: 13px; display: block; }
+  .card-status-icon.is-favorite { color: var(--accent); }
+  .card-status-icon.has-note,
+  .card-status-icon.is-avoid { color: var(--text-muted); }
   .card-game-strip .emblem { --logo-height: 21px; background: transparent; }
   .card-game-strip .emblem.tone-color:not(.pale-color) { --art-filter: contrast(1.06); }
   .card-game-strip .emblem i { color: #2b2637; }
@@ -1557,6 +1575,8 @@
   .modal-backdrop.open .modal-box { transform: scale(1) translateY(0); opacity: 1; }
 
   .modal-head {
+    position: relative;
+    z-index: 3;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1685,10 +1705,16 @@
     padding: 0;
   }
   .compare-header {
+    position: relative;
+    z-index: 2;
     flex: none;
     overflow: hidden;
+    background: var(--bg-surface);
   }
   #compareModalBody {
+    position: relative;
+    z-index: 1;
+    isolation: isolate;
     display: block;
     flex: 1 1 auto;
     overflow: auto;
@@ -1763,8 +1789,8 @@
     position: sticky;
     left: 0;
   }
-  .compare-table tbody th[scope="row"] { z-index: 1; }
-  .compare-table .axis-heading { z-index: 1; }
+  .compare-table tbody th[scope="row"] { z-index: 2; }
+  .compare-table .axis-heading { z-index: 2; }
   .compare-group th > span { position: sticky; left: 8px; display: inline-block; }
   .compare-table .vehicle-heading:has([aria-pressed="true"]) { background: var(--bg-surface-2); }
 
@@ -1949,7 +1975,7 @@
     .lookup-heading { padding-block: 0; margin-bottom: 0; }
     .lookup-heading h2, .result-title { font-size: 19px; }
     .brand-browser-top { margin-bottom: 4px; }
-    .brand-mode button { min-height: 44px; padding: 0 14px; }
+    .brand-mode button { min-height: 44px; min-width: 0; padding: 0 10px; }
     #brandBrowser .brand-rail .brand-choice { grid-template-rows: 34px auto; gap: 1px; padding: 3px; }
     #brandBrowser .brand-rail .emblem { --logo-height: 34px; }
     #brandBrowser .brand-rail .brand-secondary { font-size: 9.5px; }
@@ -2018,13 +2044,14 @@
 
     /* Bottom sheet drawer on phones */
     .detail-drawer {
-      top: auto;
+      top: max(24px, env(safe-area-inset-top, 0px));
       left: 0;
       right: 0;
       bottom: 0;
       width: 100%;
-      height: 92dvh;
-      max-height: calc(100% - env(safe-area-inset-top, 0px) - 8px);
+      height: auto;
+      max-height: none;
+      border-bottom: 0;
       border-radius: 29px 29px 0 0;
       transform: translate3d(0, calc(100% + 4px), 0);
     }
@@ -2054,7 +2081,8 @@
     .modal-backdrop { align-items: end; padding: env(safe-area-inset-top, 0px) 0 0; }
     .modal-box {
       width: 100%;
-      max-height: calc(100dvh - max(28px, env(safe-area-inset-top, 0px)));
+      max-height: calc(100% - max(28px, env(safe-area-inset-top, 0px)));
+      border-bottom: 0;
       border-radius: 27px 27px 0 0;
       transform: translate3d(0, 100%, 0);
     }
@@ -2065,13 +2093,13 @@
     }
     #compareModalBackdrop .modal-box { --compare-inset: 12px; }
     #compareModalBackdrop .modal-box:has(#comparisonTable:not([hidden])) {
-      height: calc(100dvh - env(safe-area-inset-top, 0px));
-      max-height: calc(100dvh - env(safe-area-inset-top, 0px));
+      height: 100%;
+      max-height: 100%;
     }
     #compareModalBody, .compare-header {
       margin-inline: max(var(--compare-inset), env(safe-area-inset-left, 0px)) max(var(--compare-inset), env(safe-area-inset-right, 0px));
     }
-    #compareModalBody:has(+ #compareScrollHint[hidden]) { margin-bottom: env(safe-area-inset-bottom, 0px); }
+    #compareModalBody:has(+ #compareScrollHint[hidden]) { padding-bottom: env(safe-area-inset-bottom, 0px); }
     .compare-head-actions { gap: 2px; }
     .compare-head-actions .btn { padding-inline: 8px; }
     #compareSelected { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
@@ -2093,6 +2121,7 @@
   }
 
   @media (max-width: 440px) {
+    .brand-browser-top .brand-mode button { padding-inline: 8px; font-size: 13px; }
     #resultToolbar { column-gap: 3px; }
     #resultToolbar :is(.result-meta, .result-tools) { gap: 3px; }
     #resultToolbar .result-title { font-size: 15.5px; }

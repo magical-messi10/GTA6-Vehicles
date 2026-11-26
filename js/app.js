@@ -653,14 +653,44 @@ async function startVehicleIndex() {
     cardPhotoObserver.observe(img);
   }
 
-  function cardPhoto(v) {
+  const cardFavGlyph = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1V21l-6-4-6 4z"/></svg>';
+  const cardNoteGlyph = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h9l5 5v11.5a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 19.5Z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg>';
+  const cardAvoidGlyph = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg>';
+
+  function cardStatusState(personal) {
+    if (personal === "已收藏") return { cls: "is-favorite", svg: cardFavGlyph };
+    if (personal === "有笔记") return { cls: "has-note", svg: cardNoteGlyph };
+    if (personal === "避坑") return { cls: "is-avoid", svg: cardAvoidGlyph };
+    return null;
+  }
+
+  function updateCardStatusIcon(el, personal) {
+    if (!el) return;
+    const info = cardStatusState(personal);
+    el.className = info ? "card-status-icon " + info.cls : "card-status-icon";
+    if (info) {
+      el.hidden = false;
+      el.title = personal;
+      el.innerHTML = info.svg;
+    } else {
+      el.hidden = true;
+      el.removeAttribute("title");
+      el.innerHTML = "";
+    }
+  }
+
+  function cardPhoto(v, personal = "") {
     const photo = getVehiclePhoto(v);
     const mark = emblem("game",v.gameBrandKey);
     const preservePhoto = ["Vapid Rumpo", "Cartright Biff", "Vapid Dominator GTX"].includes(v.nameEn);
     const visual = photo ? `<img width="${photo.width}" height="${photo.height}"${preservePhoto ? ' class="photo-contain"' : ""} data-src="${escHtml(photo.src)}" decoding="async" alt="">`
       : '<span class="card-photo-empty">暂无车图</span>';
+    const info = cardStatusState(personal);
+    const statusMarkup = info
+      ? `<span class="card-status-icon ${info.cls}" title="${escHtml(personal)}" aria-hidden="true">${info.svg}</span>`
+      : '<span class="card-status-icon" hidden aria-hidden="true"></span>';
     return `<span class="card-visual">
-      <span class="card-game-strip">${mark}</span>
+      <span class="card-game-strip">${mark}${statusMarkup}</span>
       ${visual}
     </span>`;
   }
@@ -735,13 +765,12 @@ async function startVehicleIndex() {
     return `<article class="lookup-card" data-id="${escHtml(v.id)}"${paint}>
       <div class="car-line">
         <button type="button" class="result-card-main" aria-label="查看 ${name} 详情"${descriptions ? ' aria-describedby="' + descriptions + '"' : ''}>
-          ${cardPhoto(v)}
+          ${cardPhoto(v, personal)}
           <span class="card-copy">
             <span class="car-words">
               <strong class="result-card-name">${name}</strong>
               ${v.nameZh ? `<span class="card-en" id="${englishId}" lang="en">${escHtml(v.nameEn)}</span>` : ''}
               ${isReference ? '<small class="card-photo-reference">参考图</small>' : ''}
-              ${personal ? '<small class="garage-badge">' + escHtml(personal) + '</small>' : ''}
             </span>
             ${facts}
           </span>
@@ -762,6 +791,7 @@ async function startVehicleIndex() {
         cardNodes.set(v.id, {
           node,
           image: node.querySelector(".card-visual > img"),
+          status: node.querySelector(".card-status-icon"),
           compare: node.querySelector(".compare-car"),
           panels: node.querySelector(".card-panels"),
           performance: null,
@@ -786,11 +816,11 @@ async function startVehicleIndex() {
     let next = cardsGrid.firstElementChild;
     for (const [index, vehicle] of list.entries()) {
       const card = cardNodes.get(vehicle.id);
-      const {node, image, compare} = card;
+      const {node, image, compare, status} = card;
       const needsObservation = attachGrid || node.parentElement !== cardsGrid;
       const personal = personalLabel(state.garage[vehicle.id]);
       if (card.personal !== personal) {
-        updateGarageBadge(node.querySelector(".car-words"), personal);
+        updateCardStatusIcon(status, personal);
         card.personal = personal;
       }
       syncCompareButton(compare, vehicle);
@@ -1048,13 +1078,16 @@ async function startVehicleIndex() {
   }
 
   function syncGarageBadge(id) {
-    const row = Array.from(document.querySelectorAll('#contentRoot [data-id]')).find(item => item.dataset.id === id);
-    const target = row?.querySelector('.car-words, .table-car-main');
-    if (!target) return;
+    if (!id) return;
     const personal = personalLabel(state.garage[id]);
-    updateGarageBadge(target, personal);
     const card = cardNodes.get(id);
-    if (card?.node === row) card.personal = personal;
+    if (card) {
+      updateCardStatusIcon(card.status, personal);
+      card.personal = personal;
+    }
+    const row = Array.from(document.querySelectorAll('#contentRoot [data-id]')).find(item => item.dataset.id === id);
+    const tableTarget = row?.querySelector('.table-car-main');
+    if (tableTarget) updateGarageBadge(tableTarget, personal);
   }
 
   function updateGarageBadge(target, text) {
@@ -2178,17 +2211,12 @@ async function startVehicleIndex() {
       renderMain();
     });
 
-    document.querySelectorAll(".view-btn").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        state.view = btn.getAttribute("data-view");
-        document.querySelectorAll(".view-btn").forEach(function (b) {
-          const active = b === btn;
-          b.classList.toggle("active", active);
-          b.setAttribute("aria-pressed", String(active));
-        });
-        document.getElementById("btnToggleCardStats").hidden = state.view !== "cards";
-        renderMain();
-      });
+    viewSwitch.addEventListener("click", function (event) {
+      const btn = event.target.closest(".view-btn[data-view]");
+      if (!btn || btn.dataset.view === state.view) return;
+      state.view = btn.dataset.view;
+      syncView();
+      renderMain();
     });
 
     document.getElementById("contentRoot").addEventListener("click", function (e) {
