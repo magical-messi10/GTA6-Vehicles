@@ -10,9 +10,9 @@
    xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
    version="1.0"
    id="Layer_1"
-   width="187.08699"
-   height="20.080999"
-   viewBox="0 0 192.756 192.756"
+   width="187.8"
+   height="21.2"
+   viewBox="2.5 85.8 187.8 21.2"
    overflow="visible"
    enable-background="new 0 0 192.756 192.756"
    xml:space="preserve"
@@ -46,8 +46,7 @@
    inkscape:current-layer="Layer_1" />
 
 <g
-   id="g2587"
-   transform="matrix(9.5989247,0,0,9.5989247,-828.97091,-828.83678)">
+   id="g2587">
 	
 	<polygon
    clip-rule="evenodd"

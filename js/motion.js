@@ -167,13 +167,13 @@
       return Promise.resolve();
     }
     const style = getComputedStyle(dialog);
-    dialog.style.setProperty("--personal-close-translate", style.translate);
+    dialog.style.setProperty("--personal-close-transform", style.transform);
     dialog.style.setProperty("--personal-close-opacity", style.opacity);
     dialog.classList.add(leavingClass);
     const closing = Promise.allSettled(dialog.getAnimations().map(animation => animation.finished)).then(() => {
       dialog.close();
       dialog.classList.remove(leavingClass);
-      dialog.style.removeProperty("--personal-close-translate");
+      dialog.style.removeProperty("--personal-close-transform");
       dialog.style.removeProperty("--personal-close-opacity");
       dialogCloses.delete(dialog);
     });

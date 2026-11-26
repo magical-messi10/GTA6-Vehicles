@@ -30,7 +30,7 @@ document.addEventListener("DOMContentLoaded", () => {
       transition.skipTransition();
       delete document.documentElement.dataset.skinDir;
     }
-    if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (document.startViewTransition && matchMedia("(min-width: 1100px)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       try {
         document.documentElement.dataset.skinDir = dir;
         transition = document.startViewTransition(apply);

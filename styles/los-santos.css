@@ -98,7 +98,7 @@
 :root[data-skin="ios"] .spec-facts > div { border-top: 0; }
 :root[data-skin="ios"] .spec-fact--value dd { color: var(--text-primary); font-weight: 500; }
 :root[data-skin="ios"] .spec-fact--none dd { color: var(--text-secondary); font-weight: 400; }
-:root[data-skin="ios"] .spec-fact--missing dd { color: var(--text-muted); opacity: .58; font-weight: 400; }
+:root[data-skin="ios"] .spec-fact--missing dd { color: var(--text-muted); opacity: 1; font-weight: 400; }
 :root[data-skin="ios"] #detailDrawer .personal-record[data-note-mode="editing"] .note-pad {
   background: rgba(255, 255, 255, .72);
   box-shadow: inset 0 0 0 1px rgba(48, 78, 32, .16);
@@ -166,7 +166,7 @@
   background: transparent; color: var(--seg-selected-ink); box-shadow: none;
 }
 :root[data-skin="ios"] #appMain .mobile-filter-trigger { border: 0; border-radius: var(--radius-sm); }
-:root[data-skin="ios"] #appMain .mobile-filter-trigger:has(.mobile-filter-count:not([hidden])) { background: var(--seg-track); min-height: 30px; }
+:root[data-skin="ios"] #appMain .mobile-filter-trigger:has(.mobile-filter-count:not([hidden])) { background: var(--seg-track); }
 :root[data-skin="ios"] #filterDrawer .filter-option { background: var(--seg-track); }
 :root[data-skin="ios"] #filterDrawer .filter-option[aria-pressed="true"] { background: #d5e4cc; color: var(--seg-selected-ink); }
 :root[data-skin="ios"] .card-value { background: transparent; border: 0; }

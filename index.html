@@ -6,17 +6,17 @@
 <meta name="theme-color" content="#593a67">
 <title>GTA 6 车辆速查</title>
 
-<link rel="stylesheet" href="styles/base.css?v=20261127a">
-<link rel="stylesheet" href="styles/motion.css?v=20261126u">
-<link rel="stylesheet" href="styles/brand-logos.css?v=20261127c">
-<link rel="stylesheet" href="styles/los-santos.css?v=20261126t">
-<link rel="stylesheet" href="styles/sunset.css?v=20261127a" id="sunsetStyle" media="all">
-<link rel="stylesheet" href="styles/navigation.css?v=20261127a">
+<link rel="stylesheet" href="styles/base.css?v=20261127f">
+<link rel="stylesheet" href="styles/motion.css?v=20261127d">
+<link rel="stylesheet" href="styles/brand-logos.css?v=20261127d">
+<link rel="stylesheet" href="styles/los-santos.css?v=20261127f">
+<link rel="stylesheet" href="styles/sunset.css?v=20261127g" id="sunsetStyle" media="all">
+<link rel="stylesheet" href="styles/navigation.css?v=20261127g">
 <link rel="preload" href="assets/fonts/noto-sans-sc-400-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="data/vehicles.json" as="fetch" crossorigin>
-<link rel="preload" href="data/vehicle-media.json" as="fetch" crossorigin>
-<link rel="preload" href="data/brands.json" as="fetch" crossorigin>
-<script src="js/skin.js?v=20261126n"></script>
+<link rel="preload" href="data/vehicles.json?v=20261127d" as="fetch" crossorigin>
+<link rel="preload" href="data/vehicle-media.json?v=20261127d" as="fetch" crossorigin>
+<link rel="preload" href="data/brands.json?v=20261127d" as="fetch" crossorigin>
+<script src="js/skin.js?v=20261127d"></script>
 </head>
 <body><div class="vc-stage-bg" aria-hidden="true"></div>
 
@@ -26,7 +26,6 @@
     <button type="button" class="brand-logo" id="brandHome" aria-label="返回品牌索引" title="返回品牌索引"><svg class="brand-badge" viewBox="0 0 64 48" aria-hidden="true" focusable="false"><path d="M3 3 H19.7 L24.4 13.4 L29.2 3 H61 V45 H45 V4.7 L24.4 45 Z" fill="currentColor"/></svg></button>
 
     <div class="search-track" id="searchTrack">
-      <div class="search-material" id="searchMaterial" aria-hidden="true"></div>
       <div class="search-wrap search-content" id="searchContent">
         <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.75" cy="10.75" r="6.75"/><path d="m16 16 4 4"/></svg>
         <input type="search" id="searchInput" class="search-input" aria-label="搜索游戏车名、品牌或现实原型" placeholder="车名/品牌/原型" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
@@ -74,6 +73,16 @@
         <label><span class="skin-preview skin-preview-santos" aria-hidden="true"></span><span class="skin-name">洛圣都 <small lang="en">LOS SANTOS</small></span><input type="radio" name="vehicleSkin" value="ios"></label>
       </div>
     </fieldset>
+    <details class="personal-sources">
+      <summary>资料与图片来源</summary>
+      <div>
+        <p>GTA 6 车辆速查是玩家整理的非官方工具，与 Rockstar Games、Take-Two Interactive 无关联。</p>
+        <h3>车辆图片</h3>
+        <p>车图主要整理自 GTABase、Gameta 等公开资料，另有少量其他来源和玩家提供的图片。标有「参考图」的图片用于对照外观，可能来自其他 GTA 作品或社区资料。游戏、品牌标识和图片的权利归各自权利人所有。</p>
+        <h3>车辆数据</h3>
+        <p>车辆数据综合参考 GTABase、IGN、Gameta 等资料。现实原型和参考价供对照，游戏数值可能随版本变化。</p>
+      </div>
+    </details>
   </div>
 </dialog>
 <!-- 主内容区 -->
@@ -131,8 +140,8 @@
     </button>
 
       <div class="expand-switch" id="expandSwitch" role="group" aria-label="卡片详情展开模式">
-        <button type="button" class="stat-toggle" id="btnToggleCardValue" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18m4-14H9a2.5 2.5 0 0 0 0 5h6a2.5 2.5 0 0 1 0 5H8"/></svg><span>价值</span></button>
-        <button type="button" class="stat-toggle" id="btnToggleCardStats" aria-pressed="false" aria-label="性能"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M7 16v-4m5 4V8m5 8V4"/></svg><span>性能</span></button>
+        <button type="button" class="stat-toggle" id="btnToggleCardValue" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 5a2 2 0 0 1 2-2h7l8.6 8.6a2 2 0 0 1 0 2.8l-6.2 6.2a2 2 0 0 1-2.8 0L3 12Z" stroke-linejoin="round"/><circle cx="7.5" cy="7.5" r="1"/></svg><span>价值</span></button>
+        <button type="button" class="stat-toggle" id="btnToggleCardStats" aria-pressed="false" aria-label="性能"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19a9 9 0 1 1 14 0M12 15l4-5"/><circle cx="12" cy="15" r="1.4"/></svg><span>性能</span></button>
       </div>
       <span class="tool-sep" aria-hidden="true"></span>
       <div class="view-switch" role="group" aria-label="结果视图" title="切换视图">
@@ -331,7 +340,7 @@
 
 
 
-<script src="js/motion.js?v=20261126s"></script>
-<script src="js/app.js?v=20261127a"></script>
+<script src="js/motion.js?v=20261127d"></script>
+<script src="js/app.js?v=20261127g"></script>
 </body>
 </html>

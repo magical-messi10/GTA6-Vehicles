@@ -18,11 +18,11 @@
   to { opacity: 0; transform: translateX(110%) skewX(-25deg); }
 }
 @keyframes personal-arrive {
-  from { translate: 24px 0; opacity: .78; }
+  from { transform: translate3d(24px, 0, 0); opacity: .78; }
 }
 @keyframes personal-leave {
-  from { translate: var(--personal-close-translate, none); opacity: var(--personal-close-opacity, 1); }
-  to { translate: 24px 0; opacity: .78; }
+  from { transform: var(--personal-close-transform, none); opacity: var(--personal-close-opacity, 1); }
+  to { transform: translate3d(100%, 0, 0); opacity: 0; }
 }
 @keyframes catalog-reveal {
   from { opacity: 0; transform: translateY(6px); }
@@ -75,7 +75,7 @@
 #detailDrawer .spec-performance.is-fast-switch .spec-meter i { transition-delay: 0ms; }
 .metric-delta.is-delta-flipped { animation: delta-flip-pulse 200ms var(--ease-back); }
 #personalDrawer[open] { animation: personal-arrive var(--dur-panel) var(--ease-out) both; }
-#personalDrawer[open].is-leaving { animation: personal-leave 200ms var(--ease-out) both; }
+#personalDrawer[open].is-leaving { animation: personal-leave 200ms cubic-bezier(.4, 0, .78, .95) both; }
 #personalDrawer[open]::backdrop { animation: scrim-arrive var(--dur-panel) var(--ease-out) both; }
 #personalDrawer[open].is-leaving::backdrop { animation: scrim-leave 200ms var(--ease-out) both; }
 .compare-notice:not([hidden]) { animation: catalog-reveal var(--dur-ui) var(--ease-out) both; }

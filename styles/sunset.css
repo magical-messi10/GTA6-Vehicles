@@ -31,15 +31,15 @@
   --vc-overlay-glow: inset 0 1px 0 #ffffff33, inset 1px 0 0 #f7e1f218, 0 18px 42px #321a4661;
   --vc-overlay-radius: 0px;
 
-  --surface-acrylic-card: radial-gradient(ellipse at left 66%, #fff1fa1a, transparent 75%), linear-gradient(165deg, #39224359, #27193673);
+  --surface-acrylic-card: rgba(57, 38, 75, .26);
   --card-glass-edge: inset 0 1px #fff1fa26;
   --bookmark-ink: #f6a9d8;
   --seg-track: rgba(255, 255, 255, .07);
   --seg-thumb: var(--vc-pill-grad);
   --seg-selected-ink: var(--ink-pill);
-  --surface-acrylic-drawer: radial-gradient(ellipse at top left, #fff0fb1f, transparent 64%), linear-gradient(168deg, #422e505e, #21182d96);
+  --surface-acrylic-drawer: rgba(48, 32, 63, .62);
   --surface-acrylic-modal: linear-gradient(168deg, #fff0fb10, transparent 46%), linear-gradient(168deg, #34263dcb, #20192de0);
-  --drawer-acrylic-filter: blur(20px) saturate(115%);
+  --drawer-acrylic-filter: blur(24px) saturate(125%);
   --surface-pill: var(--vc-pill-grad);
   --ink-pill: #1c1b2e;
   --rule-fade: var(--vc-rule);
@@ -60,9 +60,10 @@
   --fill-quaternary: rgba(255, 255, 255, .08);
   --fill-hover: rgba(255, 255, 255, .18);
 
-  --text-primary: var(--rail-fg);
-  --text-secondary: rgba(243, 238, 250, .80);
-  --text-muted: var(--rail-dim);
+  --text-primary: #fbf4ff;
+  --text-secondary: rgba(251, 244, 255, .90);
+  --text-muted: rgba(251, 244, 255, .80);
+  --text-subtle: rgba(251, 244, 255, .48);
   --border-subtle: rgba(255, 255, 255, .20);
   --border-strong: rgba(255, 255, 255, .42);
 
@@ -398,7 +399,7 @@ html:not([data-kb]) :not(input, textarea):focus-visible { outline: none; }
   color: var(--rail-fg);
   font-weight: 500;
 }
-.btn:active { transform: scale(.96); }
+.btn:active { transform: scale(var(--press-scale, .97)); }
 
 .view-switch { background: var(--seg-track); border: 0; padding: 0; gap: 0; }
 .view-btn.active {
@@ -480,7 +481,7 @@ html[data-kb] .lookup-card .result-card-main:focus-visible::after { opacity: 1; 
 .cards-grid .lookup-card.is-inspected { outline: 1px solid #ffffff7a; outline-offset: -1px; }
 
 .card-visual { background: rgba(20, 12, 34, .42); }
-.card-visual:has(.card-photo-empty) { background: transparent; }
+.card-visual:has(.card-photo-empty:not([hidden])) { background: transparent; }
 .card-corner-brand { background: #140c2259; color: #fff; border: 0; backdrop-filter: none; }
 .card-corner-brand .emblem.tone-dark::after,
 .card-corner-brand .emblem.r-aston-martin::after { filter: invert(1) brightness(1.08); }
@@ -496,8 +497,8 @@ html[data-kb] .lookup-card .result-card-main:focus-visible::after { opacity: 1; 
 .card-copy::before { background: #ffffff1c; }
 .card-copy::after { display: none; }
 .card-copy .car-words { flex: 0 0 auto; }
-.card-copy .result-card-name { font-weight: 600; color: #ffffff; transition: color var(--dur-ui) var(--ease-out); }
-.card-copy .card-en { font-family: var(--font-outfit); font-size: 12px; font-weight: 400; color: rgba(255, 255, 255, .72); transition: color var(--dur-ui) var(--ease-out); }
+.card-copy .result-card-name { font-weight: 600; color: var(--text-primary); transition: color var(--dur-ui) var(--ease-out); }
+.card-copy .card-en { font-family: var(--font-outfit); font-size: 12px; font-weight: 400; color: var(--text-muted); transition: color var(--dur-ui) var(--ease-out); }
 
 .garage-badge {
   display: inline-flex;
@@ -520,8 +521,8 @@ html[data-kb] .lookup-card .result-card-main:focus-visible::after { opacity: 1; 
 .prototype-line > .emblem.tone-dark::after,
 .prototype-line > .emblem.r-aston-martin::after { filter: invert(1) brightness(1.08); }
 .prototype-line > .emblem.tone-light::after { filter: none; }
-.card-copy .prototype-line { color: rgba(255, 255, 255, .90); }
-.card-copy .prototype-line.is-missing { color: var(--vc-fg-dim); }
+.card-copy .prototype-line { color: var(--text-secondary); }
+.card-copy .prototype-line.is-missing { color: var(--text-muted); }
 .card-value { background: transparent; border: 0; color: #fff; }
 .card-value dt { color: var(--vc-fg-dim); }
 .card-value div:last-child dd { color: inherit; }
@@ -656,6 +657,19 @@ html[data-kb] .lookup-card .result-card-main:focus-visible::after { opacity: 1; 
   }
 }
 
+@media (max-width: 1099px) {
+  #drawerBackdrop {
+    background: rgba(20, 10, 32, .72);
+    -webkit-backdrop-filter: var(--drawer-acrylic-filter);
+    backdrop-filter: var(--drawer-acrylic-filter);
+  }
+  #detailDrawer {
+    --surface-acrylic-drawer: rgba(48, 32, 63, .80);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 #detailDrawer .sheet-grabber { background: transparent; }
 
 #detailDrawer .drawer-header {
@@ -684,7 +698,7 @@ html[data-kb] .lookup-card .result-card-main:focus-visible::after { opacity: 1; 
 }
 #vehiclePager button { min-height: 44px; padding-inline: 8px; background: transparent; border: 0; color: var(--rail-fg); font: inherit; font-size: 14px; font-weight: 500; }
 #vehiclePager button:disabled { opacity: .45; }
-#vehiclePager button:active { transform: scale(.96); }
+#vehiclePager button:active { transform: scale(var(--press-scale, .97)); }
 #vehiclePager span.pager-count { display: inline-block; overflow: clip; vertical-align: middle; font-family: var(--font-outfit); font-weight: 500; font-size: 13px; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, .82); }
 #detailDrawer .favorite-control small { display: none; }
 
@@ -744,15 +758,15 @@ html[data-kb] .lookup-card .result-card-main:focus-visible::after { opacity: 1; 
   justify-content: space-between;
   gap: 12px;
 }
-.prototype-label, .spec-facts dt { color: rgba(235, 228, 250, .58); font-size: 12px; font-weight: 500; }
+.prototype-label, .spec-facts dt { color: var(--text-muted); font-size: 12px; font-weight: 500; }
 .prototype-price {
-  color: var(--vc-pink);
+  color: #f9e7f4;
   font-family: var(--font-outfit);
   font-size: 14px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
-.prototype-price.is-missing { color: rgba(235, 228, 250, .42); font-family: var(--system); font-size: 13px; font-weight: 500; }
+.prototype-price.is-missing { color: var(--text-muted); font-family: var(--system); font-size: 13px; font-weight: 500; }
 #detailDrawer .drawer-header-title .emblem {
   --logo-height: 30px;
   background: transparent;
@@ -781,10 +795,10 @@ html[data-kb] .lookup-card .result-card-main:focus-visible::after { opacity: 1; 
   border: 0;
   background: var(--rule-fade-center) left top / 100% 1px no-repeat;
 }
-.spec-fact--value dd { color: #ffffff; font-weight: 500; }
-.spec-fact--none dd { color: rgba(235, 228, 250, .64); font-weight: 400; }
-.spec-fact--missing dd { color: rgba(235, 228, 250, .38); font-weight: 400; }
-#detailDrawer #drawerDomain small { color: rgba(235, 228, 250, .58); }
+.spec-fact--value dd { color: var(--text-primary); font-weight: 500; }
+.spec-fact--none dd { color: var(--text-secondary); font-weight: 400; }
+.spec-fact--missing dd { color: var(--text-muted); font-weight: 400; }
+#detailDrawer #drawerDomain small { color: var(--text-muted); }
 
 #detailDrawer .personal-record {
   background: transparent;
@@ -874,12 +888,12 @@ html[data-kb] .lookup-card .result-card-main:focus-visible::after { opacity: 1; 
   min-width: 40px;
   min-height: 40px;
   padding: 0;
-  background: rgba(34, 18, 52, .62);
+  background: rgba(34, 18, 52, .50);
   color: #ffffff;
   border: 0;
   -webkit-backdrop-filter: blur(12px) saturate(120%);
   backdrop-filter: blur(12px) saturate(120%);
-  box-shadow: inset 0 1px rgba(255, 255, 255, .20), 0 8px 20px rgba(18, 8, 34, .34);
+  box-shadow: 0 4px 12px rgba(18, 8, 34, .18);
 }
 .brand-return .brand-return-label { display: none; }
 
@@ -1012,11 +1026,11 @@ html[data-kb] .lookup-card .result-card-main:focus-visible::after { opacity: 1; 
 
 @media (max-width: 720px) {
   .lookup { padding: 6px 10px 8px; }
-  #resultToolbar { padding-bottom: 10px; margin-bottom: 4px; }
+  #resultToolbar { padding-bottom: 8px; margin-bottom: 3px; }
   #resultToolbar .result-title { font-size: 20px; letter-spacing: .02em; }
   #resultToolbar .result-count { font-size: 12px; padding: 2px 5px; }
   #resultToolbar .display-options > summary { padding-inline: 8px; min-height: 40px; }
-  .lookup-card .card-copy { padding: 8px 10px 9px; }
+  .lookup-card .card-copy { padding: 8px 11px 9px; }
   .lookup-card .card-performance { padding: 6px 9px 10px; }
 
   #detailDrawer,
@@ -1070,6 +1084,7 @@ html[data-kb] .lookup-card .result-card-main:focus-visible::after { opacity: 1; 
   .card-copy,
   .table-wrap,
   .empty-state,
+  #drawerBackdrop,
   #detailDrawer,
   #detailDrawer.open,
   #detailDrawer:not(.open),
@@ -1113,22 +1128,11 @@ html[data-kb] .lookup-card .result-card-main:focus-visible::after { opacity: 1; 
 #appMain .view-switch > .view-btn.active { color: var(--seg-selected-ink); font-weight: 600; }
 #appMain :is(.mobile-filter-trigger, .display-options > summary, .expand-switch .stat-toggle) { border: 0; }
 #appMain .mobile-filter-trigger { background: transparent; color: rgba(255, 255, 255, .90); border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; }
-#appMain .expand-switch .stat-toggle {
-  position: relative;
-  min-height: 34px;
-  padding-inline: 18px;
-}
-#appMain .expand-switch .stat-toggle::after {
-  content: "";
-  position: absolute;
-  inset: -5px 0;
-}
+
 #appMain .mobile-filter-trigger:has(.mobile-filter-count:not([hidden])) {
   background: var(--surface-pill);
   color: var(--ink-pill);
   font-weight: 600;
-  min-height: 30px;
-  padding-inline: 9px;
 }
 #appMain .mobile-filter-trigger:has(.mobile-filter-count:not([hidden])) .mobile-filter-count {
   background: #1c1b2e;
@@ -1149,7 +1153,4 @@ html[data-kb] .lookup-card .result-card-main:focus-visible::after { opacity: 1; 
   #resultToolbar::after { display: none; }
   #appMain .lookup { padding-bottom: 3px; }
   #brandBrowser .brand-browser-top { margin-bottom: 3px; }
-}
-@media (max-width: 440px) {
-  #appMain .expand-switch .stat-toggle { padding-inline: 14px; }
 }

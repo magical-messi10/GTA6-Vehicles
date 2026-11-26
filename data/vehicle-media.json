@@ -472,7 +472,8 @@
       "width": 1200,
       "height": 675,
       "credit": "GTA 6 Intel",
-      "src": "assets/vehicles/95-bravado-bison-900-lifted.webp"
+      "src": "assets/vehicles/95-bravado-bison-900-lifted.webp",
+      "thumb": "assets/vehicles/thumb/95-bravado-bison-900-lifted.webp"
     },
     "'95 Declasse Impaler SZ": {
       "width": 832,
@@ -484,7 +485,8 @@
       "width": 1200,
       "height": 577,
       "credit": "GTABase",
-      "src": "assets/vehicles/95-grotti-cheetah.webp"
+      "src": "assets/vehicles/95-grotti-cheetah.webp",
+      "thumb": "assets/vehicles/thumb/95-grotti-cheetah.webp"
     },
     "'95 Willard Trotter": {
       "width": 832,
@@ -1342,7 +1344,8 @@
       "width": 1200,
       "height": 675,
       "credit": "gta.fandom.com (GTAO参考)",
-      "src": "assets/vehicles/lampadati-komoda.webp"
+      "src": "assets/vehicles/lampadati-komoda.webp",
+      "thumb": "assets/vehicles/thumb/lampadati-komoda.webp"
     },
     "MTL CR5013": {
       "width": 832,
@@ -1360,7 +1363,8 @@
       "width": 1200,
       "height": 675,
       "credit": "GTA 6 Intel",
-      "src": "assets/vehicles/ubermacht-sentinel-classic-cabrio.webp"
+      "src": "assets/vehicles/ubermacht-sentinel-classic-cabrio.webp",
+      "thumb": "assets/vehicles/thumb/ubermacht-sentinel-classic-cabrio.webp"
     },
     "Übermacht Apoc (Cabrio)": {
       "width": 832,
@@ -1390,7 +1394,8 @@
       "width": 1200,
       "height": 675,
       "credit": "GTA 6 Motors",
-      "src": "assets/vehicles/willard-faction-custom-donk.webp"
+      "src": "assets/vehicles/willard-faction-custom-donk.webp",
+      "thumb": "assets/vehicles/thumb/willard-faction-custom-donk.webp"
     },
     "Canis Terminus": {
       "width": 832,
@@ -1408,7 +1413,8 @@
       "width": 1200,
       "height": 675,
       "credit": "GTA 6 Motors",
-      "src": "assets/vehicles/western-zombie-chopper.webp"
+      "src": "assets/vehicles/western-zombie-chopper.webp",
+      "thumb": "assets/vehicles/thumb/western-zombie-chopper.webp"
     },
     "Dundreary Landstalker XL Police": {
       "width": 832,
@@ -1450,7 +1456,8 @@
       "width": 1200,
       "height": 678,
       "credit": "GTABase",
-      "src": "assets/vehicles/90-annis-venturas-blvd-elegy.webp"
+      "src": "assets/vehicles/90-annis-venturas-blvd-elegy.webp",
+      "thumb": "assets/vehicles/thumb/90-annis-venturas-blvd-elegy.webp"
     },
     "Beach Candy Bobcat": {
       "width": 832,

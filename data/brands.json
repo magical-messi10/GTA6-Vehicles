@@ -215,11 +215,6 @@
         "id": "g-libertycitycycles",
         "remote": "https://static.wikia.nocookie.net/degta/images/e/ed/Liberty-City-Cycles-Logo.png/revision/latest?cb=20150423233916",
         "local": true
-      },
-      "lifta": {
-        "id": "g-lifta",
-        "remote": "https://static.wikia.nocookie.net/logopedia/images/e/e7/867869.png/revision/latest/scale-to-width-down/221?cb=20160302201027",
-        "local": true
       }
     },
     "real": {
@@ -713,7 +708,7 @@
     },
     "g-coil": {
       "s": "square",
-      "t": "dark"
+      "t": "color"
     },
     "g-fathom": {
       "s": "square",
@@ -725,10 +720,6 @@
     },
     "g-lampadati": {
       "s": "square",
-      "t": "color"
-    },
-    "g-lifta": {
-      "s": "wide",
       "t": "color"
     },
     "g-mammoth": {
@@ -857,9 +848,8 @@
       "t": "color"
     },
     "r-can-am": {
-      "s": "square",
-      "t": "color",
-      "pale": true
+      "s": "wide",
+      "t": "color"
     },
     "r-cizeta": {
       "s": "square",
@@ -895,7 +885,7 @@
     },
     "r-ram": {
       "s": "square",
-      "t": "color"
+      "t": "dark"
     },
     "r-rolls-royce": {
       "s": "tall",
@@ -910,12 +900,12 @@
       "t": "dark"
     },
     "r-aston-martin": {
-      "s": "wide",
-      "t": "color"
+      "s": "ultrawide",
+      "t": "dark"
     },
     "r-bentley": {
       "s": "wide",
-      "t": "color"
+      "t": "dark"
     },
     "r-brabus": {
       "s": "wide",
@@ -935,8 +925,8 @@
       "t": "light"
     },
     "r-ebr": {
-      "s": "square",
-      "t": "light"
+      "s": "wide",
+      "t": "dark"
     },
     "r-gmc": {
       "s": "ultrawide",
@@ -961,7 +951,7 @@
     },
     "r-lenco": {
       "s": "ultrawide",
-      "t": "color"
+      "t": "light"
     },
     "r-liebherr": {
       "s": "ultrawide",
@@ -1010,7 +1000,7 @@
     },
     "r-subaru": {
       "s": "wide",
-      "t": "color"
+      "t": "dark"
     },
     "r-tesla": {
       "s": "square",
@@ -1024,5 +1014,131 @@
       "s": "ultrawide",
       "t": "color"
     }
+  },
+  "sortNames": {
+    "阿尔法·罗密欧": "aerfaluomiou",
+    "埃里克·布尔": "ailikebuer",
+    "爱尼仕": "ainishi",
+    "奥北": "aobei",
+    "奥迪": "aodi",
+    "奥古斯塔": "aogusita",
+    "奥兹莫比尔": "aozimobier",
+    "阿斯顿·马丁": "asidunmading",
+    "巴博斯": "babosi",
+    "白金汉": "baijinhan",
+    "宝马": "baoma",
+    "保时捷": "baoshijie",
+    "贝飞特": "beifeite",
+    "北极星": "beijixing",
+    "奔驰": "benchi",
+    "本田": "bentian",
+    "彼得比尔特": "bidebierte",
+    "别克": "bieke",
+    "毕福": "bifu",
+    "宾利": "binli",
+    "宾尼法利纳": "binnifalina",
+    "布加迪": "bujiadi",
+    "长崎": "changqi",
+    "川崎": "chuanqi",
+    "道奇": "daoqi",
+    "大众": "dazhong",
+    "丁卡": "dingka",
+    "杜卡迪": "dukadi",
+    "敦追里": "dunzhuili",
+    "法拉利": "falali",
+    "非凡": "feifan",
+    "费利特伍德": "feilitewude",
+    "菲斯特": "feisite",
+    "丰田": "fengtian",
+    "福莱纳": "fulaina",
+    "福特": "fute",
+    "格兰馥玛": "gelanfuma",
+    "格鲁曼·奥尔森": "gelumanaoersen",
+    "公羊": "gongyang",
+    "古罗帝": "guluodi",
+    "哈雷戴维森": "haleidaiweisen",
+    "悍马": "hanma",
+    "豪纳斯": "haonasi",
+    "皇霸天": "huangbatian",
+    "加美": "jiamei",
+    "坚石": "jianshi",
+    "捷豹": "jiebao",
+    "杰克西皮": "jiekexipi",
+    "吉普": "jipu",
+    "绝品": "juepin",
+    "绝致": "juezhi",
+    "巨象": "juxiang",
+    "凯迪拉克": "kaidilake",
+    "卡拉斯科": "kalasike",
+    "卡林": "kalin",
+    "卡尼斯": "kanisi",
+    "卡特彼勒": "katebile",
+    "克莱斯勒": "kelaisile",
+    "克拉克": "kelake",
+    "克劳斯-玛菲": "kelaosimafei",
+    "肯沃思": "kenwosi",
+    "克特姆": "ketemu",
+    "兰博基尼": "lanbojini",
+    "兰帕达缇": "lanpadati",
+    "劳斯莱斯": "laosilaisi",
+    "雷克萨斯": "leikesasi",
+    "利勃海尔": "libohaier",
+    "铃木": "lingmu",
+    "林肯": "linken",
+    "路虎": "luhu",
+    "伦科": "lunke",
+    "路特斯": "lutesi",
+    "迈巴赫": "maibahe",
+    "麦霸子": "maibazi",
+    "迈凯伦": "maikailun",
+    "冒险家": "maoxianjia",
+    "美国汽车公司": "meiguoqichegongsi",
+    "莫坎": "mokan",
+    "欧斯洛": "ousiluo",
+    "庞蒂亚克": "pangdiyake",
+    "佩嘉西": "peijiaxi",
+    "培罗": "peiluo",
+    "皮尔斯": "piersi",
+    "匹西亚": "pixiya",
+    "普拉德": "pulade",
+    "普利茅斯": "pulimaosi",
+    "普林西比": "pulinxibi",
+    "乔氏": "qiaoshi",
+    "日产": "richan",
+    "赛柯尼": "saikeni",
+    "赛乐斯特": "sailesite",
+    "三菱": "sanling",
+    "三菱扶桑": "sanlingfusang",
+    "三星": "sanxing",
+    "深水": "shenshui",
+    "施普夫": "shipufu",
+    "水星": "shuixing",
+    "斯巴鲁": "sibalu",
+    "斯坦利": "sitanli",
+    "特卢菲": "telufei",
+    "特斯拉": "tesila",
+    "通用动力": "tongyongdongli",
+    "通用卡车": "tongyongkache",
+    "万国": "wanguo",
+    "威霸": "weiba",
+    "威拉德": "weilade",
+    "威皮": "weipi",
+    "伟士牌": "weishipai",
+    "西部": "xibu",
+    "谢尔比": "xieerbi",
+    "新飞客": "xinfeike",
+    "西泽塔": "xizeta",
+    "旋风": "xuanfeng",
+    "雪佛兰": "xuefolan",
+    "亚班尼": "yabanni",
+    "雅马哈": "yamaha",
+    "耶鲁": "yelu",
+    "意大利设计": "yidalisheji",
+    "英菲尼迪": "yingfeinidi",
+    "鹰牌": "yingpai",
+    "英庞提": "yingpangti",
+    "悠游": "youyou",
+    "约翰迪尔": "yuehandier",
+    "州际": "zhouji"
   }
 }

@@ -4,7 +4,6 @@
   --nav-ink: #304e20;
   --nav-note: #4e6245;
   --nav-base: #dbe5d3;
-  --nav-tint: linear-gradient(160deg, #e9efe680, #b3c5a28c);
   --nav-edge: #748b5f50;
   --nav-glint: #ffffffb3;
   --nav-search: #ffffffa3;
@@ -22,7 +21,6 @@
   --nav-ink: #fff;
   --nav-note: #f0e1f2;
   --nav-base: #593a67;
-  --nav-tint: linear-gradient(160deg, rgba(84, 44, 86, .42), rgba(56, 34, 68, .48));
   --nav-edge: rgba(255, 255, 255, .14);
   --nav-glint: rgba(255, 240, 248, .22);
   --nav-search: #fff9ff24;
@@ -42,12 +40,20 @@ body { height: var(--app-visible-height, 100%); }
 :root[data-skin="sunset"] .vc-stage-bg { display: block; }
 
 .topbar {
+  --nav-tint: linear-gradient(160deg, rgba(233, 239, 230, calc(.50 + .36 * var(--nav-scroll-cover))), rgba(179, 197, 162, calc(.73 + .07 * var(--nav-scroll-cover))));
+  --nav-scroll-cover: var(--nav-scroll-progress, 0);
   position: absolute;
   inset: var(--vv-offset-top, 0px) 0 auto;
   z-index: 40;
   color: var(--nav-ink);
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
 }
+
+:root[data-skin="sunset"] .topbar {
+  --nav-tint: linear-gradient(160deg, rgba(84, 44, 86, calc(.42 + .44 * var(--nav-scroll-cover))), rgba(56, 34, 68, calc(.70 + .08 * var(--nav-scroll-cover))));
+}
+
+body.search-overlay-open .topbar { --nav-scroll-cover: 0; }
 
 .topbar::before {
   position: absolute;
@@ -113,7 +119,7 @@ body.search-overlay-open .app-scroll {
   background: transparent;
   color: inherit;
   cursor: pointer;
-  transition: background-color var(--dur-ui) var(--ease-out), transform var(--dur-ui) var(--ease-out);
+  transition: background-color var(--dur-ui) var(--ease-out), scale var(--dur-press) var(--ease-out);
 }
 
 .topbar .brand-badge { display: block; width: 29px; height: 22px; }
@@ -139,12 +145,12 @@ body.search-overlay-open .app-scroll {
   color: inherit;
   font: inherit;
   font-size: 13px;
-  font-weight: 400;
+  font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
 }
 
-/* Mobile-first search track: clip-path material + real layout-coordinate input */
+/* Mobile search input motion */
 .search-track {
   position: absolute;
   top: 50%;
@@ -154,14 +160,6 @@ body.search-overlay-open .app-scroll {
   transform: translateY(-50%);
   z-index: 3;
   pointer-events: none;
-}
-.search-material {
-  position: absolute;
-  inset: 0;
-  border-radius: var(--nav-radius);
-  background: var(--nav-search);
-  pointer-events: none;
-  will-change: clip-path;
 }
 .search-wrap { position: relative; min-width: 0; }
 .search-content {
@@ -198,10 +196,8 @@ body.search-overlay-open .app-scroll {
     flex: 0 1 clamp(280px, 34vw, 460px);
     margin-inline: auto auto;
     pointer-events: auto;
-  }
-  .search-material {
-    clip-path: none !important;
-    transform: none !important;
+    border-radius: var(--nav-radius);
+    background: var(--nav-search);
   }
   .search-content {
     position: relative;
@@ -243,7 +239,7 @@ body.search-overlay-open .app-scroll {
   font-size: 16px;
 }
 
-.search-input::placeholder { color: var(--nav-note); opacity: 1; }
+.search-input::placeholder { color: var(--nav-note); opacity: 1; font-size: 16px; font-weight: 400; }
 .search-input::-webkit-search-cancel-button { display: none; -webkit-appearance: none; }
 .search-wrap:has(.search-clear.show) .search-input { padding-inline-end: 44px; }
 .topbar .search-clear { position: absolute; inset: -2px 0 auto auto; }
@@ -255,15 +251,18 @@ body.search-overlay-open .app-scroll {
 
 .topbar :is(.brand-logo, .top-action, .search-clear):active,
 #btnClosePersonal:active { background: var(--nav-hover); }
+.topbar :is(.brand-logo, .top-action):active,
+#btnClosePersonal:active { scale: var(--press-scale, .97); transform: none; }
 
 #btnCompareResults { position: relative; }
 #resultCompareCount {
-  position: absolute; inset: 2px 1px auto auto; min-width: 17px; height: 17px;
-  display: grid; place-items: center; overflow: clip; border-radius: var(--nav-radius);
-  background: var(--accent); color: var(--on-accent); font: 600 11px/1 var(--font-outfit);
+  position: absolute; inset: 7px 3px auto auto; min-width: 12px; height: 14px; padding-inline: 1px;
+  display: grid; place-items: center; overflow: clip;
+  background: transparent; color: var(--nav-ink); font: 600 11px/1 var(--font-outfit);
   font-variant-numeric: tabular-nums;
 }
-:root[data-skin="sunset"] #resultCompareCount { color: #1c1b2e; }
+:root[data-skin="sunset"] #resultCompareCount { background: transparent; color: #fbf4ff; }
+#btnCompareResults:has(#resultCompareCount:not([hidden])) svg { transform: translateX(-4px); }
 
 #skinPicker { border: 0; min-width: 0; margin: 20px 0 0; padding: 0; }
 #skinPicker legend { margin-bottom: 10px; padding: 0; font-size: 14px; font-weight: 600; }
@@ -351,6 +350,11 @@ body.search-overlay-open .app-scroll {
 }
 
 #personalDrawer::backdrop { background: var(--nav-scrim); }
+.personal-sources { margin-top: 18px; font-size: 13px; }
+.personal-sources summary { min-height: 44px; padding-block: 12px; cursor: pointer; font-weight: 500; }
+.personal-sources > div { padding-bottom: 12px; line-height: 1.55; }
+.personal-sources h3 { font-size: 13px; font-weight: 600; margin: 12px 0 2px; }
+.personal-sources p { margin: 0; }
 
 
 .personal-panel {
@@ -440,13 +444,17 @@ body.search-overlay-open .app-scroll {
   }
 }
 
+#personalDrawer.is-leaving { will-change: transform, opacity; }
+@media (max-width: 1099px) {
+  #personalDrawer { background: var(--nav-panel); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+
 @media (max-width: 720px) {
   :root { --nav-height: 60px; --nav-pad-x: clamp(8px, 4vw, 18px); }
   .topbar-inner { padding-inline: var(--nav-pad-x); }
   .search-track { left: var(--nav-pad-x); right: calc(var(--nav-pad-x) + 52px); }
   .cancel-slot { right: var(--nav-pad-x); }
   .search-input { padding-inline-start: 32px; }
-  .search-input::placeholder { font-size: 13px; }
   .search-icon { inset-inline-start: 7px; }
 }
 
@@ -509,15 +517,15 @@ body.search-overlay-open .topbar {
     radial-gradient(88% 42% at 90% 4%, rgba(254, 196, 151, .24) 0%, rgba(233, 99, 155, .20) 36%, rgba(241, 183, 187, .09) 64%, transparent 86%),
     radial-gradient(96% 44% at 22% 28%, rgba(241, 183, 187, .14) 0%, rgba(181, 134, 195, .15) 45%, transparent 80%),
     radial-gradient(92% 48% at 14% 78%, rgba(118, 108, 172, .28) 0%, rgba(84, 76, 138, .18) 52%, transparent 84%),
-    linear-gradient(180deg, rgba(96, 56, 108, .92) 0%, rgba(74, 48, 96, .93) 42%, rgba(48, 34, 78, .94) 100%);
+    linear-gradient(180deg, #60386c 0%, #4a3060 42%, #30224e 100%);
   opacity: var(--tint-alpha);
 }
 :root[data-skin="ios"] .search-overlay::after {
   background: #ebf1e8;
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .search-overlay::after { background: rgba(48, 26, 70, .94); }
-  :root[data-skin="ios"] .search-overlay::after { background: rgba(242, 245, 249, .95); }
+  .search-overlay::after { background: #301a46; }
+  :root[data-skin="ios"] .search-overlay::after { background: #f2f5f9; }
 }
 .search-scroll {
   position: relative;
@@ -598,8 +606,8 @@ body.search-overlay-open .topbar {
   }
   .topbar::before { background: var(--nav-base); }
   #personalDrawer { background: var(--nav-panel); }
-  .search-overlay::after { background: rgba(36, 22, 54, .95); }
-  :root[data-skin="ios"] .search-overlay::after { background: rgba(242, 245, 249, .96); }
+  .search-overlay::after { background: #241636; }
+  :root[data-skin="ios"] .search-overlay::after { background: #f2f5f9; }
 }
 
 body.search-overlay-open :is(#filterDrawer, #filterBackdrop):not(.open) { visibility: hidden; }
@@ -610,10 +618,6 @@ html:not([data-kb]) .topbar .search-input:focus-visible { outline: none; }
 }
 @media (max-width: 1099px) {
   .search-track, .search-content { contain: layout style; }
-  .search-material {
-    border-radius: 0;
-    background: transparent;
-  }
   .search-content {
     transform: translateX(var(--search-left, 0px));
     clip-path: inset(0 var(--search-right, 0px) 0 0);
