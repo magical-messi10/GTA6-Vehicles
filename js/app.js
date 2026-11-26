@@ -284,6 +284,7 @@ async function startVehicleIndex() {
     directory.addEventListener("keydown", event => {
       if (event.key === "Escape") {
         event.preventDefault();
+        event.stopPropagation();
         toggle.click();
         toggle.focus({preventScroll:true});
       }
@@ -336,19 +337,23 @@ async function startVehicleIndex() {
         cancelAnimationFrame(brandModeFrame);
         cancelAnimationFrame(brandModeFrame2);
         brandModeFrame = requestAnimationFrame(() => {
+          all.scrollTop = 0;
+          renderBrandOptions();
+          spatialReveal(rail.querySelectorAll("[data-brand-key]"), {
+            origin: state.brandMode === "real" ? "right" : "left",
+            columns: desktopWorkbench.matches ? 3 : 4,
+            step: 8,
+            maxDelay: 24,
+            duration: 240,
+            scale: 0.97,
+            x: state.brandMode === "real" ? 10 : -10,
+            y: 0,
+            opacityFrom: 0.15
+          });
+          const selected = Array.from(rail.querySelectorAll("[data-brand-key]")).find(tile => tile.getAttribute("aria-pressed") === "true");
+          revealRailTile(selected, false);
           brandModeFrame2 = requestAnimationFrame(() => {
-            all.scrollTop = 0;
-            renderMain({ reason: "brand-mode" });
-            spatialReveal(rail.querySelectorAll("[data-brand-key]"), {
-              origin: state.brandMode === "real" ? "right" : "left",
-              columns: desktopWorkbench.matches ? 3 : 4,
-              step: 28,
-              maxDelay: 85,
-              scale: 0.94,
-              y: 0
-            });
-            const selected = Array.from(rail.querySelectorAll("[data-brand-key]")).find(tile => tile.getAttribute("aria-pressed") === "true");
-            revealRailTile(selected, false);
+            renderMain({ reason: "brand-mode", skipBrandRail: true });
           });
         });
         return;
@@ -716,8 +721,8 @@ async function startVehicleIndex() {
     return html;
   }
 
-  const compareGlyph = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/></svg>';
-  const compareSelectedGlyph = '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><rect x="3" y="3" width="8" height="18" rx="1.5"/><rect x="13" y="3" width="8" height="18" rx="1.5"/></svg>';
+  const compareGlyph = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5 7 17.5 10.5 6.5"/><path d="M20.2 8.2A2.9 2.3 0 0 0 17 6.5c-1.8 0-3.2.95-3.2 2.4 0 3.1 6.7 2.1 6.7 5.6 0 1.65-1.5 3-3.5 3-1.65 0-2.9-.75-3.35-1.8"/></svg>';
+  const compareSelectedGlyph = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5 7 17.5 10.5 6.5"/><path d="M20.2 8.2A2.9 2.3 0 0 0 17 6.5c-1.8 0-3.2.95-3.2 2.4 0 3.1 6.7 2.1 6.7 5.6 0 1.65-1.5 3-3.5 3-1.65 0-2.9-.75-3.35-1.8"/></svg>';
 
   function compareButtonLabel(selected) {
     return selected ? "移除对比" : "加入对比";
@@ -792,7 +797,7 @@ async function startVehicleIndex() {
     const preservePhoto = ["Vapid Rumpo", "Cartright Biff", "Vapid Dominator GTX"].includes(v.nameEn);
     const isStudio = Boolean(photo) && !preservePhoto && !photo.reference;
     const imgClasses = [preservePhoto ? "photo-contain" : "", isStudio ? "is-studio" : ""].filter(Boolean).join(" ");
-    const visual = photo ? `<img width="${photo.width}" height="${photo.height}"${imgClasses ? ` class="${imgClasses}"` : ""} data-src="${escHtml(photo.src)}" decoding="async" alt="">`
+    const visual = photo ? `<img width="${photo.width}" height="${photo.height}"${imgClasses ? ` class="${imgClasses}"` : ""} data-src="${escHtml(photo.src)}" decoding="async" draggable="false" alt="">`
       : '<span class="card-photo-empty">暂无车图</span>';
     return `<span class="card-visual">
       ${visual}
@@ -919,8 +924,10 @@ async function startVehicleIndex() {
               ${v.nameZh ? `<span class="card-en" id="${englishId}" lang="en">${escHtml(v.nameEn)}</span>` : ''}
               ${isReference ? '<small class="card-photo-reference">参考图</small>' : ''}
             </span>
-            ${facts}
-            <span class="card-bookmark" id="favorite-${suffix}"${favorite ? "" : " hidden"}>${cardFavGlyph}<span class="visually-hidden">已收藏</span></span>
+            <span class="card-foot">
+              ${facts}
+              <span class="card-bookmark" id="favorite-${suffix}"${favorite ? "" : " hidden"}>${cardFavGlyph}<span class="visually-hidden">已收藏</span></span>
+            </span>
           </span>
         </button>
       </div>
@@ -1389,7 +1396,7 @@ async function startVehicleIndex() {
   }
 
   /* ==================== 主列表渲染 ==================== */
-  function renderMain({ flip = false, reason = "" } = {}) {
+  function renderMain({ flip = false, reason = "", skipBrandRail = false } = {}) {
     const filtered = getFilteredVehicles();
     const filteredActive = hasActiveFilters();
     const titleTextEl = document.getElementById("resultTitleText");
@@ -1415,7 +1422,7 @@ async function startVehicleIndex() {
     rollText(document.getElementById("matchCount"), filtered.length, { instant: instantCount });
     const filterDrawerCountEl = document.getElementById("filterDrawerCount");
     if (filterDrawerCountEl) rollText(filterDrawerCountEl, filtered.length, { instant: instantCount });
-    renderBrandOptions();
+    if (!skipBrandRail) renderBrandOptions();
     syncFilterOptions(filtered.length);
 
     renderActiveFilters();
@@ -1704,7 +1711,7 @@ async function startVehicleIndex() {
 
   function compareThumbnail(vehicle) {
     const photo = getVehiclePhoto(vehicle);
-    return photo ? '<img src="' + escHtml(photo.src) + '" alt="" loading="lazy" decoding="async">' : '<span class="compare-no-photo" aria-hidden="true"></span>';
+    return photo ? '<img src="' + escHtml(photo.src) + '" alt="" loading="lazy" decoding="async" draggable="false">' : '<span class="compare-no-photo" aria-hidden="true"></span>';
   }
 
   function renderPicker() {
@@ -1868,7 +1875,8 @@ async function startVehicleIndex() {
         detailSheet.classList.add("open");
         detailSheet.setAttribute("aria-hidden", "false");
         detailScrim.classList.add("open");
-        ["appTopbar", "appMain"].forEach(key => { document.getElementById(key).inert = true; });
+        const keepSearchBackdrop = Boolean(searchOverlayApi?.isOpen() && !desktopWorkbench.matches);
+        ["appTopbar", "appMain", ...(keepSearchBackdrop ? ["searchOverlay"] : [])].forEach(key => { document.getElementById(key).inert = true; });
         document.body.classList.add("layer-open");
       },
       onDismissRequest: velocity => closeOverlay(velocity),
@@ -2038,8 +2046,8 @@ async function startVehicleIndex() {
     bgKeys.forEach(key => {document.getElementById(key).inert = true;});
     document.body.classList.add('layer-open');
     if (id === 'detailDrawer') detailSpring?.open(startY);
-    if (id === 'filterDrawer') filterSpring?.open(0);
-    if (id === 'sortDrawer') sortSpring?.open(0);
+    if (id === 'filterDrawer') filterSpring?.open();
+    if (id === 'sortDrawer') sortSpring?.open();
   }
 
   function closeOverlay(flingVelocity = null) {
@@ -2284,6 +2292,7 @@ async function startVehicleIndex() {
     if (!photo) return null;
     const image = new Image(photo.width, photo.height);
     image.alt = (vehicle.nameZh || vehicle.nameEn) + "外观";
+    image.draggable = false;
     image.src = photo.src;
     return image;
   }
@@ -2297,20 +2306,6 @@ async function startVehicleIndex() {
     nearbyDrawerPhotos = new Map(Array.from(neighbors, vehicle =>
       [vehicle.id, nearbyDrawerPhotos.get(vehicle.id) || createDrawerImage(vehicle)]
     ));
-  }
-
-  function animateCardOpening(trigger) {
-    if (reducedMotion.matches || !trigger?.matches(".result-card-main")) return;
-    if (trigger.classList.contains("is-opening")) return;
-    trigger.classList.add("is-opening");
-    function finish(event) {
-      if (event.animationName !== "card-light-sweep") return;
-      trigger.classList.remove("is-opening");
-      trigger.removeEventListener("animationend",finish);
-      trigger.removeEventListener("animationcancel",finish);
-    }
-    trigger.addEventListener("animationend",finish);
-    trigger.addEventListener("animationcancel",finish);
   }
 
   function drawerDomainLabel(domain) {
@@ -2395,8 +2390,8 @@ async function startVehicleIndex() {
     drawerRequest = request;
     let image = nearbyDrawerPhotos.get(id) || createDrawerImage(v);
     const photoReady = image?.decode().then(() => true, () => false);
-    // On paging, keep the current photo and vehicle data together until the next photo can paint.
-    if (switching && photoReady && !await photoReady) image = null;
+    // On pager prev/next, keep the current photo and vehicle data together until the next photo decodes.
+    if (fromPager && switching && photoReady && !await photoReady) image = null;
     if (drawerRequest !== request) return;
     drawerRequest = null;
     if (!docked && !switching && !trigger?.isConnected) return;
@@ -2813,15 +2808,23 @@ async function startVehicleIndex() {
       if (pressedBackdrop && event.target === panel) leavePersonal();
       pressedBackdrop = false;
     });
-    document.getElementById("btnOpenCompare").addEventListener("click", () => leavePersonal(() => openCompareModal(trigger)));
-    document.getElementById("btnOpenFavorites").addEventListener("click", () => leavePersonal(() => {
+    document.getElementById("btnOpenCompare").addEventListener("click", () => {
+      panel.close();
+      closing = false;
+      trigger.setAttribute("aria-expanded", "false");
+      openCompareModal(trigger);
+    });
+    document.getElementById("btnOpenFavorites").addEventListener("click", () => {
+      panel.close();
+      closing = false;
+      trigger.setAttribute("aria-expanded", "false");
       state.favoritesOnly = !state.favoritesOnly;
       if (state.favoritesOnly) resetFilters({ flip: false });
       renderMain({ flip: !state.favoritesOnly, reason: "favorites" });
       const toolbar = document.getElementById("resultToolbar");
       toolbar.scrollIntoView({block:"start"});
       toolbar.focus({preventScroll:true});
-    }));
+    });
     window.addEventListener("storage", event => {
       if (event.storageArea !== localStorage || (event.key !== GARAGE_STORAGE_KEY && event.key !== null) || garageSavePending) return;
       state.garage = loadGarage(state.garage);
@@ -2953,31 +2956,42 @@ async function startVehicleIndex() {
 
       const viewedPool = [];
       const resultPool = [];
+      let searchCardSeq = 0;
       const createSearchCardNode = () => {
-        const card = document.createElement("button");
-        card.type = "button";
-        card.className = "search-vcard";
+        const suffix = "search-" + (++searchCardSeq);
+        const card = document.createElement("article");
+        card.className = "lookup-card";
         card.innerHTML =
-          '<span class="search-vthumb-wrap">' +
-            '<img class="search-vthumb" alt="" decoding="async">' +
-            '<span class="search-vthumb-empty" hidden>暂无车图</span>' +
-          '</span>' +
-          '<span class="search-vcopy">' +
-            '<strong class="search-vname"></strong>' +
-            '<span class="search-ven" lang="en"></span>' +
-            '<span class="search-vproto-row">' +
-              '<span class="search-vproto-text"></span>' +
-              '<svg class="search-vbookmark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><path d="M6 4.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1V21l-6-4-6 4z"/></svg>' +
-            '</span>' +
-          '</span>';
+          '<div class="car-line">' +
+            '<button type="button" class="result-card-main">' +
+              '<span class="card-visual">' +
+                '<img decoding="async" draggable="false" alt="">' +
+                '<span class="card-photo-empty" hidden>暂无车图</span>' +
+              '</span>' +
+              '<span class="card-copy">' +
+                '<span class="car-words">' +
+                  '<strong class="result-card-name"></strong>' +
+                  '<span class="card-en" id="english-' + suffix + '" lang="en"></span>' +
+                  '<small class="card-photo-reference" hidden>参考图</small>' +
+                '</span>' +
+                '<span class="card-foot">' +
+                  '<span class="card-facts" id="prices-' + suffix + '"></span>' +
+                  '<span class="card-bookmark" id="favorite-' + suffix + '" hidden>' + cardFavGlyph + '<span class="visually-hidden">已收藏</span></span>' +
+                '</span>' +
+              '</span>' +
+            '</button>' +
+          '</div>';
         return {
+          suffix,
           card,
-          img: card.querySelector(".search-vthumb"),
-          empty: card.querySelector(".search-vthumb-empty"),
-          name: card.querySelector(".search-vname"),
-          en: card.querySelector(".search-ven"),
-          proto: card.querySelector(".search-vproto-text"),
-          bookmark: card.querySelector(".search-vbookmark")
+          button: card.querySelector(".result-card-main"),
+          img: card.querySelector(".card-visual > img"),
+          empty: card.querySelector(".card-photo-empty"),
+          name: card.querySelector(".result-card-name"),
+          en: card.querySelector(".card-en"),
+          refBadge: card.querySelector(".card-photo-reference"),
+          proto: card.querySelector(".card-facts"),
+          bookmark: card.querySelector(".card-bookmark")
         };
       };
       const acquireCardEntry = (pool, index) => {
@@ -2985,7 +2999,17 @@ async function startVehicleIndex() {
         return pool[index];
       };
       const bindSearchCard = (entry, v, eager) => {
+        const favorite = isFavorite(state.garage[v.id]);
+        const name = v.nameZh || v.nameEn;
         entry.card.dataset.id = v.id;
+        const tone = cardPhotoTones[v.nameEn];
+        if (tone) {
+          entry.card.style.setProperty("--photo-top", tone[0]);
+          entry.card.style.setProperty("--photo-bottom", tone[1]);
+        } else {
+          entry.card.style.removeProperty("--photo-top");
+          entry.card.style.removeProperty("--photo-bottom");
+        }
         entry.name.innerHTML = vehicleNameMarkup(v);
         if (v.nameZh) {
           entry.en.textContent = v.nameEn;
@@ -2995,16 +3019,26 @@ async function startVehicleIndex() {
           entry.en.hidden = true;
         }
         entry.proto.innerHTML = prototypeRows(v, true);
-        entry.card.setAttribute("aria-label", [v.nameZh || v.nameEn, displayPrototype(v), isFavorite(state.garage[v.id]) ? "已收藏" : ""].filter(Boolean).join("，"));
-        entry.bookmark.toggleAttribute("hidden", !isFavorite(state.garage[v.id]));
+        entry.button.setAttribute("aria-label", `查看 ${name} 详情`);
+        const descriptions = [v.nameZh && `english-${entry.suffix}`, `prices-${entry.suffix}`, favorite && `favorite-${entry.suffix}`].filter(Boolean).join(" ");
+        entry.button.setAttribute("aria-describedby", descriptions);
+        entry.bookmark.toggleAttribute("hidden", !favorite);
         const photo = getVehiclePhoto(v);
+        entry.refBadge.toggleAttribute("hidden", !photo?.reference);
         if (photo?.src) {
+          const preservePhoto = ["Vapid Rumpo", "Cartright Biff", "Vapid Dominator GTX"].includes(v.nameEn);
+          const isStudio = !preservePhoto && !photo.reference;
+          entry.img.width = photo.width;
+          entry.img.height = photo.height;
+          entry.img.classList.toggle("photo-contain", preservePhoto);
+          entry.img.classList.toggle("is-studio", isStudio);
           if (entry.img.getAttribute("src") !== photo.src) entry.img.src = photo.src;
           entry.img.loading = eager ? "eager" : "lazy";
           entry.img.hidden = false;
           entry.empty.hidden = true;
         } else {
           entry.img.removeAttribute("src");
+          entry.img.classList.remove("photo-contain", "is-studio");
           entry.img.hidden = true;
           entry.empty.hidden = false;
         }
@@ -3094,7 +3128,6 @@ async function startVehicleIndex() {
         const safeRight = Math.max(0, geom.restRightInset * (1 - p));
         searchTrack.style.setProperty("--search-left", safeLeft.toFixed(2) + "px");
         searchTrack.style.setProperty("--search-right", (safeLeft + safeRight).toFixed(2) + "px");
-        searchTrack.style.setProperty("--search-scale", String(Math.max(0, geom.trackWidth - safeLeft - safeRight) / (geom.trackWidth || 1)));
 
         const sideOut = Math.min(1, p * 1.35);
         const sideAlpha = 1 - sideOut;
@@ -3122,7 +3155,7 @@ async function startVehicleIndex() {
         const fade = smooth01(range01(p, 0, 0.92));
         const fog = smooth01(range01(p, 0.03, 0.73));
         searchOverlay.style.setProperty("--blur-alpha", fade.toFixed(3));
-        searchOverlay.style.setProperty("--tint-alpha", (0.96 * fog).toFixed(3));
+        searchOverlay.style.setProperty("--tint-alpha", (0.93 * fog).toFixed(3));
         searchOverlay.style.setProperty("--foreground-alpha", smooth01(range01(p, 0.32, 0.86)).toFixed(3));
         const r1 = smooth01(range01(p, 0.18, 0.91));
         const r2 = smooth01(range01(p, 0.27, 0.96));
@@ -3171,7 +3204,7 @@ async function startVehicleIndex() {
         if (desktopWorkbench.matches || isSearchOpen) return;
         if (!overlayVisible) {
           savedAppScrollTop = appScrollEl ? appScrollEl.scrollTop : 0;
-          measureTopbarGeometry();
+          if (!geom.trackWidth || topbarEl.clientWidth !== lastTopbarWidth) measureTopbarGeometry();
           document.body.classList.add("search-overlay-open");
           if (appMainEl) appMainEl.inert = true;
           overlayVisible = true;
@@ -3181,8 +3214,10 @@ async function startVehicleIndex() {
         }
         isSearchOpen = true;
         lastRenderedQuery = "\x00";
-        renderSearchResults(true);
         searchSpring.setTarget(1);
+        requestAnimationFrame(() => {
+          if (isSearchOpen) renderSearchResults(true);
+        });
       };
 
       const closeSearch = () => {
@@ -3218,7 +3253,10 @@ async function startVehicleIndex() {
             if (entry.card.dataset.id !== id) return;
             entry.bookmark.toggleAttribute("hidden", !fav);
             const vehicle = VEHICLE_MAP[id];
-            entry.card.setAttribute("aria-label", [vehicle.nameZh || vehicle.nameEn, displayPrototype(vehicle), fav ? "已收藏" : ""].filter(Boolean).join("，"));
+            const favId = `favorite-${entry.suffix}`;
+            const refs = (entry.button.getAttribute("aria-describedby") || "").split(" ").filter(token => token && token !== favId);
+            if (fav) refs.push(favId);
+            entry.button.setAttribute("aria-describedby", refs.join(" "));
           });
         });
       };
@@ -3253,13 +3291,16 @@ async function startVehicleIndex() {
         if (desktopWorkbench.matches) {
           document.documentElement.style.removeProperty("--vv-height");
           document.documentElement.style.removeProperty("--vv-offset-top");
+          document.documentElement.style.removeProperty("--vv-keyboard");
           return;
         }
         const vv = window.visualViewport;
         const h = Math.round(vv ? vv.height : window.innerHeight);
         const top = Math.round(vv ? vv.offsetTop : 0);
+        const kb = Math.max(0, Math.round(window.innerHeight - h - top));
         document.documentElement.style.setProperty("--vv-height", h + "px");
         document.documentElement.style.setProperty("--vv-offset-top", top + "px");
+        document.documentElement.style.setProperty("--vv-keyboard", kb + "px");
       };
       const scheduleVvSync = () => {
         if (!vvRaf) vvRaf = requestAnimationFrame(syncVisualViewport);
@@ -3329,14 +3370,15 @@ async function startVehicleIndex() {
       });
 
       const handleSearchCardClick = (e) => {
-        const card = e.target.closest(".search-vcard[data-id]");
+        const trigger = e.target.closest(".result-card-main");
+        const card = trigger?.closest(".lookup-card[data-id]");
         if (!card) return;
         const id = card.dataset.id;
         if (!id || !VEHICLE_MAP[id]) return;
         if (searchInput.value.trim()) commitRecentSearch(searchInput.value);
         recordViewed(id);
         if (document.activeElement === searchInput) searchInput.blur();
-        openDrawer(id, card);
+        openDrawer(id, trigger);
       };
       recentViewedGrid.addEventListener("click", handleSearchCardClick);
       searchResultGrid.addEventListener("click", handleSearchCardClick);
@@ -3580,6 +3622,10 @@ async function startVehicleIndex() {
         } else if (document.activeElement === searchInput) {
           e.preventDefault();
           searchInput.blur();
+        } else if (brandDirectoryOpen) {
+          e.preventDefault();
+          document.getElementById("brandDirectoryToggle").click();
+          document.getElementById("brandDirectoryToggle").focus({preventScroll:true});
         } else if (desktopWorkbench.matches && !desktopInspectorClosed) {
           e.preventDefault();
           setDesktopInspectorOpen(false);

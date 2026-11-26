@@ -250,7 +250,7 @@
       },
       "宝马": {
         "id": "r-bmw",
-        "remote": "https://upload.wikimedia.org/wikipedia/commons/4/44/BMW.svg",
+        "remote": "https://www.bmw.com.tw/content/dam/bmw/common/images/logo-icons/BMW/BMW_Grey-Colour_RGB.svg.asset.1756199978277.svg",
         "local": true
       },
       "别克": {
@@ -500,7 +500,7 @@
       },
       "迈巴赫": {
         "id": "r-maybach",
-        "remote": "https://commons.wikimedia.org/wiki/Special:FilePath/Maybach_logo.png",
+        "remote": "https://upload.wikimedia.org/wikipedia/commons/5/5d/Maybach_symbol.svg",
         "local": true
       },
       "三菱扶桑": {
@@ -778,7 +778,7 @@
     },
     "r-cadillac": {
       "s": "wide",
-      "t": "color"
+      "t": "dark"
     },
     "r-ferrari": {
       "s": "tall",
@@ -968,8 +968,8 @@
       "t": "dark"
     },
     "r-maybach": {
-      "s": "ultrawide",
-      "t": "color"
+      "s": "square",
+      "t": "dark"
     },
     "r-mitsubishi-fuso": {
       "s": "square",

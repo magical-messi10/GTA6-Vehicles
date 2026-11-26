@@ -6,7 +6,7 @@
   --warm: #304e20;
   --hud-accent: #c2d0b4;
   --surface-acrylic-card: linear-gradient(145deg, #ffffffba, #eef2e89c);
-  --card-glass-edge: inset 0 1px #fff9, inset 1px 0 #fff7;
+  --card-glass-edge: inset 0 1px #fff9;
   --surface-acrylic-drawer: linear-gradient(155deg, #fafcf4d1, #edf1e8c9);
   --surface-acrylic-modal: linear-gradient(165deg, #fafcf8f2, #eef3e9ed);
   --surface-pill: #466c2a;
@@ -114,7 +114,6 @@
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   :root[data-skin="ios"] .cards-grid .lookup-card,
-  :root[data-skin="ios"] .search-vcard,
   :root[data-skin="ios"] #detailDrawer,
   :root[data-skin="ios"] .modal-box {
     background: var(--bg-surface);
@@ -140,8 +139,8 @@
   color: var(--accent-hover);
 }
 :root[data-skin="ios"] .term-help {
-  background: rgba(48, 78, 32, .10);
-  color: var(--text-secondary);
+  color: inherit;
+  text-decoration-color: rgba(48, 78, 32, .38);
 }
 :root[data-skin="ios"] .glossary-popover {
   background: rgba(255, 255, 255, .95);

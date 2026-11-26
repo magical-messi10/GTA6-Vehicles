@@ -138,8 +138,8 @@ body.search-overlay-open .app-scroll {
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: 15px;
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 400;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -161,7 +161,7 @@ body.search-overlay-open .app-scroll {
   border-radius: var(--nav-radius);
   background: var(--nav-search);
   pointer-events: none;
-  will-change: clip-path, transform;
+  will-change: clip-path;
 }
 .search-wrap { position: relative; min-width: 0; }
 .search-content {
@@ -260,7 +260,7 @@ body.search-overlay-open .app-scroll {
 #resultCompareCount {
   position: absolute; inset: 2px 1px auto auto; min-width: 17px; height: 17px;
   display: grid; place-items: center; overflow: clip; border-radius: var(--nav-radius);
-  background: var(--accent); color: var(--on-accent); font: 600 12px var(--font-outfit);
+  background: var(--accent); color: var(--on-accent); font: 600 11px/1 var(--font-outfit);
   font-variant-numeric: tabular-nums;
 }
 :root[data-skin="sunset"] #resultCompareCount { color: #1c1b2e; }
@@ -390,7 +390,7 @@ body.search-overlay-open .app-scroll {
 
 .personal-action + .personal-action { margin-top: 4px; }
 .personal-action .personal-chevron { width: 16px; height: 16px; }
-.personal-count { display: inline-block; overflow: clip; font: 600 15.5px var(--font-outfit); font-variant-numeric: tabular-nums; }
+.personal-count { display: inline-block; overflow: clip; font: 600 16px var(--font-outfit); font-variant-numeric: tabular-nums; }
 .personal-action { position: relative; }
 .personal-action::before {
   content: ""; position: absolute; left: 1px; top: 10px; bottom: 10px; width: 2px;
@@ -438,10 +438,6 @@ body.search-overlay-open .app-scroll {
     -webkit-backdrop-filter: blur(22px) saturate(125%);
     backdrop-filter: blur(22px) saturate(125%);
   }
-  #personalDrawer::backdrop {
-    -webkit-backdrop-filter: blur(4px);
-    backdrop-filter: blur(4px);
-  }
 }
 
 @media (max-width: 720px) {
@@ -466,7 +462,8 @@ body.search-overlay-open .topbar {
 /* ==================== V4.1 Independent Acrylic Search Overlay (< 1100px) ==================== */
 .search-overlay {
   position: fixed;
-  inset: calc(var(--nav-inset) + var(--vv-offset-top, 0px)) 0 0;
+  inset: 0;
+  height: 100lvh;
   z-index: 38;
   visibility: hidden;
   pointer-events: none;
@@ -477,8 +474,8 @@ body.search-overlay-open .topbar {
   --so-fg: #fff9fc;
   --so-fg-dim: rgba(255, 249, 252, .88);
   --so-fg-muted: rgba(255, 249, 252, .68);
-  --so-chip: rgba(37, 22, 51, .28);
-  --so-chip-active: rgba(37, 22, 51, .44);
+  --so-chip: rgba(255, 255, 255, .09);
+  --so-chip-active: rgba(255, 255, 255, .18);
   --so-card: linear-gradient(180deg, rgba(65, 39, 83, .78), rgba(46, 28, 65, .86));
   --so-thumb-fade: linear-gradient(180deg, transparent 84%, rgba(46, 28, 65, .24));
   --so-radius: 0px;
@@ -487,8 +484,8 @@ body.search-overlay-open .topbar {
   --so-fg: #1c1b2e;
   --so-fg-dim: #343746;
   --so-fg-muted: #5c606d;
-  --so-chip: rgba(28, 27, 46, .08);
-  --so-chip-active: rgba(28, 27, 46, .16);
+  --so-chip: rgba(48, 78, 32, .06);
+  --so-chip-active: rgba(48, 78, 32, .12);
   --so-card: linear-gradient(180deg, rgba(255, 255, 255, .90), rgba(246, 248, 251, .95));
   --so-thumb-fade: linear-gradient(180deg, transparent 84%, rgba(255, 255, 255, .22));
   --so-radius: 13px;
@@ -502,20 +499,24 @@ body.search-overlay-open .topbar {
   pointer-events: none;
 }
 .search-overlay::before {
-  -webkit-backdrop-filter: blur(var(--blur-radius)) saturate(105%);
-  backdrop-filter: blur(var(--blur-radius)) saturate(105%);
-  background: #21182d08;
+  -webkit-backdrop-filter: blur(var(--blur-radius)) saturate(110%);
+  backdrop-filter: blur(var(--blur-radius)) saturate(110%);
+  background: rgba(44, 24, 64, .06);
   opacity: var(--blur-alpha);
 }
 .search-overlay::after {
-  background: #21182d;
+  background:
+    radial-gradient(88% 42% at 90% 4%, rgba(254, 196, 151, .24) 0%, rgba(233, 99, 155, .20) 36%, rgba(241, 183, 187, .09) 64%, transparent 86%),
+    radial-gradient(96% 44% at 22% 28%, rgba(241, 183, 187, .14) 0%, rgba(181, 134, 195, .15) 45%, transparent 80%),
+    radial-gradient(92% 48% at 14% 78%, rgba(118, 108, 172, .28) 0%, rgba(84, 76, 138, .18) 52%, transparent 84%),
+    linear-gradient(180deg, rgba(96, 56, 108, .92) 0%, rgba(74, 48, 96, .93) 42%, rgba(48, 34, 78, .94) 100%);
   opacity: var(--tint-alpha);
 }
 :root[data-skin="ios"] .search-overlay::after {
   background: #ebf1e8;
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .search-overlay::after { background: rgba(36, 22, 54, .94); }
+  .search-overlay::after { background: rgba(48, 26, 70, .94); }
   :root[data-skin="ios"] .search-overlay::after { background: rgba(242, 245, 249, .95); }
 }
 .search-scroll {
@@ -523,13 +524,12 @@ body.search-overlay-open .topbar {
   z-index: 1;
   width: 100%;
   height: 100%;
-  max-height: max(0px, calc(var(--vv-height, 100dvh) - var(--nav-inset)));
   transition-property: none;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
   opacity: var(--foreground-alpha);
-  padding: 14px var(--nav-pad-x, var(--space-5)) calc(28px + env(safe-area-inset-bottom, 0px));
+  padding: calc(var(--nav-inset) + var(--vv-offset-top, 0px) + 12px) var(--nav-pad-x, var(--space-5)) calc(28px + var(--vv-keyboard, 0px) + env(safe-area-inset-bottom, 0px));
 }
 .region-block { margin-bottom: 20px; will-change: transform, opacity; }
 .block-head {
@@ -548,28 +548,32 @@ body.search-overlay-open .topbar {
   border: 0;
   background: transparent;
   color: var(--so-fg-muted);
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 400;
   min-height: 32px;
   padding: 4px 2px;
   cursor: pointer;
 }
 .chips-row {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
-.chips-row::-webkit-scrollbar { display: none; }
 .history-chip {
   flex: 0 0 auto;
-  height: 32px;
-  padding: 0 11px;
+  max-width: 100%;
+  min-height: 32px;
+  padding: 5px 11px;
   border: 0;
   border-radius: var(--so-radius);
   background: var(--so-chip);
   color: var(--so-fg);
   font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -577,95 +581,9 @@ body.search-overlay-open .topbar {
 }
 .history-chip:active { background: var(--so-chip-active); }
 .search-card-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  row-gap: 12px;
+  column-gap: 10px;
 }
-.search-vcard {
-  border: 0;
-  padding: 0;
-  text-align: left;
-  color: inherit;
-  border-radius: var(--so-radius);
-  overflow: hidden;
-  background: var(--surface-acrylic-card, var(--so-card));
-  box-shadow: var(--card-glass-edge, none);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  content-visibility: auto;
-  contain-intrinsic-size: 168px 180px;
-}
-.search-vcard:active { transform: scale(.98); }
-.search-vthumb-wrap {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  background: rgba(20, 15, 32, .35);
-  overflow: hidden;
-}
-:root[data-skin="ios"] .search-vthumb-wrap { background: rgba(0, 0, 0, .05); }
-.search-vthumb {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-.search-vthumb-empty {
-  width: 100%;
-  height: 100%;
-  display: grid;
-  place-items: center;
-  font-size: 12px;
-  color: var(--so-fg-muted);
-}
-.search-vcopy {
-  width: 100%;
-  padding: 8px 9px 9px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.search-vname {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--so-fg);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.search-ven {
-  font-size: 11px;
-  font-family: var(--font-outfit);
-  color: var(--so-fg-dim);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.search-vproto-row {
-  margin-top: 5px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 6px;
-  color: var(--so-fg-dim);
-  font-size: 11.5px;
-}
-.search-vproto-text {
-  min-width: 0;
-  display: grid;
-  gap: 3px;
-}
-.search-vbookmark {
-  flex: 0 0 auto;
-  width: 12px;
-  height: 12px;
-  color: var(--bookmark-ink, var(--accent));
-  display: block;
-}
-.search-vbookmark[hidden] { display: none; }
 .search-empty-box {
   padding: 64px 20px;
   text-align: center;
@@ -685,11 +603,6 @@ body.search-overlay-open .topbar {
 }
 
 body.search-overlay-open :is(#filterDrawer, #filterBackdrop):not(.open) { visibility: hidden; }
-body.search-overlay-open .topbar::before {
-  bottom: 0;
-  -webkit-mask-image: none;
-  mask-image: none;
-}
 html:not([data-kb]) .topbar .search-input:focus-visible { outline: none; }
 
 @media (min-width: 1100px) {
@@ -700,10 +613,15 @@ html:not([data-kb]) .topbar .search-input:focus-visible { outline: none; }
   .search-material {
     border-radius: 0;
     background: transparent;
-    transform: translateX(var(--search-left, 0px)) scaleX(var(--search-scale, 1));
   }
   .search-content {
     transform: translateX(var(--search-left, 0px));
     clip-path: inset(0 var(--search-right, 0px) 0 0);
+  }
+  .topbar .search-clear {
+    transform: translateX(calc(-1 * var(--search-right, 0px)));
+  }
+  .search-wrap:has(.search-clear.show) .search-input {
+    padding-inline-end: calc(44px + var(--search-right, 0px));
   }
 }

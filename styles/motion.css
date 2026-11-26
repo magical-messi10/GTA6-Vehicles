@@ -31,11 +31,6 @@
 @keyframes menu-arrive {
   from { opacity: 0; transform: translateY(-3px) scale(.97); }
 }
-@keyframes card-light-sweep {
-  0% { transform: scaleX(0); opacity: .08; }
-  62% { transform: scaleX(1); opacity: .66; }
-  100% { transform: scaleX(1); opacity: 0; }
-}
 @keyframes scrim-arrive { from { opacity: 0; } }
 @keyframes scrim-leave { to { opacity: 0; } }
 
@@ -68,7 +63,7 @@
 .expand-switch[data-marker-empty="true"]::before {
   opacity: 0;
 }
-.brand-directory-toggle::after, #filterToggle::after {
+.brand-directory-toggle::after {
   transition: transform var(--dur-panel) var(--ease-out);
 }
 #detailDrawer .spec-meter i { transition: width var(--dur-panel) var(--ease-out); }
@@ -80,9 +75,9 @@
 #detailDrawer .spec-performance.is-fast-switch .spec-meter i { transition-delay: 0ms; }
 .metric-delta.is-delta-flipped { animation: delta-flip-pulse 200ms var(--ease-back); }
 #personalDrawer[open] { animation: personal-arrive var(--dur-panel) var(--ease-out) both; }
-#personalDrawer[open].is-leaving { animation: personal-leave var(--dur-panel) var(--ease-out) both; }
+#personalDrawer[open].is-leaving { animation: personal-leave 200ms var(--ease-out) both; }
 #personalDrawer[open]::backdrop { animation: scrim-arrive var(--dur-panel) var(--ease-out) both; }
-#personalDrawer[open].is-leaving::backdrop { animation: scrim-leave var(--dur-panel) var(--ease-out) both; }
+#personalDrawer[open].is-leaving::backdrop { animation: scrim-leave 200ms var(--ease-out) both; }
 .compare-notice:not([hidden]) { animation: catalog-reveal var(--dur-ui) var(--ease-out) both; }
 ::view-transition-old(root) {
   animation: none;
