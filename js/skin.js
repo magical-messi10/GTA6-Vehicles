@@ -17,20 +17,32 @@ document.addEventListener("DOMContentLoaded", () => {
   picker.addEventListener("change", event => {
     const skin = event.target.value;
     const choice = ++latestChoice;
+    const dir = skin === "ios" ? "to-ios" : "to-sunset";
+    const clearDir = () => {
+      if (choice === latestChoice) delete document.documentElement.dataset.skinDir;
+    };
     const apply = () => {
       if (choice !== latestChoice) return;
       setVehicleSkin(skin);
       try { localStorage.setItem("vehicle-ui-skin", skin); } catch {}
     };
-    transition?.skipTransition();
+    if (transition) {
+      transition.skipTransition();
+      delete document.documentElement.dataset.skinDir;
+    }
     if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       try {
+        document.documentElement.dataset.skinDir = dir;
         transition = document.startViewTransition(apply);
-        transition.ready.catch(() => {});
+        transition.ready.catch(clearDir);
         transition.updateCallbackDone.catch(apply);
+        transition.finished.then(clearDir, clearDir);
         return;
-      } catch {}
+      } catch {
+        clearDir();
+      }
     }
+    clearDir();
     apply();
   });
   picker.querySelectorAll("label").forEach(label => window.GTA_MOTION.bindPointerGlow(label));

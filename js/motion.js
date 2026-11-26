@@ -186,14 +186,27 @@
 
   function readCompareBars(table) {
     const sizes = new Map();
+    sizes.deltas = new Map();
+    sizes.ids = new Set();
     if (reduced.matches || table.hidden) return sizes;
-    table.querySelectorAll("tr[data-field] .compare-meter > span").forEach(bar => {
-      const trackWidth = bar.parentElement.getBoundingClientRect().width;
-      if (trackWidth) {
-        sizes.set(
-          bar.closest("tr").dataset.field + "|" + bar.closest("td").dataset.vehicleId,
-          bar.getBoundingClientRect().width / trackWidth
-        );
+    table.querySelectorAll("td[data-vehicle-id]").forEach(td => {
+      sizes.ids.add(td.dataset.vehicleId);
+      const field = td.closest("tr")?.dataset.field;
+      if (!field) return;
+      const key = field + "|" + td.dataset.vehicleId;
+      const deltaEl = td.querySelector(".metric-delta");
+      if (deltaEl) {
+        const tone = deltaEl.classList.contains("delta-positive")
+          ? "positive"
+          : deltaEl.classList.contains("delta-negative")
+            ? "negative"
+            : "neutral";
+        sizes.deltas.set(key, tone);
+      }
+      const bar = td.querySelector(".compare-meter > span");
+      if (bar) {
+        const trackWidth = bar.parentElement.getBoundingClientRect().width;
+        if (trackWidth) sizes.set(key, bar.getBoundingClientRect().width / trackWidth);
       }
     });
     return sizes;
@@ -202,18 +215,40 @@
   function animateComparison(table, previous) {
     if (reduced.matches || !table.getClientRects().length) return;
     const viewport = table.closest(".modal-body").getBoundingClientRect();
-    for (const row of table.querySelectorAll("tr[data-field]")) {
+    const prevIds = previous?.ids || new Set();
+    const firstOpen = previous.size === 0 && prevIds.size === 0;
+    const rows = Array.from(table.querySelectorAll("tr[data-field]"));
+    rows.forEach((row, rowIndex) => {
       const bounds = row.getBoundingClientRect();
-      if (bounds.top > viewport.bottom) break;
-      if (bounds.bottom < viewport.top) continue;
-      for (const bar of row.querySelectorAll(".compare-meter > span")) {
-        const to = parseFloat(bar.style.width) / 100;
-        const from = previous.get(row.dataset.field + "|" + bar.closest("td").dataset.vehicleId) ?? 0;
-        if (to > 0 && to !== from) {
-          bar.animate([{ transform: "scaleX(" + from / to + ")" }, { transform: "scaleX(1)" }], { duration: panel, easing });
+      if (bounds.top > viewport.bottom || bounds.bottom < viewport.top) return;
+      const cells = Array.from(row.querySelectorAll("td[data-vehicle-id]"));
+      cells.forEach((td, colIndex) => {
+        const vid = td.dataset.vehicleId;
+        const key = row.dataset.field + "|" + vid;
+        const bar = td.querySelector(".compare-meter > span");
+        if (bar) {
+          const to = parseFloat(bar.style.width) / 100;
+          const from = previous.get(key) ?? 0;
+          const isNewCol = prevIds.size > 0 && !prevIds.has(vid);
+          const delay = firstOpen
+            ? Math.min(90, colIndex * 24 + rowIndex * 10)
+            : isNewCol
+              ? Math.min(90, rowIndex * 14)
+              : 0;
+          if (to > 0 && to !== from) {
+            bar.animate(
+              [{ transform: "scaleX(" + from / to + ")" }, { transform: "scaleX(1)" }],
+              { duration: panel, delay, fill: delay ? "backwards" : "none", easing }
+            );
+          }
         }
-      }
-    }
+        const deltaEl = td.querySelector(".metric-delta");
+        const prevTone = previous?.deltas?.get(key);
+        if (deltaEl && prevTone && ((prevTone === "positive" && deltaEl.classList.contains("delta-negative")) || (prevTone === "negative" && deltaEl.classList.contains("delta-positive")))) {
+          deltaEl.classList.add("is-delta-flipped");
+        }
+      });
+    });
   }
 
   function spatialReveal(

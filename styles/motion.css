@@ -39,29 +39,58 @@
 @keyframes scrim-arrive { from { opacity: 0; } }
 @keyframes scrim-leave { to { opacity: 0; } }
 
+@keyframes vt-wipe-right {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes vt-wipe-left {
+  from { clip-path: inset(0 0 0 100%); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes delta-flip-pulse {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
 :where(#brandDirectory, #filterBody, .card-panels).is-resizing { overflow: clip; }
 .spring-moving { will-change: transform; }
 .roll-digit { display: inline-block; }
-.brand-mode::before, .view-switch::before {
+.brand-mode::before, .view-switch::before, .expand-switch::before {
   transition: transform var(--dur-panel) var(--ease-snap), width var(--dur-panel) var(--ease-snap), opacity var(--dur-ui) var(--ease-out);
 }
 .brand-mode[data-marker-empty="true"]::before,
-.view-switch[data-marker-empty="true"]::before {
+.view-switch[data-marker-empty="true"]::before,
+.expand-switch[data-marker-empty="true"]::before {
   opacity: 0;
 }
 .brand-directory-toggle::after, #filterToggle::after {
   transition: transform var(--dur-panel) var(--ease-out);
 }
 #detailDrawer .spec-meter i { transition: width var(--dur-panel) var(--ease-out); }
+#detailDrawer .spec-meter:nth-child(1) i { transition-delay: 0ms; }
+#detailDrawer .spec-meter:nth-child(2) i { transition-delay: 22ms; }
+#detailDrawer .spec-meter:nth-child(3) i { transition-delay: 44ms; }
+#detailDrawer .spec-meter:nth-child(4) i { transition-delay: 66ms; }
+#detailDrawer .spec-meter:nth-child(5) i { transition-delay: 88ms; }
+#detailDrawer .spec-performance.is-fast-switch .spec-meter i { transition-delay: 0ms; }
+.metric-delta.is-delta-flipped { animation: delta-flip-pulse 200ms var(--ease-back); }
 #personalDrawer[open] { animation: personal-arrive var(--dur-panel) var(--ease-out) both; }
 #personalDrawer[open].is-leaving { animation: personal-leave var(--dur-panel) var(--ease-out) both; }
 #personalDrawer[open]::backdrop { animation: scrim-arrive var(--dur-panel) var(--ease-out) both; }
 #personalDrawer[open].is-leaving::backdrop { animation: scrim-leave var(--dur-panel) var(--ease-out) both; }
 .compare-notice:not([hidden]) { animation: catalog-reveal var(--dur-ui) var(--ease-out) both; }
-::view-transition-old(root), ::view-transition-new(root) {
+::view-transition-old(root) {
+  animation: none;
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 2;
   animation-duration: var(--dur-showcase);
   animation-timing-function: var(--ease-out);
 }
+:root[data-skin-dir="to-ios"]::view-transition-new(root) { animation-name: vt-wipe-right; }
+:root[data-skin-dir="to-sunset"]::view-transition-new(root) { animation-name: vt-wipe-left; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: .01ms !important;

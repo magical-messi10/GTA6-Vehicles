@@ -6,16 +6,16 @@
 <meta name="theme-color" content="#3d2e44">
 <title>GTA 6 车辆速查</title>
 
-<link rel="stylesheet" href="styles/base.css?v=20261126c">
-<link rel="stylesheet" href="styles/motion.css?v=20261126c">
-<link rel="stylesheet" href="styles/brand-logos.css?v=20261126c">
-<link rel="stylesheet" href="styles/los-santos.css?v=20261126c">
-<link rel="stylesheet" href="styles/sunset.css?v=20261126c" id="sunsetStyle" media="all">
-<link rel="stylesheet" href="styles/navigation.css?v=20261126c">
+<link rel="stylesheet" href="styles/base.css?v=20261126e">
+<link rel="stylesheet" href="styles/motion.css?v=20261126e">
+<link rel="stylesheet" href="styles/brand-logos.css?v=20261126e">
+<link rel="stylesheet" href="styles/los-santos.css?v=20261126e">
+<link rel="stylesheet" href="styles/sunset.css?v=20261126e" id="sunsetStyle" media="all">
+<link rel="stylesheet" href="styles/navigation.css?v=20261126e">
 <link rel="preload" href="data/vehicles.json" as="fetch" crossorigin>
 <link rel="preload" href="data/vehicle-media.json" as="fetch" crossorigin>
 <link rel="preload" href="data/brands.json" as="fetch" crossorigin>
-<script src="js/skin.js?v=20261126c"></script>
+<script src="js/skin.js?v=20261126e"></script>
 </head>
 <body><div class="vc-stage-bg" aria-hidden="true"></div>
 <svg class="vc-palms" viewBox="0 0 480 420" aria-hidden="true">
@@ -106,8 +106,12 @@
       <div id="brandView">
       <div id="quickBrands" class="brand-rail" role="group" aria-label="游戏品牌索引，可左右滑动"></div>
       <div class="brand-track" id="brandTrack" role="group" aria-label="高频品牌分页" hidden><button type="button" aria-label="第 1 页" aria-current="true"></button><button type="button" aria-label="第 2 页"></button></div>
-      <div id="brandDirectory" class="brand-directory" hidden>
-        <div id="allBrands" class="directory-grid" role="group" aria-label="其余品牌"></div>
+      <div id="brandDirectory" class="brand-directory brand-fold" inert aria-hidden="true">
+        <div class="brand-clip">
+          <div class="brand-scroll" id="brandScroll">
+            <div id="allBrands" class="directory-grid" role="group" aria-label="其余品牌"></div>
+          </div>
+        </div>
       </div>
       </div>
     </div>
@@ -120,9 +124,9 @@
       <span id="mobileFilterSummary" class="mobile-filter-summary">全部车型</span>
     </button>
     <div class="filter-body filter-strip" id="filterBody">
-      <div class="filter-choice-row" data-filter-group="type"><div class="filter-row-head"><span class="filter-row-title">类型</span><span class="filter-row-status" data-filter-status="type">全部</span></div><div class="filter-options" id="typeOptions" role="group" aria-label="类型"></div></div>
-      <div class="filter-choice-row tracker-filter" data-filter-group="tracker"><div class="filter-row-head"><span class="filter-row-title">追踪器</span><span class="filter-row-status" data-filter-status="tracker">全部</span></div><div class="filter-options" id="trackerOptions" role="group" aria-label="追踪器"></div></div>
-      <div class="filter-choice-row" data-filter-group="domain"><div class="filter-row-head"><span class="filter-row-title">领域</span><span class="filter-row-status" data-filter-status="domain">全部</span></div><div class="filter-options" id="domainTabs" role="group" aria-label="领域"></div></div>
+      <div class="filter-choice-row" data-filter-group="type"><div class="filter-row-head"><span class="filter-row-title">类型</span><button type="button" class="filter-row-status" data-filter-status="type" data-clear-group="type" disabled>全部</button></div><div class="filter-options" id="typeOptions" role="group" aria-label="类型"></div></div>
+      <div class="filter-choice-row tracker-filter" data-filter-group="tracker"><div class="filter-row-head"><span class="filter-row-title">追踪器 <button type="button" class="term-help" data-term="tracker" aria-label="追踪器说明" aria-expanded="false">?</button></span><button type="button" class="filter-row-status" data-filter-status="tracker" data-clear-group="tracker" disabled>全部</button></div><div class="filter-options" id="trackerOptions" role="group" aria-label="追踪器"></div></div>
+      <div class="filter-choice-row" data-filter-group="domain"><div class="filter-row-head"><span class="filter-row-title">领域 <button type="button" class="term-help" data-term="domain" aria-label="改装领域说明" aria-expanded="false">?</button></span><button type="button" class="filter-row-status" data-filter-status="domain" data-clear-group="domain" disabled>全部</button></div><div class="filter-options" id="domainTabs" role="group" aria-label="领域"></div></div>
     </div>
   </div>
   </div>
@@ -159,16 +163,22 @@
       <span class="filter-label">排序</span>
       <select id="sortFieldSelect" class="select-ctrl" aria-label="排序字段">
         <option value="default">默认顺序</option>
-        <option value="realPriceMin">现实参考价 (万)</option>
-        <option value="sellValue">出售价值</option>
-        <option value="regFee">登记成本</option>
-        <option value="ratingOnRoad">柏油路评级</option>
-        <option value="ratingOffRoad">越野评级</option>
-        <option value="speed">速度</option>
-        <option value="accel">加速</option>
-        <option value="onRoad">柏油路操控</option>
-        <option value="offRoad">越野操控</option>
-        <option value="rigidity">刚度</option>
+        <optgroup label="价格与价值">
+          <option value="realPriceMin">现实参考价 (万)</option>
+          <option value="sellValue">出售价值</option>
+          <option value="regFee">登记成本</option>
+        </optgroup>
+        <optgroup label="综合评级">
+          <option value="ratingOnRoad">柏油路评级</option>
+          <option value="ratingOffRoad">越野评级</option>
+        </optgroup>
+        <optgroup label="驾驶性能">
+          <option value="speed">速度</option>
+          <option value="accel">加速</option>
+          <option value="onRoad">柏油路操控</option>
+          <option value="offRoad">越野操控</option>
+          <option value="rigidity">刚度</option>
+        </optgroup>
       </select>
       <button type="button" class="btn btn-sm" id="sortDirBtn" title="切换升降序">
         <span id="sortDirLabel">降序</span>
@@ -186,7 +196,7 @@
     <button type="button" class="btn btn-sm btn-ghost" id="btnResetFilters" hidden>清除筛选</button>
   </div>
   <!-- 数据渲染容器 -->
-  <div id="contentRoot"></div>
+  <div id="contentRoot"><div class="catalog-loading" role="status" aria-live="polite"><span class="loading-spinner" aria-hidden="true"></span><span>正在加载车辆数据库…</span></div></div>
   </section>
   <button type="button" id="returnToBrands" class="brand-return" aria-label="返回品牌索引" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 12 6-6 6 6M12 6v12"/></svg><span class="brand-return-label">品牌索引</span></button>
 </main>
@@ -245,6 +255,10 @@
       <div class="compare-list" role="region" aria-label="候选车辆" tabindex="0"><div id="compareCandidates"></div><p id="pickerMessage" role="status"></p></div>
       <footer class="compare-picker-foot"><button type="button" id="btnFinishCompare" class="btn" disabled>完成 · 开始对比 (0 / 4)</button></footer>
     </div>
+    <div id="compareControls" class="compare-controls" hidden>
+      <button type="button" class="compare-switch" id="btnCompareBest" aria-pressed="true">突出最优值</button>
+      <button type="button" class="compare-switch" id="btnCompareDiff" aria-pressed="false">仅显示差异</button>
+    </div>
     <div id="comparisonHeader" class="compare-header" hidden></div>
     <div class="modal-body" id="compareModalBody" tabindex="0" role="region" aria-label="车辆对比表" hidden>
       <div id="comparisonTable" hidden></div>
@@ -253,6 +267,15 @@
   </div>
 </div>
 
+<div id="photoLightbox" inert class="photo-lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="车辆大图预览">
+  <button type="button" class="lightbox-close" id="btnCloseLightbox" aria-label="关闭大图"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  <figure class="lightbox-figure">
+    <img id="lightboxImage" alt="">
+    <figcaption id="lightboxCaption"></figcaption>
+  </figure>
+</div>
+<div id="glossaryPopover" class="glossary-popover" role="tooltip" hidden></div>
+
 <div id="compareNotice" class="compare-notice" hidden><span id="compareNoticeText" role="status"></span><button type="button" id="btnCompareNotice">查看对比</button></div>
 <div id="toast" class="toast" role="status"></div>
 
@@ -260,7 +283,7 @@
 
 
 
-<script src="js/motion.js?v=20261126c"></script>
-<script src="js/app.js?v=20261126c"></script>
+<script src="js/motion.js?v=20261126e"></script>
+<script src="js/app.js?v=20261126e"></script>
 </body>
 </html>

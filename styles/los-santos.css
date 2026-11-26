@@ -31,11 +31,13 @@
   border: 0;
   padding-inline: 0;
 }
-:root[data-skin="ios"] #appMain .filter-option {
+:root[data-skin="ios"] #appMain .filter-option,
+:root[data-skin="ios"] #filterDrawer .filter-option {
   background: rgba(48, 78, 32, .05);
   color: var(--text-secondary);
 }
-:root[data-skin="ios"] #appMain .filter-option[aria-pressed="true"] {
+:root[data-skin="ios"] #appMain .filter-option[aria-pressed="true"],
+:root[data-skin="ios"] #filterDrawer .filter-option[aria-pressed="true"] {
   background: var(--surface-pill);
   color: var(--ink-pill);
 }
@@ -58,10 +60,14 @@
 :root[data-skin="ios"] .expand-switch {
   background: var(--bg-surface-3);
 }
-:root[data-skin="ios"] .expand-switch .stat-toggle[aria-pressed="true"] {
+:root[data-skin="ios"] .expand-switch::before {
   background: var(--bg-surface);
-  color: var(--accent);
   box-shadow: var(--shadow-thumb);
+}
+:root[data-skin="ios"] .expand-switch .stat-toggle[aria-pressed="true"] {
+  background: transparent;
+  color: var(--accent);
+  box-shadow: none;
 }
 :root[data-skin="ios"] #detailDrawer {
   background: var(--surface-acrylic-drawer);
@@ -88,4 +94,35 @@
   background: var(--surface-acrylic-modal);
   -webkit-backdrop-filter: blur(22px) saturate(135%);
   backdrop-filter: blur(22px) saturate(135%);
+}
+:root[data-skin="ios"] .filter-row-status:not(:disabled) {
+  color: var(--accent);
+}
+:root[data-skin="ios"] .compare-switch {
+  background: rgba(48, 78, 32, .07);
+  color: var(--text-secondary);
+}
+:root[data-skin="ios"] .compare-switch[aria-pressed="true"] {
+  background: var(--surface-pill);
+  color: var(--ink-pill);
+}
+:root[data-skin="ios"] .compare-table td.is-best {
+  background: rgba(70, 108, 42, .07);
+}
+:root[data-skin="ios"] .compare-table td.is-best .metric-number {
+  color: var(--accent-hover);
+}
+:root[data-skin="ios"] .term-help {
+  background: rgba(48, 78, 32, .10);
+  color: var(--text-secondary);
+}
+:root[data-skin="ios"] .glossary-popover {
+  background: rgba(255, 255, 255, .95);
+  color: var(--text-primary);
+  border: 1px solid rgba(48, 78, 32, .18);
+  box-shadow: 0 12px 30px rgba(23, 33, 19, .18);
+}
+:root[data-skin="ios"] .toast-action {
+  background: rgba(255, 255, 255, .20);
+  color: #ffffff;
 }
