@@ -1,5 +1,6 @@
 :root {
   --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-snap: cubic-bezier(.22, 1, .36, 1);
   --ease-back: cubic-bezier(.34, 1.56, .64, 1);
   --dur-press: 90ms;
   --dur-ui: 280ms;
@@ -39,8 +40,14 @@
 @keyframes scrim-leave { to { opacity: 0; } }
 
 :where(#brandDirectory, #filterBody, .card-panels).is-resizing { overflow: clip; }
+.spring-moving { will-change: transform; }
+.roll-digit { display: inline-block; }
 .brand-mode::before, .view-switch::before {
-  transition: transform var(--dur-panel) var(--ease-out), width var(--dur-panel) var(--ease-out);
+  transition: transform var(--dur-panel) var(--ease-snap), width var(--dur-panel) var(--ease-snap), opacity var(--dur-ui) var(--ease-out);
+}
+.brand-mode[data-marker-empty="true"]::before,
+.view-switch[data-marker-empty="true"]::before {
+  opacity: 0;
 }
 .brand-directory-toggle::after, #filterToggle::after {
   transition: transform var(--dur-panel) var(--ease-out);

@@ -145,7 +145,8 @@ body { height: var(--app-visible-height, 100%); }
 #resultCompareCount {
   position: absolute; inset: 2px 1px auto auto; min-width: 17px; height: 17px;
   display: grid; place-items: center; border-radius: var(--nav-radius);
-  background: var(--accent); color: var(--on-accent); font: 600 13px var(--font-barlow);
+  background: var(--accent); color: var(--on-accent); font: 600 12px var(--font-outfit);
+  font-variant-numeric: tabular-nums;
 }
 :root[data-skin="sunset"] #resultCompareCount { color: #1c1b2e; }
 
@@ -274,7 +275,7 @@ body { height: var(--app-visible-height, 100%); }
 
 .personal-action + .personal-action { margin-top: 4px; }
 .personal-action .personal-chevron { width: 16px; height: 16px; }
-.personal-count { font: 600 17px var(--font-barlow); font-variant-numeric: tabular-nums; }
+.personal-count { font: 600 15.5px var(--font-outfit); font-variant-numeric: tabular-nums; }
 .personal-action { position: relative; }
 .personal-action::before {
   content: ""; position: absolute; left: 1px; top: 10px; bottom: 10px; width: 2px;

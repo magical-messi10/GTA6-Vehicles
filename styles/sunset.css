@@ -4,10 +4,17 @@
    1. Sunset Tokens & Stage Backdrop
    ========================================================================== */
 :root {
+  --vc-accent-peach: #FEC497;
+  --vc-accent-pink: #E9639B;
+  --vc-accent-blush: #F1B7BB;
+  --vc-accent-lilac: #B586C3;
+  --vc-accent-twilight: #766CAC;
+  --vc-highlight-edge: linear-gradient(90deg, #FEC497, #E9639B);
+
   --vc-pink: #f6a9d8;
   --vc-deep: #6d4677;
   --vc-fg: #ffffff;
-  --vc-fg-dim: rgba(255, 255, 255, .62);
+  --vc-fg-dim: rgba(235, 228, 250, .78);
   --vc-line: rgba(255, 255, 255, .22);
   --vc-glass: rgba(60, 32, 84, .34);
   --vc-rule: linear-gradient(90deg, #ffffff3d, #ffffff12 68%, transparent);
@@ -15,14 +22,24 @@
   --vc-panel: linear-gradient(180deg, #38365d 0%, #2f2e52 30%, #252644 65%, #1f1f38 100%);
   --vc-night: linear-gradient(189deg, #1f1f38 .55%, #18182d 30.38%, #111222 65.19%, #0c0d1b 100%);
   --vc-acrylic: linear-gradient(150deg, #2f28488c, #251e3b9e);
-  --vc-press-gradient: linear-gradient(118deg, #fff, #f3eff7 48%, #e4d6ea);
-  --vc-pill-grad: linear-gradient(95deg, #fff, #ffffffe6 52%, #f1dbf6d4);
+  --vc-press-gradient: linear-gradient(118deg, #fdf7fc, #f5ecf9 48%, #efe2f6);
+  --vc-pill-grad: linear-gradient(95deg, #fdf7fc, #f5ecf9 56%, #efe2f6);
   --vc-overlay-solid: var(--vc-panel);
   --vc-overlay-tint: radial-gradient(60% 40% at 90% 10%, #cc46a024, transparent 70%), var(--vc-acrylic);
   --vc-overlay-scrim: rgba(28, 16, 38, .22);
   --vc-overlay-rim: #f6dff181;
   --vc-overlay-glow: inset 0 1px 0 #ffffff33, inset 1px 0 0 #f7e1f218, 0 18px 42px #321a4661;
   --vc-overlay-radius: 0px;
+
+  --surface-acrylic-card: linear-gradient(172deg, rgba(36, 24, 58, .58), rgba(26, 18, 44, .68));
+  --surface-acrylic-drawer: linear-gradient(168deg, rgba(44, 34, 68, .76), rgba(28, 22, 48, .78));
+  --surface-acrylic-modal: linear-gradient(168deg, rgba(38, 30, 60, .84), rgba(24, 19, 42, .86));
+  --surface-pill: var(--vc-pill-grad);
+  --ink-pill: #1c1b2e;
+  --rule-fade: var(--vc-rule);
+  --rule-fade-center: linear-gradient(90deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .22) 20%, rgba(255, 255, 255, .22) 80%, rgba(255, 255, 255, .07));
+  --card-edge-highlight: var(--vc-highlight-edge);
+  --scrim-backdrop: var(--vc-overlay-scrim);
 
   --rail: #25243b;
   --rail-edge: #1b1a2d;
@@ -263,7 +280,7 @@ html:not([data-kb]) :not(input, textarea):focus-visible { outline: none; }
 }
 
 .result-count {
-  font-family: var(--font-barlow);
+  font-family: var(--font-outfit);
   font-variant-numeric: tabular-nums;
   font-size: 13.5px;
   color: var(--vc-fg-dim);
@@ -271,7 +288,7 @@ html:not([data-kb]) :not(input, textarea):focus-visible { outline: none; }
   border: 0;
   padding: 0 4px;
 }
-.result-count strong { color: #ffffff; font-weight: 700; }
+.result-count strong { color: #ffffff; font-weight: 600; }
 
 .results .stat-toggle,
 .results .display-options > summary {
@@ -496,7 +513,7 @@ html[data-kb] .car-line > .compare-car:focus-visible { outline-color: currentCol
   color: var(--vc-fg-dim);
 }
 .card-performance .meter-row > span:first-child { grid-area: label; color: rgba(247, 232, 249, .86); }
-.card-performance .meter-row > strong { font-family: var(--font-barlow); font-size: 14px; color: #ffffff; }
+.card-performance .meter-row > strong { font-family: var(--font-outfit); font-weight: 600; font-variant-numeric: tabular-nums; font-size: 13.5px; color: #ffffff; }
 .card-performance .meter-track { grid-area: track; height: 6px; background: rgba(255, 255, 255, .20); overflow: visible; }
 .card-performance .meter-track i { background: #ffffff; }
 .card-performance .meter-track i::after {
@@ -525,7 +542,7 @@ html[data-kb] .car-line > .compare-car:focus-visible { outline-color: currentCol
   border-top: 1px solid rgba(255, 255, 255, .14);
 }
 .card-performance .ratings small { font-size: 10.5px; white-space: nowrap; color: rgba(244, 224, 248, .78); }
-.card-performance .ratings b { font-family: var(--font-barlow); font-size: 14px; color: #ffffff; }
+.card-performance .ratings b { font-family: var(--font-outfit); font-weight: 600; font-variant-numeric: tabular-nums; font-size: 13.5px; color: #ffffff; }
 
 /* ==========================================================================
    7. Data Table & Empty State
@@ -644,7 +661,7 @@ html[data-kb] .car-line > .compare-car:focus-visible { outline-color: currentCol
 #vehiclePager button { min-height: 44px; padding-inline: 8px; background: transparent; border: 0; color: var(--rail-fg); font: inherit; font-weight: 600; }
 #vehiclePager button:disabled { opacity: .45; }
 #vehiclePager button:active { transform: scale(.96); }
-#vehiclePager span { display: inline; font-family: var(--font-barlow); font-weight: 600; font-size: 15px; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, .74); }
+#vehiclePager span { display: inline-block; font-family: var(--font-outfit); font-weight: 500; font-size: 14.5px; font-variant-numeric: tabular-nums; color: rgba(255, 255, 255, .78); }
 #detailDrawer .favorite-control small { display: none; }
 
 #detailDrawer .drawer-body { color: #fbf4ff; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
@@ -748,7 +765,7 @@ html[data-kb] .car-line > .compare-car:focus-visible { outline-color: currentCol
 }
 .modal-head { background: transparent; border-bottom: 1px solid var(--vc-sheet-line); }
 .modal-title { font-weight: 700; letter-spacing: .04em; }
-.metric-number { font-family: var(--font-barlow); font-variant-numeric: tabular-nums; font-weight: 600; }
+.metric-number { font-family: var(--font-outfit); font-variant-numeric: tabular-nums; font-weight: 600; }
 .metric-delta { font-family: var(--font-outfit); font-weight: 500; }
 
 #compareModalBackdrop .modal-box {

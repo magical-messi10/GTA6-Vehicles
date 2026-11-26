@@ -2,27 +2,112 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const hover = matchMedia("(hover: hover) and (pointer: fine)");
   const active = new WeakMap();
+  const flipActive = new WeakMap();
   const dialogCloses = new WeakMap();
-  const tokens = getComputedStyle(document.documentElement);
-  const easing = tokens.getPropertyValue("--ease-out").trim();
-  const panel = parseFloat(tokens.getPropertyValue("--dur-panel"));
-  const ui = parseFloat(tokens.getPropertyValue("--dur-ui"));
+  const initializedRolls = new WeakSet();
 
-  function rollText(element, text) {
-    if (element.textContent === String(text)) return;
-    element.textContent = text;
-    active.get(element)?.cancel();
-    if (!reduced.matches && !element.hidden) {
-      active.set(element, element.animate([
-        {opacity: .6, transform: "translateY(4px)"}, {opacity: 1, transform: "none"}
-      ], {duration: ui, easing}));
+  const tokens = getComputedStyle(document.documentElement);
+  const easing = tokens.getPropertyValue("--ease-out").trim() || "cubic-bezier(.16, 1, .3, 1)";
+  const easeSnap = tokens.getPropertyValue("--ease-snap").trim() || "cubic-bezier(.22, 1, .36, 1)";
+  const panel = parseFloat(tokens.getPropertyValue("--dur-panel")) || 380;
+  const ui = parseFloat(tokens.getPropertyValue("--dur-ui")) || 280;
+
+  function cancelElementMotion(el) {
+    const anim = active.get(el);
+    if (anim) {
+      anim.cancel();
+      active.delete(el);
     }
+  }
+
+  function rollText(element, text, { dir = 0, instant = false } = {}) {
+    if (!element) return;
+    const nextText = String(text ?? "");
+    const prevText = element.dataset.rollValue ?? element.textContent ?? "";
+
+    if (!initializedRolls.has(element) || prevText === "" || instant || reduced.matches || element.hidden || !element.animate) {
+      cancelElementMotion(element);
+      element.textContent = nextText;
+      element.dataset.rollValue = nextText;
+      if (element.hasAttribute("data-roll-labeled")) {
+        element.removeAttribute("aria-label");
+        element.removeAttribute("data-roll-labeled");
+      }
+      initializedRolls.add(element);
+      return;
+    }
+
+    if (prevText === nextText) return;
+
+    let direction = dir;
+    if (!direction) {
+      const numA = parseFloat(prevText.replace(/,/g, ""));
+      const numB = parseFloat(nextText.replace(/,/g, ""));
+      if (Number.isFinite(numA) && Number.isFinite(numB) && numA !== numB) {
+        direction = numB > numA ? 1 : -1;
+      } else {
+        direction = 1;
+      }
+    }
+
+    element.dataset.rollValue = nextText;
+    cancelElementMotion(element);
+
+    if (/^\d+$/.test(nextText) && /^\d+$/.test(prevText)) {
+      element.setAttribute("aria-label", nextText);
+      element.setAttribute("data-roll-labeled", "");
+      const fragment = document.createDocumentFragment();
+      const animated = [];
+      for (let i = 0; i < nextText.length; i++) {
+        const place = nextText.length - 1 - i;
+        const oldIndex = prevText.length - 1 - place;
+        const oldChar = oldIndex >= 0 ? prevText[oldIndex] : "";
+        const span = document.createElement("span");
+        span.className = "roll-digit";
+        span.setAttribute("aria-hidden", "true");
+        span.textContent = nextText[i];
+        fragment.appendChild(span);
+        if (nextText[i] !== oldChar) animated.push(span);
+      }
+      element.replaceChildren(fragment);
+      for (const span of animated) {
+        span.animate(
+          [
+            { opacity: 0.35, transform: `translateY(${direction * 8}px)` },
+            { opacity: 1, transform: "none" }
+          ],
+          { duration: ui, easing: easeSnap }
+        );
+      }
+      return;
+    }
+
+    if (element.hasAttribute("data-roll-labeled")) {
+      element.removeAttribute("aria-label");
+      element.removeAttribute("data-roll-labeled");
+    }
+    element.textContent = nextText;
+    active.set(
+      element,
+      element.animate(
+        [
+          { opacity: 0.58, transform: `translateY(${direction * 6}px)` },
+          { opacity: 1, transform: "none" }
+        ],
+        { duration: ui, easing: easeSnap }
+      )
+    );
   }
 
   function syncMarker(container, activeElement) {
     const measure = () => {
       const selected = activeElement();
-      if (!selected || !selected.offsetWidth) return;
+      if (!selected || !selected.offsetWidth) {
+        container.style.setProperty("--marker-width", "0px");
+        container.setAttribute("data-marker-empty", "true");
+        return;
+      }
+      container.removeAttribute("data-marker-empty");
       container.style.setProperty("--marker-x", selected.offsetLeft + "px");
       container.style.setProperty("--marker-width", selected.offsetWidth + "px");
     };
@@ -38,8 +123,7 @@
 
   function transitionHeight(container, update, open = true) {
     const from = container.hidden ? 0 : container.getBoundingClientRect().height;
-    active.get(container)?.cancel();
-    active.delete(container);
+    cancelElementMotion(container);
     container.classList.remove("is-resizing");
     container.hidden = false;
     container.inert = !open;
@@ -50,8 +134,7 @@
       return;
     }
     container.classList.add("is-resizing");
-    const motion = container.animate([{height: from + "px"}, {height: to + "px"}],
-      {duration: panel, easing});
+    const motion = container.animate([{ height: from + "px" }, { height: to + "px" }], { duration: panel, easing });
     active.set(container, motion);
     motion.onfinish = () => {
       if (active.get(container) !== motion) return;
@@ -106,8 +189,12 @@
     if (reduced.matches || table.hidden) return sizes;
     table.querySelectorAll("tr[data-field] .compare-meter > span").forEach(bar => {
       const trackWidth = bar.parentElement.getBoundingClientRect().width;
-      if (trackWidth) sizes.set(bar.closest("tr").dataset.field + "|" + bar.closest("td").dataset.vehicleId,
-        bar.getBoundingClientRect().width / trackWidth);
+      if (trackWidth) {
+        sizes.set(
+          bar.closest("tr").dataset.field + "|" + bar.closest("td").dataset.vehicleId,
+          bar.getBoundingClientRect().width / trackWidth
+        );
+      }
     });
     return sizes;
   }
@@ -122,19 +209,542 @@
       for (const bar of row.querySelectorAll(".compare-meter > span")) {
         const to = parseFloat(bar.style.width) / 100;
         const from = previous.get(row.dataset.field + "|" + bar.closest("td").dataset.vehicleId) ?? 0;
-        if (to > 0 && to !== from) bar.animate([{transform: "scaleX(" + from / to + ")"}, {transform: "scaleX(1)"}],
-          {duration: panel, easing});
+        if (to > 0 && to !== from) {
+          bar.animate([{ transform: "scaleX(" + from / to + ")" }, { transform: "scaleX(1)" }], { duration: panel, easing });
+        }
       }
     }
   }
 
-  function revealGroup(items, limit = 8) {
+  function spatialReveal(
+    items,
+    {
+      origin = "top-center",
+      columns = 0,
+      limit = 24,
+      step = 35,
+      maxDelay = 100,
+      duration = ui,
+      scale = 0.94,
+      y = 6,
+      x = 0,
+      opacityFrom = 0,
+      extraDelay = 0,
+      viewportEl = null
+    } = {}
+  ) {
     if (reduced.matches) return;
-    Array.from(items).slice(0, limit).forEach((item, index) => item.animate(
-      [{opacity: .68, transform: "translateY(10px)"}, {opacity: 1, transform: "none"}],
-      {duration: ui, delay: index * 14, fill: "backwards", easing}));
+    let list = Array.from(items);
+    if (viewportEl) {
+      const vp = viewportEl.getBoundingClientRect();
+      list = list.filter(el => {
+        const r = el.getBoundingClientRect();
+        return r.bottom >= vp.top && r.top <= vp.bottom;
+      });
+    }
+    list = list.slice(0, limit);
+    if (!list.length) return;
+
+    let cols = columns;
+    if (!cols) {
+      const firstTop = list[0].offsetTop;
+      cols = list.findIndex(el => el.offsetTop > firstTop + 2);
+      if (cols <= 0) cols = Math.min(4, list.length);
+    }
+    const rows = Math.max(1, Math.ceil(list.length / cols));
+
+    let ox = (cols - 1) / 2;
+    let oy = 0;
+    if (origin === "top-left") {
+      ox = 0;
+      oy = 0;
+    } else if (origin === "top-right") {
+      ox = Math.max(0, cols - 1);
+      oy = 0;
+    } else if (origin === "left") {
+      ox = 0;
+      oy = Math.max(0, (rows - 1) / 2);
+    } else if (origin === "right") {
+      ox = Math.max(0, cols - 1);
+      oy = Math.max(0, (rows - 1) / 2);
+    }
+
+    list.forEach((item, index) => {
+      if (!item.animate) return;
+      cancelElementMotion(item);
+      const col = index % cols;
+      const row = Math.floor(index / cols);
+      const dist = Math.hypot(col - ox, row - oy);
+      const delay = Math.min(maxDelay, Math.round(dist * step)) + extraDelay;
+      const anim = item.animate(
+        [
+          { opacity: opacityFrom, transform: `translate3d(${x}px, ${y}px, 0) scale(${scale})` },
+          { opacity: 1, transform: "none" }
+        ],
+        { duration, delay, fill: "backwards", easing }
+      );
+      active.set(item, anim);
+      anim.onfinish = anim.oncancel = () => {
+        if (active.get(item) === anim) active.delete(item);
+      };
+    });
   }
 
-  window.GTA_MOTION = {rollText, syncMarker, transitionHeight, closeDialogAnimated,
-    bindPointerGlow, readCompareBars, animateComparison, revealGroup};
+  function revealGroup(items, limit = 8) {
+    spatialReveal(items, {
+      origin: "top-left",
+      columns: 1,
+      limit,
+      step: 14,
+      maxDelay: limit * 14,
+      scale: 1,
+      y: 10,
+      opacityFrom: 0.68
+    });
+  }
+
+  function captureFlip(items, { keyOf, viewportEl, maxItems = 20 } = {}) {
+    const map = new Map();
+    if (reduced.matches || !items) return map;
+    const vp = viewportEl?.getBoundingClientRect();
+    const visible = [];
+    for (const item of items) {
+      if (!item.isConnected) continue;
+      const rect = item.getBoundingClientRect();
+      if (rect.width === 0 && rect.height === 0) continue;
+      if (vp) {
+        if (rect.top > vp.bottom) break;
+        if (rect.bottom < vp.top) continue;
+      }
+      visible.push({ item, rect });
+      if (visible.length >= maxItems) break;
+    }
+    for (const { item, rect } of visible) {
+      const running = flipActive.get(item);
+      if (running) {
+        running.cancel();
+        flipActive.delete(item);
+      }
+      const key = keyOf ? keyOf(item) : item.dataset.id;
+      if (key) map.set(key, rect);
+    }
+    return map;
+  }
+
+  function playFlip(items, prevRects, { keyOf, viewportEl, maxItems = 20, duration = panel } = {}) {
+    if (reduced.matches || !items || !prevRects) return;
+    const vp = viewportEl?.getBoundingClientRect();
+    let count = 0;
+    for (const item of items) {
+      if (!item.isConnected || !item.animate) continue;
+      const last = item.getBoundingClientRect();
+      if (last.width === 0 && last.height === 0) continue;
+      if (vp) {
+        if (last.top > vp.bottom) break;
+        if (last.bottom < vp.top) continue;
+      }
+      const key = keyOf ? keyOf(item) : item.dataset.id;
+      const first = key ? prevRects.get(key) : null;
+      let anim = null;
+      if (first) {
+        const dx = first.left - last.left;
+        const dy = first.top - last.top;
+        if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+          anim = item.animate(
+            [
+              { transform: `translate3d(${dx}px, ${dy}px, 0)` },
+              { transform: "none" }
+            ],
+            { duration, easing: easeSnap }
+          );
+        }
+      } else {
+        anim = item.animate(
+          [
+            { opacity: 0.75, transform: "translate3d(0, 8px, 0)" },
+            { opacity: 1, transform: "none" }
+          ],
+          { duration: ui, easing }
+        );
+      }
+      if (anim) {
+        flipActive.set(item, anim);
+        anim.onfinish = anim.oncancel = () => {
+          if (flipActive.get(item) === anim) flipActive.delete(item);
+        };
+      }
+      count++;
+      if (count >= maxItems) break;
+    }
+  }
+
+  function createSpringDrawer({
+    panel: sheet,
+    handleSelector = null,
+    scrollEl = null,
+    backdrop = null,
+    isEnabled = () => true,
+    isOpen = () => true,
+    onDismissRequest = null,
+    onSettled = null,
+    stiffness = 380,
+    damping = 39,
+    mass = 1,
+    resistance = 0.23,
+    backdropExponent = 1.8,
+    velocityWindow = 90,
+    maxVelocity = 2400
+  }) {
+    let position = 0;
+    let velocity = 0;
+    let target = 0;
+    let height = 1;
+    let raf = 0;
+    let lastTime = 0;
+    let state = "closed";
+    let samples = [];
+    let pointerDrag = null;
+    let touchDrag = null;
+    const events = new AbortController();
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+    const isControl = node => Boolean(node?.closest?.("button, a, input, textarea, select, [data-no-drag]"));
+
+    function measure() {
+      height = Math.max(1, sheet.offsetHeight + 4);
+      return height;
+    }
+
+    function readY() {
+      const t = getComputedStyle(sheet).transform;
+      return t === "none" ? 0 : new DOMMatrixReadOnly(t).m42;
+    }
+
+    function stop() {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+
+    function render() {
+      sheet.style.transform = `translate3d(0, ${position}px, 0)`;
+      if (backdrop) {
+        const progress = clamp(1 - Math.max(0, position) / height, 0, 1);
+        backdrop.style.opacity = String(1 - (1 - progress) ** backdropExponent);
+      }
+    }
+
+    function releaseStyles() {
+      stop();
+      velocity = 0;
+      sheet.classList.remove("spring-moving");
+      sheet.style.removeProperty("transform");
+      sheet.style.removeProperty("transition");
+      if (backdrop) {
+        backdrop.style.removeProperty("opacity");
+        backdrop.style.removeProperty("transition");
+      }
+    }
+
+    function finish(to) {
+      stop();
+      position = to;
+      velocity = 0;
+      state = to > 0 ? "closed" : "open";
+      releaseStyles();
+      onSettled?.({ closed: to > 0, position: to, state });
+    }
+
+    function sample() {
+      const now = performance.now();
+      samples.push({ time: now, position });
+      samples = samples.filter(item => now - item.time <= velocityWindow);
+    }
+
+    function getVelocity() {
+      const now = performance.now();
+      const recent = samples.filter(item => now - item.time <= velocityWindow);
+      if (recent.length < 2) return 0;
+      const first = recent[0];
+      const elapsed = Math.max(0.008, (now - first.time) / 1000);
+      return clamp((position - first.position) / elapsed, -maxVelocity, maxVelocity);
+    }
+
+    function releasePointerDrag() {
+      if (!pointerDrag) return;
+      const id = pointerDrag.id;
+      pointerDrag = null;
+      if (sheet.hasPointerCapture?.(id)) {
+        try { sheet.releasePointerCapture(id); } catch {}
+      }
+    }
+
+    function settle(to, from = position, initialVelocity = 0) {
+      stop();
+      if (!isEnabled() || reduced.matches) {
+        finish(to);
+        return;
+      }
+      measure();
+      target = to;
+      position = Math.min(height, from);
+      velocity = clamp(initialVelocity, -maxVelocity, maxVelocity);
+      state = to > 0 ? "closing" : "settling";
+      sheet.classList.add("spring-moving");
+      sheet.style.transition = "none";
+      if (backdrop) backdrop.style.transition = "none";
+      render();
+      lastTime = performance.now();
+
+      function tick(now) {
+        let dt = clamp((now - lastTime) / 1000, 0, 0.04);
+        lastTime = now;
+        while (dt > 0) {
+          const step = Math.min(dt, 1 / 240);
+          const acc = (-stiffness * (position - target) - damping * velocity) / mass;
+          velocity += acc * step;
+          position += velocity * step;
+          dt -= step;
+        }
+        render();
+        if (Math.abs(target - position) < 0.75 && Math.abs(velocity) < 18) {
+          finish(target);
+          return;
+        }
+        raf = requestAnimationFrame(tick);
+      }
+
+      raf = requestAnimationFrame(tick);
+    }
+
+    function open(from = null, initialVelocity = velocity) {
+      releasePointerDrag();
+      touchDrag = null;
+      const startY = from !== null ? from : state === "closed" ? measure() : readY();
+      settle(0, startY, initialVelocity);
+    }
+
+    function close(from = null, initialVelocity = velocity) {
+      releasePointerDrag();
+      touchDrag = null;
+      const startY = from !== null ? from : readY();
+      measure();
+      settle(height, startY, initialVelocity);
+    }
+
+    function applyDragTravel(travel) {
+      position = travel < 0
+        ? (travel * resistance) / (1 + Math.abs(travel) / 75)
+        : Math.min(travel, height + 16);
+      sample();
+      render();
+    }
+
+    function shouldDismiss(vel) {
+      return position > 12 && position + vel * 0.13 > Math.min(160, height * 0.3);
+    }
+
+    const listen = (el, type, fn, opts) => el.addEventListener(type, fn, { ...opts, signal: events.signal });
+
+    listen(sheet, "pointerdown", event => {
+      if (!isEnabled() || !isOpen() || !event.isPrimary || event.button !== 0 || isControl(event.target)) return;
+      const inHandle = !handleSelector || Boolean(event.target.closest(handleSelector));
+      const inScrollFallback = Boolean(scrollEl && event.pointerType !== "touch" && scrollEl.contains(event.target) && scrollEl.scrollTop <= 0);
+      if (!inHandle && !inScrollFallback) return;
+
+      const y = readY();
+      stop();
+      measure();
+      position = y;
+      samples = [{ time: performance.now(), position: y }];
+      sheet.classList.add("spring-moving");
+      sheet.style.transition = "none";
+      if (backdrop) backdrop.style.transition = "none";
+      render();
+      pointerDrag = {
+        id: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        offset: y,
+        fromScroll: !inHandle,
+        dragging: false
+      };
+      try { sheet.setPointerCapture?.(event.pointerId); } catch {}
+    });
+
+    listen(sheet, "pointermove", event => {
+      if (!pointerDrag || pointerDrag.id !== event.pointerId) return;
+      const dx = event.clientX - pointerDrag.startX;
+      const dy = event.clientY - pointerDrag.startY;
+      const slop = pointerDrag.fromScroll ? 12 : event.pointerType === "touch" ? 8 : 3;
+      if (!pointerDrag.dragging) {
+        if (pointerDrag.fromScroll && (dy < 0 || (scrollEl && scrollEl.scrollTop > 0))) {
+          releasePointerDrag();
+          settle(0, position, 0);
+          return;
+        }
+        if (Math.abs(dx) > Math.max(slop, Math.abs(dy))) {
+          releasePointerDrag();
+          settle(0, position, 0);
+          return;
+        }
+        if ((pointerDrag.fromScroll ? dy : Math.abs(dy)) < slop) return;
+        if (pointerDrag.fromScroll && dy <= Math.abs(dx) * 1.4) return;
+        pointerDrag.dragging = true;
+        state = "dragging";
+      }
+      applyDragTravel(pointerDrag.offset + dy);
+    });
+
+    function finishPointer(event) {
+      const drag = pointerDrag;
+      if (!drag || drag.id !== event.pointerId) return;
+      releasePointerDrag();
+      const vel = event.type === "pointerup" ? getVelocity() : 0;
+      if (event.type === "pointerup" && drag.dragging && shouldDismiss(vel)) {
+        velocity = vel;
+        if (onDismissRequest) onDismissRequest(vel, position);
+        else close(position, vel);
+      } else {
+        settle(0, position, vel);
+      }
+    }
+
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach(type => listen(sheet, type, finishPointer));
+
+    if (scrollEl) {
+      listen(
+        scrollEl,
+        "touchstart",
+        event => {
+          if (!isEnabled() || !isOpen() || event.touches.length !== 1 || isControl(event.target)) return;
+          if (scrollEl.scrollTop > 0) return;
+          const t = event.touches[0];
+          touchDrag = {
+            id: t.identifier,
+            startX: t.clientX,
+            startY: t.clientY,
+            offset: readY(),
+            lockedScroll: false,
+            dragging: false
+          };
+        },
+        { passive: true }
+      );
+
+      listen(
+        scrollEl,
+        "touchmove",
+        event => {
+          if (!touchDrag || touchDrag.lockedScroll) return;
+          if (event.touches.length !== 1) {
+            touchDrag.lockedScroll = true;
+            return;
+          }
+          const t = Array.from(event.touches).find(item => item.identifier === touchDrag.id) || event.touches[0];
+          const dx = t.clientX - touchDrag.startX;
+          const dy = t.clientY - touchDrag.startY;
+          if (!touchDrag.dragging) {
+            if (dy < -2 || scrollEl.scrollTop > 0) {
+              touchDrag.lockedScroll = true;
+              return;
+            }
+            if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 8) {
+              touchDrag.lockedScroll = true;
+              return;
+            }
+            if (dy <= 12 || dy <= Math.abs(dx) * 1.4) return;
+            touchDrag.dragging = true;
+            state = "dragging";
+            stop();
+            measure();
+            position = touchDrag.offset;
+            samples = [{ time: performance.now(), position }];
+            sheet.classList.add("spring-moving");
+            sheet.style.transition = "none";
+            if (backdrop) backdrop.style.transition = "none";
+          }
+          event.preventDefault();
+          applyDragTravel(touchDrag.offset + dy);
+        },
+        { passive: false }
+      );
+
+      const finishTouch = event => {
+        if (!touchDrag) return;
+        const drag = touchDrag;
+        touchDrag = null;
+        if (!drag.dragging) return;
+        const vel = event.type === "touchend" ? getVelocity() : 0;
+        if (event.type === "touchend" && shouldDismiss(vel)) {
+          velocity = vel;
+          if (onDismissRequest) onDismissRequest(vel, position);
+          else close(position, vel);
+        } else {
+          settle(0, position, vel);
+        }
+      };
+
+      listen(scrollEl, "touchend", finishTouch);
+      listen(scrollEl, "touchcancel", finishTouch);
+    }
+
+    let observer = null;
+    if ("ResizeObserver" in window) {
+      observer = new ResizeObserver(() => {
+        if (state === "closed" || !isEnabled()) return;
+        const prev = height;
+        measure();
+        if (state === "closing" && prev !== height) settle(height, position, velocity);
+      });
+      observer.observe(sheet);
+    }
+
+    listen(reduced, "change", () => {
+      if (reduced.matches && raf) finish(target);
+    });
+
+    function reset() {
+      releasePointerDrag();
+      touchDrag = null;
+      releaseStyles();
+      state = isOpen() ? "open" : "closed";
+    }
+
+    function destroy() {
+      releasePointerDrag();
+      touchDrag = null;
+      releaseStyles();
+      events.abort();
+      observer?.disconnect();
+    }
+
+    return {
+      open,
+      close,
+      stop,
+      reset,
+      releaseStyles,
+      readY,
+      isDragging: () => Boolean(pointerDrag?.dragging || touchDrag?.dragging),
+      isMoving: () => Boolean(raf || pointerDrag?.dragging || touchDrag?.dragging),
+      destroy,
+      get state() { return state; },
+      get position() { return position; },
+      get velocity() { return velocity; }
+    };
+  }
+
+  window.GTA_MOTION = {
+    rollText,
+    syncMarker,
+    transitionHeight,
+    closeDialogAnimated,
+    bindPointerGlow,
+    readCompareBars,
+    animateComparison,
+    spatialReveal,
+    revealGroup,
+    captureFlip,
+    playFlip,
+    createSpringDrawer
+  };
 })();

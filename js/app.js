@@ -17,7 +17,7 @@ async function startVehicleIndex() {
   let modShopByDomain = new Map();
   let modShopRequest;
 
-  const {rollText, syncMarker, transitionHeight, closeDialogAnimated, readCompareBars, animateComparison, revealGroup} = window.GTA_MOTION;
+  const {rollText, syncMarker, transitionHeight, closeDialogAnimated, readCompareBars, animateComparison, revealGroup, createSpringDrawer} = window.GTA_MOTION;
 
   const STAT_DEFS = [
     { key: "speed", label: "速度" },
@@ -597,15 +597,15 @@ async function startVehicleIndex() {
     return html;
   }
 
-  const compareGlyph = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M3 7h6m-6 5h4m-4 5h5m7-10h5m-5 5h6m-6 5h4"/></svg>';
-  const checkGlyph = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>';
+  const compareGlyph = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/></svg>';
+  const compareSelectedGlyph = '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><rect x="3" y="3" width="8" height="18" rx="1.5"/><rect x="13" y="3" width="8" height="18" rx="1.5"/></svg>';
 
   function compareButtonLabel(selected) {
     return selected ? "移除对比" : "加入对比";
   }
 
   function compareButtonContent(selected) {
-    return (selected ? checkGlyph : compareGlyph) + '<span>' + compareButtonLabel(selected) + '</span>';
+    return (selected ? compareSelectedGlyph : compareGlyph) + '<span>' + compareButtonLabel(selected) + '</span>';
   }
 
   function compareButton(v) {
@@ -1374,107 +1374,19 @@ async function startVehicleIndex() {
   const phoneSheet = matchMedia("(max-width:720px)");
   const detailSheet = document.getElementById("detailDrawer");
   const detailScrim = document.getElementById("drawerBackdrop");
-  // Scale stiffness and damping together so speed changes preserve the spring's damping ratio.
-  const sheetSpringSpeed = 1.9;
-  const sheetStiffness = 139.65 * sheetSpringSpeed ** 2;
-  const sheetDamping = 24.8 * sheetSpringSpeed;
-  let sheetFrame = 0;
-  let sheetVelocity = 0;
-  let sheetDrag = null;
-
-  function sheetY() {
-    const transform = getComputedStyle(detailSheet).transform;
-    return transform === "none" ? 0 : new DOMMatrixReadOnly(transform).m42;
-  }
-
-  function releaseSheetStyles() {
-    cancelAnimationFrame(sheetFrame);
-    sheetFrame = 0;
-    sheetVelocity = 0;
-    detailSheet.style.removeProperty("transform");
-    detailSheet.style.removeProperty("transition");
-    detailScrim.style.removeProperty("opacity");
-    detailScrim.style.removeProperty("transition");
-  }
-
-  function setSheetY(y, height) {
-    detailSheet.style.transform = "translate3d(0," + y + "px,0)";
-    const progress = Math.max(0,1-Math.max(0,y)/height);
-    detailScrim.style.opacity = String(1 - (1-progress)**1.8);
-  }
-
-  function settleSheet(open, from, velocity) {
-    cancelAnimationFrame(sheetFrame);
-    if (!phoneSheet.matches || reducedMotion.matches) { releaseSheetStyles(); return; }
-    const height = detailSheet.offsetHeight + 4;
-    const target = open ? 0 : height;
-    let y = Math.min(height,from);
-    sheetVelocity = velocity;
-    detailSheet.style.transition = "none";
-    detailScrim.style.transition = "none";
-    setSheetY(y,height);
-    let last = window.performance.now();
-    function step(now) {
-      let dt = Math.min(.04,Math.max(0,(now-last)/1000));
-      last = now;
-      while (dt > 0) {
-        const tick = Math.min(dt,1/120);
-        sheetVelocity += ((target-y)*sheetStiffness-sheetVelocity*sheetDamping)*tick;
-        y += sheetVelocity*tick;
-        dt -= tick;
-      }
-      setSheetY(y,height);
-      if (Math.abs(target-y)<.75 && Math.abs(sheetVelocity)<18) { releaseSheetStyles(); return; }
-      sheetFrame = requestAnimationFrame(step);
-    }
-    sheetFrame = requestAnimationFrame(step);
-  }
+  let detailSpring = null;
 
   function bindSheetGesture() {
-    detailSheet.addEventListener("pointerdown", event => {
-      if (!phoneSheet.matches || openLayer !== "detailDrawer" || !event.isPrimary || event.button !== 0) return;
-      if (!event.target.closest(".sheet-grabber,.drawer-header") || event.target.closest("button,a,input")) return;
-      const y = sheetY();
-      cancelAnimationFrame(sheetFrame);
-      detailSheet.style.transition = "none";
-      detailScrim.style.transition = "none";
-      setSheetY(y,detailSheet.offsetHeight+4);
-      sheetDrag = {id:event.pointerId,startY:event.clientY,offset:y,lastY:event.clientY,lastTime:event.timeStamp,velocity:0};
-      detailSheet.setPointerCapture(event.pointerId);
+    detailSpring = createSpringDrawer({
+      panel: detailSheet,
+      handleSelector: ".sheet-grabber, .drawer-header",
+      scrollEl: document.getElementById("drawerBody"),
+      backdrop: detailScrim,
+      isEnabled: () => phoneSheet.matches,
+      isOpen: () => openLayer === "detailDrawer",
+      onDismissRequest: velocity => closeOverlay(velocity)
     });
-    detailSheet.addEventListener("pointermove", event => {
-      if (sheetDrag?.id !== event.pointerId) return;
-      const elapsed = event.timeStamp-sheetDrag.lastTime;
-      if (elapsed>0) {
-        const velocity = (event.clientY-sheetDrag.lastY)*1000/elapsed;
-        sheetDrag.velocity = .35*sheetDrag.velocity + .65*Math.max(-2500,Math.min(2500,velocity));
-      }
-      sheetDrag.lastY = event.clientY;
-      sheetDrag.lastTime = event.timeStamp;
-      const travel = sheetDrag.offset + event.clientY - sheetDrag.startY;
-      if (travel >= 0) setSheetY(travel,detailSheet.offsetHeight+4);
-      else setSheetY(travel * .23 / (1 + Math.abs(travel)/75),detailSheet.offsetHeight+4);
-    });
-    function finish(event) {
-      const drag = sheetDrag;
-      if (!drag || drag.id !== event.pointerId) return;
-      sheetDrag = null;
-      const y = sheetY();
-      const velocity = event.timeStamp-drag.lastTime<100 ? drag.velocity : 0;
-      if (event.type === "pointerup" && y>12 && y+velocity*.13>Math.min(155,detailSheet.offsetHeight*.29)) {
-        sheetVelocity = velocity;
-        closeOverlay();
-      } else {
-        settleSheet(true,y,velocity);
-      }
-    }
-    ["pointerup","pointercancel","lostpointercapture"].forEach(type => detailSheet.addEventListener(type,finish));
-    function resetSheet() {
-      sheetDrag = null;
-      releaseSheetStyles();
-    }
-    phoneSheet.addEventListener("change",resetSheet);
-    reducedMotion.addEventListener("change",resetSheet);
+    phoneSheet.addEventListener("change", () => detailSpring.reset());
   }
 
   let openLayer = null;
@@ -1521,8 +1433,7 @@ async function startVehicleIndex() {
       drawerRequest = null;
       if (openLayer === "detailDrawer") openLayer = null;
       drawerReturn = null;
-      sheetDrag = null;
-      releaseSheetStyles();
+      detailSpring?.reset();
       detailScrim.classList.remove("open");
       if (openLayer !== "compareModalBackdrop") {
         ['appTopbar', 'appMain', 'detailDrawer'].forEach(key => { document.getElementById(key).inert = false; });
@@ -1559,7 +1470,7 @@ async function startVehicleIndex() {
   function openOverlay(id, trigger, closeId) {
     hideCompareNotice();
     const layer = document.getElementById(id);
-    const startY = id === "detailDrawer" && phoneSheet.matches ? sheetY() : 0;
+    const startY = id === "detailDrawer" && phoneSheet.matches ? detailSpring?.readY() ?? 0 : 0;
     returnFocus = trigger;
     openLayer = id;
     layer.inert = false;
@@ -1571,10 +1482,10 @@ async function startVehicleIndex() {
       : ['appTopbar', 'appMain'];
     bgKeys.forEach(key => {document.getElementById(key).inert = true;});
     document.body.classList.add('layer-open');
-    if (id === 'detailDrawer') settleSheet(true,startY,sheetVelocity);
+    if (id === 'detailDrawer') detailSpring?.open(startY);
   }
 
-  function closeOverlay() {
+  function closeOverlay(flingVelocity = null) {
     drawerRequest = null;
     if (!openLayer) return;
     const layer = document.getElementById(openLayer);
@@ -1592,9 +1503,8 @@ async function startVehicleIndex() {
       document.getElementById('drawerBody').scrollTop = scrollTop;
       return;
     }
-    const startY = wasDrawer && phoneSheet.matches ? sheetY() : 0;
-    const velocity = sheetVelocity;
-    sheetDrag = null;
+    const startY = wasDrawer && phoneSheet.matches ? detailSpring?.readY() ?? 0 : 0;
+    const velocity = typeof flingVelocity === "number" ? flingVelocity : (detailSpring?.velocity ?? 0);
     const drawerId = state.activeDrawerId;
     openLayer = null;
     if (!desktopWorkbench.matches) state.activeDrawerId = null;
@@ -1614,7 +1524,7 @@ async function startVehicleIndex() {
     layer.classList.remove('open');
     layer.setAttribute('aria-hidden','true');
     layer.inert = true;
-    if (wasDrawer) settleSheet(false,startY,velocity);
+    if (wasDrawer) detailSpring?.close(startY, velocity);
     returnFocus = null;
     if (wasDrawer) {
       nearbyDrawerPhotos.clear();
@@ -1629,8 +1539,7 @@ async function startVehicleIndex() {
     if (fromDrawer) {
       drawerReturn = {trigger: returnFocus, scrollTop: document.getElementById('drawerBody').scrollTop};
       detailSheet.classList.remove('open');
-      sheetDrag = null;
-      releaseSheetStyles();
+      detailSpring?.reset();
       detailScrim.classList.remove('open');
     }
     document.getElementById("compareSearch").value = "";
@@ -1957,7 +1866,7 @@ async function startVehicleIndex() {
   function updateDrawerCompareBtn() {
     const btn = document.getElementById("drawerCompareBtn");
     const selected = state.compareIds.includes(state.activeDrawerId);
-    btn.querySelector("span").textContent = selected ? "已加入对比" : "加入对比";
+    btn.innerHTML = (selected ? compareSelectedGlyph : compareGlyph) + '<span>' + (selected ? "已加入对比" : "加入对比") + '</span>';
     btn.setAttribute("aria-pressed",String(selected));
     btn.setAttribute("aria-label",selected ? "从对比移除此车" : "加入对比");
     const openBtn = document.getElementById("btnShowDrawerCompare");

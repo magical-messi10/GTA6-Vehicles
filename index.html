@@ -6,16 +6,16 @@
 <meta name="theme-color" content="#3d2e44">
 <title>GTA 6 车辆速查</title>
 
-<link rel="stylesheet" href="styles/base.css?v=20261126a">
-<link rel="stylesheet" href="styles/motion.css?v=20261126a">
-<link rel="stylesheet" href="styles/brand-logos.css?v=20261126a">
-<link rel="stylesheet" href="styles/los-santos.css?v=20261126a">
-<link rel="stylesheet" href="styles/sunset.css?v=20261126a" id="sunsetStyle" media="all">
-<link rel="stylesheet" href="styles/navigation.css?v=20261126a">
+<link rel="stylesheet" href="styles/base.css?v=20261126b">
+<link rel="stylesheet" href="styles/motion.css?v=20261126b">
+<link rel="stylesheet" href="styles/brand-logos.css?v=20261126b">
+<link rel="stylesheet" href="styles/los-santos.css?v=20261126b">
+<link rel="stylesheet" href="styles/sunset.css?v=20261126b" id="sunsetStyle" media="all">
+<link rel="stylesheet" href="styles/navigation.css?v=20261126b">
 <link rel="preload" href="data/vehicles.json" as="fetch" crossorigin>
 <link rel="preload" href="data/vehicle-media.json" as="fetch" crossorigin>
 <link rel="preload" href="data/brands.json" as="fetch" crossorigin>
-<script src="js/skin.js?v=20261126a"></script>
+<script src="js/skin.js?v=20261126b"></script>
 </head>
 <body><div class="vc-stage-bg" aria-hidden="true"></div>
 <svg class="vc-palms" viewBox="0 0 480 420" aria-hidden="true">
@@ -51,7 +51,7 @@
     </div>
 
     <div class="topbar-utilities">
-      <button type="button" class="top-action" id="btnCompareResults" aria-label="车辆对比" aria-haspopup="dialog" aria-controls="compareModalBackdrop" title="车辆对比"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M3 7h6m-6 5h4m-4 5h5m7-10h5m-5 5h6m-6 5h4"/></svg><span id="resultCompareCount" hidden>0</span></button>
+      <button type="button" class="top-action" id="btnCompareResults" aria-label="车辆对比" aria-haspopup="dialog" aria-controls="compareModalBackdrop" title="车辆对比"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/></svg><span id="resultCompareCount" hidden>0</span></button>
       <button type="button" id="personalTrigger" class="top-action" aria-label="打开个人侧栏" aria-haspopup="dialog" aria-controls="personalDrawer" aria-expanded="false" title="我的"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></button>
     </div>
   </div>
@@ -71,7 +71,7 @@
         <svg class="personal-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
       <button type="button" id="btnOpenCompare" class="personal-action" aria-haspopup="dialog" aria-controls="compareModalBackdrop">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M3 6h5m-5 6h5m-5 6h5m8-12h5m-5 6h5m-5 6h5"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/></svg>
         <span>我的对比</span><span class="personal-count" id="personalCompareCount">0</span>
         <svg class="personal-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
@@ -192,7 +192,7 @@
     <button type="button" class="btn btn-ghost close-layer" id="btnCloseDrawer" aria-label="关闭详情"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     <div class="drawer-actions" aria-label="车辆操作" role="group">
       <button type="button" class="btn favorite-control" id="favoriteToggle" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1V21l-6-4-6 4z"/></svg><span>收藏</span><small>仅存本机</small></button>
-      <button type="button" class="btn" id="drawerCompareBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M3 7h6m-6 5h4m-4 5h5m7-10h5m-5 5h6m-6 5h4"/></svg><span>加入对比</span></button>
+      <button type="button" class="btn" id="drawerCompareBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/></svg><span>加入对比</span></button>
       <button type="button" class="btn btn-ghost" id="btnShowDrawerCompare" hidden>查看对比</button>
     </div>
   </header>
@@ -228,7 +228,7 @@
 
 
 
-<script src="js/motion.js?v=20261126a"></script>
-<script src="js/app.js?v=20261126a"></script>
+<script src="js/motion.js?v=20261126b"></script>
+<script src="js/app.js?v=20261126b"></script>
 </body>
 </html>
