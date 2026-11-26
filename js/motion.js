@@ -100,16 +100,22 @@
   }
 
   function syncMarker(container, activeElement) {
+    let wasEmpty = !activeElement()?.offsetWidth;
     const measure = () => {
       const selected = activeElement();
       if (!selected || !selected.offsetWidth) {
-        container.style.setProperty("--marker-width", "0px");
         container.setAttribute("data-marker-empty", "true");
+        wasEmpty = true;
         return;
       }
-      container.removeAttribute("data-marker-empty");
+      const snap = wasEmpty;
+      wasEmpty = false;
+      if (snap) container.setAttribute("data-marker-snap", "true");
       container.style.setProperty("--marker-x", selected.offsetLeft + "px");
       container.style.setProperty("--marker-width", selected.offsetWidth + "px");
+      if (snap) void container.offsetWidth;
+      container.removeAttribute("data-marker-empty");
+      if (snap) container.removeAttribute("data-marker-snap");
     };
     if ("ResizeObserver" in window) {
       const observer = new ResizeObserver(measure);

@@ -60,6 +60,10 @@
 .view-switch::before, .expand-switch::before {
   transition: transform var(--dur-panel) var(--ease-snap), width var(--dur-panel) var(--ease-snap), opacity var(--dur-ui) var(--ease-out);
 }
+.view-switch[data-marker-snap="true"]::before,
+.expand-switch[data-marker-snap="true"]::before {
+  transition: opacity var(--dur-ui) var(--ease-out);
+}
 .view-switch[data-marker-empty="true"]::before,
 .expand-switch[data-marker-empty="true"]::before {
   opacity: 0;

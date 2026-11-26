@@ -321,24 +321,36 @@ async function startVehicleIndex() {
       revealRailTile(destination,false);
     });
 
+    let brandModeFrame = 0;
+    let brandModeFrame2 = 0;
     document.getElementById("brandBrowser").addEventListener("click", event => {
       const modeButton = event.target.closest("[data-brand-mode]");
       if (modeButton) {
-        if (state.brandMode === modeButton.dataset.brandMode) return;
-        state.brandMode = modeButton.dataset.brandMode;
-        brandOrder[state.brandMode] = {...brandUsage[state.brandMode]};
-        all.scrollTop = 0;
-        renderMain({ reason: "brand-mode" });
-        spatialReveal(rail.querySelectorAll("[data-brand-key]"), {
-          origin: state.brandMode === "real" ? "right" : "left",
-          columns: desktopWorkbench.matches ? 3 : 4,
-          step: 28,
-          maxDelay: 85,
-          scale: 0.94,
-          y: 0
+        const nextMode = modeButton.dataset.brandMode;
+        if (state.brandMode === nextMode) return;
+        state.brandMode = nextMode;
+        brandOrder[nextMode] = {...brandUsage[nextMode]};
+        document.querySelectorAll("[data-brand-mode]").forEach(btn => {
+          btn.setAttribute("aria-pressed", String(btn.dataset.brandMode === nextMode));
         });
-        const selected = Array.from(rail.querySelectorAll("[data-brand-key]")).find(tile => tile.getAttribute("aria-pressed") === "true");
-        revealRailTile(selected,false);
+        cancelAnimationFrame(brandModeFrame);
+        cancelAnimationFrame(brandModeFrame2);
+        brandModeFrame = requestAnimationFrame(() => {
+          brandModeFrame2 = requestAnimationFrame(() => {
+            all.scrollTop = 0;
+            renderMain({ reason: "brand-mode" });
+            spatialReveal(rail.querySelectorAll("[data-brand-key]"), {
+              origin: state.brandMode === "real" ? "right" : "left",
+              columns: desktopWorkbench.matches ? 3 : 4,
+              step: 28,
+              maxDelay: 85,
+              scale: 0.94,
+              y: 0
+            });
+            const selected = Array.from(rail.querySelectorAll("[data-brand-key]")).find(tile => tile.getAttribute("aria-pressed") === "true");
+            revealRailTile(selected, false);
+          });
+        });
         return;
       }
       const chosen = event.target.closest("[data-brand-key]");
@@ -775,17 +787,14 @@ async function startVehicleIndex() {
     button.setAttribute("aria-describedby", refs.join(" "));
   }
 
-  function cardPhoto(v, showCornerBrand = false) {
+  function cardPhoto(v) {
     const photo = getVehiclePhoto(v);
-    const mark = emblem("game", v.gameBrandKey);
     const preservePhoto = ["Vapid Rumpo", "Cartright Biff", "Vapid Dominator GTX"].includes(v.nameEn);
     const isStudio = Boolean(photo) && !preservePhoto && !photo.reference;
     const imgClasses = [preservePhoto ? "photo-contain" : "", isStudio ? "is-studio" : ""].filter(Boolean).join(" ");
     const visual = photo ? `<img width="${photo.width}" height="${photo.height}"${imgClasses ? ` class="${imgClasses}"` : ""} data-src="${escHtml(photo.src)}" decoding="async" alt="">`
       : '<span class="card-photo-empty">暂无车图</span>';
-    const cornerBrand = showCornerBrand && mark ? `<span class="card-corner-brand" aria-hidden="true">${mark}</span>` : "";
     return `<span class="card-visual">
-      ${cornerBrand}
       ${visual}
     </span>`;
   }
@@ -994,7 +1003,7 @@ async function startVehicleIndex() {
         key: "__other__",
         brand: { key: "__other__", primary: "其他品牌", secondary: "INDEPENDENT" },
         vehicles: otherVehicles,
-        showCornerBrand: true
+        showCornerBrand: false
       });
     }
     return groups;
@@ -1083,7 +1092,7 @@ async function startVehicleIndex() {
     }
 
     cardsGrid.className = "cards-grid is-flat";
-    hydrateCardsGrid(cardsGrid, list, "flat", true, eagerCount);
+    hydrateCardsGrid(cardsGrid, list, "flat", false, eagerCount);
     if (cardsGrid.parentElement !== root) root.replaceChildren(cardsGrid);
   }
 
@@ -2684,17 +2693,28 @@ async function startVehicleIndex() {
     toolbar.scrollIntoView({block:"start"});
   }
 
+  const MOBILE_SORT_LABELS = {
+    realPriceMin: "参考价",
+    ratingOnRoad: "柏油评级",
+    ratingOffRoad: "越野评级",
+    onRoad: "柏油操控",
+    offRoad: "越野操控"
+  };
+
   function updateSortButtonUI() {
     const label = document.getElementById("sortDirLabel");
     const icon = document.getElementById("sortDirIcon");
     const isDefault = state.sortField === "default";
     document.getElementById("sortDirBtn").hidden = isDefault;
     const field = document.getElementById("sortFieldSelect").selectedOptions[0];
+    const arrow = state.sortDir === "asc" ? " ↑" : " ↓";
     const sortSummary = document.getElementById("sortSummary");
-    sortSummary.textContent = isDefault ? "排序" : field.textContent + (state.sortDir === "asc" ? " ↑" : " ↓");
+    sortSummary.textContent = isDefault ? "排序" : field.textContent + arrow;
     sortSummary.parentElement.setAttribute("aria-label", isDefault ? "排序" : `排序，${sortSummary.textContent}`);
     const mobileSort = document.getElementById("mobileSortTrigger");
-    mobileSort.querySelector("span").textContent = sortSummary.textContent;
+    const mobileFieldLabel = MOBILE_SORT_LABELS[state.sortField] || field.textContent;
+    mobileSort.dataset.sorted = String(!isDefault);
+    mobileSort.querySelector("span").textContent = isDefault ? "排序" : mobileFieldLabel + arrow;
     mobileSort.setAttribute("aria-label", sortSummary.parentElement.getAttribute("aria-label"));
     if (state.sortDir === "asc") {
       label.textContent = "从低到高";

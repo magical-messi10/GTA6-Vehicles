@@ -202,7 +202,7 @@ html:not([data-kb]) :not(input, textarea):focus-visible { outline: none; }
   background: transparent;
   color: rgba(255, 255, 255, .82);
   font-weight: 600;
-  transition: color var(--dur-ui) var(--ease-out), opacity var(--dur-ui) var(--ease-out);
+  transition: color var(--dur-panel) var(--ease-snap), opacity var(--dur-ui) var(--ease-out);
 }
 :is(#brandBrowser [data-brand-mode], #brandDirectoryToggle) { min-height: 44px; }
 #brandBrowser [data-brand-mode] {
@@ -1118,7 +1118,7 @@ html[data-kb] .lookup-card .result-card-main:focus-visible::after { opacity: 1; 
 #appMain :is(.brand-mode, .expand-switch, .view-switch) > button[aria-pressed="true"],
 #appMain .view-switch > .view-btn.active { color: var(--seg-selected-ink); }
 #appMain :is(.mobile-filter-trigger, .display-options > summary, .expand-switch .stat-toggle) { border: 0; }
-#appMain .mobile-filter-trigger { background: transparent; color: rgba(255, 255, 255, .90); }
+#appMain .mobile-filter-trigger { background: transparent; color: rgba(255, 255, 255, .90); border-radius: var(--radius-sm); }
 #appMain .expand-switch .stat-toggle {
   position: relative;
   min-height: 34px;
@@ -1132,6 +1132,8 @@ html[data-kb] .lookup-card .result-card-main:focus-visible::after { opacity: 1; 
 #appMain .mobile-filter-trigger:has(.mobile-filter-count:not([hidden])) {
   background: var(--surface-pill);
   color: var(--ink-pill);
+  min-height: 30px;
+  padding-inline: 9px;
 }
 #appMain .mobile-filter-trigger:has(.mobile-filter-count:not([hidden])) .mobile-filter-count {
   background: #1c1b2e;
@@ -1150,7 +1152,11 @@ html[data-kb] .lookup-card .result-card-main:focus-visible::after { opacity: 1; 
 .search-vproto-text .emblem.tone-dark::after { filter: invert(1) brightness(1.08); }
 .search-vproto-text .emblem.tone-light::after { filter: none; }
 @media (max-width: 1099px) {
+  #resultToolbar { --toolbar-sep: rgba(255, 255, 255, .24); }
   #resultToolbar::after { display: none; }
   #appMain .lookup { padding-bottom: 3px; }
   #brandBrowser .brand-browser-top { margin-bottom: 3px; }
+}
+@media (max-width: 440px) {
+  #appMain .expand-switch .stat-toggle { padding-inline: 14px; }
 }
