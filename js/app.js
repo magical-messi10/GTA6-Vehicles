@@ -206,9 +206,7 @@ async function startVehicleIndex() {
     });
     const sorted = sortedBrandList(mode);
     const pinned = group.pinned.filter(key => group.brands.has(key));
-    const dynamic = [...new Set([...dynamicBrands[mode], ...group.suggested, ...sorted.map(brand => brand.key)])]
-      .filter(key => key !== unlabeledBrand && group.brands.has(key) && !pinned.includes(key)).slice(0, 8);
-    const pages = brandPaging.matches ? [pinned, dynamic] : [pinned];
+    const pages = brandPaging.matches ? [pinned.slice(0, 4), pinned.slice(4, 8)] : [pinned];
     updateBrandPages(rail, mode, pages);
     const keys = pages.flat();
 
@@ -461,7 +459,8 @@ async function startVehicleIndex() {
       const key = chosen.dataset.brandKey;
       const mode = state.brandMode;
       const fromDirectory = all.contains(chosen);
-      const promote = fromDirectory && brandPaging.matches && key !== unlabeledBrand && state.brandFilters[mode] !== key;
+      // Mobile brand rail renders the 8 pinned popular brands across two 4-logo pages, so keep page 2 fixed.
+      const promote = false;
       const page = rail.children[1];
       const onSecondPage = Boolean(page && rail.scrollLeft >= rail.clientWidth * .85);
       const oldPositions = promote && onSecondPage && !reducedMotion.matches && typeof rail.animate === "function"
@@ -2087,7 +2086,7 @@ async function startVehicleIndex() {
 
   let openLayer = null;
   let closingDrawerId = null;
-  let desktopInspectorClosed = false;
+  let desktopInspectorClosed = true;
   const INSPECTOR_WIDTH_KEY = "gta6_inspector_width_v1";
   let returnFocus = null;
   let drawerReturn = null;
@@ -4155,6 +4154,34 @@ async function startVehicleIndex() {
     const appScrollEl = document.getElementById("appScroll");
     const stageBackdrop = document.querySelector(".vc-stage-bg");
     const topbar = document.getElementById("appTopbar");
+    const vaHero = document.getElementById("vaHeroSearch");
+    const vaToggleMode = document.getElementById("vaToggleMode");
+    if (appScrollEl && topbar && vaHero) {
+      let vaRaf = 0;
+      const syncVaScrolled = () => {
+        vaRaf = 0;
+        const scrolled = vaHero.getBoundingClientRect().bottom <= topbar.getBoundingClientRect().bottom + 5;
+        document.body.classList.toggle("va-scrolled", scrolled);
+      };
+      const scheduleVaScrolled = () => {
+        if (!vaRaf) vaRaf = requestAnimationFrame(syncVaScrolled);
+      };
+      appScrollEl.addEventListener("scroll", scheduleVaScrolled, { passive: true });
+      window.addEventListener("resize", scheduleVaScrolled, { passive: true });
+      syncVaScrolled();
+      vaHero.addEventListener("click", () => {
+        const searchInput = document.getElementById("searchInput");
+        if (!searchInput) return;
+        searchInput.focus({ preventScroll: true });
+        searchInput.click();
+      });
+    }
+    vaToggleMode?.addEventListener("click", event => {
+      const isModeC = document.body.classList.toggle("va-mode-c");
+      event.currentTarget.textContent = isModeC
+        ? "滚动顶栏：C 无框（点击切换 D）"
+        : "滚动顶栏：D 融合（点击切换 C）";
+    });
     if (appScrollEl && stageBackdrop) {
       let stageRaf = 0;
       let stageHeight = stageBackdrop.offsetHeight;
@@ -4251,6 +4278,7 @@ async function startVehicleIndex() {
   const restoredVehicleId = restoreStateFromUrl();
   if (!tableViewAllowed.matches && state.view === "table") state.view = "cards";
   updateSortButtonUI();
+  if (restoredVehicleId && desktopWorkbench.matches) desktopInspectorClosed = false;
   bindEvents();
   syncInspectorMode();
   renderMain();

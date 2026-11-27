@@ -1,0 +1,1004 @@
+/* GTA 6 Vehicle Index · VA02 Editorial Graphic Style (Sunset / Vice City Skin)
+   Preserves all motion.css keyframes/transitions, searchOverlay spring layout,
+   detailDrawer DOM/structure, and keeps Los Santos (ios) skin isolated. */
+
+/* ==========================================================================
+   1. Global Editorial Palette & Surface Tokens (Section 一)
+   ========================================================================== */
+:root[data-skin="sunset"] {
+  color-scheme: light;
+  --paper: #faf7f1;
+  --cream: #fff1dc;
+  --ink: #191923;
+  --muted: #616174;
+  --rose: #b45b94;
+  --nav: #3b3943;
+
+  --bg-page: var(--paper);
+  --bg-surface: var(--paper);
+  --bg-surface-2: #f0e9e6;
+  --bg-surface-3: #e9dfe6;
+  --fill-quaternary: #f0e9e6;
+  --fill-hover: #e9dfe6;
+
+  --text-primary: var(--ink);
+  --text-secondary: var(--muted);
+  --text-muted: var(--muted);
+  --text-subtle: #77717d;
+  --border-subtle: #d9d2d1;
+  --border-strong: #bdb4b7;
+
+  --accent: var(--rose);
+  --accent-hover: #8e4776;
+  --accent-soft: #e9dfe6;
+  --on-accent: #ffffff;
+  --selected-border: var(--rose);
+
+  --vc-fg: var(--ink);
+  --vc-fg-dim: var(--muted);
+  --vc-pink: var(--rose);
+  --vc-line: #d9d2d1;
+
+  --rail: var(--paper);
+  --rail-fg: var(--ink);
+  --rail-dim: var(--muted);
+  --sheet: var(--paper);
+  --glass-elevated: var(--paper);
+  --surface-acrylic-card: transparent;
+  --card-glass-edge: none;
+  --surface-acrylic-drawer: var(--paper);
+  --surface-acrylic-modal: var(--paper);
+  --surface-pill: #e9dfe6;
+  --ink-pill: var(--ink);
+  --seg-track: transparent;
+  --seg-thumb: transparent;
+  --seg-selected-ink: var(--ink);
+  --rule-fade: #d9d2d1;
+  --rule-fade-center: #d9d2d1;
+  --bookmark-ink: var(--rose);
+  --card-edge-highlight: var(--rose);
+
+  --nav-base: var(--nav);
+  --nav-ink: var(--cream);
+  --nav-note: #616174;
+  --nav-search: var(--cream);
+  --nav-panel: var(--paper);
+  --nav-panel-tint: var(--paper);
+  --nav-highlight: var(--cream);
+  --nav-highlight-ink: var(--ink);
+  --nav-focus: var(--rose);
+
+  --radius-sm: 0px;
+  --radius: 0px;
+  --radius-lg: 0px;
+  --nav-height: 58px;
+
+  --hud-bg: #3b3943;
+  --hud-text: #fff1dc;
+  --hud-muted: #e6dce3;
+  --hud-track: #706a78;
+  --hud-accent: #dca9c9;
+}
+
+html[data-skin="sunset"],
+:root[data-skin="sunset"] body {
+  background: var(--paper) !important;
+}
+
+:root[data-skin="sunset"] .vc-stage-bg {
+  display: none !important;
+}
+
+:root[data-skin="sunset"] .app-scroll {
+  background: radial-gradient(ellipse 700px 550px at 100% 0, #f2e0e3 0, transparent 100%), var(--paper) !important;
+}
+
+/* ==========================================================================
+   2. Topbar · Initial & Scrolled States (Section 二, D default + C toggle)
+   ========================================================================== */
+:root[data-skin="sunset"] .topbar::before {
+  inset: 0 !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  background: var(--nav) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+:root[data-skin="sunset"] .topbar-inner {
+  gap: 10px;
+  max-width: none;
+}
+
+:root[data-skin="sunset"] .topbar .brand-logo {
+  width: 44px;
+  min-width: 44px;
+}
+
+:root[data-skin="sunset"] .topbar .brand-badge {
+  width: 42px;
+  height: 32px;
+}
+
+:root[data-skin="sunset"] .topbar .top-action {
+  isolation: isolate;
+  color: var(--ink);
+  width: 42px;
+  height: 42px;
+  position: relative;
+}
+
+:root[data-skin="sunset"] .topbar .top-action::before {
+  content: "";
+  position: absolute;
+  inset: 6px 3px;
+  z-index: -1;
+  background: var(--cream);
+  transform: skew(-11deg);
+  box-shadow: 3px 3px var(--rose);
+}
+
+:root[data-skin="sunset"] .topbar .top-action svg {
+  width: 23px;
+  height: 23px;
+}
+
+:root[data-skin="sunset"] .topbar #personalTrigger svg {
+  width: 22px;
+  height: 22px;
+}
+
+:root[data-skin="sunset"] #resultCompareCount {
+  color: var(--ink);
+}
+
+:root[data-skin="sunset"] .topbar-utilities {
+  gap: 8px;
+}
+
+:root[data-skin="sunset"] .topbar-utilities::before {
+  display: none;
+}
+
+:root[data-skin="sunset"] .topbar .search-track {
+  opacity: 0;
+  pointer-events: none !important;
+  background: transparent !important;
+  transition: opacity var(--dur-ui, 180ms) var(--ease-out, cubic-bezier(.16, 1, .3, 1));
+}
+
+:root[data-skin="sunset"] .topbar .search-content {
+  pointer-events: none;
+  color: var(--ink);
+  background: transparent;
+}
+
+:root[data-skin="sunset"] body.va-scrolled .topbar .search-track,
+:root[data-skin="sunset"] body.search-overlay-open .topbar .search-track,
+:root[data-skin="sunset"] body:has(.topbar input:focus) .topbar .search-track {
+  opacity: 1;
+  pointer-events: auto !important;
+}
+
+:root[data-skin="sunset"] body.va-scrolled .topbar .search-content,
+:root[data-skin="sunset"] body.search-overlay-open .topbar .search-content,
+:root[data-skin="sunset"] body:has(.topbar input:focus) .topbar .search-content {
+  pointer-events: auto;
+}
+
+:root[data-skin="sunset"] .topbar .search-input {
+  font-size: 14px;
+}
+
+:root[data-skin="sunset"] .topbar .search-input::placeholder {
+  font-size: 12px;
+  color: #616174;
+}
+
+:root[data-skin="sunset"] .topbar .search-kbd {
+  display: none;
+}
+
+:root[data-skin="sunset"] .topbar .search-clear {
+  color: var(--ink);
+}
+
+/* D plan (default): search + utility actions merge into one continuous skewed cream bar */
+:root[data-skin="sunset"] body.va-scrolled:not(.search-overlay-open) .topbar-inner::after {
+  content: "";
+  position: absolute;
+  top: 14px;
+  bottom: 15px;
+  left: calc(var(--nav-pad-x, 20px) + 54px);
+  right: calc(var(--nav-pad-x, 20px) + 2px);
+  background: var(--cream);
+  transform: skew(-11deg);
+  box-shadow: 3px 3px var(--rose);
+  z-index: 1;
+  pointer-events: none;
+}
+
+:root[data-skin="sunset"] body.va-scrolled:not(.search-overlay-open) .topbar .top-action::before {
+  display: none;
+}
+
+:root[data-skin="sunset"] body.va-scrolled:not(.search-overlay-open) .topbar .top-action::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: 11px;
+  bottom: 11px;
+  width: 1px;
+  background: #c7b9be;
+  transform: skew(-11deg);
+}
+
+:root[data-skin="sunset"] body.search-overlay-open .topbar .search-content,
+:root[data-skin="sunset"] body:has(.topbar input:focus):not(.va-scrolled) .topbar .search-content {
+  background: var(--cream);
+}
+
+/* C plan (comparison option in Personal Drawer) */
+:root[data-skin="sunset"] body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar-inner::after {
+  display: none;
+}
+
+:root[data-skin="sunset"] body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .top-action::before {
+  display: block;
+}
+
+:root[data-skin="sunset"] body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .top-action::after {
+  display: none;
+}
+
+:root[data-skin="sunset"] body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .search-content {
+  color: var(--cream);
+  background: linear-gradient(var(--rose), var(--rose)) left bottom / 100% 1px no-repeat;
+}
+
+:root[data-skin="sunset"] body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .search-input::placeholder {
+  color: #ded4de;
+}
+
+:root[data-skin="sunset"] body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .search-clear {
+  color: var(--cream);
+}
+
+/* ==========================================================================
+   3. Hero Intro & Main Search Entry (Section 三)
+   ========================================================================== */
+:root[data-skin="sunset"] #vaIntro {
+  max-width: 1256px;
+  margin: 0 auto;
+  padding: 23px 16px 15px;
+  display: grid;
+  gap: 13px;
+  align-items: end;
+}
+
+:root[data-skin="sunset"] #vaIntro .kicker {
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .16em;
+  color: var(--muted);
+}
+
+:root[data-skin="sunset"] #vaIntro h1 {
+  font-family: Impact, "Arial Narrow", system-ui, sans-serif;
+  font-size: clamp(36px, 9vw, 57px);
+  line-height: 1.03;
+  letter-spacing: -.035em;
+  color: var(--ink);
+  margin: 4px 0 0;
+  font-weight: 900;
+}
+
+:root[data-skin="sunset"] #vaHeroSearch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  background: #ffffff;
+  border: 1.5px solid var(--ink);
+  box-shadow: 4px 4px var(--rose);
+  height: 43px;
+  padding: 0 12px;
+  color: var(--muted);
+  width: calc(100% - 4px);
+  font: inherit;
+  cursor: pointer;
+}
+
+:root[data-skin="sunset"] #vaHeroSearch svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+:root[data-skin="sunset"] #vaHeroSearch:focus-visible {
+  outline: 2px solid var(--rose);
+  outline-offset: 4px;
+}
+
+/* ==========================================================================
+   4. Brand Index (Section 四)
+   ========================================================================== */
+:root[data-skin="sunset"] #appMain .lookup,
+:root[data-skin="sunset"] #appMain .filter-shell {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+
+:root[data-skin="sunset"] #appMain .lookup::before,
+:root[data-skin="sunset"] #appMain .lookup::after,
+:root[data-skin="sunset"] #appMain .filter-shell::before,
+:root[data-skin="sunset"] #appMain .filter-shell::after {
+  display: none !important;
+}
+
+:root[data-skin="sunset"] #appMain .lookup-heading h2 {
+  color: var(--ink);
+  font-weight: 750;
+  font-size: 16px;
+}
+
+:root[data-skin="sunset"] #brandDirectoryToggle {
+  color: #8e4776;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+:root[data-skin="sunset"] #brandBrowser .brand-mode {
+  justify-content: flex-start;
+  gap: 26px !important;
+  background: transparent !important;
+}
+
+:root[data-skin="sunset"] #brandBrowser .brand-mode::before {
+  display: none !important;
+}
+
+:root[data-skin="sunset"] #brandBrowser [data-brand-mode] {
+  flex: none !important;
+  min-width: 0 !important;
+  padding: 5px 0 9px !important;
+  color: var(--muted) !important;
+  font-weight: 500;
+  font-size: 15px;
+}
+
+:root[data-skin="sunset"] #brandBrowser [data-brand-mode][aria-pressed="true"] {
+  color: var(--ink) !important;
+  font-weight: 750;
+}
+
+:root[data-skin="sunset"] #brandBrowser [data-brand-mode]::after {
+  inset: auto 0 0 !important;
+  height: 2px;
+  background: transparent;
+}
+
+:root[data-skin="sunset"] #brandBrowser [data-brand-mode][aria-pressed="true"]::after {
+  background: var(--rose);
+}
+
+:root[data-skin="sunset"] #brandBrowser .brand-choice {
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: var(--ink) !important;
+}
+
+:root[data-skin="sunset"] #brandBrowser .brand-choice::before {
+  background: #e9dfe6 !important;
+}
+
+:root[data-skin="sunset"] #brandBrowser .brand-choice[aria-pressed="true"] {
+  background: #e9dfe6 !important;
+  box-shadow: inset 0 -2px var(--rose) !important;
+}
+
+:root[data-skin="sunset"] #brandBrowser .emblem i {
+  color: var(--muted) !important;
+}
+
+:root[data-skin="sunset"] #brandBrowser .brand-primary {
+  color: var(--ink) !important;
+}
+
+:root[data-skin="sunset"] #brandBrowser .brand-secondary {
+  color: var(--muted) !important;
+  opacity: 1 !important;
+}
+
+:root[data-skin="sunset"] #brandBrowser .brand-page {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+:root[data-skin="sunset"] #brandBrowser .brand-track {
+  margin-top: 5px;
+}
+
+:root[data-skin="sunset"] #brandBrowser .brand-track button {
+  background: transparent !important;
+  color: #d9d2d1 !important;
+  min-height: 17px !important;
+}
+
+:root[data-skin="sunset"] #brandBrowser .brand-track button::before {
+  height: 2px;
+  border-radius: 0;
+}
+
+:root[data-skin="sunset"] #brandBrowser .brand-track button[aria-current] {
+  color: var(--rose) !important;
+}
+
+:root[data-skin="sunset"] #brandBrowser .brand-track::after {
+  background: var(--rose) !important;
+  height: 2px;
+  border-radius: 0;
+  margin-top: -1px;
+}
+
+:root[data-skin="sunset"] #appMain .filter-row-title {
+  color: var(--ink) !important;
+}
+
+:root[data-skin="sunset"] #appMain .filter-row-status {
+  color: var(--muted) !important;
+}
+
+:root[data-skin="sunset"] #appMain .filter-option:disabled {
+  color: #9e98a0 !important;
+}
+
+/* ==========================================================================
+   5. Toolbar & Open Editorial Vehicle Cards (Section 五)
+   ========================================================================== */
+:root[data-skin="sunset"] #appMain .toolbar {
+  margin: 8px 0 15px;
+  padding: 0;
+  gap: 0;
+}
+
+:root[data-skin="sunset"] #appMain .toolbar::after,
+:root[data-skin="sunset"] #appMain .brand-gallery-rule,
+:root[data-skin="sunset"] #appMain .tool-sep {
+  display: none !important;
+}
+
+:root[data-skin="sunset"] #appMain .result-meta {
+  display: none !important;
+}
+
+:root[data-skin="sunset"] #appMain .result-tools {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+:root[data-skin="sunset"] #appMain .expand-switch {
+  order: -2;
+  gap: 8px !important;
+  margin-right: auto;
+}
+
+:root[data-skin="sunset"] #appMain .expand-switch::before {
+  display: none;
+}
+
+:root[data-skin="sunset"] #appMain .expand-switch .stat-toggle {
+  color: var(--ink);
+  padding: 0 5px;
+}
+
+:root[data-skin="sunset"] #appMain .expand-switch .stat-toggle[aria-pressed="true"] {
+  color: #8e4776 !important;
+  box-shadow: inset 0 -2px var(--rose) !important;
+}
+
+:root[data-skin="sunset"] #appMain .mobile-filter-trigger,
+:root[data-skin="sunset"] #appMain .mobile-sort-trigger,
+:root[data-skin="sunset"] #appMain .display-options > summary,
+:root[data-skin="sunset"] #appMain .filter-option,
+:root[data-skin="sunset"] #appMain .view-btn {
+  color: var(--ink) !important;
+}
+
+:root[data-skin="sunset"] #appMain .filter-option[aria-pressed="true"],
+:root[data-skin="sunset"] #filterDrawer .filter-option[aria-pressed="true"],
+:root[data-skin="sunset"] #appMain .view-btn.active {
+  background: var(--surface-pill) !important;
+  color: var(--ink) !important;
+  box-shadow: inset 0 -2px var(--rose);
+}
+
+:root[data-skin="sunset"] #appMain .brand-gallery-head {
+  --text-primary: var(--ink);
+  --text-secondary: var(--muted);
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+:root[data-skin="sunset"] #appMain .brand-gallery-title strong {
+  color: var(--ink);
+  font-weight: 750;
+}
+
+:root[data-skin="sunset"] #appMain .brand-gallery-title small,
+:root[data-skin="sunset"] #appMain .brand-gallery-count {
+  color: var(--muted);
+}
+
+:root[data-skin="sunset"] #appMain .brand-group + .brand-group .brand-gallery-head::before {
+  display: none;
+}
+
+:root[data-skin="sunset"] #appMain .lookup-card {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+  --text-muted: var(--muted) !important;
+}
+
+:root[data-skin="sunset"] #appMain .lookup-card.is-inspected {
+  box-shadow: 0 0 0 2px var(--rose) !important;
+}
+
+:root[data-skin="sunset"] #appMain .lookup-card::after,
+:root[data-skin="sunset"] #appMain .result-card-main::after,
+:root[data-skin="sunset"] #appMain .card-copy::after {
+  display: none !important;
+}
+
+:root[data-skin="sunset"] #appMain .result-card-main {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+:root[data-skin="sunset"] #appMain .card-visual {
+  background: #e9e5e5 !important;
+  overflow: hidden;
+}
+
+:root[data-skin="sunset"] #appMain .card-visual img {
+  object-fit: contain !important;
+  transform: none !important;
+  filter: none !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+
+:root[data-skin="sunset"] #appMain .card-copy {
+  background: transparent !important;
+  padding: 7px 0 10px !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  color: var(--ink);
+}
+
+:root[data-skin="sunset"] #appMain .card-copy::before {
+  background: #e9dfe6 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+:root[data-skin="sunset"] #appMain .card-en,
+:root[data-skin="sunset"] #appMain .card-facts,
+:root[data-skin="sunset"] #appMain .prototype-line,
+:root[data-skin="sunset"] #appMain .card-photo-empty {
+  color: var(--muted) !important;
+}
+
+:root[data-skin="sunset"] #appMain .card-performance {
+  background: #eee8e3 !important;
+  color: var(--ink) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+:root[data-skin="sunset"] .card-corner-brand {
+  background: transparent !important;
+  color: var(--ink) !important;
+}
+
+:root[data-skin="sunset"] .brand-gallery-head .emblem {
+  filter: none !important;
+}
+
+/* ==========================================================================
+   6. Vehicle Detail Drawer (Section 六) · Preserves DOM & Motion
+   ========================================================================== */
+:root[data-skin="sunset"] #detailDrawer {
+  background: var(--paper) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  --text-primary: var(--ink);
+  --text-secondary: var(--muted);
+  --text-muted: var(--muted);
+  --rail-fg: var(--ink);
+  --bg-surface: var(--paper);
+  --border-subtle: #d9d2d1;
+  color: var(--ink) !important;
+}
+
+:root[data-skin="sunset"] #detailDrawer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--rose);
+  z-index: 18;
+  pointer-events: none;
+}
+
+:root[data-skin="sunset"] #detailDrawer .drawer-body {
+  color: var(--ink) !important;
+}
+
+:root[data-skin="sunset"] #detailDrawer #drawerHeaderTitle strong {
+  color: var(--ink) !important;
+}
+
+:root[data-skin="sunset"] #detailDrawer #drawerHeaderTitle small {
+  color: var(--muted) !important;
+}
+
+:root[data-skin="sunset"] #detailDrawer .drawer-header {
+  background: transparent !important;
+}
+
+:root[data-skin="sunset"] #detailDrawer .drawer-actions button,
+:root[data-skin="sunset"] #detailDrawer #btnCloseDrawer {
+  color: var(--ink) !important;
+  background: transparent !important;
+}
+
+:root[data-skin="sunset"] #detailDrawer .drawer-actions button[aria-pressed="true"],
+:root[data-skin="sunset"] #detailDrawer #vehiclePager button[aria-pressed="true"] {
+  color: #8e4776 !important;
+}
+
+:root[data-skin="sunset"] #detailDrawer .vehicle-photo {
+  background: #e9e5e5 !important;
+}
+
+:root[data-skin="sunset"] #detailDrawer .vehicle-photo > img {
+  object-fit: contain !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+:root[data-skin="sunset"] #detailDrawer .prototype-price,
+:root[data-skin="sunset"] #detailDrawer .prototype-line {
+  color: var(--ink) !important;
+}
+
+:root[data-skin="sunset"] #detailDrawer .spec-performance {
+  background: #eee8e3 !important;
+  color: var(--ink) !important;
+  box-shadow: none !important;
+  --hud-text: var(--ink);
+  --hud-muted: var(--muted);
+}
+
+:root[data-skin="sunset"] #detailDrawer .spec-meter > span {
+  background: #d6cdd0;
+}
+
+:root[data-skin="sunset"] #detailDrawer .spec-meter i,
+:root[data-skin="sunset"] #detailDrawer .spec-meter i::after {
+  background: #3b3943;
+}
+
+:root[data-skin="sunset"] #detailDrawer .spec-meter i::after {
+  box-shadow: 0 0 0 1px #eee8e3;
+}
+
+:root[data-skin="sunset"] #detailDrawer .spec-rating {
+  background: transparent !important;
+  border-color: #d9d2d1 !important;
+}
+
+:root[data-skin="sunset"] #detailDrawer .spec-facts {
+  background: transparent !important;
+  border-top: 1px solid #d9d2d1 !important;
+}
+
+:root[data-skin="sunset"] #detailDrawer .spec-fact {
+  background: transparent !important;
+}
+
+:root[data-skin="sunset"] #detailDrawer .rank-lines,
+:root[data-skin="sunset"] #detailDrawer .spec-facts dt,
+:root[data-skin="sunset"] #detailDrawer .prototype-label {
+  color: var(--muted) !important;
+}
+
+:root[data-skin="sunset"] #detailDrawer .spec-facts dd,
+:root[data-skin="sunset"] #detailDrawer .prototype-models,
+:root[data-skin="sunset"] #detailDrawer .personal-record,
+:root[data-skin="sunset"] #detailDrawer .personal-record h3,
+:root[data-skin="sunset"] #detailDrawer .personal-record small,
+:root[data-skin="sunset"] #detailDrawer .note-view,
+:root[data-skin="sunset"] #detailDrawer .note-textarea {
+  color: var(--ink) !important;
+}
+
+:root[data-skin="sunset"] #detailDrawer .personal-action-btn,
+:root[data-skin="sunset"] #detailDrawer .note-save-state,
+:root[data-skin="sunset"] #detailDrawer .note-textarea::placeholder {
+  color: var(--muted) !important;
+}
+
+:root[data-skin="sunset"] #detailDrawer .note-pad {
+  background: #f0e9e6 !important;
+  box-shadow: none !important;
+}
+
+:root[data-skin="sunset"] #detailDrawer #vehiclePager {
+  background: var(--paper) !important;
+  border-color: #d9d2d1 !important;
+}
+
+:root[data-skin="sunset"] #detailDrawer #vehiclePager::after {
+  display: none !important;
+}
+
+:root[data-skin="sunset"] #detailDrawer #vehiclePager button,
+:root[data-skin="sunset"] #detailDrawer #vehiclePager .pager-count {
+  color: var(--ink) !important;
+}
+
+:root[data-skin="sunset"] #drawerBackdrop {
+  background: #19192355 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+:root[data-skin="sunset"] body:has(#detailDrawer:is(.open, .spring-moving)) :is(#appScroll, #appTopbar, #searchOverlay.is-visible) {
+  filter: none !important;
+}
+
+:root[data-skin="sunset"] #detailDrawer .sheet-grabber::after {
+  background: #bdb4b7;
+}
+
+:root[data-skin="sunset"] :is(#detailDrawer, #filterDrawer, #sortDrawer):not(.open):not(.spring-moving) {
+  box-shadow: none !important;
+}
+
+/* ==========================================================================
+   7. Secondary Drawers, Modals & Search Overlay (Section 七)
+   ========================================================================== */
+:root[data-skin="sunset"] #personalDrawer,
+:root[data-skin="sunset"] #filterDrawer,
+:root[data-skin="sunset"] #sortDrawer,
+:root[data-skin="sunset"] .modal-box,
+:root[data-skin="sunset"] #searchOverlay {
+  background: var(--paper) !important;
+  color: var(--ink) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+:root[data-skin="sunset"] #personalDrawer * {
+  color: var(--ink) !important;
+}
+
+:root[data-skin="sunset"] #searchOverlay:not(.is-visible) {
+  background: transparent !important;
+  visibility: hidden !important;
+}
+
+:root[data-skin="sunset"] #searchOverlay.is-visible {
+  visibility: visible;
+  --so-fg: var(--ink);
+  --so-fg-dim: var(--ink);
+  --so-fg-muted: var(--muted);
+  --so-chip: #eee8e3;
+  --so-chip-active: #e9dfe6;
+  --so-card: var(--paper);
+  --so-thumb-fade: transparent;
+}
+
+:root[data-skin="sunset"] #searchOverlay::before,
+:root[data-skin="sunset"] #searchOverlay::after {
+  background: var(--paper) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+:root[data-skin="sunset"] #searchOverlay .result-card-main,
+:root[data-skin="sunset"] #searchOverlay .lookup-card {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+:root[data-skin="sunset"] #searchOverlay .card-visual {
+  background: #e9e5e5 !important;
+}
+
+:root[data-skin="sunset"] #searchOverlay .card-visual img {
+  object-fit: contain !important;
+}
+
+:root[data-skin="sunset"] .va-note {
+  font-size: 12px;
+  color: var(--muted);
+  padding: 14px 0 24px;
+  line-height: 1.65;
+}
+
+:root[data-skin="sunset"] .va-note button {
+  background: transparent;
+  border: 1px solid #d9d2d1;
+  color: var(--ink);
+  padding: 6px 10px;
+  font: inherit;
+  cursor: pointer;
+}
+
+:root[data-skin="sunset"] .va-note button:hover {
+  border-color: var(--rose);
+}
+
+/* ==========================================================================
+   8. Responsive Rules · Desktop (>=1100px) & Mobile (<=720px) (Section 四, 八)
+   ========================================================================== */
+@media (min-width: 1100px) {
+  :root[data-skin="sunset"] #vaIntro {
+    max-width: none;
+    padding: 26px 20px 18px;
+    grid-template-columns: 1fr minmax(280px, 42%);
+  }
+
+  :root[data-skin="sunset"] .va-scrolled .topbar .search-track {
+    flex: 1 1 auto;
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  :root[data-skin="sunset"] .va-scrolled .topbar-inner::after {
+    left: 74px !important;
+    right: 22px !important;
+  }
+
+  :root[data-skin="sunset"] #detailDrawer::before {
+    top: var(--nav-inset);
+  }
+
+  :root[data-skin="sunset"] #detailDrawer {
+    border-left: 1px solid #d9d2d1 !important;
+  }
+
+  :root[data-skin="sunset"] #appMain .lookup-sidebar {
+    border-right: 1px solid #d9d2d1;
+    padding-right: 12px;
+  }
+
+  :root[data-skin="sunset"] #brandBrowser [data-brand-mode] {
+    font-size: 13px;
+  }
+
+  :root[data-skin="sunset"] #brandBrowser .brand-mode {
+    gap: 14px !important;
+  }
+
+  :root[data-skin="sunset"] #brandBrowser .brand-page {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  :root[data-skin="sunset"] #appMain .lookup-layout {
+    padding-top: 0;
+  }
+
+  :root[data-skin="sunset"] #appMain .cards-grid {
+    gap: 12px !important;
+    row-gap: 15px !important;
+  }
+
+  :root[data-skin="sunset"] #appMain .view-switch {
+    display: none !important;
+  }
+
+  :root[data-skin="sunset"] #appMain .toolbar {
+    margin-top: 3px !important;
+  }
+
+  :root[data-skin="sunset"] #appMain .toolbar .result-tools {
+    flex-wrap: nowrap !important;
+  }
+
+  :root[data-skin="sunset"] #appMain .expand-switch {
+    gap: 4px !important;
+  }
+
+  :root[data-skin="sunset"] #appMain .brand-browser-top {
+    margin: 0 0 6px !important;
+  }
+
+  :root[data-skin="sunset"] #appMain .lookup-heading {
+    margin-top: 5px;
+    margin-bottom: 4px;
+  }
+
+  :root[data-skin="sunset"] #appMain .lookup-heading h2 {
+    font-size: 16px !important;
+  }
+
+  :root[data-skin="sunset"] #appMain .brand-gallery-head {
+    padding-top: 0;
+    gap: 8px !important;
+  }
+
+  :root[data-skin="sunset"] #appMain .result-tools button {
+    font-size: 13px !important;
+  }
+
+  :root[data-skin="sunset"] #appMain .lookup-sidebar {
+    gap: 4px;
+  }
+
+  :root[data-skin="sunset"] #appMain .brand-page {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+
+  :root[data-skin="sunset"] #appMain .brand-rail {
+    padding-top: 0 !important;
+    padding-bottom: 0;
+  }
+
+  :root[data-skin="sunset"] #appMain .brand-choice {
+    padding-top: 3px !important;
+    padding-bottom: 3px !important;
+  }
+
+  :root[data-skin="sunset"] #appMain .brand-rail .brand-choice {
+    grid-template-rows: 39px auto;
+  }
+
+  :root[data-skin="sunset"] #appMain .brand-rail .emblem {
+    --logo-height: 39px;
+  }
+
+  :root[data-skin="sunset"] #appMain .brand-rail .brand-choice .emblem::after {
+    min-width: 26px;
+    min-height: 23px;
+    background-size: contain;
+  }
+
+  :root[data-skin="sunset"] #appMain .brand-rail .brand-copy {
+    min-height: 0 !important;
+  }
+
+  :root[data-skin="sunset"] #appMain .brand-rail .brand-primary {
+    font-size: 12px !important;
+  }
+
+  :root[data-skin="sunset"] #appMain .brand-track {
+    margin-top: 2px !important;
+  }
+
+  :root[data-skin="sunset"] #appMain .card-copy .result-card-name {
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-skin="sunset"] .topbar .search-track {
+    transition: none;
+  }
+}

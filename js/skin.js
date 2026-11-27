@@ -5,12 +5,19 @@ function setVehicleSkin(value) {
   document.querySelector('meta[name="theme-color"]').content = skin === "ios" ? "#dbe5d3" : "#593a67";
   document.getElementById("sunsetStyle").media = skin === "sunset" ? "all" : "not all";
 }
+// Temporarily freeze skin switching and default to Sunset (Vice City) during Motion 2.1.
+const SKIN_SWITCH_ENABLED = false;
+
 let savedSkin;
 try { savedSkin = localStorage.getItem("vehicle-ui-skin"); } catch {}
-setVehicleSkin(savedSkin);
+setVehicleSkin(SKIN_SWITCH_ENABLED ? savedSkin : "sunset");
 
 document.addEventListener("DOMContentLoaded", () => {
   const picker = document.getElementById("skinPicker");
+  if (!picker) return;
+  picker.hidden = !SKIN_SWITCH_ENABLED;
+  picker.disabled = !SKIN_SWITCH_ENABLED;
+  if (!SKIN_SWITCH_ENABLED) return;
   picker.querySelector('input[value="' + document.documentElement.dataset.skin + '"]').checked = true;
   let transition;
   let latestChoice = 0;

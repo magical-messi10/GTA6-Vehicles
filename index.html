@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#593a67">
+<meta name="theme-color" content="#3b3943">
 <title>GTA 6 车辆速查</title>
 
 <link rel="stylesheet" href="styles/base.css?v=20261127s">
@@ -12,11 +12,12 @@
 <link rel="stylesheet" href="styles/los-santos.css?v=20261127j">
 <link rel="stylesheet" href="styles/sunset.css?v=20261127s" id="sunsetStyle" media="all">
 <link rel="stylesheet" href="styles/navigation.css?v=20261127t">
+<link rel="stylesheet" href="styles/va02.css?v=20261128a">
 <link rel="preload" href="assets/fonts/noto-sans-sc-400-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="data/vehicles.json?v=20261127d" as="fetch" crossorigin>
 <link rel="preload" href="data/vehicle-media.json?v=20261127p" as="fetch" crossorigin>
 <link rel="preload" href="data/brands.json?v=20261127h" as="fetch" crossorigin>
-<script src="js/skin.js?v=20261127d"></script>
+<script src="js/skin.js?v=20261127e"></script>
 </head>
 <body><div class="vc-stage-bg" aria-hidden="true"></div>
 
@@ -38,7 +39,7 @@
 
     <div class="topbar-utilities" id="actionsSlot">
       <button type="button" class="top-action" id="btnCompareResults" aria-label="车辆对比" aria-haspopup="dialog" aria-controls="compareModalBackdrop" title="车辆对比"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5 7 17.5 10.5 6.5"/><path d="M20.2 8.2A2.9 2.3 0 0 0 17 6.5c-1.8 0-3.2.95-3.2 2.4 0 3.1 6.7 2.1 6.7 5.6 0 1.65-1.5 3-3.5 3-1.65 0-2.9-.75-3.35-1.8"/></svg><span id="resultCompareCount" hidden>0</span></button>
-      <button type="button" id="personalTrigger" class="top-action" aria-label="打开个人侧栏" aria-haspopup="dialog" aria-controls="personalDrawer" aria-expanded="false" title="我的"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></button>
+      <button type="button" id="personalTrigger" class="top-action" aria-label="打开个人侧栏" aria-haspopup="dialog" aria-controls="personalDrawer" aria-expanded="false" title="我的"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6h18v4H3zM3 14h18v4H3z"/></svg></button>
     </div>
 
     <div class="cancel-slot" id="cancelSlot">
@@ -66,7 +67,7 @@
         <svg class="personal-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
     </div>
-    <fieldset id="skinPicker">
+    <fieldset id="skinPicker" hidden disabled>
       <legend>界面皮肤</legend>
       <div class="skin-options">
         <label><span class="skin-preview skin-preview-vice" aria-hidden="true"></span><span class="skin-name">罪城 <small lang="en">VICE CITY</small></span><input type="radio" name="vehicleSkin" value="sunset" checked></label>
@@ -83,18 +84,27 @@
         <p>车辆数据综合参考 GTABase、IGN、Gameta 等资料。现实原型和参考价供对照，游戏数值可能随版本变化。</p>
       </div>
     </details>
+    <div class="va-note">
+      <button type="button" id="vaToggleMode">滚动顶栏：D 融合（点击切换 C）</button>
+    </div>
   </div>
 </dialog>
 <!-- 主内容区 -->
-<div class="workspace-stage" id="workspaceStage">
+<div class="workspace-stage is-inspector-closed" id="workspaceStage">
 <div class="app-scroll" id="appScroll">
+<section id="vaIntro">
+  <div>
+    <div class="kicker">THE VEHICLES OF VICE CITY</div>
+    <h1>VEHICLE INDEX.</h1>
+  </div>
+  <button type="button" id="vaHeroSearch" aria-label="搜索车辆、品牌或现实原型">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg>
+    <span>搜索车辆、品牌或现实原型</span>
+  </button>
+</section>
 <main class="container lookup-layout" id="appMain">
   <div class="lookup-sidebar">
   <section class="lookup" aria-labelledby="lookupTitle">
-    <header class="lookup-heading">
-      <h2 id="lookupTitle">品牌索引</h2>
-      <button type="button" class="brand-directory-toggle" id="brandDirectoryToggle" aria-controls="brandDirectory" aria-expanded="false">展开</button>
-    </header>
     <div class="brand-browser" id="brandBrowser">
       <div class="brand-browser-top">
         <div class="brand-mode" role="group" aria-label="品牌索引类型">
@@ -102,6 +112,10 @@
           <button type="button" data-brand-mode="real" aria-pressed="false">现实品牌</button>
         </div>
       </div>
+      <header class="lookup-heading">
+        <h2 id="lookupTitle">品牌索引</h2>
+        <button type="button" class="brand-directory-toggle" id="brandDirectoryToggle" aria-controls="brandDirectory" aria-expanded="false">展开</button>
+      </header>
       <div id="brandView">
       <div id="quickBrands" class="brand-rail" role="group" aria-label="游戏品牌索引，可左右滑动"></div>
       <div class="brand-track" id="brandTrack" role="group" aria-label="高频品牌分页" hidden><button type="button" aria-label="第 1 页" aria-current="true"></button><button type="button" aria-label="第 2 页"></button></div>
@@ -341,6 +355,6 @@
 
 
 <script src="js/motion.js?v=20261127d"></script>
-<script src="js/app.js?v=20261127t"></script>
+<script src="js/app.js?v=20261128a"></script>
 </body>
 </html>
