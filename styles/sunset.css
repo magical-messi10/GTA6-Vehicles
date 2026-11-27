@@ -569,8 +569,7 @@ html[data-kb] .lookup-card .result-card-main:focus-visible::after { opacity: 1; 
 }
 .card-performance .ratings > span:last-child { justify-content: flex-end; }
 .card-performance .ratings small { font-size: 12px; white-space: nowrap; color: rgba(244, 224, 248, .78); }
-.card-performance .ratings b { font-family: var(--font-outfit); font-weight: 600; font-variant-numeric: tabular-nums; font-size: 13px; line-height: 1; color: #ffffff; gap: 3px; }
-.card-performance .ratings b svg { width: 11px; height: 11px; transform: translateY(-0.5px); }
+.card-performance .ratings .rating-value { color: #fff; }
 
 /* ==========================================================================
    7. Data Table & Empty State

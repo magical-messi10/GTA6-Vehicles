@@ -1055,7 +1055,7 @@
   .result-card-main:focus-visible { outline-offset: -3px; }
   #drawerHeaderTitle small { font-family: var(--font-outfit); font-weight: 400; }
   .result-title { font-family: var(--font-barlow); }
-  #matchCount, #compareCount, .rank-pill, .meter-row > strong, .ratings b {
+  #matchCount, #compareCount, .rank-pill, .meter-row > strong {
     font-family: var(--font-outfit);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
@@ -1375,8 +1375,18 @@
     box-shadow: inset 0 0 0 .5px var(--hud-border);
   }
   .ratings small { font-size: 12px; color: var(--hud-muted); line-height: 1; }
-  .ratings b { display: inline-flex; align-items: center; gap: 3px; font-size: 13px; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--hud-accent); }
-  .ratings b svg { display: block; width: 11px; height: 11px; flex: none; transform: translateY(-0.5px); }
+  .rating-value {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--rating-gap, 3px);
+    font-family: var(--font-outfit);
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .rating-value > svg { display: block; width: var(--rating-icon-size, 11px); height: var(--rating-icon-size, 11px); flex: none; }
+  .ratings .rating-value { font-size: 13px; color: var(--hud-accent); }
   .stat-unavailable { font-size: 12px; color: var(--hud-muted); margin: 0; }
 
   /* --- Table View --- */
@@ -2001,8 +2011,8 @@
   .spec-rating { flex-wrap: wrap; gap: 10px; margin: 0 -12px; padding: 10px 14px; background: #0001; font-size: 14px; }
   .spec-rating strong { margin-right: auto; }
   .spec-rating-values { display: inline-flex; align-items: center; gap: 12px; }
-  .spec-rating-item { display: inline-flex; align-items: center; gap: 4px; font-size: 16px; line-height: 1; font-weight: 600; }
-  .spec-rating svg { display: block; flex: none; width: 15px; height: 15px; opacity: .88; transform: translateY(-0.5px); }
+  .spec-rating-item { --rating-gap: 4px; --rating-icon-size: 15px; display: inline-flex; font-size: 16px; }
+  .spec-rating-item svg { opacity: .88; }
   .prototype-showcase { padding-block: 8px; }
   .prototype-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 3px 10px; margin-bottom: 8px; }
   .prototype-price, .spec-facts dd { font-family: var(--font-outfit); font-weight: 500; font-variant-numeric: tabular-nums; }
@@ -2825,8 +2835,6 @@
     content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: var(--rule-fade);
   }
   .card-value dd, .prototype-price { min-width: 0; overflow-wrap: anywhere; }
-  .ratings b { display: inline-flex; align-items: center; gap: 3px; line-height: 1; }
-  .ratings b svg { display: block; width: 11px; height: 11px; flex: none; transform: translateY(-0.5px); }
   .vehicle-model-year {
     display: inline-block;
     font-family: var(--font-outfit);

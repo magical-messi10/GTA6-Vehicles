@@ -61,9 +61,10 @@ body.search-overlay-open .topbar { --nav-scroll-cover: 0; }
   z-index: -1;
   content: "";
   background: var(--nav-base);
-  bottom: -10px;
-  -webkit-mask-image: linear-gradient(#000 62%, transparent);
-  mask-image: linear-gradient(#000 62%, transparent);
+  bottom: -18px;
+  --nav-edge-mask: linear-gradient(#000 50%, rgba(0, 0, 0, .80) 66%, rgba(0, 0, 0, .32) 85%, transparent);
+  -webkit-mask-image: var(--nav-edge-mask);
+  mask-image: var(--nav-edge-mask);
   pointer-events: none;
 }
 
@@ -473,12 +474,10 @@ body.search-overlay-open .topbar {
   inset: 0;
   height: 100lvh;
   z-index: 38;
-  visibility: hidden;
   pointer-events: none;
   --blur-alpha: 0;
   --tint-alpha: 0;
   --blur-radius: 22px;
-  --foreground-alpha: 0;
   --so-fg: #fff9fc;
   --so-fg-dim: rgba(255, 249, 252, .88);
   --so-fg-muted: rgba(255, 249, 252, .68);
@@ -498,7 +497,7 @@ body.search-overlay-open .topbar {
   --so-thumb-fade: linear-gradient(180deg, transparent 84%, rgba(255, 255, 255, .22));
   --so-radius: 13px;
 }
-.search-overlay.is-visible { visibility: visible; pointer-events: auto; }
+.search-overlay.is-visible { pointer-events: auto; }
 .search-overlay::before,
 .search-overlay::after {
   content: "";
@@ -536,7 +535,7 @@ body.search-overlay-open .topbar {
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
-  opacity: var(--foreground-alpha);
+  opacity: 0;
   padding: calc(var(--nav-inset) + var(--vv-offset-top, 0px) + 12px) var(--nav-pad-x, var(--space-5)) calc(28px + var(--vv-keyboard, 0px) + env(safe-area-inset-bottom, 0px));
 }
 .region-block { margin-bottom: 20px; will-change: transform, opacity; }
@@ -613,9 +612,6 @@ body.search-overlay-open .topbar {
 body.search-overlay-open :is(#filterDrawer, #filterBackdrop):not(.open) { visibility: hidden; }
 html:not([data-kb]) .topbar .search-input:focus-visible { outline: none; }
 
-@media (min-width: 1100px) {
-  .topbar::before { bottom: -9px; }
-}
 @media (max-width: 1099px) {
   .search-track, .search-content { contain: layout style; }
   .search-content {
