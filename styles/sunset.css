@@ -647,14 +647,20 @@ html[data-kb] .lookup-card .result-card-main:focus-visible::after { opacity: 1; 
 
 @media (max-width: 1099px) {
   #drawerBackdrop {
-    background: rgba(20, 10, 32, .72);
+    background: rgba(20, 10, 32, .52);
     -webkit-backdrop-filter: var(--drawer-acrylic-filter);
     backdrop-filter: var(--drawer-acrylic-filter);
   }
   #detailDrawer {
-    --surface-acrylic-drawer: rgba(48, 32, 63, .80);
+    --surface-acrylic-drawer:
+      radial-gradient(ellipse at top left, #fff0fb1f, transparent 64%),
+      linear-gradient(168deg, #422e50a3, #342142b8 45%, #21182dc2);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+  /* Keep background lettering soft when the scrim cannot sample every page layer. */
+  body:has(#detailDrawer:is(.open, .spring-moving)) :is(#appScroll, #appTopbar, #searchOverlay.is-visible) {
+    filter: blur(12px);
   }
 }
 
@@ -1066,6 +1072,9 @@ html[data-kb] .lookup-card .result-card-main:focus-visible::after { opacity: 1; 
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  body:has(#detailDrawer:is(.open, .spring-moving)) :is(#appScroll, #appTopbar, #searchOverlay.is-visible) {
+    filter: none;
+  }
   .card-copy,
   .table-wrap,
   .empty-state,
