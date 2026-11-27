@@ -657,7 +657,7 @@ html[data-kb] .lookup-card .result-card-main:focus-visible::after { opacity: 1; 
   #detailDrawer {
     --surface-acrylic-drawer:
       radial-gradient(ellipse at top left, #fff0fb1f, transparent 64%),
-      linear-gradient(168deg, #422e50a3, #342142b8 45%, #21182dc2);
+      linear-gradient(168deg, #422e508c, #342142a6 45%, #21182db8);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
