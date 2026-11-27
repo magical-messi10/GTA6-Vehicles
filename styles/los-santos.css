@@ -120,6 +120,13 @@
 :root[data-skin="ios"] .filter-row-status:not(:disabled) {
   color: var(--accent);
 }
+:root[data-skin="ios"] #filterDrawer .filter-row-status:disabled {
+  color: var(--text-secondary);
+  opacity: 1;
+}
+:root[data-skin="ios"] #filterDrawer .filter-option:not(:disabled) .filter-option-count {
+  opacity: 1;
+}
 :root[data-skin="ios"] .compare-switch {
   background: rgba(48, 78, 32, .07);
   color: var(--text-secondary);
