@@ -27,7 +27,7 @@ g-imponte,game/imponte.webp,v45/light/game/imponte.webp,v45/dark/game/imponte.we
 g-jobuilt,game/jobuilt.webp,game/jobuilt.webp,v45/dark/game/jobuilt.webp,V4.5
 g-obey,game/obey.webp,v45/game/obey.webp,v45/dark/game/obey.webp,V4.5
 g-principe,game/principe.webp,game/principe.webp,game/principe.webp,retain local mark
-g-schyster,game/schyster.webp,v45/game/schyster.webp,v45/game/schyster.webp,V4.5
+g-schyster,game/schyster.webp,game/schyster.webp,game/schyster.webp,20261127n uses the existing logos_updated pack asset after visual comparison
 g-buckingham,game/buckingham.webp,v45/game/buckingham.webp,v45/dark/game/buckingham.webp,V4.5
 g-emperor,game/emperor.webp,v45/game/emperor.webp,v45/dark/game/emperor.webp,V4.5
 g-gallivanter,game/gallivanter.svg,v45/game/gallivanter.svg,game/gallivanter.svg,V4.5
@@ -35,7 +35,7 @@ g-libertycitycycles,game/libertycitycycles.webp,v45/game/libertycitycycles.webp,
 g-ocelot,game/ocelot.webp,v45/light/game/ocelot.webp,v45/dark/game/ocelot.webp,V4.5
 g-classique,game/classique.webp,game/classique.webp,v45/dark/game/classique.webp,V4.5
 g-coil,game/coil.webp,game/coil.webp,game/coil.webp,V4.5
-g-fathom,game/fathom.webp,v45/game/fathom.webp,v45/dark/game/fathom.webp,V4.5
+g-fathom,game/fathom.webp,v45/game/fathom.webp,v45/dark/game/fathom.webp,V4.5 light asset re-encoded at native dimensions in 20261127n
 g-jacksheepe,game/jacksheepe.webp,v45/game/jacksheepe.webp,v45/dark/game/jacksheepe.webp,V4.5
 g-lampadati,game/lampadati.webp,game/lampadati.webp,game/lampadati.webp,V4.5
 g-mammoth,game/mammoth.svg,v45/game/mammoth.svg,game/mammoth.svg,V4.5
@@ -88,7 +88,7 @@ r-brabus,real/brabus.svg,v45/real/brabus.svg,v45/dark/real/brabus.svg,V4.5
 r-bugatti,real/bugatti.svg,real/bugatti.svg,real/bugatti.svg,V4.5
 r-clark,real/clark.webp,real/clark.webp,real/clark.webp,V4.5
 r-eagle,real/eagle.webp,v45/light/real/eagle.webp,v45/real/eagle.webp,V4.5
-r-ebr,real/ebr.webp,real/ebr.webp,v45/dark/real/ebr.webp,V4.5
+r-ebr,real/ebr.webp,v45/real/ebr-pegasus.webp,v45/real/ebr-pegasus.webp,20261127o standalone Pegasus from USPTO registration 4306412 https://tsdr.uspto.gov/img/85508731/large ; cropped and made transparent
 r-gmc,real/gmc.webp,real/gmc.webp,real/gmc.webp,V4.5
 r-hummer,real/hummer.svg,v45/real/hummer.svg,v45/real/hummer.svg,V4.5
 r-jaguar,real/jaguar.webp,v45/real/jaguar.svg,v45/dark/real/jaguar.svg,V4.5

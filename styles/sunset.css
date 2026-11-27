@@ -435,6 +435,9 @@ html:not([data-kb]) :not(input, textarea):focus-visible { outline: none; }
   #contentRoot .lookup-card {
     --text-muted: rgba(251, 244, 255, .84);
   }
+  #contentRoot .lookup-card .card-en {
+    color: rgba(251, 244, 255, .96);
+  }
 }
 @media (hover: hover) and (pointer: fine) {
   .cards-grid .lookup-card::after {

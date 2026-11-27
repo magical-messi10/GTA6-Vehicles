@@ -27,7 +27,7 @@
 .emblem.g-jobuilt{--art:url("../assets/logos/game/jobuilt.webp?v=20261127h");--art-w:96%;--art-h:83.63%;--art-inline-ratio:1.5061;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/jobuilt.webp?v=20261127h")}
 .emblem.g-obey{--art:url("../assets/logos/v45/game/obey.webp?v=20261127h");--art-w:96%;--art-h:43.52%;--art-inline-ratio:1.65;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/obey.webp?v=20261127h")}
 .emblem.g-principe{--art:url("../assets/logos/game/principe.webp?v=20261127h");--art-w:41.273%;--art-h:69.002%;--art-inline-ratio:0.6604;--art-inline-h:69.002%;--art-light-filter:invert(1)}
-.emblem.g-schyster{--art:url("../assets/logos/v45/game/schyster.webp?v=20261127h");--art-w:49.2%;--art-h:76%;--art-inline-ratio:0.8493;--art-inline-h:86%}
+.emblem.g-schyster{--art:url("../assets/logos/game/schyster.webp?v=20261127n");--art-w:49.2%;--art-h:76%;--art-inline-ratio:0.8493;--art-inline-h:86%}
 .emblem.g-buckingham{--art:url("../assets/logos/v45/game/buckingham.webp?v=20261127h");--art-w:28.5%;--art-h:76%;--art-inline-ratio:0.492;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/buckingham.webp?v=20261127h")}
 .emblem.g-emperor{--art:url("../assets/logos/v45/game/emperor.webp?v=20261127h");--art-w:57.9%;--art-h:92%;--art-inline-ratio:0.8257;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/emperor.webp?v=20261127h")}
 .emblem.g-gallivanter{--art:url("../assets/logos/v45/game/gallivanter.svg?v=20261127h");--art-w:70.01%;--art-h:81.39%;--art-inline-ratio:1.1286;--art-inline-h:86%;--art-dark:url("../assets/logos/game/gallivanter.svg?v=20261127h")}
@@ -35,7 +35,7 @@
 .emblem.g-ocelot{--art:url("../assets/logos/v45/light/game/ocelot.webp?v=20261127h");--art-w:57.61%;--art-h:92%;--art-inline-ratio:0.8216;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/ocelot.webp?v=20261127h")}
 .emblem.g-classique{--art:url("../assets/logos/game/classique.webp?v=20261127h");--art-w:66.77%;--art-h:92%;--art-inline-ratio:0.9523;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/classique.webp?v=20261127h")}
 .emblem.g-coil{--art:url("../assets/logos/game/coil.webp?v=20261127h");--art-w:37.84%;--art-h:76.48%;--art-inline-ratio:0.6492;--art-inline-h:86%;--art-dark-filter:brightness(1.28)}
-.emblem.g-fathom{--art:url("../assets/logos/v45/game/fathom.webp?v=20261127h");--art-w:57.82%;--art-h:93.03%;--art-inline-ratio:0.82;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/fathom.webp?v=20261127h");--art-dark-w:57.5%;--art-dark-h:92%}
+.emblem.g-fathom{--art:url("../assets/logos/v45/game/fathom.webp?v=20261127n");--art-w:57.82%;--art-h:93.03%;--art-inline-ratio:0.82;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/fathom.webp?v=20261127h");--art-dark-w:57.5%;--art-dark-h:92%}
 .emblem.g-jacksheepe{--art:url("../assets/logos/v45/game/jacksheepe.webp?v=20261127h");--art-w:65.39%;--art-h:92%;--art-inline-ratio:0.9111;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/jacksheepe.webp?v=20261127h")}
 .emblem.g-lampadati{--art:url("../assets/logos/game/lampadati.webp?v=20261127h");--art-w:57.65%;--art-h:76.87%;--art-inline-ratio:0.984;--art-inline-h:86%}
 .emblem.g-mammoth{--art:url("../assets/logos/v45/game/mammoth.svg?v=20261127h");--art-w:58.37%;--art-h:76%;--art-inline-ratio:1.0076;--art-inline-h:86%;--art-dark:url("../assets/logos/game/mammoth.svg?v=20261127h")}
@@ -88,7 +88,7 @@
 .emblem.r-bugatti{--art:url("../assets/logos/real/bugatti.svg?v=20261127h");--art-w:96%;--art-h:75.6%;--art-inline-ratio:1.65;--art-inline-h:86%}
 .emblem.r-clark{--art:url("../assets/logos/real/clark.webp?v=20261127h");--art-w:96%;--art-h:56.75%;--art-inline-ratio:1.65;--art-inline-h:86%}
 .emblem.r-eagle{--art:url("../assets/logos/v45/light/real/eagle.webp?v=20261127h");--art-w:58.58%;--art-h:76%;--art-inline-ratio:1.0113;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/real/eagle.webp?v=20261127h")}
-.emblem.r-ebr{--art:url("../assets/logos/real/ebr.webp?v=20261127h");--art-w:96%;--art-h:56.1%;--art-inline-ratio:1.65;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/real/ebr.webp?v=20261127h")}
+.emblem.r-ebr{--art:url("../assets/logos/v45/real/ebr-pegasus.webp?v=20261127o");--art-w:96%;--art-h:56.1%;--art-inline-ratio:1.65;--art-inline-h:86%;--art-dark-filter:brightness(0) invert(.86)}
 .emblem.r-gmc{--art:url("../assets/logos/real/gmc.webp?v=20261127h");--art-w:96%;--art-h:31.57%;--art-inline-ratio:1.65;--art-inline-h:86%}
 .emblem.r-hummer{--art:url("../assets/logos/v45/real/hummer.svg?v=20261127h");--art-w:96.25%;--art-h:17.24%;--art-inline-ratio:1.65;--art-inline-h:86%;--art-dark-filter:brightness(0) invert(.86)}
 .emblem.r-jaguar{--art:url("../assets/logos/v45/real/jaguar.svg?v=20261127h");--art-w:97.01%;--art-h:63.46%;--art-inline-ratio:1.65;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/real/jaguar.svg?v=20261127h")}

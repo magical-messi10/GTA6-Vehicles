@@ -98,6 +98,7 @@
     transition-duration: .01ms !important;
     scroll-behavior: auto !important;
   }
+  .modal-backdrop, .modal-backdrop * { transition-property: none; }
   #personalDrawer::backdrop { animation: none !important; }
   ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
 }

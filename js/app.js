@@ -9,7 +9,7 @@ async function loadData(path) {
 async function startVehicleIndex() {
   const [rawDataset, media, brands] = await Promise.all([
     loadData("./data/vehicles.json?v=20261127d"),
-    loadData("./data/vehicle-media.json?v=20261127d"),
+    loadData("./data/vehicle-media.json?v=20261127p"),
     loadData("./data/brands.json?v=20261127h"),
   ]);
   const { photos: vehiclePhotoIndex, tones: cardPhotoTones } = media;
@@ -2464,7 +2464,8 @@ async function startVehicleIndex() {
     }
     if (e.key === 'Tab' && openLayer) {
       const items = Array.from(document.getElementById(openLayer).querySelectorAll('a[href],button,input,textarea,select,summary,[tabindex="0"]'))
-        .filter(node => !node.disabled && node.getClientRects().length);
+        .filter(node => node.tabIndex >= 0 && !node.matches(':disabled') && !node.closest('[inert]') &&
+          node.getClientRects().length && getComputedStyle(node).visibility === 'visible');
       const first = items[0], last = items.at(-1);
       if (!first) return true;
       if (e.shiftKey && document.activeElement === first) {e.preventDefault();last.focus();}
@@ -2673,6 +2674,7 @@ async function startVehicleIndex() {
       figure.style.aspectRatio = `${image.width} / ${image.height}`;
       const caption = [v.nameZh || v.nameEn, displayPrototype(v)].filter(Boolean).join(" · ");
       image.dataset.caption = caption;
+      image.dataset.noDrag = "";
       image.tabIndex = 0;
       image.setAttribute("role", "button");
       image.setAttribute("aria-label", `放大查看 ${v.nameZh || v.nameEn} 大图`);
