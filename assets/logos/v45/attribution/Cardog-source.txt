@@ -1,0 +1,4 @@
+Source: https://github.com/cardog-ai/icons (master, core/optimized). Honda Icon.svg, Infiniti Icon.svg, McLaren Icon.svg. MIT repository license; logos remain property of their respective brand owners. Source paths transferred from GitHub file contents. Trademark/underlying artwork use is subject to applicable rights.
+
+V4.5 Jaguar independent emblem source: https://github.com/cardog-ai/icons/blob/master/core/optimized/Jaguar%20Icon.svg
+Vector path preserved; viewport cropped and dark variant tinted. Cardog repository states logo rights remain with respective owners. No separate trademark permission established.

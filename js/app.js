@@ -10,7 +10,7 @@ async function startVehicleIndex() {
   const [rawDataset, media, brands] = await Promise.all([
     loadData("./data/vehicles.json?v=20261127d"),
     loadData("./data/vehicle-media.json?v=20261127d"),
-    loadData("./data/brands.json?v=20261127d"),
+    loadData("./data/brands.json?v=20261127h"),
   ]);
   const { photos: vehiclePhotoIndex, tones: cardPhotoTones } = media;
   const { art: brandArt, optical: LOGO_OPTICAL_META, sortNames: brandSortNames = {} } = brands;
@@ -2053,14 +2053,17 @@ async function startVehicleIndex() {
         if (openLayer === "detailDrawer") return;
         const lastId = closingDrawerId;
         if (lastId && !state.activeDrawerId) state.activeDrawerId = lastId;
+        returnFocus = document.activeElement === document.body ? null : document.activeElement;
         openLayer = "detailDrawer";
         detailSheet.inert = false;
         detailSheet.classList.add("open");
         detailSheet.setAttribute("aria-hidden", "false");
+        document.getElementById("btnCloseDrawer").focus({ preventScroll: true });
         detailScrim.classList.add("open");
         const keepSearchBackdrop = Boolean(searchOverlayApi?.isOpen() && !desktopWorkbench.matches);
         ["appTopbar", "appMain", ...(keepSearchBackdrop ? ["searchOverlay"] : [])].forEach(key => { document.getElementById(key).inert = true; });
         document.body.classList.add("layer-open");
+        syncUrlState();
       },
       onDismissRequest: velocity => closeOverlay(velocity),
       onSettled: ({ closed }) => {

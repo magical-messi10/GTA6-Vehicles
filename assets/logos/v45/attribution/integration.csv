@@ -1,0 +1,112 @@
+id,previous,light,dark,decision
+g-vapid,game/vapid.webp,game/vapid.webp,game/vapid.webp,V4.5
+g-declasse,game/declasse.webp,game/declasse.webp,game/declasse.webp,V4.5
+g-bravado,game/bravado.webp,game/bravado.webp,game/bravado.webp,retain local mark
+g-maibatsu,game/maibatsu.webp,v45/game/maibatsu.webp,v45/dark/game/maibatsu.webp,V4.5
+g-karin,game/karin.webp,game/karin.webp,v45/dark/game/karin.webp,V4.5
+g-albany,game/albany.webp,game/albany.webp,game/albany.webp,V4.5
+g-dinka,game/dinka.webp,v45/game/dinka.webp,v45/dark/game/dinka.webp,V4.5
+g-pegassi,game/pegassi.webp,game/pegassi.webp,game/pegassi.webp,V4.5
+g-western,game/western.webp,v45/game/western.webp,v45/dark/game/western.webp,V4.5
+g-ubermacht,game/ubermacht.webp,game/ubermacht.webp,v45/dark/game/ubermacht.webp,V4.5
+g-benefactor,game/benefactor.webp,v45/light/game/benefactor.webp,v45/dark/game/benefactor.webp,V4.5
+g-invetero,game/invetero.webp,game/invetero.webp,game/invetero.webp,V4.5
+g-willard,game/willard.webp,game/willard.webp,v45/dark/game/willard.webp,V4.5
+g-bf,game/bf.webp,game/bf.webp,game/bf.webp,V4.5
+g-canis,game/canis.webp,game/canis.webp,v45/dark/game/canis.webp,V4.5
+g-hvy,game/hvy.webp,v45/light/game/hvy.webp,v45/dark/game/hvy.webp,V4.5
+g-nagasaki,game/nagasaki.webp,game/nagasaki.webp,game/nagasaki.webp,V4.5
+g-pfister,game/pfister.webp,game/pfister.webp,game/pfister.webp,V4.5
+g-brute,game/brute.webp,game/brute.webp,game/brute.webp,V4.5
+g-dundreary,game/dundreary.webp,v45/light/game/dundreary.webp,v45/dark/game/dundreary.webp,V4.5
+g-grotti,game/grotti.webp,game/grotti.webp,game/grotti.webp,V4.5
+g-mtl,game/mtl.webp,v45/light/game/mtl.webp,v45/dark/game/mtl.webp,V4.5
+g-progen,game/progen.webp,v45/game/progen.webp,v45/dark/game/progen.webp,V4.5
+g-annis,game/annis.webp,v45/light/game/annis.webp,v45/dark/game/annis.webp,V4.5
+g-imponte,game/imponte.webp,v45/light/game/imponte.webp,v45/dark/game/imponte.webp,V4.5
+g-jobuilt,game/jobuilt.webp,game/jobuilt.webp,v45/dark/game/jobuilt.webp,V4.5
+g-obey,game/obey.webp,v45/game/obey.webp,v45/dark/game/obey.webp,V4.5
+g-principe,game/principe.webp,game/principe.webp,game/principe.webp,retain local mark
+g-schyster,game/schyster.webp,v45/game/schyster.webp,v45/game/schyster.webp,V4.5
+g-buckingham,game/buckingham.webp,v45/game/buckingham.webp,v45/dark/game/buckingham.webp,V4.5
+g-emperor,game/emperor.webp,v45/game/emperor.webp,v45/dark/game/emperor.webp,V4.5
+g-gallivanter,game/gallivanter.svg,v45/game/gallivanter.svg,game/gallivanter.svg,V4.5
+g-libertycitycycles,game/libertycitycycles.webp,v45/game/libertycitycycles.webp,v45/dark/game/libertycitycycles.webp,V4.5
+g-ocelot,game/ocelot.webp,v45/light/game/ocelot.webp,v45/dark/game/ocelot.webp,V4.5
+g-classique,game/classique.webp,game/classique.webp,v45/dark/game/classique.webp,V4.5
+g-coil,game/coil.webp,game/coil.webp,game/coil.webp,V4.5
+g-fathom,game/fathom.webp,v45/game/fathom.webp,v45/dark/game/fathom.webp,V4.5
+g-jacksheepe,game/jacksheepe.webp,v45/game/jacksheepe.webp,v45/dark/game/jacksheepe.webp,V4.5
+g-lampadati,game/lampadati.webp,game/lampadati.webp,game/lampadati.webp,V4.5
+g-mammoth,game/mammoth.svg,v45/game/mammoth.svg,game/mammoth.svg,V4.5
+g-truffade,game/truffade.webp,game/truffade.webp,game/truffade.webp,V4.5
+g-zirconium,game/zirconium.webp,v45/game/zirconium.webp,v45/dark/game/zirconium.webp,V4.5
+r-ford,real/ford-blue-oval.svg,real/ford-blue-oval.svg,real/ford-blue-oval.svg,retain local mark
+r-chevrolet,real/chevrolet.svg,real/chevrolet.svg,real/chevrolet.svg,V4.5
+r-dodge,real/dodge.svg,real/dodge.svg,real/dodge-sunset.svg,retain local mark
+r-honda,real/honda.svg,v45/real/honda.svg,v45/dark/real/honda.svg,V4.5
+r-toyota,real/toyota.svg,real/toyota.svg,real/toyota.svg,V4.5
+r-bmw,real/bmw-roundel-flat.svg,real/bmw-roundel-flat.svg,v45/real/bmw-roundel-flat.svg,keep geometry; toned dark background
+r-buick,real/buick.svg,v45/real/buick.svg,v45/real/buick.svg,V4.5
+r-lamborghini,real/lamborghini.webp,real/lamborghini.webp,real/lamborghini.webp,V4.5
+r-cadillac,real/cadillac-crest.svg,real/cadillac-crest.svg,real/cadillac-crest.svg,retain local mark
+r-ferrari,real/ferrari.webp,real/ferrari.webp,real/ferrari.webp,V4.5
+r-jeep,real/jeep.svg,real/jeep.svg,real/jeep.svg,V4.5
+r-harley-davidson,real/harley-davidson.svg,real/harley-davidson.svg,real/harley-davidson.svg,V4.5
+r-mercedes-benz,real/mercedes-benz.svg,real/mercedes-benz.svg,real/mercedes-benz.svg,V4.5
+r-porsche,real/porsche.webp,v45/real/porsche.webp,v45/real/porsche.webp,V4.5; WebP recompressed at original dimensions
+r-yamaha,real/yamaha.svg,v45/real/yamaha.svg,v45/dark/real/yamaha.svg,V4.5
+r-audi,real/audi.svg,real/audi.svg,real/audi.svg,V4.5
+r-lincoln,real/lincoln.svg,v45/real/lincoln.svg,v45/real/lincoln.svg,V4.5
+r-mclaren,real/mclaren.svg,v45/real/mclaren.svg,v45/dark/real/mclaren.svg,V4.5
+r-chrysler,real/chrysler.svg,v45/real/chrysler.svg,v45/real/chrysler.svg,V4.5
+r-ducati,real/ducati.svg,real/ducati.svg,real/ducati.svg,V4.5
+r-international,real/international.svg,v45/real/international.svg,v45/real/international.svg,V4.5
+r-kawasaki,real/kawasaki.webp,v45/real/kawasaki.svg,v45/dark/real/kawasaki.svg,V4.5; contrast-tuned dark red
+r-lexus,real/lexus.svg,real/lexus.svg,real/lexus.svg,V4.5
+r-mercury,real/mercury.svg,v45/real/mercury.svg,v45/real/mercury.svg,V4.5
+r-nissan,real/nissan.svg,real/nissan.svg,real/nissan.svg,V4.5
+r-pininfarina,real/pininfarina.svg,real/pininfarina.svg,real/pininfarina.svg,V4.5
+r-pontiac,real/pontiac.svg,real/pontiac.svg,real/pontiac.svg,V4.5
+r-volkswagen,real/volkswagen.svg,real/volkswagen.svg,v45/dark/real/volkswagen.svg,V4.5
+r-can-am,real/can-am.svg,real/can-am.svg,v45/dark/real/can-am.svg,V4.5
+r-cizeta,real/cizeta.webp,real/cizeta.webp,real/cizeta.webp,V4.5
+r-freightliner,real/freightliner.webp,real/freightliner.webp,v45/dark/real/freightliner.webp,V4.5
+r-infiniti,real/infiniti.svg,v45/real/infiniti.svg,v45/real/infiniti.svg,V4.5
+r-italdesign,real/italdesign.svg,v45/real/italdesign.svg,v45/dark/real/italdesign.svg,V4.5
+r-land-rover,real/land-rover.svg,real/land-rover.svg,real/land-rover.svg,V4.5
+r-mitsubishi,real/mitsubishi.svg,real/mitsubishi.svg,v45/dark/real/mitsubishi.svg,V4.5
+r-oldsmobile,real/oldsmobile.svg,v45/real/oldsmobile.svg,v45/real/oldsmobile.svg,V4.5
+r-pride-mobility,real/pride-mobility.webp,real/pride-mobility.webp,v45/dark/real/pride-mobility.webp,V4.5
+r-ram,real/ram.svg,real/ram.svg,real/ram.svg,retain local mark
+r-rolls-royce,real/rolls-royce.svg,v45/real/rolls-royce.svg,v45/real/rolls-royce.svg,V4.5
+r-alfa-romeo,real/alfa-romeo.svg,real/alfa-romeo.svg,real/alfa-romeo.svg,V4.5
+r-amc,real/amc.svg,real/amc.svg,real/amc.svg,V4.5
+r-aston-martin,real/aston-martin.svg,real/aston-martin.svg,real/aston-martin.svg,retain local mark
+r-bentley,real/bentley.svg,real/bentley.svg,real/bentley.svg,retain local mark
+r-brabus,real/brabus.svg,v45/real/brabus.svg,v45/dark/real/brabus.svg,V4.5
+r-bugatti,real/bugatti.svg,real/bugatti.svg,real/bugatti.svg,V4.5
+r-clark,real/clark.webp,real/clark.webp,real/clark.webp,V4.5
+r-eagle,real/eagle.webp,v45/light/real/eagle.webp,v45/real/eagle.webp,V4.5
+r-ebr,real/ebr.webp,real/ebr.webp,v45/dark/real/ebr.webp,V4.5
+r-gmc,real/gmc.webp,real/gmc.webp,real/gmc.webp,V4.5
+r-hummer,real/hummer.svg,v45/real/hummer.svg,v45/real/hummer.svg,V4.5
+r-jaguar,real/jaguar.webp,v45/real/jaguar.svg,v45/dark/real/jaguar.svg,V4.5
+r-kenworth,real/kenworth.webp,real/kenworth.webp,real/kenworth.webp,V4.5
+r-ktm,real/ktm.svg,real/ktm.svg,real/ktm.svg,V4.5
+r-lenco,real/lenco.webp,v45/real/lenco.webp,v45/dark/real/lenco.webp,V4.5
+r-liebherr,real/liebherr.svg,real/liebherr.svg,real/liebherr.svg,V4.5
+r-maybach,real/maybach-emblem.svg,real/maybach-emblem.svg,real/maybach-emblem.svg,retain local mark
+r-mitsubishi-fuso,real/mitsubishi-fuso.svg,real/mitsubishi-fuso.svg,v45/dark/real/mitsubishi-fuso.svg,V4.5
+r-mv-agusta,real/mv-agusta.svg,real/mv-agusta.svg,real/mv-agusta.svg,V4.5
+r-new-flyer,real/new-flyer.svg,v45/real/new-flyer.svg,v45/dark/real/new-flyer.svg,V4.5
+r-peterbilt,real/peterbilt.svg,real/peterbilt.svg,real/peterbilt.svg,V4.5
+r-pierce,real/pierce.webp,real/pierce.webp,real/pierce.webp,V4.5
+r-plymouth,real/plymouth.webp,real/plymouth.webp,real/plymouth.webp,V4.5
+r-polaris,real/polaris.webp,v45/real/polaris.webp,v45/real/polaris.webp,V4.5
+r-samsung-heavy-industries,real/samsung-heavy-industries.svg,real/samsung-heavy-industries.svg,v45/dark/real/samsung-heavy-industries.svg,V4.5
+r-shelby,real/shelby.svg,v45/real/shelby.webp,v45/real/shelby.webp,V4.5
+r-subaru,real/subaru.svg,real/subaru.svg,real/subaru.svg,retain local mark
+r-tesla,real/tesla.svg,real/tesla.svg,v45/dark/real/tesla.svg,V4.5
+r-vespa,real/vespa.svg,v45/real/vespa.svg,v45/dark/real/vespa.svg,V4.5
+r-yale,real/yale.svg,v45/real/yale.svg,v45/real/yale.svg,V4.5

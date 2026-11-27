@@ -1,116 +1,114 @@
-/* Brand logo files and optical alignment. */
-.emblem.g-vapid{--art-x:25.733%;--art-y:23.609%;--art-w:48.534%;--art-ratio:0.7765;--art-h:52.781%;--art:url("../assets/logos/game/vapid.webp?v=20261125g")}
-.emblem.g-declasse{--art-x:30.004%;--art-y:17.499%;--art-w:40.15%;--art-ratio:0.6424;--art-h:65.002%;--art:url("../assets/logos/game/declasse.webp?v=20261125g")}
-.emblem.g-bravado{--art-x:29.99%;--art-y:17.858%;--art-w:40.02%;--art-ratio:0.6403;--art-h:64.283%;--art:url("../assets/logos/game/bravado.webp?v=20261125g")}
-.emblem.g-maibatsu{--art-x:17.0023%;--art-y:18.3720%;--art-w:65.9954%;--art-ratio:1.0559;--art-h:63.2560%;--art:url("../assets/logos/game/maibatsu.webp?v=20261127d")}
-.emblem.g-karin{--art-x:27.53%;--art-y:14.328%;--art-w:44.764%;--art-ratio:0.7162;--art-h:71.623%;--art:url("../assets/logos/game/karin.webp?v=20261125g")}
-.emblem.g-albany{--art-x:39.6659%;--art-y:18.2535%;--art-w:20.6683%;--art-ratio:0.3307;--art-h:63.4930%;--art:url("../assets/logos/game/albany.webp?v=20261127d")}
-.emblem.g-dinka{--art-x:27.135%;--art-y:14.987%;--art-w:45.731%;--art-ratio:0.7317;--art-h:70.025%;--art:url("../assets/logos/game/dinka.webp?v=20261125g")}
-.emblem.g-pegassi{--art-x:32.756%;--art-y:15.205%;--art-w:34.489%;--art-ratio:0.5518;--art-h:69.589%;--art:url("../assets/logos/game/pegassi.webp?v=20261125g")}
-.emblem.g-western{--art-x:22.601%;--art-y:18.149%;--art-w:54.797%;--art-ratio:0.8768;--art-h:63.702%;--art:url("../assets/logos/game/western.webp?v=20261125g")}
-.emblem.g-ubermacht{--art-x:28.218%;--art-y:15.149%;--art-w:43.564%;--art-ratio:0.6970;--art-h:69.702%;--art:url("../assets/logos/game/ubermacht.webp?v=20261125g")}
-.emblem.g-benefactor{--art-x:23.589%;--art-y:16.656%;--art-w:52.823%;--art-ratio:0.8452;--art-h:66.688%;--art:url("../assets/logos/game/benefactor.webp?v=20261125g")}
-.emblem.g-invetero{--art-x:24.265%;--art-y:28.447%;--art-w:51.471%;--art-ratio:0.8235;--art-h:43.107%;--art:url("../assets/logos/game/invetero.webp?v=20261125g")}
-.emblem.g-willard{--art-x:26.753%;--art-y:16.728%;--art-w:46.493%;--art-ratio:0.7439;--art-h:66.543%;--art:url("../assets/logos/game/willard.webp?v=20261125g")}
-.emblem.g-bf{--art-x:30.165%;--art-y:18.139%;--art-w:39.671%;--art-ratio:0.6347;--art-h:63.722%;--art:url("../assets/logos/game/bf.webp?v=20261125g")}
-.emblem.g-canis{--art-x:31.044%;--art-y:20.737%;--art-w:37.911%;--art-ratio:0.6066;--art-h:58.525%;--art:url("../assets/logos/game/canis.webp?v=20261125g")}
-.emblem.g-hvy{--art-x:18.0556%;--art-y:27.0000%;--art-w:63.8889%;--art-ratio:1.0222;--art-h:46.0000%;--art:url("../assets/logos/game/hvy.webp?v=20261127d")}
-.emblem.g-nagasaki{--art-x:25.672%;--art-y:13.661%;--art-w:48.655%;--art-ratio:0.7785;--art-h:72.983%;--art:url("../assets/logos/game/nagasaki.webp?v=20261125g")}
-.emblem.g-pfister{--art-x:29.4986%;--art-y:15.0110%;--art-w:41.0027%;--art-ratio:0.6560;--art-h:69.9780%;--art:url("../assets/logos/game/pfister.webp?v=20261127d")}
-.emblem.g-brute{--art-x:7.7982%;--art-y:27.0000%;--art-w:84.4037%;--art-ratio:1.3505;--art-h:46.0000%;--art:url("../assets/logos/game/brute.webp?v=20261127d")}
-.emblem.g-dundreary{--art-x:27.104%;--art-y:13.222%;--art-w:45.793%;--art-ratio:0.7327;--art-h:73.556%;--art:url("../assets/logos/game/dundreary.webp?v=20261125g")}
-.emblem.g-grotti{--art-x:33.057%;--art-y:15.126%;--art-w:33.886%;--art-ratio:0.5422;--art-h:69.747%;--art:url("../assets/logos/game/grotti.webp?v=20261125g")}
-.emblem.g-mtl{--art-x:21.689%;--art-y:25.759%;--art-w:56.621%;--art-ratio:0.9059;--art-h:48.482%;--art:url("../assets/logos/game/mtl.webp?v=20261125g")}
-.emblem.g-progen{--art-filter:brightness(1.9) saturate(0);--art-x:18.842%;--art-y:18.77%;--art-w:62.073%;--art-ratio:0.9932;--art-h:62.461%;--art:url("../assets/logos/game/progen.webp?v=20261125g")}
-.emblem.g-annis{--art-x:28%;--art-y:14.105%;--art-w:44.173%;--art-ratio:0.7068;--art-h:71.234%;--art:url("../assets/logos/game/annis.webp?v=20261125g")}
-.emblem.g-imponte{--art-x:26.72%;--art-y:14.207%;--art-w:46.559%;--art-ratio:0.7449;--art-h:71.585%;--art:url("../assets/logos/game/imponte.webp?v=20261125g")}
-.emblem.g-jobuilt{--art-x:19.376%;--art-y:23.396%;--art-w:61.248%;--art-ratio:0.9800;--art-h:53.209%;--art:url("../assets/logos/game/jobuilt.webp?v=20261125g")}
-.emblem.g-obey{--art-filter:brightness(1.9) saturate(0);--art-x:17.093%;--art-y:21.824%;--art-w:65.814%;--art-ratio:1.0530;--art-h:56.353%;--art:url("../assets/logos/game/obey.webp?v=20261125g")}
-.emblem.g-principe{--art-x:29.363%;--art-y:15.499%;--art-w:41.273%;--art-ratio:0.6604;--art-h:69.002%;--art:url("../assets/logos/game/principe.webp?v=20261125g")}
-.emblem.g-schyster{--art-x:28.768%;--art-y:17.218%;--art-w:42.299%;--art-ratio:0.6768;--art-h:65.299%;--art:url("../assets/logos/game/schyster.webp?v=20261125g")}
-.emblem.g-buckingham{--art-x:34.961%;--art-y:10%;--art-w:30.078%;--art-ratio:0.4812;--art-h:80%;--art:url("../assets/logos/game/buckingham.webp?v=20261125g")}
-.emblem.g-emperor{--art-x:27.165%;--art-y:12.133%;--art-w:45.67%;--art-ratio:0.7307;--art-h:75.735%;--art:url("../assets/logos/game/emperor.webp?v=20261125g")}
-.emblem.g-gallivanter{--art-x:25.396%;--art-y:21.398%;--art-w:49.208%;--art-ratio:0.7873;--art-h:57.204%;--art:url("../assets/logos/game/gallivanter.svg?v=20261125g")}
-.emblem.g-libertycitycycles{--art-x:30.126%;--art-y:18.201%;--art-w:39.749%;--art-ratio:0.6360;--art-h:63.598%;--art:url("../assets/logos/game/libertycitycycles.webp?v=20261125g")}
-.emblem.g-ocelot{--art-x:26.506%;--art-y:12.556%;--art-w:46.988%;--art-ratio:0.7518;--art-h:74.888%;--art:url("../assets/logos/game/ocelot.webp?v=20261125g")}
-.emblem.g-classique{--art-x:23.995%;--art-y:14.242%;--art-w:52.011%;--art-ratio:0.8322;--art-h:71.515%;--art:url("../assets/logos/game/classique.webp?v=20261125g")}
-.emblem.g-coil{--art-x:30.9505%;--art-y:11.5000%;--art-w:38.0990%;--art-ratio:0.6096;--art-h:77.0000%;--art:url("../assets/logos/game/coil.webp?v=20261127d")}
-.emblem.g-fathom{--art-filter:brightness(1.9) saturate(0);--art-x:27.631%;--art-y:14.069%;--art-w:44.913%;--art-ratio:0.7186;--art-h:72.143%;--art:url("../assets/logos/game/fathom.webp?v=20261125g")}
-.emblem.g-jacksheepe{--art-x:23.035%;--art-y:11.478%;--art-w:54.787%;--art-ratio:0.8766;--art-h:83.892%;--art:url("../assets/logos/game/jacksheepe.webp?v=20261125g")}
-.emblem.g-lampadati{--art-x:27.572%;--art-y:20.143%;--art-w:44.855%;--art-ratio:0.7177;--art-h:59.714%;--art:url("../assets/logos/game/lampadati.webp?v=20261125g")}
-.emblem.g-mammoth{--art-x:28.712%;--art-y:22.326%;--art-w:42.576%;--art-ratio:0.6812;--art-h:55.349%;--art:url("../assets/logos/game/mammoth.svg?v=20261125g")}
-.emblem.g-truffade{--art-x:23.101%;--art-y:27.472%;--art-w:53.797%;--art-ratio:0.8608;--art-h:45.055%;--art:url("../assets/logos/game/truffade.webp?v=20261125g")}
-.emblem.g-zirconium{--art-x:28.543%;--art-y:10.051%;--art-w:42.914%;--art-ratio:0.6866;--art-h:79.899%;--art:url("../assets/logos/game/zirconium.webp?v=20261125g")}
-.emblem.r-ford{--art-x:8.333%;--art-y:25%;--art-w:83.334%;--art-ratio:1.33334;--art-h:50%;--art:url("../assets/logos/real/ford-blue-oval.svg")}
-.card-facts .prototype-line > .emblem.r-ford{--art-y:21.42857%;--art-ratio:1.52381;--art-h:57.14286%}
-.emblem.r-chevrolet{--art-x:8.431%;--art-y:28.696%;--art-w:83.138%;--art-ratio:1.3302;--art-h:42.608%;--art:url("../assets/logos/real/chevrolet.svg?v=20261125g")}
-.emblem.r-dodge{--art-x:5.5000%;--art-y:37.5400%;--art-w:89.0000%;--art-ratio:1.4240;--art-h:24.9200%;--art:url("../assets/logos/real/dodge.svg?v=20261127d")}
-.emblem.r-honda{--art-x:24.306%;--art-y:17.08%;--art-w:51.388%;--art-ratio:0.8222;--art-h:65.841%;--art:url("../assets/logos/real/honda.svg?v=20261125g")}
-.emblem.r-toyota{--art-x:21.223%;--art-y:20.144%;--art-w:57.554%;--art-ratio:0.9209;--art-h:59.712%;--art:url("../assets/logos/real/toyota.svg?v=20261125g")}
-.emblem.r-bmw{--art-x:21.875%;--art-y:5%;--art-w:56.25%;--art-ratio:0.9;--art-h:90%;--art:url("../assets/logos/real/bmw-roundel-flat.svg?v=20261127b")}
-.emblem.r-buick{--art-x:26.45%;--art-y:12.32%;--art-w:47.101%;--art-ratio:0.7536;--art-h:75.361%;--art:url("../assets/logos/real/buick.svg?v=20261125g")}
-.emblem.r-lamborghini{--art-x:31.245%;--art-y:15.552%;--art-w:37.509%;--art-ratio:0.6001;--art-h:68.896%;--art:url("../assets/logos/real/lamborghini.webp?v=20261125g")}
-.emblem.r-cadillac{--art-x:7.5%;--art-y:23.27%;--art-w:85%;--art-ratio:1.36;--art-h:53.46%;--art:url("../assets/logos/real/cadillac-crest.svg")}
-.emblem.r-ferrari{--art-x:35.949%;--art-y:10.309%;--art-w:28.101%;--art-ratio:0.4496;--art-h:79.381%;--art:url("../assets/logos/real/ferrari.webp?v=20261125g")}
-.emblem.r-jeep{--art-x:14.239%;--art-y:26.979%;--art-w:71.522%;--art-ratio:1.1444;--art-h:46.042%;--art:url("../assets/logos/real/jeep.svg?v=20261127d")}
-.emblem.r-harley-davidson{--art-x:23.781%;--art-y:15.947%;--art-w:52.643%;--art-ratio:0.8423;--art-h:68.107%;--art:url("../assets/logos/real/harley-davidson.svg?v=20261125g")}
-.emblem.r-mercedes-benz{--art-filter:brightness(1.85) saturate(.4);--art-x:25.848%;--art-y:11.356%;--art-w:48.305%;--art-ratio:0.7729;--art-h:77.288%;--art:url("../assets/logos/real/mercedes-benz.svg?v=20261125g")}
-.emblem.r-porsche{--art-x:30.55%;--art-y:10%;--art-w:38.90%;--art-ratio:0.6224;--art-h:80%;--art:url("../assets/logos/real/porsche.webp?v=20261125g")}
-.emblem.r-yamaha{--art-x:5.225%;--art-y:31.25%;--art-w:89.55%;--art-ratio:1.4328;--art-h:37.499%;--art:url("../assets/logos/real/yamaha.svg?v=20261127d")}
-.emblem.r-audi{--art-x:11.594%;--art-y:28.397%;--art-w:76.812%;--art-ratio:1.2290;--art-h:43.207%;--art:url("../assets/logos/real/audi.svg?v=20261125g")}
-.emblem.r-lincoln{--art-x:6.765%;--art-y:23.789%;--art-w:86.469%;--art-ratio:1.3835;--art-h:52.422%;--art:url("../assets/logos/real/lincoln.svg?v=20261125g")}
-.emblem.r-mclaren{--art-x:5.118%;--art-y:38.78%;--art-w:89.764%;--art-ratio:1.4362;--art-h:22.441%;--art:url("../assets/logos/real/mclaren.svg?v=20261125g")}
-.emblem.r-chrysler{--art-x:5.469%;--art-y:41.65%;--art-w:89.063%;--art-ratio:1.4250;--art-h:16.699%;--art:url("../assets/logos/real/chrysler.svg?v=20261125g")}
-.emblem.r-ducati{--art-x:30.385%;--art-y:16.663%;--art-w:39.23%;--art-ratio:0.6277;--art-h:66.675%;--art:url("../assets/logos/real/ducati.svg?v=20261127d")}
-.emblem.r-international{--art-x:3.659%;--art-y:41.311%;--art-w:92.683%;--art-ratio:1.4829;--art-h:17.378%;--art:url("../assets/logos/real/international.svg?v=20261125g")}
-.emblem.r-kawasaki{--art-x:31.381%;--art-y:20.209%;--art-w:37.239%;--art-ratio:0.5958;--art-h:59.582%;--art:url("../assets/logos/real/kawasaki.webp?v=20261125g")}
-.emblem.r-lexus{--art-x:22.948%;--art-y:18.213%;--art-w:54.105%;--art-ratio:0.8657;--art-h:63.573%;--art:url("../assets/logos/real/lexus.svg?v=20261127d")}
-.emblem.r-mercury{--art-x:28.049%;--art-y:8.374%;--art-w:43.293%;--art-ratio:0.6927;--art-h:83.252%;--art:url("../assets/logos/real/mercury.svg?v=20261125g")}
-.emblem.r-nissan{--art-x:22.292%;--art-y:12.941%;--art-w:55.415%;--art-ratio:0.8866;--art-h:74.118%;--art:url("../assets/logos/real/nissan.svg?v=20261125g")}
-.emblem.r-pininfarina{--art-x:5.469%;--art-y:42.764%;--art-w:89.063%;--art-ratio:1.4250;--art-h:14.473%;--art:url("../assets/logos/real/pininfarina.svg?v=20261125g")}
-.emblem.r-pontiac{--art-x:36.719%;--art-y:10%;--art-w:26.563%;--art-ratio:0.4250;--art-h:80%;--art:url("../assets/logos/real/pontiac.svg?v=20261125g")}
-.emblem.r-volkswagen{--art-x:26.633%;--art-y:12.612%;--art-w:46.735%;--art-ratio:0.7478;--art-h:74.776%;--art:url("../assets/logos/real/volkswagen.svg?v=20261125g")}
-.emblem.r-can-am{--art-x:26.6762%;--art-y:27.0000%;--art-w:46.6475%;--art-ratio:0.7464;--art-h:46.0000%;--art:url("../assets/logos/real/can-am.svg?v=20261127d")}
-.emblem.r-cizeta{--art-filter:brightness(1.7) saturate(.5);--art-x:30.15%;--art-y:18.25%;--art-w:39.7%;--art-ratio:0.6352;--art-h:63.5%;--art:url("../assets/logos/real/cizeta.webp?v=20261125g")}
-.emblem.r-freightliner{--art-x:5.5000%;--art-y:35.5622%;--art-w:89.0000%;--art-ratio:1.4240;--art-h:28.8756%;--art:url("../assets/logos/real/freightliner.webp?v=20261127d")}
-.emblem.r-infiniti{--art-x:13.441%;--art-y:22.014%;--art-w:73.406%;--art-ratio:1.1745;--art-h:56.431%;--art:url("../assets/logos/real/infiniti.svg?v=20261125g")}
-.emblem.r-italdesign{--art-x:5.469%;--art-y:31.631%;--art-w:89.063%;--art-ratio:1.4250;--art-h:36.738%;--art:url("../assets/logos/real/italdesign.svg?v=20261125g")}
-.emblem.r-land-rover{--art-x:17.361%;--art-y:22.665%;--art-w:65.277%;--art-ratio:1.0444;--art-h:54.67%;--art:url("../assets/logos/real/land-rover.svg?v=20261125g")}
-.emblem.r-mitsubishi{--art-x:24.82%;--art-y:15.22%;--art-w:50.36%;--art-ratio:0.8058;--art-h:69.56%;--art:url("../assets/logos/real/mitsubishi.svg?v=20261125g")}
-.emblem.r-oldsmobile{--art-x:22.674%;--art-y:10.361%;--art-w:54.44%;--art-ratio:0.8710;--art-h:78.257%;--art:url("../assets/logos/real/oldsmobile.svg?v=20261125g")}
-.emblem.r-pride-mobility{--art-x:5.5000%;--art-y:31.4880%;--art-w:89.0000%;--art-ratio:1.4240;--art-h:37.0240%;--art:url("../assets/logos/real/pride-mobility.webp?v=20261127d")}
-.emblem.r-ram{--art-x:29.0224%;--art-y:14.7905%;--art-w:41.9552%;--art-ratio:0.6713;--art-h:70.4190%;--art:url("../assets/logos/real/ram.svg?v=20261127d")}
-.emblem.r-rolls-royce{--art-x:29.98%;--art-y:10%;--art-w:40.039%;--art-ratio:0.6406;--art-h:80%;--art:url("../assets/logos/real/rolls-royce.svg?v=20261125g")}
-.emblem.r-alfa-romeo{--art-x:29.665%;--art-y:17.465%;--art-w:40.669%;--art-ratio:0.6507;--art-h:65.071%;--art:url("../assets/logos/real/alfa-romeo.svg?v=20261125g")}
-.emblem.r-amc{--art-x:20.171%;--art-y:22.967%;--art-w:59.658%;--art-ratio:0.9545;--art-h:54.065%;--art:url("../assets/logos/real/amc.svg?v=20261127d")}
-.emblem.r-aston-martin{--art-x:5.5000%;--art-y:33.3670%;--art-w:89.0000%;--art-ratio:1.4240;--art-h:33.2660%;--art:url("../assets/logos/real/aston-martin.svg?v=20261127d")}
-.emblem.r-bentley{--art-x:5.5000%;--art-y:31.0038%;--art-w:89.0000%;--art-ratio:1.4240;--art-h:37.9923%;--art:url("../assets/logos/real/bentley.svg?v=20261127d")}
-.emblem.r-brabus{--art-x:13.342%;--art-y:24.339%;--art-w:73.317%;--art-ratio:1.1731;--art-h:51.322%;--art:url("../assets/logos/real/brabus.svg?v=20261127d")}
-.emblem.r-bugatti{--art-x:21.742%;--art-y:27.747%;--art-w:56.516%;--art-ratio:0.9043;--art-h:44.506%;--art:url("../assets/logos/real/bugatti.svg?v=20261127d")}
-.emblem.r-clark{--art-x:5.5075%;--art-y:23.7000%;--art-w:88.9850%;--art-ratio:1.4238;--art-h:52.6000%;--art:url("../assets/logos/real/clark.webp?v=20261127d")}
-.emblem.r-eagle{--art-x:29.442%;--art-y:23.018%;--art-w:41.115%;--art-ratio:0.6578;--art-h:53.964%;--art:url("../assets/logos/real/eagle.webp?v=20261125g")}
-.emblem.r-ebr{--art-x:5.5000%;--art-y:23.9965%;--art-w:89.0000%;--art-ratio:1.4240;--art-h:52.0070%;--art:url("../assets/logos/real/ebr.webp?v=20261127d")}
-.emblem.r-gmc{--art-x:5.5000%;--art-y:35.3644%;--art-w:89.0000%;--art-ratio:1.4240;--art-h:29.2711%;--art:url("../assets/logos/real/gmc.webp?v=20261127d")}
-.emblem.r-hummer{--art-x:5.5000%;--art-y:41.9625%;--art-w:89.0000%;--art-ratio:1.4240;--art-h:16.0750%;--art:url("../assets/logos/real/hummer.svg?v=20261127d")}
-.emblem.r-jaguar{--art-x:13.618%;--art-y:20.212%;--art-w:72.764%;--art-ratio:1.1642;--art-h:59.575%;--art:url("../assets/logos/real/jaguar.webp?v=20261125g")}
-.emblem.r-kenworth{--art-x:5.5000%;--art-y:37.6888%;--art-w:89.0000%;--art-ratio:1.4240;--art-h:24.6225%;--art:url("../assets/logos/real/kenworth.webp?v=20261127d")}
-.emblem.r-ktm{--art-x:20.209%;--art-y:31.381%;--art-w:59.582%;--art-ratio:0.9533;--art-h:37.239%;--art:url("../assets/logos/real/ktm.svg?v=20261127d")}
-.emblem.r-lenco{--art-x:5.5000%;--art-y:37.5400%;--art-w:89.0000%;--art-ratio:1.4240;--art-h:24.9200%;--art:url("../assets/logos/real/lenco.webp?v=20261127d")}
-.emblem.r-liebherr{--art-x:5.469%;--art-y:41.094%;--art-w:89.063%;--art-ratio:1.4250;--art-h:17.813%;--art:url("../assets/logos/real/liebherr.svg?v=20261125g")}
-.emblem.r-maybach{--art-x:16.5%;--art-y:9.97%;--art-w:67%;--art-ratio:1.072;--art-h:80.06%;--art:url("../assets/logos/real/maybach-emblem.svg")}
-.emblem.r-mitsubishi-fuso{--art-x:25.84%;--art-y:11.193%;--art-w:48.32%;--art-ratio:0.7731;--art-h:77.312%;--art:url("../assets/logos/real/mitsubishi-fuso.svg?v=20261125g")}
-.emblem.r-mv-agusta{--art-x:21.803%;--art-y:19.805%;--art-w:56.837%;--art-ratio:0.9094;--art-h:60.745%;--art:url("../assets/logos/real/mv-agusta.svg?v=20261125g")}
-.emblem.r-new-flyer{--art-x:12.766%;--art-y:24.867%;--art-w:74.469%;--art-ratio:1.1915;--art-h:50.266%;--art:url("../assets/logos/real/new-flyer.svg?v=20261125g")}
-.emblem.r-peterbilt{--art-x:19.756%;--art-y:29.207%;--art-w:60.488%;--art-ratio:0.9678;--art-h:41.586%;--art:url("../assets/logos/real/peterbilt.svg?v=20261125g")}
-.emblem.r-pierce{--art-x:5.5000%;--art-y:32.9911%;--art-w:89.0000%;--art-ratio:1.4240;--art-h:34.0178%;--art:url("../assets/logos/real/pierce.webp?v=20261127d")}
-.emblem.r-plymouth{--art-x:30.088%;--art-y:18.265%;--art-w:39.824%;--art-ratio:0.6372;--art-h:63.47%;--art:url("../assets/logos/real/plymouth.webp?v=20261125g")}
-.emblem.r-polaris{--art-x:5.5000%;--art-y:40.1111%;--art-w:89.0000%;--art-ratio:1.4240;--art-h:19.7778%;--art:url("../assets/logos/real/polaris.webp?v=20261127d")}
-.emblem.r-samsung-heavy-industries{--art-x:5.469%;--art-y:43.877%;--art-w:89.063%;--art-ratio:1.4250;--art-h:12.246%;--art:url("../assets/logos/real/samsung-heavy-industries.svg?v=20261125g")}
-.emblem.r-shelby{--art-x:31.381%;--art-y:20.209%;--art-w:37.239%;--art-ratio:0.5958;--art-h:59.582%;--art:url("../assets/logos/real/shelby.svg?v=20261125g")}
-.emblem.r-subaru{--art-x:21.7819%;--art-y:23.4750%;--art-w:56.4362%;--art-ratio:0.9030;--art-h:53.0500%;--art:url("../assets/logos/real/subaru.svg?v=20261127d")}
-.emblem.r-tesla{--art-x:25.626%;--art-y:11.306%;--art-w:48.749%;--art-ratio:0.7800;--art-h:77.694%;--art:url("../assets/logos/real/tesla.svg?v=20261125g")}
-.emblem.r-vespa{--art-x:8.206%;--art-y:25.446%;--art-w:83.589%;--art-ratio:1.3374;--art-h:49.108%;--art:url("../assets/logos/real/vespa.svg?v=20261125g")}
-.emblem.r-yale{--art-x:5.944%;--art-y:29.624%;--art-w:88.113%;--art-ratio:1.4098;--art-h:40.201%;--art:url("../assets/logos/real/yale.svg?v=20261125g")}
+/* V4.5 optical calibration. Source and review decisions are recorded in assets/logos/v45/attribution. */
+.emblem.g-vapid{--art:url("../assets/logos/game/vapid.webp?v=20261127h");--art-w:70.08%;--art-h:76%;--art-inline-ratio:1.2098;--art-inline-h:86%}
+.emblem.g-declasse{--art:url("../assets/logos/game/declasse.webp?v=20261127h");--art-w:48.04%;--art-h:77.73%;--art-inline-ratio:0.8153;--art-inline-h:86%}
+.emblem.g-bravado{--art:url("../assets/logos/game/bravado.webp?v=20261127h");--art-w:40.02%;--art-h:64.283%;--art-inline-ratio:0.6403;--art-inline-h:64.283%}
+.emblem.g-maibatsu{--art:url("../assets/logos/v45/game/maibatsu.webp?v=20261127h");--art-w:96%;--art-h:81.11%;--art-inline-ratio:1.5528;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/maibatsu.webp?v=20261127h")}
+.emblem.g-karin{--art:url("../assets/logos/game/karin.webp?v=20261127h");--art-w:57.82%;--art-h:92.51%;--art-inline-ratio:0.8246;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/karin.webp?v=20261127h");--art-dark-h:92%}
+.emblem.g-albany{--art:url("../assets/logos/game/albany.webp?v=20261127h");--art-w:26.19%;--art-h:80.46%;--art-inline-ratio:0.4271;--art-inline-h:86%;--art-dark-filter:brightness(1.85)}
+.emblem.g-dinka{--art:url("../assets/logos/v45/game/dinka.webp?v=20261127h");--art-w:79.01%;--art-h:92.7%;--art-inline-ratio:1.1267;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/dinka.webp?v=20261127h")}
+.emblem.g-pegassi{--art:url("../assets/logos/game/pegassi.webp?v=20261127h");--art-w:37.74%;--art-h:76%;--art-inline-ratio:0.6514;--art-inline-h:86%}
+.emblem.g-western{--art:url("../assets/logos/v45/game/western.webp?v=20261127h");--art-w:79.01%;--art-h:92%;--art-inline-ratio:1.1267;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/western.webp?v=20261127h")}
+.emblem.g-ubermacht{--art:url("../assets/logos/game/ubermacht.webp?v=20261127h");--art-w:55.68%;--art-h:89.1%;--art-inline-ratio:0.82;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/ubermacht.webp?v=20261127h")}
+.emblem.g-benefactor{--art:url("../assets/logos/v45/light/game/benefactor.webp?v=20261127h");--art-w:72.87%;--art-h:92%;--art-inline-ratio:1.0392;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/benefactor.webp?v=20261127h")}
+.emblem.g-invetero{--art:url("../assets/logos/game/invetero.webp?v=20261127h");--art-w:90.96%;--art-h:76%;--art-inline-ratio:1.5702;--art-inline-h:86%}
+.emblem.g-willard{--art:url("../assets/logos/game/willard.webp?v=20261127h");--art-w:63.76%;--art-h:91.24%;--art-inline-ratio:0.9168;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/willard.webp?v=20261127h")}
+.emblem.g-bf{--art:url("../assets/logos/game/bf.webp?v=20261127h");--art-w:47.24%;--art-h:76%;--art-inline-ratio:0.8154;--art-inline-h:86%}
+.emblem.g-canis{--art:url("../assets/logos/game/canis.webp?v=20261127h");--art-w:60.53%;--art-h:93.61%;--art-inline-ratio:0.8488;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/canis.webp?v=20261127h");--art-dark-w:59.52%;--art-dark-h:92%}
+.emblem.g-hvy{--art:url("../assets/logos/v45/light/game/hvy.webp?v=20261127h");--art-w:96%;--art-h:68.7%;--art-inline-ratio:1.65;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/hvy.webp?v=20261127h")}
+.emblem.g-nagasaki{--art:url("../assets/logos/game/nagasaki.webp?v=20261127h");--art-w:61.61%;--art-h:92.55%;--art-inline-ratio:0.8786;--art-inline-h:86%}
+.emblem.g-pfister{--art:url("../assets/logos/game/pfister.webp?v=20261127h");--art-w:44.53%;--art-h:76%;--art-inline-ratio:0.7687;--art-inline-h:86%}
+.emblem.g-brute{--art:url("../assets/logos/game/brute.webp?v=20261127h");--art-w:96%;--art-h:52.32%;--art-inline-ratio:1.65;--art-inline-h:86%}
+.emblem.g-dundreary{--art:url("../assets/logos/v45/light/game/dundreary.webp?v=20261127h");--art-w:57.5%;--art-h:92%;--art-inline-ratio:0.82;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/dundreary.webp?v=20261127h")}
+.emblem.g-grotti{--art:url("../assets/logos/game/grotti.webp?v=20261127h");--art-w:36.94%;--art-h:76%;--art-inline-ratio:0.6378;--art-inline-h:86%}
+.emblem.g-mtl{--art:url("../assets/logos/v45/light/game/mtl.webp?v=20261127h");--art-w:84.74%;--art-h:76%;--art-inline-ratio:1.4629;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/mtl.webp?v=20261127h")}
+.emblem.g-progen{--art:url("../assets/logos/v45/game/progen.webp?v=20261127h");--art-w:91.59%;--art-h:92%;--art-inline-ratio:1.2989;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/progen.webp?v=20261127h");--art-light-filter:brightness(.73)}
+.emblem.g-annis{--art:url("../assets/logos/v45/light/game/annis.webp?v=20261127h");--art-w:47.5%;--art-h:76%;--art-inline-ratio:0.82;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/annis.webp?v=20261127h")}
+.emblem.g-imponte{--art:url("../assets/logos/v45/light/game/imponte.webp?v=20261127h");--art-w:40.54%;--art-h:92%;--art-inline-ratio:0.5782;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/imponte.webp?v=20261127h")}
+.emblem.g-jobuilt{--art:url("../assets/logos/game/jobuilt.webp?v=20261127h");--art-w:96%;--art-h:83.63%;--art-inline-ratio:1.5061;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/jobuilt.webp?v=20261127h")}
+.emblem.g-obey{--art:url("../assets/logos/v45/game/obey.webp?v=20261127h");--art-w:96%;--art-h:43.52%;--art-inline-ratio:1.65;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/obey.webp?v=20261127h")}
+.emblem.g-principe{--art:url("../assets/logos/game/principe.webp?v=20261127h");--art-w:41.273%;--art-h:69.002%;--art-inline-ratio:0.6604;--art-inline-h:69.002%;--art-light-filter:invert(1)}
+.emblem.g-schyster{--art:url("../assets/logos/v45/game/schyster.webp?v=20261127h");--art-w:49.2%;--art-h:76%;--art-inline-ratio:0.8493;--art-inline-h:86%}
+.emblem.g-buckingham{--art:url("../assets/logos/v45/game/buckingham.webp?v=20261127h");--art-w:28.5%;--art-h:76%;--art-inline-ratio:0.492;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/buckingham.webp?v=20261127h")}
+.emblem.g-emperor{--art:url("../assets/logos/v45/game/emperor.webp?v=20261127h");--art-w:57.9%;--art-h:92%;--art-inline-ratio:0.8257;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/emperor.webp?v=20261127h")}
+.emblem.g-gallivanter{--art:url("../assets/logos/v45/game/gallivanter.svg?v=20261127h");--art-w:70.01%;--art-h:81.39%;--art-inline-ratio:1.1286;--art-inline-h:86%;--art-dark:url("../assets/logos/game/gallivanter.svg?v=20261127h")}
+.emblem.g-libertycitycycles{--art:url("../assets/logos/v45/game/libertycitycycles.webp?v=20261127h");--art-w:47.5%;--art-h:76%;--art-inline-ratio:0.82;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/libertycitycycles.webp?v=20261127h")}
+.emblem.g-ocelot{--art:url("../assets/logos/v45/light/game/ocelot.webp?v=20261127h");--art-w:57.61%;--art-h:92%;--art-inline-ratio:0.8216;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/ocelot.webp?v=20261127h")}
+.emblem.g-classique{--art:url("../assets/logos/game/classique.webp?v=20261127h");--art-w:66.77%;--art-h:92%;--art-inline-ratio:0.9523;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/classique.webp?v=20261127h")}
+.emblem.g-coil{--art:url("../assets/logos/game/coil.webp?v=20261127h");--art-w:37.84%;--art-h:76.48%;--art-inline-ratio:0.6492;--art-inline-h:86%;--art-dark-filter:brightness(1.28)}
+.emblem.g-fathom{--art:url("../assets/logos/v45/game/fathom.webp?v=20261127h");--art-w:57.82%;--art-h:93.03%;--art-inline-ratio:0.82;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/fathom.webp?v=20261127h");--art-dark-w:57.5%;--art-dark-h:92%}
+.emblem.g-jacksheepe{--art:url("../assets/logos/v45/game/jacksheepe.webp?v=20261127h");--art-w:65.39%;--art-h:92%;--art-inline-ratio:0.9111;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/jacksheepe.webp?v=20261127h")}
+.emblem.g-lampadati{--art:url("../assets/logos/game/lampadati.webp?v=20261127h");--art-w:57.65%;--art-h:76.87%;--art-inline-ratio:0.984;--art-inline-h:86%}
+.emblem.g-mammoth{--art:url("../assets/logos/v45/game/mammoth.svg?v=20261127h");--art-w:58.37%;--art-h:76%;--art-inline-ratio:1.0076;--art-inline-h:86%;--art-dark:url("../assets/logos/game/mammoth.svg?v=20261127h")}
+.emblem.g-truffade{--art:url("../assets/logos/game/truffade.webp?v=20261127h");--art-w:90.96%;--art-h:76%;--art-inline-ratio:1.5702;--art-inline-h:86%;--art-dark-filter:brightness(1.85)}
+.emblem.g-zirconium{--art:url("../assets/logos/v45/game/zirconium.webp?v=20261127h");--art-w:50.07%;--art-h:93.03%;--art-inline-ratio:0.714;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/zirconium.webp?v=20261127h")}
+.emblem.r-ford{--art:url("../assets/logos/real/ford-blue-oval.svg?v=20261127h");--art-w:83.334%;--art-h:50%;--art-inline-ratio:1.33334;--art-inline-h:50%}
+.emblem.r-chevrolet{--art:url("../assets/logos/real/chevrolet.svg?v=20261127h");--art-w:96%;--art-h:49%;--art-inline-ratio:1.65;--art-inline-h:86%;--art-dark-filter:brightness(0) invert(.86)}
+.emblem.r-dodge{--art:url("../assets/logos/real/dodge.svg?v=20261127h");--art-w:89%;--art-h:24.92%;--art-inline-ratio:1.424;--art-inline-h:24.92%;--art-dark:url("../assets/logos/real/dodge-sunset.svg?v=20261127h")}
+.emblem.r-honda{--art:url("../assets/logos/v45/real/honda.svg?v=20261127h");--art-w:71.57%;--art-h:93.49%;--art-inline-ratio:1.01;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/real/honda.svg?v=20261127h")}
+.emblem.r-toyota{--art:url("../assets/logos/real/toyota.svg?v=20261127h");--art-w:89.57%;--art-h:93.12%;--art-inline-ratio:1.2674;--art-inline-h:86%;--art-dark-filter:brightness(0) invert(.86)}
+.emblem.r-bmw{--art:url("../assets/logos/real/bmw-roundel-flat.svg?v=20261127h");--art-w:56.25%;--art-h:90%;--art-inline-ratio:0.9;--art-inline-h:90%;--art-dark:url("../assets/logos/v45/real/bmw-roundel-flat.svg?v=20261127h")}
+.emblem.r-buick{--art:url("../assets/logos/v45/real/buick.svg?v=20261127h");--art-w:58.49%;--art-h:93.58%;--art-inline-ratio:0.8211;--art-inline-h:86%;--art-dark-filter:brightness(0) invert(.86)}
+.emblem.r-lamborghini{--art:url("../assets/logos/real/lamborghini.webp?v=20261127h");--art-w:41.43%;--art-h:76%;--art-inline-ratio:0.7152;--art-inline-h:86%}
+.emblem.r-cadillac{--art:url("../assets/logos/real/cadillac-crest.svg?v=20261127h");--art-w:85%;--art-h:53.46%;--art-inline-ratio:1.36;--art-inline-h:53.46%;--art-dark-filter:invert(1) brightness(1.08)}
+.emblem.r-ferrari{--art:url("../assets/logos/real/ferrari.webp?v=20261127h");--art-w:26.92%;--art-h:76%;--art-inline-ratio:0.4647;--art-inline-h:86%}
+.emblem.r-jeep{--art:url("../assets/logos/real/jeep.svg?v=20261127h");--art-w:96%;--art-h:62%;--art-inline-ratio:1.65;--art-inline-h:86%;--art-dark-filter:brightness(0) invert(.86)}
+.emblem.r-harley-davidson{--art:url("../assets/logos/real/harley-davidson.svg?v=20261127h");--art-w:71.11%;--art-h:92.15%;--art-inline-ratio:1.0115;--art-inline-h:86%;--art-dark-filter:brightness(0) invert(.86)}
+.emblem.r-mercedes-benz{--art:url("../assets/logos/real/mercedes-benz.svg?v=20261127h");--art-w:57.5%;--art-h:92%;--art-inline-ratio:0.82;--art-inline-h:86%;--art-dark-filter:brightness(0) invert(.86)}
+.emblem.r-porsche{--art:url("../assets/logos/v45/real/porsche.webp?v=20261127h");--art-w:36.71%;--art-h:76%;--art-inline-ratio:0.6338;--art-inline-h:86%}
+.emblem.r-yamaha{--art:url("../assets/logos/v45/real/yamaha.svg?v=20261127h");--art-w:57.88%;--art-h:92.72%;--art-inline-ratio:0.8189;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/real/yamaha.svg?v=20261127h")}
+.emblem.r-audi{--art:url("../assets/logos/real/audi.svg?v=20261127h");--art-w:96%;--art-h:54.2%;--art-inline-ratio:1.65;--art-inline-h:86%;--art-dark-filter:brightness(0) invert(.86)}
+.emblem.r-lincoln{--art:url("../assets/logos/v45/real/lincoln.svg?v=20261127h");--art-w:26.89%;--art-h:93.34%;--art-inline-ratio:0.4;--art-inline-h:86%;--art-dark-filter:brightness(0) invert(.86)}
+.emblem.r-mclaren{--art:url("../assets/logos/v45/real/mclaren.svg?v=20261127h");--art-w:96.88%;--art-h:83.97%;--art-inline-ratio:1.5295;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/real/mclaren.svg?v=20261127h")}
+.emblem.r-chrysler{--art:url("../assets/logos/v45/real/chrysler.svg?v=20261127h");--art-w:96.76%;--art-h:11.29%;--art-inline-ratio:1.65;--art-inline-h:86%;--art-dark-filter:brightness(0) invert(.86)}
+.emblem.r-ducati{--art:url("../assets/logos/real/ducati.svg?v=20261127h");--art-w:44.84%;--art-h:76.1%;--art-inline-ratio:0.7708;--art-inline-h:86%}
+.emblem.r-international{--art:url("../assets/logos/v45/real/international.svg?v=20261127h");--art-w:66.21%;--art-h:92.83%;--art-inline-ratio:0.9368;--art-inline-h:86%;--art-dark-filter:brightness(0) invert(.86)}
+.emblem.r-kawasaki{--art:url("../assets/logos/v45/real/kawasaki.svg?v=20261127h");--art-w:96.25%;--art-h:51.94%;--art-inline-ratio:1.65;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/real/kawasaki.svg?v=20261127h")}
+.emblem.r-lexus{--art:url("../assets/logos/real/lexus.svg?v=20261127h");--art-w:78.16%;--art-h:92%;--art-inline-ratio:1.1146;--art-inline-h:86%;--art-dark-filter:brightness(0) invert(.86)}
+.emblem.r-mercury{--art:url("../assets/logos/v45/real/mercury.svg?v=20261127h");--art-w:58.18%;--art-h:93.09%;--art-inline-ratio:0.8189;--art-inline-h:86%;--art-dark-filter:brightness(0) invert(.86)}
+.emblem.r-nissan{--art:url("../assets/logos/real/nissan.svg?v=20261127h");--art-w:68.68%;--art-h:92%;--art-inline-ratio:0.9794;--art-inline-h:86%;--art-dark-filter:brightness(0) invert(.86)}
+.emblem.r-pininfarina{--art:url("../assets/logos/real/pininfarina.svg?v=20261127h");--art-w:96.5%;--art-h:15.88%;--art-inline-ratio:1.65;--art-inline-h:86%;--art-dark-filter:brightness(0) invert(.86)}
+.emblem.r-pontiac{--art:url("../assets/logos/real/pontiac.svg?v=20261127h");--art-w:30.55%;--art-h:92%;--art-inline-ratio:0.4356;--art-inline-h:86%}
+.emblem.r-volkswagen{--art:url("../assets/logos/real/volkswagen.svg?v=20261127h");--art-w:57.73%;--art-h:92.36%;--art-inline-ratio:0.82;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/real/volkswagen.svg?v=20261127h")}
+.emblem.r-can-am{--art:url("../assets/logos/real/can-am.svg?v=20261127h");--art-w:77.12%;--art-h:76%;--art-inline-ratio:1.3314;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/real/can-am.svg?v=20261127h")}
+.emblem.r-cizeta{--art:url("../assets/logos/real/cizeta.webp?v=20261127h");--art-w:48.64%;--art-h:77.83%;--art-inline-ratio:0.82;--art-inline-h:86%}
+.emblem.r-freightliner{--art:url("../assets/logos/real/freightliner.webp?v=20261127h");--art-w:96%;--art-h:31.15%;--art-inline-ratio:1.65;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/real/freightliner.webp?v=20261127h")}
+.emblem.r-infiniti{--art:url("../assets/logos/v45/real/infiniti.svg?v=20261127h");--art-w:96.76%;--art-h:81.64%;--art-inline-ratio:1.5739;--art-inline-h:86%;--art-dark-filter:brightness(0) invert(.86)}
+.emblem.r-italdesign{--art:url("../assets/logos/v45/real/italdesign.svg?v=20261127h");--art-w:96%;--art-h:38.2%;--art-inline-ratio:1.65;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/real/italdesign.svg?v=20261127h")}
+.emblem.r-land-rover{--art:url("../assets/logos/real/land-rover.svg?v=20261127h");--art-w:96%;--art-h:80.6%;--art-inline-ratio:1.5627;--art-inline-h:86%;--art-dark-filter:brightness(0) invert(.86)}
+.emblem.r-mitsubishi{--art:url("../assets/logos/real/mitsubishi.svg?v=20261127h");--art-w:66.71%;--art-h:92%;--art-inline-ratio:0.9513;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/real/mitsubishi.svg?v=20261127h")}
+.emblem.r-oldsmobile{--art:url("../assets/logos/v45/real/oldsmobile.svg?v=20261127h");--art-w:25.49%;--art-h:81.35%;--art-inline-ratio:0.4046;--art-inline-h:86%;--art-dark-filter:brightness(0) invert(.86)}
+.emblem.r-pride-mobility{--art:url("../assets/logos/real/pride-mobility.webp?v=20261127h");--art-w:96%;--art-h:39.94%;--art-inline-ratio:1.65;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/real/pride-mobility.webp?v=20261127h")}
+.emblem.r-ram{--art:url("../assets/logos/real/ram.svg?v=20261127h");--art-w:41.9552%;--art-h:70.419%;--art-inline-ratio:0.6713;--art-inline-h:70.419%;--art-dark-filter:brightness(0) invert(.92)}
+.emblem.r-rolls-royce{--art:url("../assets/logos/v45/real/rolls-royce.svg?v=20261127h");--art-w:43.3%;--art-h:90.8%;--art-inline-ratio:0.6235;--art-inline-h:86%;--art-dark-filter:brightness(0) invert(.86)}
+.emblem.r-alfa-romeo{--art:url("../assets/logos/real/alfa-romeo.svg?v=20261127h");--art-w:48.64%;--art-h:77.82%;--art-inline-ratio:0.82;--art-inline-h:86%}
+.emblem.r-amc{--art:url("../assets/logos/real/amc.svg?v=20261127h");--art-w:96%;--art-h:86.8%;--art-inline-ratio:1.4511;--art-inline-h:86%;--art-dark-filter:brightness(0) invert(.86)}
+.emblem.r-aston-martin{--art:url("../assets/logos/real/aston-martin.svg?v=20261127h");--art-w:89%;--art-h:33.266%;--art-inline-ratio:1.424;--art-inline-h:33.266%;--art-dark-filter:brightness(0) invert(.92)}
+.emblem.r-bentley{--art:url("../assets/logos/real/bentley.svg?v=20261127h");--art-w:89%;--art-h:37.9923%;--art-inline-ratio:1.424;--art-inline-h:37.9923%;--art-dark-filter:brightness(0) invert(.92)}
+.emblem.r-brabus{--art:url("../assets/logos/v45/real/brabus.svg?v=20261127h");--art-w:60.33%;--art-h:94.51%;--art-inline-ratio:1.02;--art-inline-h:98%;--art-dark:url("../assets/logos/v45/dark/real/brabus.svg?v=20261127h");--art-dark-filter:brightness(1.12)}
+.emblem.r-bugatti{--art:url("../assets/logos/real/bugatti.svg?v=20261127h");--art-w:96%;--art-h:75.6%;--art-inline-ratio:1.65;--art-inline-h:86%}
+.emblem.r-clark{--art:url("../assets/logos/real/clark.webp?v=20261127h");--art-w:96%;--art-h:56.75%;--art-inline-ratio:1.65;--art-inline-h:86%}
+.emblem.r-eagle{--art:url("../assets/logos/v45/light/real/eagle.webp?v=20261127h");--art-w:58.58%;--art-h:76%;--art-inline-ratio:1.0113;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/real/eagle.webp?v=20261127h")}
+.emblem.r-ebr{--art:url("../assets/logos/real/ebr.webp?v=20261127h");--art-w:96%;--art-h:56.1%;--art-inline-ratio:1.65;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/real/ebr.webp?v=20261127h")}
+.emblem.r-gmc{--art:url("../assets/logos/real/gmc.webp?v=20261127h");--art-w:96%;--art-h:31.57%;--art-inline-ratio:1.65;--art-inline-h:86%}
+.emblem.r-hummer{--art:url("../assets/logos/v45/real/hummer.svg?v=20261127h");--art-w:96.25%;--art-h:17.24%;--art-inline-ratio:1.65;--art-inline-h:86%;--art-dark-filter:brightness(0) invert(.86)}
+.emblem.r-jaguar{--art:url("../assets/logos/v45/real/jaguar.svg?v=20261127h");--art-w:97.01%;--art-h:63.46%;--art-inline-ratio:1.65;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/real/jaguar.svg?v=20261127h")}
+.emblem.r-kenworth{--art:url("../assets/logos/real/kenworth.webp?v=20261127h");--art-w:96%;--art-h:26.56%;--art-inline-ratio:1.65;--art-inline-h:86%}
+.emblem.r-ktm{--art:url("../assets/logos/real/ktm.svg?v=20261127h");--art-w:96%;--art-h:60.2%;--art-inline-ratio:1.65;--art-inline-h:86%}
+.emblem.r-lenco{--art:url("../assets/logos/v45/real/lenco.webp?v=20261127h");--art-w:96%;--art-h:26.88%;--art-inline-ratio:1.65;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/real/lenco.webp?v=20261127h")}
+.emblem.r-liebherr{--art:url("../assets/logos/real/liebherr.svg?v=20261127h");--art-w:96.13%;--art-h:19.02%;--art-inline-ratio:1.65;--art-inline-h:86%;--art-dark-filter:brightness(0) invert(.86)}
+.emblem.r-maybach{--art:url("../assets/logos/real/maybach-emblem.svg?v=20261127h");--art-w:67%;--art-h:80.06%;--art-inline-ratio:1.072;--art-inline-h:80.06%;--art-dark-filter:brightness(0) invert(.92)}
+.emblem.r-mitsubishi-fuso{--art:url("../assets/logos/real/mitsubishi-fuso.svg?v=20261127h");--art-w:57.88%;--art-h:92.6%;--art-inline-ratio:0.8211;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/real/mitsubishi-fuso.svg?v=20261127h")}
+.emblem.r-mv-agusta{--art:url("../assets/logos/real/mv-agusta.svg?v=20261127h");--art-w:86.93%;--art-h:92.72%;--art-inline-ratio:1.2332;--art-inline-h:86%}
+.emblem.r-new-flyer{--art:url("../assets/logos/v45/real/new-flyer.svg?v=20261127h");--art-w:97.14%;--art-h:45.94%;--art-inline-ratio:1.65;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/real/new-flyer.svg?v=20261127h")}
+.emblem.r-peterbilt{--art:url("../assets/logos/real/peterbilt.svg?v=20261127h");--art-w:96%;--art-h:66.2%;--art-inline-ratio:1.65;--art-inline-h:86%}
+.emblem.r-pierce{--art:url("../assets/logos/real/pierce.webp?v=20261127h");--art-w:96%;--art-h:36.69%;--art-inline-ratio:1.65;--art-inline-h:86%}
+.emblem.r-plymouth{--art:url("../assets/logos/real/plymouth.webp?v=20261127h");--art-w:47.77%;--art-h:76%;--art-inline-ratio:0.8246;--art-inline-h:86%}
+.emblem.r-polaris{--art:url("../assets/logos/v45/real/polaris.webp?v=20261127h");--art-w:77.78%;--art-h:76%;--art-inline-ratio:1.3427;--art-inline-h:86%;--art-dark-filter:brightness(1.38)}
+.emblem.r-samsung-heavy-industries{--art:url("../assets/logos/real/samsung-heavy-industries.svg?v=20261127h");--art-w:96.5%;--art-h:13.07%;--art-inline-ratio:1.65;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/real/samsung-heavy-industries.svg?v=20261127h")}
+.emblem.r-shelby{--art:url("../assets/logos/v45/real/shelby.webp?v=20261127h");--art-w:47.5%;--art-h:76%;--art-inline-ratio:0.82;--art-inline-h:86%}
+.emblem.r-subaru{--art:url("../assets/logos/real/subaru.svg?v=20261127h");--art-w:56.4362%;--art-h:53.05%;--art-inline-ratio:0.903;--art-inline-h:53.05%;--art-dark-filter:brightness(0) invert(.92)}
+.emblem.r-tesla{--art:url("../assets/logos/real/tesla.svg?v=20261127h");--art-w:57.95%;--art-h:92.36%;--art-inline-ratio:0.8243;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/real/tesla.svg?v=20261127h")}
+.emblem.r-vespa{--art:url("../assets/logos/v45/real/vespa.svg?v=20261127h");--art-w:96.38%;--art-h:53.41%;--art-inline-ratio:1.65;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/real/vespa.svg?v=20261127h")}
+.emblem.r-yale{--art:url("../assets/logos/v45/real/yale.svg?v=20261127h");--art-w:96.5%;--art-h:41.01%;--art-inline-ratio:1.65;--art-inline-h:86%;--art-light-filter:brightness(.60)}
 
-:root[data-skin="sunset"] .emblem.r-dodge { --art: url("../assets/logos/real/dodge-sunset.svg?v=20261127d"); }
-:root[data-skin="sunset"] #brandBrowser .brand-choice[aria-pressed="true"] .emblem.r-dodge { --art: url("../assets/logos/real/dodge.svg?v=20261127d"); }
+.card-facts .prototype-line > .emblem.r-ford { --art-inline-ratio: 1.52381; --art-inline-h: 57.14286%; }

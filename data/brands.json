@@ -584,23 +584,23 @@
     },
     "g-karin": {
       "s": "square",
-      "t": "color"
+      "t": "dark"
     },
     "g-albany": {
-      "s": "square",
-      "t": "color"
-    },
-    "g-dinka": {
-      "s": "square",
-      "t": "color"
-    },
-    "g-pegassi": {
       "s": "tall",
       "t": "color"
     },
-    "g-western": {
+    "g-dinka": {
+      "s": "wide",
+      "t": "color"
+    },
+    "g-pegassi": {
       "s": "square",
-      "t": "light"
+      "t": "dark"
+    },
+    "g-western": {
+      "s": "wide",
+      "t": "dark"
     },
     "g-ubermacht": {
       "s": "square",
@@ -608,7 +608,7 @@
     },
     "g-benefactor": {
       "s": "square",
-      "t": "light"
+      "t": "dark"
     },
     "g-invetero": {
       "s": "wide",
@@ -628,7 +628,7 @@
     },
     "g-hvy": {
       "s": "wide",
-      "t": "color"
+      "t": "dark"
     },
     "g-nagasaki": {
       "s": "square",
@@ -639,15 +639,15 @@
       "t": "color"
     },
     "g-brute": {
-      "s": "wide",
-      "t": "color"
+      "s": "ultrawide",
+      "t": "dark"
     },
     "g-dundreary": {
       "s": "square",
-      "t": "light"
+      "t": "dark"
     },
     "g-grotti": {
-      "s": "tall",
+      "s": "square",
       "t": "color"
     },
     "g-mtl": {
@@ -656,23 +656,23 @@
     },
     "g-progen": {
       "s": "wide",
-      "t": "color"
+      "t": "dark"
     },
     "g-annis": {
       "s": "square",
-      "t": "light"
+      "t": "dark"
     },
     "g-imponte": {
       "s": "square",
-      "t": "light"
+      "t": "dark"
     },
     "g-jobuilt": {
       "s": "wide",
       "t": "dark"
     },
     "g-obey": {
-      "s": "wide",
-      "t": "color"
+      "s": "ultrawide",
+      "t": "dark"
     },
     "g-principe": {
       "s": "square",
@@ -684,15 +684,15 @@
     },
     "g-buckingham": {
       "s": "tall",
-      "t": "light"
+      "t": "dark"
     },
     "g-emperor": {
       "s": "square",
-      "t": "light"
+      "t": "dark"
     },
     "g-gallivanter": {
-      "s": "square",
-      "t": "light"
+      "s": "wide",
+      "t": "dark"
     },
     "g-libertycitycycles": {
       "s": "square",
@@ -700,7 +700,7 @@
     },
     "g-ocelot": {
       "s": "square",
-      "t": "light"
+      "t": "dark"
     },
     "g-classique": {
       "s": "square",
@@ -712,7 +712,7 @@
     },
     "g-fathom": {
       "s": "square",
-      "t": "color"
+      "t": "dark"
     },
     "g-jacksheepe": {
       "s": "square",
@@ -724,7 +724,7 @@
     },
     "g-mammoth": {
       "s": "square",
-      "t": "light"
+      "t": "dark"
     },
     "g-truffade": {
       "s": "wide",
@@ -732,8 +732,7 @@
     },
     "g-zirconium": {
       "s": "square",
-      "t": "color",
-      "pale": true
+      "t": "dark"
     },
     "r-ford": {
       "s": "wide",
@@ -776,7 +775,7 @@
       "t": "color"
     },
     "r-jeep": {
-      "s": "square",
+      "s": "wide",
       "t": "dark"
     },
     "r-harley-davidson": {
@@ -788,7 +787,7 @@
       "t": "dark"
     },
     "r-porsche": {
-      "s": "tall",
+      "s": "square",
       "t": "color"
     },
     "r-yamaha": {
@@ -796,16 +795,16 @@
       "t": "color"
     },
     "r-audi": {
-      "s": "wide",
+      "s": "ultrawide",
       "t": "dark"
     },
     "r-lincoln": {
-      "s": "wide",
+      "s": "tall",
       "t": "dark"
     },
     "r-mclaren": {
-      "s": "ultrawide",
-      "t": "dark"
+      "s": "wide",
+      "t": "color"
     },
     "r-chrysler": {
       "s": "ultrawide",
@@ -816,20 +815,20 @@
       "t": "color"
     },
     "r-international": {
-      "s": "ultrawide",
+      "s": "square",
       "t": "dark"
     },
     "r-kawasaki": {
-      "s": "square",
-      "t": "light"
+      "s": "ultrawide",
+      "t": "color"
     },
     "r-lexus": {
-      "s": "square",
+      "s": "wide",
       "t": "dark"
     },
     "r-mercury": {
       "s": "square",
-      "t": "light"
+      "t": "dark"
     },
     "r-nissan": {
       "s": "square",
@@ -857,7 +856,7 @@
     },
     "r-freightliner": {
       "s": "ultrawide",
-      "t": "color"
+      "t": "dark"
     },
     "r-infiniti": {
       "s": "wide",
@@ -876,7 +875,7 @@
       "t": "color"
     },
     "r-oldsmobile": {
-      "s": "square",
+      "s": "tall",
       "t": "dark"
     },
     "r-pride-mobility": {
@@ -888,7 +887,7 @@
       "t": "dark"
     },
     "r-rolls-royce": {
-      "s": "tall",
+      "s": "square",
       "t": "dark"
     },
     "r-alfa-romeo": {
@@ -908,24 +907,23 @@
       "t": "dark"
     },
     "r-brabus": {
-      "s": "wide",
+      "s": "square",
       "t": "dark"
     },
     "r-bugatti": {
-      "s": "square",
+      "s": "wide",
       "t": "color"
     },
     "r-clark": {
-      "s": "square",
-      "t": "color",
-      "pale": true
+      "s": "ultrawide",
+      "t": "color"
     },
     "r-eagle": {
       "s": "square",
-      "t": "light"
+      "t": "dark"
     },
     "r-ebr": {
-      "s": "wide",
+      "s": "ultrawide",
       "t": "dark"
     },
     "r-gmc": {
@@ -933,7 +931,7 @@
       "t": "color"
     },
     "r-hummer": {
-      "s": "square",
+      "s": "ultrawide",
       "t": "dark"
     },
     "r-jaguar": {
@@ -941,9 +939,8 @@
       "t": "dark"
     },
     "r-kenworth": {
-      "s": "square",
-      "t": "color",
-      "pale": true
+      "s": "ultrawide",
+      "t": "color"
     },
     "r-ktm": {
       "s": "wide",
@@ -951,7 +948,7 @@
     },
     "r-lenco": {
       "s": "ultrawide",
-      "t": "light"
+      "t": "dark"
     },
     "r-liebherr": {
       "s": "ultrawide",
@@ -970,7 +967,7 @@
       "t": "color"
     },
     "r-new-flyer": {
-      "s": "wide",
+      "s": "ultrawide",
       "t": "color"
     },
     "r-peterbilt": {
@@ -983,10 +980,10 @@
     },
     "r-plymouth": {
       "s": "square",
-      "t": "color"
+      "t": "dark"
     },
     "r-polaris": {
-      "s": "ultrawide",
+      "s": "wide",
       "t": "color"
     },
     "r-samsung-heavy-industries": {
@@ -995,8 +992,7 @@
     },
     "r-shelby": {
       "s": "square",
-      "t": "color",
-      "pale": true
+      "t": "color"
     },
     "r-subaru": {
       "s": "wide",
@@ -1007,14 +1003,14 @@
       "t": "color"
     },
     "r-vespa": {
-      "s": "wide",
+      "s": "ultrawide",
       "t": "color"
     },
     "r-yale": {
       "s": "ultrawide",
       "t": "color"
     }
-  },
+  },
   "sortNames": {
     "阿尔法·罗密欧": "aerfaluomiou",
     "埃里克·布尔": "ailikebuer",

@@ -141,11 +141,6 @@ html:not([data-kb]) :not(input, textarea):focus-visible { outline: none; }
   border-radius: 0;
 }
 
-.emblem.r-aston-martin::after { filter: invert(1) brightness(1.08); }
-.emblem:is(.r-italdesign, .r-vespa, .r-pininfarina, .r-samsung-heavy-industries) { --art-filter: brightness(0) invert(1) brightness(1.06); }
-.emblem:is(.r-mitsubishi-fuso, .r-new-flyer) { --art-filter: invert(1) hue-rotate(180deg) brightness(1.12) saturate(1.15); }
-.emblem:is(.g-bf, .g-maibatsu)::after { filter: drop-shadow(0 0 1.5px rgba(255, 255, 255, .45)) brightness(1.12); }
-
 .lookup-card, .lookup, .filter-shell, .result-card-main {
   --curve-size: 0px;
   clip-path: none;
@@ -261,11 +256,6 @@ html:not([data-kb]) :not(input, textarea):focus-visible { outline: none; }
 #brandBrowser .brand-choice[aria-pressed="true"] .brand-primary,
 #brandBrowser .brand-choice[aria-pressed="true"] .emblem i { color: var(--ink-pill); }
 #brandBrowser .brand-choice[aria-pressed="true"] .brand-secondary { color: var(--ink-pill); opacity: .72; }
-#brandBrowser .brand-choice[aria-pressed="true"] .emblem:is(.r-italdesign, .r-vespa, .r-pininfarina, .r-samsung-heavy-industries, .r-mitsubishi-fuso, .r-new-flyer) { --art-filter: none; }
-#brandBrowser .brand-choice[aria-pressed="true"] .emblem.tone-dark::after,
-#brandBrowser .brand-choice[aria-pressed="true"] .emblem.r-aston-martin::after { filter: none; }
-#brandBrowser .brand-choice[aria-pressed="true"] .emblem.tone-light::after { filter: invert(1); }
-
 .brand-track button { color: #ffffff52; }
 .brand-track button[aria-current] { color: #fff; }
 .brand-track::after { background: #fff; }
@@ -421,9 +411,6 @@ html:not([data-kb]) :not(input, textarea):focus-visible { outline: none; }
 /* ==========================================================================
    6. GT7 Brand Gallery & Vehicle Cards (Borderless & Tier-1 Acrylic)
    ========================================================================== */
-.brand-gallery-head .emblem.tone-dark::after,
-.brand-gallery-head .emblem.r-aston-martin::after { filter: invert(1) brightness(1.08); }
-.brand-gallery-head .emblem.tone-light::after { filter: none; }
 .brand-gallery-title strong { font-weight: 500; color: rgba(255, 255, 255, .92); }
 .brand-gallery-title small,
 .brand-gallery-count { color: var(--vc-fg-dim); }
@@ -483,10 +470,6 @@ html[data-kb] .lookup-card .result-card-main:focus-visible::after { opacity: 1; 
 .card-visual { background: rgba(20, 12, 34, .42); }
 .card-visual:has(.card-photo-empty:not([hidden])) { background: transparent; }
 .card-corner-brand { background: #140c2259; color: #fff; border: 0; backdrop-filter: none; }
-.card-corner-brand .emblem.tone-dark::after,
-.card-corner-brand .emblem.r-aston-martin::after { filter: invert(1) brightness(1.08); }
-.card-corner-brand .emblem.tone-light::after { filter: none; }
-
 .card-copy {
   position: relative;
   isolation: isolate;
@@ -518,9 +501,6 @@ html[data-kb] .lookup-card .result-card-main:focus-visible::after { opacity: 1; 
   border: 0;
   padding: 0;
 }
-.prototype-line > .emblem.tone-dark::after,
-.prototype-line > .emblem.r-aston-martin::after { filter: invert(1) brightness(1.08); }
-.prototype-line > .emblem.tone-light::after { filter: none; }
 .card-copy .prototype-line { color: var(--text-secondary); }
 .card-copy .prototype-line.is-missing { color: var(--text-muted); }
 .card-value { background: transparent; border: 0; color: #fff; }
@@ -611,9 +591,6 @@ html[data-kb] .lookup-card .result-card-main:focus-visible::after { opacity: 1; 
   color: rgba(255, 255, 255, .88);
 }
 .table-car-link { color: #ffffff; }
-.table-car-link .emblem:is(.g-obey, .pale-color) { background: rgba(34, 16, 52, .62); }
-.table-car-link .emblem.tone-dark::after { filter: invert(1) brightness(1.08); }
-.table-car-link .emblem.g-obey::after { filter: brightness(1.9) contrast(1.2); }
 .table-car-sub, .cell-null { color: var(--vc-fg-dim); }
 
 .empty-state {
@@ -773,9 +750,6 @@ html[data-kb] .lookup-card .result-card-main:focus-visible::after { opacity: 1; 
   border: 0;
   box-shadow: none;
 }
-#detailDrawer .drawer-header-title .emblem:is(.g-obey, .pale-color) { background: #e9cff045; }
-#detailDrawer .drawer-header-title .emblem.g-obey { --art-filter: none; }
-
 .spec-performance {
   background: rgba(255, 255, 255, .065);
   border: 0;

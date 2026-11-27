@@ -614,24 +614,38 @@
     border-radius: calc(var(--logo-height) * .22);
     background: var(--plate);
   }
+  .emblem.has-art {
+    --art-current: var(--art);
+    --art-current-w: var(--art-w);
+    --art-current-h: var(--art-h);
+    --art-current-filter: var(--art-light-filter, none);
+    background: transparent;
+  }
+  :where(:root[data-theme="dark"]) .emblem.has-art {
+    --art-current: var(--art-dark, var(--art));
+    --art-current-w: var(--art-dark-w, var(--art-w));
+    --art-current-h: var(--art-dark-h, var(--art-h));
+    --art-current-filter: var(--art-dark-filter, none);
+  }
+  :where(.brand-choice[aria-pressed="true"]) .emblem.has-art {
+    --art-current: var(--art);
+    --art-current-w: var(--art-w);
+    --art-current-h: var(--art-h);
+    --art-current-filter: var(--art-light-filter, none);
+  }
   .emblem.has-art::after {
     content: "";
     position: absolute;
-    left: var(--art-x);
-    top: var(--art-y);
-    width: var(--art-w);
-    height: var(--art-h);
-    background: var(--art) center / 100% 100% no-repeat;
-    filter: var(--art-filter, none);
+    left: 50%;
+    top: 50%;
+    width: var(--art-current-w);
+    height: var(--art-current-h);
+    transform: translate(-50%, -50%);
+    background: var(--art-current) center / contain no-repeat;
+    filter: var(--art-current-filter);
     pointer-events: none;
   }
-  .emblem.tone-color { background: var(--color-plate); }
-  .emblem.tone-light::after { filter: var(--art-filter, invert(1)); }
-  .emblem.pale-color { background: #494049; }
   .emblem i { font: italic 700 calc(var(--logo-height) * .39)/1 var(--latin); letter-spacing: .015em; color: var(--text-secondary); }
-
-  :root[data-theme="dark"] .emblem.tone-light::after { filter: var(--art-filter, none); }
-  :root[data-theme="dark"] .emblem.tone-dark::after { filter: var(--art-filter, invert(1)); }
 
   #brandBrowser .brand-rail .emblem { --logo-height: 40px; }
   #brandBrowser .directory-grid .emblem { --logo-height: 36px; }
@@ -937,13 +951,13 @@
   .brand-gallery-head .emblem.has-art,
   .card-facts .prototype-line > .emblem.has-art,
   .drawer-header-title .emblem.has-art {
-    width: calc(var(--logo-height) * var(--art-ratio, 1.6));
+    width: calc(var(--logo-height) * var(--art-inline-ratio, 1.6));
   }
   .brand-gallery-head .emblem.has-art::after,
   .card-facts .prototype-line > .emblem.has-art::after,
   .drawer-header-title .emblem.has-art::after {
-    left: 0;
     width: 100%;
+    height: var(--art-inline-h, var(--art-current-h));
   }
   .brand-gallery-head.is-logo-pending .emblem.has-art::after { background-image: none; }
   .brand-gallery-head .emblem.shape-square { --logo-height: 39px; }
