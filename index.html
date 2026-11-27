@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="styles/los-santos.css?v=20261127j">
 <link rel="stylesheet" href="styles/sunset.css?v=20261127s" id="sunsetStyle" media="all">
 <link rel="stylesheet" href="styles/navigation.css?v=20261127t">
-<link rel="stylesheet" href="styles/va02.css?v=20261128a">
+<link rel="stylesheet" href="styles/va02.css?v=20261128f">
 <link rel="preload" href="assets/fonts/noto-sans-sc-400-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="data/vehicles.json?v=20261127d" as="fetch" crossorigin>
 <link rel="preload" href="data/vehicle-media.json?v=20261127p" as="fetch" crossorigin>
@@ -104,18 +104,15 @@
 </section>
 <main class="container lookup-layout" id="appMain">
   <div class="lookup-sidebar">
-  <section class="lookup" aria-labelledby="lookupTitle">
+  <section class="lookup" aria-label="品牌索引">
     <div class="brand-browser" id="brandBrowser">
       <div class="brand-browser-top">
         <div class="brand-mode" role="group" aria-label="品牌索引类型">
           <button type="button" data-brand-mode="game" aria-pressed="true">游戏品牌</button>
           <button type="button" data-brand-mode="real" aria-pressed="false">现实品牌</button>
         </div>
-      </div>
-      <header class="lookup-heading">
-        <h2 id="lookupTitle">品牌索引</h2>
         <button type="button" class="brand-directory-toggle" id="brandDirectoryToggle" aria-controls="brandDirectory" aria-expanded="false">展开</button>
-      </header>
+      </div>
       <div id="brandView">
       <div id="quickBrands" class="brand-rail" role="group" aria-label="游戏品牌索引，可左右滑动"></div>
       <div class="brand-track" id="brandTrack" role="group" aria-label="高频品牌分页" hidden><button type="button" aria-label="第 1 页" aria-current="true"></button><button type="button" aria-label="第 2 页"></button></div>

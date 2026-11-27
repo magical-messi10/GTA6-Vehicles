@@ -78,6 +78,11 @@
   --hud-muted: #e6dce3;
   --hud-track: #706a78;
   --hud-accent: #dca9c9;
+
+  --tracker-none: #24744a;
+  --tracker-normal: #365f96;
+  --tracker-high: #944e10;
+  --tracker-mil: #aa234a;
 }
 
 html[data-skin="sunset"],
@@ -90,7 +95,7 @@ html[data-skin="sunset"],
 }
 
 :root[data-skin="sunset"] .app-scroll {
-  background: radial-gradient(ellipse 700px 550px at 100% 0, #f2e0e3 0, transparent 100%), var(--paper) !important;
+  background: radial-gradient(ellipse 700px 550px at 100% 0, #f2e0e3 0, transparent 100%) no-repeat local, var(--paper) !important;
 }
 
 /* ==========================================================================
@@ -338,16 +343,16 @@ html[data-skin="sunset"],
   display: none !important;
 }
 
-:root[data-skin="sunset"] #appMain .lookup-heading h2 {
-  color: var(--ink);
-  font-weight: 750;
-  font-size: 16px;
+:root[data-skin="sunset"] #appMain .brand-browser-top {
+  margin-bottom: 10px;
 }
 
 :root[data-skin="sunset"] #brandDirectoryToggle {
   color: #8e4776;
   background: transparent !important;
   box-shadow: none !important;
+  padding-inline: 2px;
+  min-height: 36px;
 }
 
 :root[data-skin="sunset"] #brandBrowser .brand-mode {
@@ -602,6 +607,57 @@ html[data-skin="sunset"],
   box-shadow: none !important;
 }
 
+:root[data-skin="sunset"] #appMain .card-performance .meter-row,
+:root[data-skin="sunset"] #appMain .card-performance .meter-row > span:first-child,
+:root[data-skin="sunset"] #appMain .card-performance .ratings,
+:root[data-skin="sunset"] #appMain .card-performance .ratings small {
+  color: var(--muted) !important;
+}
+
+:root[data-skin="sunset"] #appMain .card-performance .meter-row > strong,
+:root[data-skin="sunset"] #appMain .card-performance .ratings .rating-value {
+  color: var(--ink) !important;
+}
+
+:root[data-skin="sunset"] #appMain .card-performance .meter-track {
+  background: #d6cdd0 !important;
+}
+
+:root[data-skin="sunset"] #appMain .card-performance .meter-track i,
+:root[data-skin="sunset"] #appMain .card-performance .meter-track i::after {
+  background: #3b3943 !important;
+}
+
+:root[data-skin="sunset"] #appMain .card-performance .meter-track i::after {
+  box-shadow: 0 0 0 1px #eee8e3 !important;
+}
+
+:root[data-skin="sunset"] #appMain .card-value {
+  background: #f5f0eb;
+  color: var(--ink);
+  border-top: 1px solid #d9d2d1;
+}
+
+:root[data-skin="sunset"] #appMain .card-value dt {
+  color: var(--muted);
+}
+
+:root[data-skin="sunset"] #appMain .card-value div:last-child dd {
+  color: #8e4776;
+}
+
+:root[data-skin="sunset"] .garage-badge {
+  background: #e9dfe6;
+  color: #8e4776;
+  border: 1px solid var(--rose);
+}
+
+:root[data-skin="sunset"] .card-photo-reference {
+  background: rgba(250, 247, 241, .9);
+  border: 1px solid #d9d2d1;
+  color: var(--ink);
+}
+
 :root[data-skin="sunset"] .card-corner-brand {
   background: transparent !important;
   color: var(--ink) !important;
@@ -853,6 +909,468 @@ html[data-skin="sunset"],
 }
 
 /* ==========================================================================
+   7B. Compare Modal, Table, Picker & Notice
+   ========================================================================== */
+:root[data-skin="sunset"] .modal-backdrop {
+  --compare-scrim: #19192355;
+}
+
+:root[data-skin="sunset"] #compareModalBackdrop .modal-box {
+  --bg-surface: var(--paper);
+  --bg-surface-2: #f0e9e6;
+  --bg-surface-3: #e9dfe6;
+  --text-primary: var(--ink);
+  --text-secondary: var(--muted);
+  --text-muted: var(--muted);
+  --border-subtle: #d9d2d1;
+  border: 1px solid #d9d2d1;
+  border-top: 2px solid var(--rose);
+  box-shadow: 0 20px 52px rgba(25, 25, 35, .18);
+}
+
+:root[data-skin="sunset"] #compareModalBackdrop .modal-head {
+  background: transparent;
+  border-bottom: 1px solid #d9d2d1;
+}
+
+:root[data-skin="sunset"] #compareModalBackdrop #compareCount {
+  color: var(--muted);
+}
+
+:root[data-skin="sunset"] #compareModalBackdrop .compare-head-actions .btn,
+:root[data-skin="sunset"] #compareModalBackdrop .baseline-button {
+  color: var(--ink);
+  background: transparent;
+}
+
+:root[data-skin="sunset"] #compareModalBackdrop .compare-head-actions .btn:active,
+:root[data-skin="sunset"] #compareModalBackdrop .baseline-button:active {
+  background: #e9dfe6;
+}
+
+:root[data-skin="sunset"] #compareModalBackdrop #btnToggleComparePicker[aria-expanded="true"] {
+  background: #e9dfe6;
+  color: #8e4776;
+  box-shadow: inset 0 -2px var(--rose);
+}
+
+:root[data-skin="sunset"] #compareModalBackdrop .compare-switch {
+  background: #f0e9e6;
+  color: var(--ink);
+  border: 1px solid #d9d2d1;
+}
+
+:root[data-skin="sunset"] #compareModalBackdrop .compare-switch[aria-pressed="true"],
+:root[data-skin="sunset"] #compareModalBackdrop .compare-switch[aria-pressed="true"]:active {
+  background: #e9dfe6;
+  color: #8e4776;
+  border-color: var(--rose);
+  box-shadow: inset 0 -2px var(--rose);
+}
+
+:root[data-skin="sunset"] #compareModalBackdrop .compare-table {
+  background: var(--paper);
+  --gain: #1d6f42;
+  --gain-bg: #dcefe3;
+  --loss: #a13654;
+  --loss-bg: #f6e0e6;
+  --base-ink: #8e4776;
+  --bar-track: #e6dde0;
+}
+
+:root[data-skin="sunset"] #compareModalBackdrop .compare-header {
+  background: #f0e9e6;
+}
+
+:root[data-skin="sunset"] #compareModalBackdrop .compare-table thead th {
+  background: #f0e9e6;
+  color: var(--ink);
+}
+
+:root[data-skin="sunset"] #compareModalBackdrop .compare-table .axis-heading {
+  background: #f0e9e6;
+  color: var(--muted);
+}
+
+:root[data-skin="sunset"] #compareModalBackdrop .compare-table thead th:has([aria-pressed="true"]) {
+  background: #e9dfe6;
+}
+
+:root[data-skin="sunset"] #compareModalBackdrop .vehicle-heading:has([aria-pressed="true"]) {
+  box-shadow: inset 0 2px var(--rose), inset 0 -2px var(--rose);
+}
+
+:root[data-skin="sunset"] #compareModalBackdrop .baseline-button strong {
+  color: var(--ink);
+}
+
+:root[data-skin="sunset"] #compareModalBackdrop .baseline-button .baseline-label {
+  color: var(--muted);
+}
+
+:root[data-skin="sunset"] #compareModalBackdrop .baseline-button[aria-pressed="true"] .baseline-label {
+  color: #8e4776;
+  font-weight: 700;
+}
+
+:root[data-skin="sunset"] #compareModalBackdrop .vehicle-heading .compare-remove {
+  color: var(--muted);
+}
+
+:root[data-skin="sunset"] #compareModalBackdrop .compare-group th {
+  background: #eae3de;
+  color: var(--ink);
+}
+
+:root[data-skin="sunset"] #compareModalBackdrop .compare-group small {
+  color: var(--muted);
+}
+
+:root[data-skin="sunset"] #compareModalBackdrop .compare-table tbody th[scope="row"] {
+  background: #f5f0eb;
+  color: var(--ink);
+}
+
+:root[data-skin="sunset"] #compareModalBackdrop .compare-table td {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+:root[data-skin="sunset"] #compareModalBackdrop .compare-table td.is-baseline {
+  background: #f4edf2;
+}
+
+:root[data-skin="sunset"] #compareModalBackdrop .compare-table td.is-best {
+  background: #f6e7f0;
+}
+
+:root[data-skin="sunset"] #compareModalBackdrop .metric-number {
+  color: var(--ink);
+}
+
+:root[data-skin="sunset"] #compareModalBackdrop .compare-table td.is-best .metric-number {
+  color: #8e4776;
+}
+
+:root[data-skin="sunset"] #compareModalBackdrop .delta-neutral {
+  color: #4a4654;
+  background: #e6dfe3;
+}
+
+:root[data-skin="sunset"] #compareModalBackdrop .compare-meter > span {
+  background: #3b3943;
+}
+
+:root[data-skin="sunset"] #compareModalBackdrop .compare-table td.is-baseline .compare-meter > span {
+  background: #706a78;
+}
+
+:root[data-skin="sunset"] #compareModalBackdrop .compare-table td.is-best .compare-meter > span {
+  background: var(--rose);
+}
+
+:root[data-skin="sunset"] #compareModalBackdrop .baseline-marker {
+  border-radius: 0;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px var(--paper);
+}
+
+:root[data-skin="sunset"] #compareModalBackdrop .compare-scroll-hint {
+  background: #f0e9e6;
+  color: var(--ink);
+  border-top: 1px solid #d9d2d1;
+}
+
+:root[data-skin="sunset"] #compareModalBackdrop .compare-scroll-hint button {
+  color: var(--ink);
+}
+
+:root[data-skin="sunset"] #compareModalBackdrop .compare-scroll-hint progress {
+  accent-color: var(--rose);
+}
+
+:root[data-skin="sunset"] #compareModalBody::-webkit-scrollbar-thumb {
+  background: #bdb4b7;
+}
+
+:root[data-skin="sunset"] #compareSearch {
+  border-radius: 0;
+  background: #ffffff;
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  box-shadow: 3px 3px var(--rose);
+}
+
+:root[data-skin="sunset"] #compareSearch::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+:root[data-skin="sunset"] #compareSelected :is(.picked-car, .compare-empty-slot) {
+  border-radius: 0;
+  background: #f0e9e6;
+  color: var(--ink);
+  border: 1px solid #d9d2d1;
+}
+
+:root[data-skin="sunset"] #compareSelected .compare-empty-slot {
+  border-style: dashed;
+  color: var(--muted);
+}
+
+:root[data-skin="sunset"] #compareCandidates button {
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid #e6dedd;
+}
+
+:root[data-skin="sunset"] #compareCandidates button:hover {
+  background: #f0e9e6;
+}
+
+:root[data-skin="sunset"] #compareCandidates button[aria-pressed="true"] {
+  background: #e9dfe6;
+  box-shadow: inset 3px 0 var(--rose);
+}
+
+:root[data-skin="sunset"] #compareModalBackdrop .compare-picker-foot .btn {
+  background: var(--nav);
+  color: var(--cream);
+}
+
+:root[data-skin="sunset"] .compare-notice {
+  background: var(--nav);
+  color: var(--cream);
+  border: 1px solid var(--rose);
+  box-shadow: 3px 3px var(--rose);
+}
+
+:root[data-skin="sunset"] .compare-notice button {
+  color: #f6a9d8;
+}
+
+/* ==========================================================================
+   7C. Filter/Sort Drawers, Desktop Table View, Empty State, Popover & Toast
+   ========================================================================== */
+:root[data-skin="sunset"] #appMain #filterShell,
+:root[data-skin="sunset"] .filter-choice-row + .filter-choice-row {
+  border-top-color: #d9d2d1 !important;
+}
+
+:root[data-skin="sunset"] .mobile-filter-count {
+  background: var(--rose);
+  color: #ffffff;
+}
+
+:root[data-skin="sunset"] #filterBackdrop,
+:root[data-skin="sunset"] #sortBackdrop {
+  background: #19192355 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+:root[data-skin="sunset"] #filterDrawer,
+:root[data-skin="sunset"] #sortDrawer {
+  border-top: 2px solid var(--rose) !important;
+  box-shadow: 0 -10px 32px rgba(25, 25, 35, .14) !important;
+}
+
+:root[data-skin="sunset"] :is(#filterDrawer, #sortDrawer) .sheet-grabber::after {
+  background: #bdb4b7;
+}
+
+:root[data-skin="sunset"] :is(#filterDrawer, #sortDrawer) .filter-drawer-head {
+  border-bottom: 1px solid #d9d2d1;
+}
+
+:root[data-skin="sunset"] :is(#filterDrawer, #sortDrawer) .filter-drawer-head button {
+  color: var(--ink);
+}
+
+:root[data-skin="sunset"] :is(#filterDrawer, #sortDrawer) .filter-drawer-foot {
+  background: var(--paper);
+  border-top: 1px solid #d9d2d1;
+}
+
+:root[data-skin="sunset"] :is(#filterDrawer, #sortDrawer) .filter-drawer-apply {
+  background: var(--nav);
+  color: var(--cream);
+  font-weight: 700;
+}
+
+:root[data-skin="sunset"] #filterDrawer .filter-option {
+  background: transparent;
+  color: var(--ink);
+}
+
+:root[data-skin="sunset"] #filterDrawer .filter-option:disabled {
+  color: #9e98a0;
+}
+
+:root[data-skin="sunset"] #filterDrawer .filter-option[aria-pressed="true"] {
+  background: #e9dfe6 !important;
+  color: #8e4776 !important;
+  box-shadow: inset 0 -2px var(--rose);
+}
+
+:root[data-skin="sunset"] #filterDrawer .filter-row-title,
+:root[data-skin="sunset"] #sortDrawer legend {
+  color: var(--ink);
+}
+
+:root[data-skin="sunset"] #filterDrawer .filter-row-status,
+:root[data-skin="sunset"] :is(#appMain, #filterDrawer) .filter-option-count {
+  color: var(--muted);
+}
+
+:root[data-skin="sunset"] :is(#appMain, #filterDrawer) .filter-row-status:not(:disabled) {
+  color: #8e4776 !important;
+}
+
+:root[data-skin="sunset"] #sortDrawer .sort-choices span {
+  background: #f0e9e6;
+  color: var(--ink);
+}
+
+:root[data-skin="sunset"] #sortDrawer .sort-choices input:checked + span {
+  background: #e9dfe6;
+  color: #8e4776;
+  box-shadow: inset 0 -2px var(--rose);
+}
+
+:root[data-skin="sunset"] #activeFilterChips .active-chip,
+:root[data-skin="sunset"] #btnResetFilters {
+  background: #f0e9e6;
+  color: var(--ink);
+  border: 1px solid #d9d2d1;
+}
+
+:root[data-skin="sunset"] #appMain .display-options[open] > summary {
+  background: #e9dfe6 !important;
+  color: #8e4776 !important;
+  box-shadow: inset 0 -2px var(--rose);
+}
+
+:root[data-skin="sunset"] #resultToolbar #displayOptions .toolbar-controls {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  box-shadow: 4px 4px var(--rose);
+}
+
+:root[data-skin="sunset"] #displayOptions .toolbar-controls :is(select, button, .filter-label) {
+  color: var(--ink);
+}
+
+:root[data-skin="sunset"] #displayOptions .toolbar-controls :is(select, button) {
+  background: #ffffff;
+  border: 1px solid #d9d2d1;
+}
+
+:root[data-skin="sunset"] .table-wrap,
+:root[data-skin="sunset"] .empty-state {
+  background: var(--paper);
+  border: 1px solid #d9d2d1;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--ink);
+}
+
+:root[data-skin="sunset"] .empty-state p {
+  color: var(--muted);
+}
+
+:root[data-skin="sunset"] .empty-state .btn {
+  background: #f0e9e6;
+  color: var(--ink);
+  border: 1px solid #d9d2d1;
+}
+
+:root[data-skin="sunset"] .empty-state .btn-cyan {
+  background: var(--nav);
+  color: var(--cream);
+  border-color: var(--nav);
+}
+
+:root[data-skin="sunset"] .rank-table th {
+  background: #f0e9e6;
+  border-bottom: 1px solid #d9d2d1;
+  color: #8e4776;
+}
+
+:root[data-skin="sunset"] .rank-table td {
+  border-bottom-color: #e6dedd;
+  color: var(--ink);
+}
+
+:root[data-skin="sunset"] .rank-table tbody tr:hover td {
+  background: #f4edf2;
+}
+
+:root[data-skin="sunset"] .term-help {
+  text-decoration-color: #61617488;
+}
+
+:root[data-skin="sunset"] .glossary-popover {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 4px 4px var(--rose);
+}
+
+:root[data-skin="sunset"] .brand-return {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 3px 3px var(--rose);
+}
+
+:root[data-skin="sunset"] .toast {
+  background: var(--nav);
+  color: var(--cream);
+  box-shadow: 3px 3px var(--rose);
+}
+
+:root[data-skin="sunset"] .toast-action {
+  background: var(--cream);
+  color: var(--ink);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root[data-skin="sunset"] #brandDirectoryToggle:hover,
+  :root[data-skin="sunset"] #brandBrowser .brand-choice:not([aria-pressed="true"]):hover {
+    background: #f0e9e6 !important;
+  }
+
+  :root[data-skin="sunset"] #brandBrowser [data-brand-mode]:not([aria-pressed="true"]):hover {
+    background: transparent;
+    color: var(--ink) !important;
+  }
+
+  :root[data-skin="sunset"] .results :is(.stat-toggle:not([aria-pressed="true"]), .display-options:not([open]) > summary):hover {
+    background: #f0e9e6;
+  }
+
+  :root[data-skin="sunset"] #btnResetFilters:hover {
+    background: #e9dfe6;
+    color: var(--ink);
+  }
+
+  :root[data-skin="sunset"] .rank-table tbody tr:hover {
+    background: #f4edf2;
+  }
+
+  :root[data-skin="sunset"] .rank-table tbody tr:hover > :first-child {
+    box-shadow: inset 2px 0 var(--rose);
+  }
+}
+
+/* ==========================================================================
    8. Responsive Rules · Desktop (>=1100px) & Mobile (<=720px) (Section 四, 八)
    ========================================================================== */
 @media (min-width: 1100px) {
@@ -927,16 +1445,7 @@ html[data-skin="sunset"],
   }
 
   :root[data-skin="sunset"] #appMain .brand-browser-top {
-    margin: 0 0 6px !important;
-  }
-
-  :root[data-skin="sunset"] #appMain .lookup-heading {
-    margin-top: 5px;
-    margin-bottom: 4px;
-  }
-
-  :root[data-skin="sunset"] #appMain .lookup-heading h2 {
-    font-size: 16px !important;
+    margin: 0 0 10px !important;
   }
 
   :root[data-skin="sunset"] #appMain .brand-gallery-head {
