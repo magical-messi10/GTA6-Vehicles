@@ -1,0 +1,317 @@
+"use strict";
+
+(function () {
+  const GTA_APP = (window.GTA_APP = window.GTA_APP || {});
+
+  function createFiltersModule(ctx) {
+    const U = GTA_APP.utils;
+    const TRACKER_OPTIONS = [["无", "无"], ["普通", "普通"], ["高级", "高级"], ["军用", "军用"]];
+    const VALID_FILTER_SETS = {
+      types: new Set(),
+      domains: new Set(),
+      trackers: new Set(TRACKER_OPTIONS.map(([v]) => v))
+    };
+
+    const filterDrawerEl = document.getElementById("filterDrawer");
+    const filterBackdropEl = document.getElementById("filterBackdrop");
+    let filterSpring = null;
+    let recentFilters = [];
+
+    function getFilteredVehicles(options = {}) {
+      const ignoreBrandMode = typeof options === "string" ? options : (options.ignoreBrandMode || "");
+      const excludeDim = typeof options === "object" && options ? (options.excludeDim || "") : "";
+      const tokens = U.normalizeText(ctx.state.search).trim().split(/\s+/).filter(Boolean);
+
+      const list = ctx.vehicles.filter(function (v) {
+        if (ctx.state.favoritesOnly && !U.isFavorite(ctx.state.garage[v.id])) return false;
+        if (!U.matchesText(tokens, v._searchNorm, v._searchCompact)) return false;
+        if (excludeDim !== "domains" && ctx.state.domains.size > 0 && !ctx.state.domains.has(U.vehicleDomain(v))) return false;
+        if (excludeDim !== "types" && ctx.state.types.size > 0 && !ctx.state.types.has(v.type || "未分类")) return false;
+        if (ctx.state.brandMode === "game" && ignoreBrandMode !== "game" && ctx.state.brandFilters.game && v.gameBrandKey !== ctx.state.brandFilters.game) return false;
+        if (ctx.state.brandMode === "real" && ignoreBrandMode !== "real" && ctx.state.brandFilters.real && !v.realBrandKeys.includes(ctx.state.brandFilters.real)) return false;
+        if (excludeDim !== "trackers" && ctx.state.trackers.size > 0) {
+          if (!v.tracker || !ctx.state.trackers.has(v.tracker)) return false;
+        }
+        return true;
+      });
+
+      if (ignoreBrandMode || excludeDim) return list;
+
+      const field = ctx.state.sortField;
+      const dir = ctx.state.sortDir === "asc" ? 1 : -1;
+
+      list.sort(function (a, b) {
+        if (field === "default") {
+          return a._defaultRank - b._defaultRank;
+        }
+        const va = U.getSortValue(a, field);
+        const vb = U.getSortValue(b, field);
+        const aNull = va === null || va === undefined;
+        const bNull = vb === null || vb === undefined;
+        if (aNull && bNull) return a.rowNum - b.rowNum;
+        if (aNull) return 1;
+        if (bNull) return -1;
+        if (va === vb) return a.rowNum - b.rowNum;
+        return (va - vb) * dir;
+      });
+
+      return list;
+    }
+
+    function renderFilterOptions(id, options) {
+      const row = document.getElementById(id);
+      row.innerHTML = options.map(([value, label]) =>
+        `<button type="button" class="filter-option" data-value="${U.escHtml(value)}" data-label="${U.escHtml(label)}" aria-pressed="false"><span class="filter-option-label">${U.escHtml(label)}</span><span class="filter-option-count" aria-hidden="true"></span></button>`
+      ).join("");
+    }
+
+    function initFilterControls() {
+      const domains = new Map();
+      const types = new Map();
+      ctx.vehicles.forEach(v => {
+        const domain = U.vehicleDomain(v);
+        const type = v.type || "未分类";
+        domains.set(domain, (domains.get(domain) || 0) + 1);
+        types.set(type, (types.get(type) || 0) + 1);
+        VALID_FILTER_SETS.domains.add(domain);
+        VALID_FILTER_SETS.types.add(type);
+      });
+      const sortedTypes = [...types].sort(([a, countA], [b, countB]) => countB - countA || a.localeCompare(b, "zh-CN"));
+      const sortedDomains = [...domains].sort(([a, countA], [b, countB]) => a === "无" ? 1 : b === "无" ? -1 : countB - countA);
+      renderFilterOptions("typeOptions", sortedTypes.map(([t]) => [t, t]));
+      renderFilterOptions("trackerOptions", TRACKER_OPTIONS);
+      renderFilterOptions("domainTabs", sortedDomains.map(([d]) => [d, d === "无" ? "无领域" : d]));
+    }
+
+    function countDimensionMatches(dim, valueFn) {
+      const counts = new Map();
+      getFilteredVehicles({ excludeDim: dim }).forEach(v => {
+        const key = valueFn(v);
+        if (key) counts.set(key, (counts.get(key) || 0) + 1);
+      });
+      return counts;
+    }
+
+    function advancedFilterCount() {
+      return ctx.state.domains.size + ctx.state.types.size + ctx.state.trackers.size;
+    }
+
+    function hasActiveFilters() {
+      return Boolean(
+        ctx.state.search.trim() || ctx.state.brandFilters[ctx.state.brandMode] || advancedFilterCount()
+      );
+    }
+
+    function syncFilterOptions(resultCount) {
+      const dims = [
+        ["typeOptions", ctx.state.types, countDimensionMatches("types", v => v.type || "未分类"), "type"],
+        ["trackerOptions", ctx.state.trackers, countDimensionMatches("trackers", v => v.tracker || ""), "tracker"],
+        ["domainTabs", ctx.state.domains, countDimensionMatches("domains", v => U.vehicleDomain(v)), "domain"]
+      ];
+      for (const [id, selectedSet, counts, groupKey] of dims) {
+        document.getElementById(id).querySelectorAll("button").forEach(button => {
+          const value = button.dataset.value;
+          const label = button.dataset.label || button.textContent.trim();
+          const count = counts.get(value) || 0;
+          const pressed = selectedSet.has(value);
+          button.setAttribute("aria-pressed", String(pressed));
+          button.disabled = count === 0 && !pressed;
+          button.setAttribute("aria-label", `${label}（${count} 辆）`);
+          const countEl = button.querySelector(".filter-option-count");
+          if (countEl) countEl.textContent = String(count);
+        });
+        const statusBtn = document.querySelector(`[data-filter-status="${groupKey}"]`);
+        if (statusBtn) {
+          const n = selectedSet.size;
+          statusBtn.textContent = n ? `已选 ${n} 项 · 清除` : "全部";
+          statusBtn.disabled = n === 0;
+          statusBtn.setAttribute("aria-label", n ? `清除已选的 ${n} 项` : "全部");
+        }
+      }
+
+      const badge = document.getElementById("mobileFilterCount");
+      const count = resultCount ?? getFilteredVehicles().length;
+      const active = hasActiveFilters() || ctx.state.favoritesOnly;
+      badge.hidden = !active;
+      badge.textContent = String(count);
+      document.getElementById("mobileFilterTrigger").setAttribute("aria-label", active ? `筛选，${count} 辆` : "筛选");
+    }
+
+    function syncFilterDrawerMode() {
+      const shell = document.getElementById("filterShell");
+      const body = document.getElementById("filterBody");
+      const drawerBody = document.getElementById("filterDrawerBody");
+      if (ctx.desktopWorkbench.matches) {
+        if (ctx.overlays.getOpenLayer() === "filterDrawer") ctx.overlays.closeOverlay();
+        if (body.parentElement !== shell) shell.appendChild(body);
+        body.hidden = false;
+        body.inert = false;
+      } else {
+        if (body.parentElement !== drawerBody) drawerBody.appendChild(body);
+        body.hidden = false;
+        body.inert = false;
+      }
+    }
+
+    function resetFilters({ flip = true } = {}) {
+      ctx.state.search = "";
+      ctx.state.domains.clear();
+      ctx.state.types.clear();
+      ctx.state.brandFilters = { game: "", real: "" };
+      ctx.state.trackers.clear();
+
+      document.getElementById("searchInput").value = "";
+      const resetClearBtn = document.getElementById("searchClear");
+      resetClearBtn.classList.remove("show");
+      resetClearBtn.hidden = true;
+      document.querySelectorAll(".filter-options").forEach(row => { row.scrollLeft = 0; });
+      ctx.renderMain({ flip, reason: "reset" });
+    }
+
+    function resetFiltersAndFocusResults() {
+      resetFilters();
+      const toolbar = document.getElementById("resultToolbar");
+      toolbar.focus({ preventScroll: true });
+      toolbar.scrollIntoView({ block: "start" });
+    }
+
+    function bindFilterOptions() {
+      const body = document.getElementById("filterBody");
+      const mobileTrigger = document.getElementById("mobileFilterTrigger");
+      filterSpring = ctx.motion.createSpringDrawer({
+        panel: filterDrawerEl,
+        handleSelector: ".sheet-grabber, .filter-drawer-head",
+        scrollEl: document.getElementById("filterDrawerBody"),
+        backdrop: filterBackdropEl,
+        isEnabled: () => ctx.phoneSheet.matches,
+        isOpen: () => ctx.overlays.getOpenLayer() === "filterDrawer",
+        onDismissRequest: velocity => ctx.overlays.closeOverlay(velocity),
+        onSettled: ({ closed }) => {
+          if (closed && ctx.overlays.getOpenLayer() !== "filterDrawer") filterDrawerEl.inert = true;
+        }
+      });
+      mobileTrigger.addEventListener("click", () => {
+        if (ctx.overlays.getOpenLayer() === "filterDrawer") return;
+        filterBackdropEl.classList.add("open");
+        mobileTrigger.setAttribute("aria-expanded", "true");
+        ctx.overlays.openOverlay("filterDrawer", mobileTrigger, "btnCloseFilterDrawer");
+        ctx.motion.spatialReveal(filterDrawerEl.querySelectorAll(".filter-option"), {
+          origin: "top-center",
+          scale: 0.96,
+          y: -3,
+          maxDelay: 80
+        });
+      });
+      document.getElementById("btnCloseFilterDrawer").addEventListener("click", () => ctx.overlays.closeOverlay());
+      filterBackdropEl.addEventListener("click", () => ctx.overlays.closeOverlay());
+      document.getElementById("btnFilterDrawerApply").addEventListener("click", () => ctx.overlays.closeOverlay());
+      document.getElementById("btnFilterDrawerReset").addEventListener("click", () => resetFilters({ flip: ctx.overlays.getOpenLayer() !== "filterDrawer" }));
+      syncFilterDrawerMode();
+      ctx.desktopWorkbench.addEventListener("change", syncFilterDrawerMode);
+
+      body.addEventListener("click", event => {
+        const flipAllowed = ctx.overlays.getOpenLayer() !== "filterDrawer";
+        const clearBtn = event.target.closest("[data-clear-group]");
+        if (clearBtn && !clearBtn.disabled) {
+          const group = clearBtn.dataset.clearGroup;
+          if (group === "type") ctx.state.types.clear();
+          else if (group === "tracker") ctx.state.trackers.clear();
+          else if (group === "domain") ctx.state.domains.clear();
+          ctx.renderMain({ flip: flipAllowed, reason: "filter" });
+          return;
+        }
+        const button = event.target.closest(".filter-option");
+        if (!button || button.disabled) return;
+        const value = button.dataset.value;
+        const setMap = {
+          domainTabs: ctx.state.domains,
+          typeOptions: ctx.state.types,
+          trackerOptions: ctx.state.trackers
+        };
+        const targetSet = setMap[button.parentElement.id];
+        if (!targetSet) return;
+        if (targetSet.has(value)) targetSet.delete(value);
+        else targetSet.add(value);
+        ctx.renderMain({ flip: flipAllowed, reason: "filter" });
+      });
+    }
+
+    function renderActiveFilters() {
+      const chips = [];
+      if (ctx.state.favoritesOnly) chips.push(["favorites", "", "我的收藏"]);
+      if (ctx.state.search.trim()) chips.push(["search", "", ctx.state.search.trim()]);
+      const mode = ctx.state.brandMode;
+      const key = ctx.state.brandFilters[mode];
+      if (key) chips.push([mode, key, ctx.brands.modes[mode].brands.get(key)?.primary || key]);
+      for (const value of ctx.state.types) chips.push(["type", value, value]);
+      for (const value of ctx.state.trackers) chips.push(["tracker", value, "追踪器：" + value]);
+      for (const value of ctx.state.domains) chips.push(["domain", value, value === "无" ? "无领域" : value]);
+      const keyFor = ([field, value, label]) => [field, value, label].join(":");
+      const activeKeys = chips.map(keyFor);
+      recentFilters = recentFilters.filter(k => activeKeys.includes(k));
+      recentFilters.push(...activeKeys.filter(k => !recentFilters.includes(k)));
+      document.getElementById("activeFilterChips").innerHTML = chips.map(([field, value, label], index) =>
+        `<button type="button" data-filter="${field}" data-value="${U.escHtml(value)}" data-filter-key="${U.escHtml(activeKeys[index])}" aria-label="移除 ${U.escHtml(label)}"><span>${U.escHtml(label)}</span><span aria-hidden="true">×</span></button>`
+      ).join("");
+    }
+
+    function getRecentFilterKey() {
+      const keys = recentFilters.filter(k => !k.startsWith("favorites:"));
+      return keys.findLast(k => !k.startsWith("search:")) || keys.at(-1);
+    }
+
+    function captureScrollAnchor() {
+      const scroller = document.getElementById("appScroll");
+      if (!scroller) return null;
+      const scrollerRect = scroller.getBoundingClientRect();
+      const candidates = scroller.querySelectorAll("#contentRoot .lookup-card[data-card-key], #contentRoot tbody tr[data-id]");
+      for (const el of candidates) {
+        const rect = el.getBoundingClientRect();
+        if (rect.height > 0 && rect.bottom > scrollerRect.top + 8) {
+          return {
+            cardKey: el.dataset.cardKey || "",
+            id: el.dataset.id || "",
+            offset: rect.top - scrollerRect.top
+          };
+        }
+      }
+      return null;
+    }
+
+    function restoreScrollAnchor(anchor) {
+      if (!anchor) return;
+      const scroller = document.getElementById("appScroll");
+      if (!scroller) return;
+      let target = anchor.cardKey
+        ? scroller.querySelector(`#contentRoot [data-card-key="${CSS.escape(anchor.cardKey)}"]`)
+        : null;
+      if (!target && anchor.id) {
+        target = scroller.querySelector(`#contentRoot [data-id="${CSS.escape(anchor.id)}"]`);
+      }
+      if (!target) return;
+      const scrollerRect = scroller.getBoundingClientRect();
+      const targetRect = target.getBoundingClientRect();
+      scroller.scrollTop += (targetRect.top - scrollerRect.top) - anchor.offset;
+    }
+
+    return {
+      VALID_FILTER_SETS,
+      getFilteredVehicles,
+      initFilterControls,
+      syncFilterOptions,
+      bindFilterOptions,
+      hasActiveFilters,
+      renderActiveFilters,
+      getRecentFilterKey,
+      resetFilters,
+      resetFiltersAndFocusResults,
+      captureScrollAnchor,
+      restoreScrollAnchor,
+      getBackdrop: () => filterBackdropEl,
+      getSpring: () => filterSpring
+    };
+  }
+
+  GTA_APP.modules = GTA_APP.modules || {};
+  GTA_APP.modules.createFiltersModule = createFiltersModule;
+})();

@@ -1,47 +1,25 @@
 :root {
   --nav-height: 58px;
   --nav-inset: calc(var(--nav-height) + env(safe-area-inset-top, 0px));
-  --nav-ink: #304e20;
-  --nav-note: #4e6245;
-  --nav-base: #dbe5d3;
-  --nav-edge: #748b5f50;
-  --nav-glint: #ffffffb3;
-  --nav-search: #ffffffa3;
-  --nav-hover: #527d3220;
-  --nav-highlight: #d6e4ca;
-  --nav-highlight-ink: #28431c;
-  --nav-focus: #466c2a;
-  --nav-panel: linear-gradient(150deg, #eef3e9, #d8e4d0);
-  --nav-panel-tint: linear-gradient(150deg, #eef3e999, #d1dec6a8);
-  --nav-scrim: #17211338;
-  --nav-radius: 11px;
-}
-
-:root[data-skin="sunset"] {
-  --nav-ink: #fff;
-  --nav-note: #f0e1f2;
-  --nav-base: #593a67;
-  --nav-edge: rgba(255, 255, 255, .14);
-  --nav-glint: rgba(255, 240, 248, .22);
-  --nav-search: #fff9ff24;
-  --nav-hover: #fff9ff23;
-  --nav-highlight: linear-gradient(105deg, #fff, #e6cfe7);
-  --nav-highlight-ink: #2e2338;
-  --nav-focus: #fff;
-  --nav-panel: linear-gradient(145deg, #896792, #52375f 90%);
-  --nav-panel-tint: linear-gradient(145deg, #38274a8f, #251f399e 90%);
-  --nav-scrim: #28193444;
+  --nav-ink: #fff1dc;
+  --nav-note: #616174;
+  --nav-base: #3b3943;
+  --nav-edge: rgba(25, 25, 35, .14);
+  --nav-glint: #d9d2d1;
+  --nav-search: #fff1dc;
+  --nav-hover: rgba(180, 91, 148, .12);
+  --nav-highlight: #fff1dc;
+  --nav-highlight-ink: #191923;
+  --nav-focus: #b45b94;
+  --nav-panel: #faf7f1;
+  --nav-panel-tint: #faf7f1;
+  --nav-scrim: #19192355;
   --nav-radius: 0px;
 }
 
 body { height: var(--app-visible-height, 100%); }
 
-.vc-stage-bg { display: none; }
-:root[data-skin="sunset"] .vc-stage-bg { display: block; }
-
 .topbar {
-  --nav-tint: linear-gradient(160deg, rgba(233, 239, 230, calc(.50 + .36 * var(--nav-scroll-cover))), rgba(179, 197, 162, calc(.73 + .07 * var(--nav-scroll-cover))));
-  --nav-scroll-cover: var(--nav-scroll-progress, 0);
   position: absolute;
   inset: var(--vv-offset-top, 0px) 0 auto;
   z-index: 40;
@@ -49,22 +27,12 @@ body { height: var(--app-visible-height, 100%); }
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) 0 env(safe-area-inset-left, 0px);
 }
 
-:root[data-skin="sunset"] .topbar {
-  --nav-tint: linear-gradient(160deg, rgba(84, 44, 86, calc(.42 + .44 * var(--nav-scroll-cover))), rgba(56, 34, 68, calc(.70 + .08 * var(--nav-scroll-cover))));
-}
-
-body.search-overlay-open .topbar { --nav-scroll-cover: 0; }
-
 .topbar::before {
   position: absolute;
   inset: 0;
   z-index: -1;
   content: "";
   background: var(--nav-base);
-  bottom: -18px;
-  --nav-edge-mask: linear-gradient(#000 50%, rgba(0, 0, 0, .80) 66%, rgba(0, 0, 0, .32) 85%, transparent);
-  -webkit-mask-image: var(--nav-edge-mask);
-  mask-image: var(--nav-edge-mask);
   pointer-events: none;
 }
 
@@ -259,75 +227,10 @@ body.search-overlay-open .app-scroll {
 #resultCompareCount {
   position: absolute; inset: 7px 3px auto auto; min-width: 12px; height: 14px; padding-inline: 1px;
   display: grid; place-items: center; overflow: clip;
-  background: transparent; color: var(--nav-ink); font: 600 11px/1 var(--font-outfit);
+  background: transparent; color: var(--ink, #191923); font: 600 11px/1 var(--font-outfit);
   font-variant-numeric: tabular-nums;
 }
-:root[data-skin="sunset"] #resultCompareCount { background: transparent; color: #fbf4ff; }
 #btnCompareResults:has(#resultCompareCount:not([hidden])) svg { transform: translateX(-4px); }
-
-#skinPicker { border: 0; min-width: 0; margin: 20px 0 0; padding: 0; }
-#skinPicker legend { margin-bottom: 10px; padding: 0; font-size: 14px; font-weight: 600; }
-.skin-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-#skinPicker label {
-  position: relative; display: grid; gap: 8px; min-width: 0;
-  padding: 7px 7px 9px; border: 1px solid var(--nav-glint);
-  border-radius: var(--nav-radius); background: var(--nav-hover); cursor: pointer;
-}
-
-#skinPicker label:has(:checked) { background: var(--nav-highlight); color: var(--nav-highlight-ink); }
-#skinPicker label:has(:focus-visible) { outline: 2px solid var(--nav-focus); outline-offset: 2px; }
-#skinPicker input {
-  appearance: none;
-  -webkit-appearance: none;
-  position: absolute;
-  inset: auto 6px 10px auto;
-  display: grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  color: inherit;
-  cursor: pointer;
-}
-
-#skinPicker input:focus-visible { outline: none; }
-#skinPicker input:checked::before {
-  content: "";
-  width: 10px;
-  height: 6px;
-  border: solid currentColor;
-  border-width: 0 0 2px 2px;
-  transform: translateY(-1px) rotate(-45deg);
-}
-
-.skin-name { padding-right: 16px; font-size: 13px; font-weight: 600; line-height: 1.2; }
-.skin-name small {
-  display: block;
-  margin-top: 4px;
-  font: 700 clamp(11px, 2.4vw, 15px) var(--font-barlow);
-  opacity: .83;
-}
-
-.skin-preview {
-  position: relative;
-  height: 52px;
-  background: linear-gradient(to bottom, #302337aa 0 26%, transparent 26%), linear-gradient(110deg, #4c5fca, #813dbb, #cc46a0, #f76685, #ff885f, #ffa948);
-}
-
-.skin-preview-santos {
-  border-radius: 4px;
-  background: linear-gradient(to bottom, #24361bb3 0 26%, transparent 26%), linear-gradient(110deg, #bfd1ac, #527d32);
-}
-
-.skin-preview::after {
-  position: absolute;
-  inset: 12px 5px auto;
-  height: 4px;
-  content: "";
-  background: #fff7;
-  box-shadow: 0 8px #fff5;
-  border-radius: inherit;
-}
 
 #personalDrawer {
   position: fixed;
@@ -415,40 +318,10 @@ body.search-overlay-open .app-scroll {
 @media (hover: hover) {
   .topbar :is(.brand-logo, .top-action, .search-clear):hover,
   #btnClosePersonal:hover { background: var(--nav-hover); }
-  #skinPicker label:hover:not(:has(:checked)) { box-shadow: inset 0 0 0 1px var(--nav-glint); }
   .personal-action:hover { background: var(--nav-highlight); color: var(--nav-highlight-ink); }
 }
 
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  #skinPicker label {
-    transition: transform var(--dur-ui) var(--ease-out);
-    transform: perspective(500px) rotateX(calc((.5 - var(--py, .5)) * 7deg)) rotateY(calc((var(--px, .5) - .5) * 7deg));
-  }
-  #skinPicker label::after {
-    content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(circle at calc(var(--px, .5) * 100%) calc(var(--py, .5) * 100%), #ffffff42, transparent 68%);
-    opacity: 0; transition: opacity var(--dur-ui) var(--ease-out);
-  }
-  #skinPicker label:hover::after { opacity: 1; }
-}
-
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .topbar::before {
-    background: var(--nav-tint);
-    -webkit-backdrop-filter: blur(20px) saturate(125%);
-    backdrop-filter: blur(20px) saturate(125%);
-  }
-  #personalDrawer {
-    background: var(--nav-panel-tint);
-    -webkit-backdrop-filter: blur(22px) saturate(125%);
-    backdrop-filter: blur(22px) saturate(125%);
-  }
-}
-
 #personalDrawer.is-leaving { will-change: transform, opacity; }
-@media (max-width: 1099px) {
-  #personalDrawer { background: var(--nav-panel); backdrop-filter: none; -webkit-backdrop-filter: none; }
-}
 
 @media (max-width: 720px) {
   :root { --nav-height: 60px; --nav-pad-x: clamp(8px, 4vw, 18px); }
@@ -468,63 +341,31 @@ body.search-overlay-open .topbar {
   top: var(--vv-offset-top, 0px);
 }
 
-/* ==================== V4.1 Independent Acrylic Search Overlay (< 1100px) ==================== */
+/* ==================== Search Overlay (< 1100px) ==================== */
 .search-overlay {
   position: fixed;
   inset: 0;
   height: 100lvh;
   z-index: 38;
   pointer-events: none;
-  --blur-alpha: 0;
   --tint-alpha: 0;
-  --blur-radius: 22px;
-  --so-fg: #fff9fc;
-  --so-fg-dim: rgba(255, 249, 252, .88);
-  --so-fg-muted: rgba(255, 249, 252, .68);
-  --so-chip: rgba(255, 255, 255, .09);
-  --so-chip-active: rgba(255, 255, 255, .18);
-  --so-card: linear-gradient(180deg, rgba(65, 39, 83, .78), rgba(46, 28, 65, .86));
-  --so-thumb-fade: linear-gradient(180deg, transparent 84%, rgba(46, 28, 65, .24));
+  --so-fg: #191923;
+  --so-fg-dim: #191923;
+  --so-fg-muted: #616174;
+  --so-chip: #eee8e3;
+  --so-chip-active: #e9dfe6;
+  --so-card: #faf7f1;
+  --so-thumb-fade: transparent;
   --so-radius: 0px;
 }
-:root[data-skin="ios"] .search-overlay {
-  --so-fg: #1c1b2e;
-  --so-fg-dim: #343746;
-  --so-fg-muted: #5c606d;
-  --so-chip: rgba(48, 78, 32, .06);
-  --so-chip-active: rgba(48, 78, 32, .12);
-  --so-card: linear-gradient(180deg, rgba(255, 255, 255, .90), rgba(246, 248, 251, .95));
-  --so-thumb-fade: linear-gradient(180deg, transparent 84%, rgba(255, 255, 255, .22));
-  --so-radius: 13px;
-}
 .search-overlay.is-visible { pointer-events: auto; }
-.search-overlay::before,
 .search-overlay::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-}
-.search-overlay::before {
-  -webkit-backdrop-filter: blur(var(--blur-radius)) saturate(110%);
-  backdrop-filter: blur(var(--blur-radius)) saturate(110%);
-  background: rgba(44, 24, 64, .06);
-  opacity: var(--blur-alpha);
-}
-.search-overlay::after {
-  background:
-    radial-gradient(88% 42% at 90% 4%, rgba(254, 196, 151, .24) 0%, rgba(233, 99, 155, .20) 36%, rgba(241, 183, 187, .09) 64%, transparent 86%),
-    radial-gradient(96% 44% at 22% 28%, rgba(241, 183, 187, .14) 0%, rgba(181, 134, 195, .15) 45%, transparent 80%),
-    radial-gradient(92% 48% at 14% 78%, rgba(118, 108, 172, .28) 0%, rgba(84, 76, 138, .18) 52%, transparent 84%),
-    linear-gradient(180deg, #60386c 0%, #4a3060 42%, #30224e 100%);
+  background: #faf7f1;
   opacity: var(--tint-alpha);
-}
-:root[data-skin="ios"] .search-overlay::after {
-  background: #ebf1e8;
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .search-overlay::after { background: #301a46; }
-  :root[data-skin="ios"] .search-overlay::after { background: #f2f5f9; }
 }
 .search-scroll {
   position: relative;
@@ -596,17 +437,6 @@ body.search-overlay-open .topbar {
   text-align: center;
   color: var(--so-fg-dim);
   font-size: 14px;
-}
-
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .topbar::before, #personalDrawer, #personalDrawer::backdrop, .search-overlay::before {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  .topbar::before { background: var(--nav-base); }
-  #personalDrawer { background: var(--nav-panel); }
-  .search-overlay::after { background: #241636; }
-  :root[data-skin="ios"] .search-overlay::after { background: #f2f5f9; }
 }
 
 body.search-overlay-open :is(#filterDrawer, #filterBackdrop):not(.open) { visibility: hidden; }

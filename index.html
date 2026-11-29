@@ -1,25 +1,22 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-skin="sunset" data-theme="dark">
+<html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#3b3943">
 <title>GTA 6 车辆速查</title>
 
-<link rel="stylesheet" href="styles/base.css?v=20261127s">
+<link rel="stylesheet" href="styles/base.css?v=20261128a">
 <link rel="stylesheet" href="styles/motion.css?v=20261127m">
 <link rel="stylesheet" href="styles/brand-logos.css?v=20261127o">
-<link rel="stylesheet" href="styles/los-santos.css?v=20261127j">
-<link rel="stylesheet" href="styles/sunset.css?v=20261127s" id="sunsetStyle" media="all">
-<link rel="stylesheet" href="styles/navigation.css?v=20261127t">
-<link rel="stylesheet" href="styles/va02.css?v=20261128f">
+<link rel="stylesheet" href="styles/navigation.css?v=20261128a">
+<link rel="stylesheet" href="styles/va02.css?v=20261129c">
 <link rel="preload" href="assets/fonts/noto-sans-sc-400-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="data/vehicles.json?v=20261127d" as="fetch" crossorigin>
 <link rel="preload" href="data/vehicle-media.json?v=20261127p" as="fetch" crossorigin>
 <link rel="preload" href="data/brands.json?v=20261127h" as="fetch" crossorigin>
-<script src="js/skin.js?v=20261127e"></script>
 </head>
-<body><div class="vc-stage-bg" aria-hidden="true"></div>
+<body>
 
 <!-- 顶部导航栏 -->
 <header class="topbar" id="appTopbar">
@@ -67,13 +64,6 @@
         <svg class="personal-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
     </div>
-    <fieldset id="skinPicker" hidden disabled>
-      <legend>界面皮肤</legend>
-      <div class="skin-options">
-        <label><span class="skin-preview skin-preview-vice" aria-hidden="true"></span><span class="skin-name">罪城 <small lang="en">VICE CITY</small></span><input type="radio" name="vehicleSkin" value="sunset" checked></label>
-        <label><span class="skin-preview skin-preview-santos" aria-hidden="true"></span><span class="skin-name">洛圣都 <small lang="en">LOS SANTOS</small></span><input type="radio" name="vehicleSkin" value="ios"></label>
-      </div>
-    </fieldset>
     <details class="personal-sources">
       <summary>资料与图片来源</summary>
       <div>
@@ -351,7 +341,16 @@
 
 
 
-<script src="js/motion.js?v=20261127d"></script>
-<script src="js/app.js?v=20261128a"></script>
+<script src="js/motion.js?v=20261128b"></script>
+<script src="js/e04-card-motion.js?v=20261128b"></script>
+<script src="js/modules/utils.js?v=20261128a"></script>
+<script src="js/modules/brands.js?v=20261128a"></script>
+<script src="js/modules/filters.js?v=20261128a"></script>
+<script src="js/modules/catalog.js?v=20261128a"></script>
+<script src="js/modules/compare.js?v=20261128a"></script>
+<script src="js/modules/detail-drawer.js?v=20261128a"></script>
+<script src="js/modules/search-overlay.js?v=20261128a"></script>
+<script src="js/modules/overlays.js?v=20261128a"></script>
+<script src="js/app.js?v=20261128d"></script>
 </body>
 </html>

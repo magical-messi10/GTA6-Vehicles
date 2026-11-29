@@ -132,6 +132,14 @@
   }
 
   function transitionHeights(changes) {
+    const e04 = window.GTA_E04_CARD_MOTION;
+    if (e04 && changes.length && changes.every(item => item.container?.classList.contains("card-panels"))) {
+      return e04.run(changes, originalTransitionHeights);
+    }
+    return originalTransitionHeights(changes);
+  }
+
+  function originalTransitionHeights(changes) {
     const fromHeights = changes.map(({container}) => container.hidden ? 0 : container.getBoundingClientRect().height);
     for (const {container, update, open} of changes) {
       cancelElementMotion(container);

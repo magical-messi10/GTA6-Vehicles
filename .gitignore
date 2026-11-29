@@ -1,0 +1,6 @@
+# Local logs, archives, and non-deploy design drafts
+*.log
+*.zip
+design/
+.DS_Store
+Thumbs.db

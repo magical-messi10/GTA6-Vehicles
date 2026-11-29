@@ -1,0 +1,441 @@
+"use strict";
+
+(function () {
+  const GTA_APP = (window.GTA_APP = window.GTA_APP || {});
+
+  function createCompareModule(ctx) {
+    const U = GTA_APP.utils;
+
+    const comparisonGroups = [
+      { title: "驾驶性能", note: "0–10 分", rows: U.STAT_DEFS.map(({ key, label }) => ({ field: key, label, kind: "score" })) },
+      {
+        title: "综合评级",
+        rows: [
+          { label: "柏油路评级", field: "ratingOnRoad" },
+          { label: "越野评级", field: "ratingOffRoad" }
+        ]
+      },
+      {
+        title: "游戏内经济",
+        rows: [
+          { label: "出售价值", field: "sellValue", kind: "money" },
+          { label: "登记成本", field: "regFee", kind: "money", lower: true },
+          { label: "追踪器", html: v => U.escHtml(v.tracker || "—") }
+        ]
+      },
+      {
+        title: "车型与原型",
+        rows: [
+          { label: "类型与领域", html: v => U.escHtml(U.vehicleClassification(v) || "—") },
+          { label: "现实原型", html: v => ctx.runtime.prototypeText(v) },
+          { label: "现实参考价", html: v => U.escHtml(U.fmtRealPrice(v) || "—") }
+        ]
+      }
+    ];
+
+    let compareNoticeTimer;
+    let choosingCompare = true;
+    let compareHighlightBest = true;
+    let compareDiffOnly = false;
+    let lastClearedCompare = null;
+
+    function formatCompareValue(value, kind) {
+      if (kind === "score") return U.fmtStat(value);
+      if (kind === "money") return U.fmtMoney(value);
+      return U.fmtNum(value);
+    }
+
+    function scorePercent(value) {
+      return Math.max(0, Math.min(100, Math.round(value * 10)));
+    }
+
+    function comparisonTextFallback(vehicle, field) {
+      if (field === "regFee") return U.registrationLabel(vehicle);
+      if (field === "sellValue") return U.saleLabel(vehicle);
+      return null;
+    }
+
+    function comparisonMetric(vehicle, base, row) {
+      const value = U.getSortValue(vehicle, row.field);
+      if (value == null) {
+        const label = comparisonTextFallback(vehicle, row.field);
+        return label ? U.escHtml(label) : '<span class="metric-missing" aria-label="暂无数据">—</span>';
+      }
+      const benchmark = U.getSortValue(base, row.field);
+      const showDelta = vehicle.id !== base.id && benchmark != null;
+      let delta = "";
+      if (showDelta) {
+        const difference = Number((value - benchmark).toFixed(1));
+        const sign = difference > 0 ? "+" : "−";
+        const label = difference === 0 ? "持平" : sign + formatCompareValue(Math.abs(difference), row.kind);
+        const better = row.lower ? difference < 0 : difference > 0;
+        const tone = difference === 0 ? "neutral" : better ? "positive" : "negative";
+        delta = `<small class="metric-delta delta-${tone}"><span class="visually-hidden">相对基准车 </span>${label}</small>`;
+      }
+      const number = `<div class="metric-values"><strong class="metric-number">${formatCompareValue(value, row.kind)}</strong>${delta}</div>`;
+      if (row.kind !== "score") return number;
+      const marker = showDelta ? `<i class="baseline-marker" style="left:${scorePercent(benchmark)}%"></i>` : "";
+      return number + `<div class="compare-meter" aria-hidden="true"><span style="width:${scorePercent(value)}%"></span>${marker}</div>`;
+    }
+
+    function hideCompareNotice() {
+      clearTimeout(compareNoticeTimer);
+      document.getElementById("compareNotice").hidden = true;
+    }
+
+    function syncCompareButton(button, vehicle) {
+      const on = ctx.state.compareIds.includes(vehicle.id);
+      if (button.getAttribute("aria-pressed") === String(on)) return;
+      button.setAttribute("aria-pressed", String(on));
+      button.setAttribute("aria-label", U.compareButtonLabel(on) + " " + U.vehicleDisplayName(vehicle));
+      button.innerHTML = U.compareButtonContent(on);
+    }
+
+    function compareThumbnail(vehicle) {
+      const photo = ctx.catalog.getVehiclePhoto(vehicle);
+      return photo
+        ? '<img src="' + U.escHtml(photo.src) + '" alt="" loading="lazy" decoding="async" draggable="false">'
+        : '<span class="compare-no-photo" aria-hidden="true"></span>';
+    }
+
+    function renderPicker() {
+      const input = document.getElementById("compareSearch");
+      const terms = U.normalizeText(input.value).trim().split(/\s+/).filter(Boolean);
+      const matches = ctx.vehicles.filter(v => U.matchesText(terms, v._searchNorm, v._searchCompact));
+      const limited = matches.slice(0, 24);
+      const list = document.getElementById("compareCandidates");
+      list.innerHTML = limited.map(v => {
+        const on = ctx.state.compareIds.includes(v.id);
+        const prototype = U.displayPrototype(v);
+        return `<button type="button" data-pick="${U.escHtml(v.id)}" aria-pressed="${on}" ${!on && ctx.state.compareIds.length === 4 ? "disabled" : ""}>${compareThumbnail(v)}<span><b>${U.vehicleNameMarkup(v.nameZh || v.nameEn)}</b><small>${prototype ? U.escHtml(prototype) : U.vehicleNameMarkup(v.nameEn)}</small></span><i aria-hidden="true">${on ? "✓" : "+"}</i></button>`;
+      }).join("");
+      document.getElementById("pickerMessage").textContent = !limited.length
+        ? "没有找到车辆，试试品牌或英文车名。"
+        : matches.length > limited.length ? "显示前 " + limited.length + " 辆，可搜索车名或品牌" : "";
+    }
+
+    function syncCompareViewport() {
+      const body = document.getElementById("compareModalBody");
+      const header = document.getElementById("comparisonHeader");
+      if (!body.hidden) {
+        header.style.width = body.clientWidth + "px";
+        header.scrollLeft = body.scrollLeft;
+      }
+      const hint = document.getElementById("compareScrollHint");
+      const extent = body.scrollWidth - body.clientWidth;
+      hint.hidden = body.hidden || extent < 2;
+      if (!hint.hidden) {
+        hint.querySelector("progress").value = body.scrollLeft / extent;
+        hint.firstElementChild.setAttribute("aria-disabled", String(body.scrollLeft < 1));
+        hint.lastElementChild.setAttribute("aria-disabled", String(body.scrollLeft + 1 >= extent));
+      }
+    }
+
+    function renderComparison() {
+      const count = ctx.state.compareIds.length;
+      if (count < 2) choosingCompare = true;
+      ctx.motion.rollText(document.getElementById("compareCount"), count + " / 4");
+      document.getElementById("btnClearCompare").hidden = count === 0;
+      const edit = document.getElementById("btnToggleComparePicker");
+      edit.hidden = choosingCompare;
+      edit.setAttribute("aria-expanded", String(choosingCompare));
+      document.getElementById("comparePicker").hidden = !choosingCompare;
+      const controls = document.getElementById("compareControls");
+      const bestBtn = document.getElementById("btnCompareBest");
+      const diffBtn = document.getElementById("btnCompareDiff");
+      if (controls) controls.hidden = choosingCompare || count < 2;
+      if (bestBtn) bestBtn.setAttribute("aria-pressed", String(compareHighlightBest));
+      if (diffBtn) {
+        const diffDisabled = count < 2;
+        diffBtn.disabled = diffDisabled;
+        diffBtn.setAttribute("aria-pressed", String(!diffDisabled && compareDiffOnly));
+      }
+      const table = document.getElementById("comparisonTable");
+      const header = document.getElementById("comparisonHeader");
+      const scroller = document.getElementById("compareModalBody");
+      const { scrollLeft, scrollTop } = scroller;
+      const previousBars = ctx.motion.readCompareBars(table);
+      table.hidden = scroller.hidden = header.hidden = choosingCompare;
+      if (choosingCompare) {
+        document.getElementById("compareSelected").innerHTML = Array.from({ length: 4 }, (_, index) => {
+          const id = ctx.state.compareIds[index];
+          if (!id) return '<button type="button" class="compare-empty-slot" data-add>+ 添加第 ' + (index + 1) + " 辆</button>";
+          const v = ctx.runtime.VEHICLE_MAP[id];
+          const name = U.escHtml(U.vehicleDisplayName(v));
+          return '<div class="picked-car">' + compareThumbnail(v) + '<div class="picked-name">' + ctx.runtime.emblem("game", v.gameBrandKey) +
+            "<b>" + U.vehicleNameMarkup(v.nameZh || v.nameEn) + "</b></div>" + (id === ctx.state.baselineId ? "<small>基准车</small>" : "") +
+            '<button type="button" data-drop="' + U.escHtml(id) + '" aria-label="移除 ' + name + '">×</button></div>';
+        }).join("");
+        const finish = document.getElementById("btnFinishCompare");
+        finish.disabled = count < 2;
+        finish.textContent = "完成 · 开始对比 (" + count + " / 4)";
+        renderPicker();
+        syncCompareViewport();
+        return;
+      }
+      const base = ctx.runtime.VEHICLE_MAP[ctx.state.baselineId];
+      const ids = ctx.state.compareIds;
+      const heads = ids.map(id => {
+        const v = ctx.runtime.VEHICLE_MAP[id];
+        const name = U.escHtml(U.vehicleDisplayName(v));
+        const isBase = id === base.id;
+        return `<th scope="col" class="vehicle-heading"><button type="button" class="baseline-button" data-base-id="${U.escHtml(id)}" aria-pressed="${isBase}" aria-label="${name}，${isBase ? "当前基准车" : "设为基准车"}">
+        <span class="baseline-label">${isBase ? "基准车" : "设为基准"}</span>
+        <strong>${U.vehicleNameMarkup(v.nameZh || v.nameEn)}</strong></button><button type="button" class="compare-remove" data-drop="${U.escHtml(id)}" aria-label="移除 ${name}">×</button></th>`;
+      }).join("");
+      const groups = comparisonGroups.map(group => {
+        let visibleRows = 0;
+        const rows = group.rows.map(row => {
+          const rawVals = ids.map(id => {
+            const v = ctx.runtime.VEHICLE_MAP[id];
+            if (row.field) {
+              const num = U.getSortValue(v, row.field);
+              return { key: num == null ? comparisonTextFallback(v, row.field) || "__null__" : formatCompareValue(num, row.kind), num: typeof num === "number" && Number.isFinite(num) ? num : null };
+            }
+            const html = row.html ? row.html(v) : "";
+            return { key: String(html).replace(/<[^>]+>/g, "").trim() || "—", num: null };
+          });
+          const uniqueKeys = new Set(rawVals.map(item => item.key));
+          const allSame = ids.length >= 2 && uniqueKeys.size <= 1;
+          const hideRow = compareDiffOnly && ids.length >= 2 && allSame;
+          if (!hideRow) visibleRows++;
+
+          let bestVal = null;
+          if (compareHighlightBest && ids.length >= 2 && row.field) {
+            const validNums = rawVals.map(item => item.num).filter(n => n !== null);
+            if (validNums.length >= 2 && new Set(validNums).size > 1) {
+              bestVal = row.lower ? Math.min(...validNums) : Math.max(...validNums);
+            }
+          }
+
+          const cells = ids.map((id, idx) => {
+            const v = ctx.runtime.VEHICLE_MAP[id];
+            const classes = [];
+            if (id === base.id) classes.push("is-baseline");
+            if (bestVal !== null && rawVals[idx].num === bestVal) classes.push("is-best");
+            const clsAttr = classes.length ? ' class="' + classes.join(" ") + '"' : "";
+            return `<td data-vehicle-id="${U.escHtml(id)}"${clsAttr}>${row.html ? row.html(v) : comparisonMetric(v, base, row)}</td>`;
+          }).join("");
+          const label = row.label.replace(/^(柏油路|越野|追踪器|现实)(操控性|评级|等级|参考价)$/, (_, first, last) => `<span class="axis-token">${first}</span><span class="axis-token">${last}</span>`);
+          return `<tr${row.field ? ' data-field="' + row.field + '"' : ""}${hideRow ? ' class="is-same-row" hidden' : ""}><th scope="row">${label}</th>${cells}</tr>`;
+        }).join("");
+        const hideGroup = visibleRows === 0;
+        return `<tbody${hideGroup ? ' class="is-empty-group" hidden' : ""}><tr class="compare-group"><th scope="rowgroup" colspan="${ids.length + 1}"><span>${group.title}${group.note ? "<small>" + group.note + "</small>" : ""}</span></th></tr>${rows}</tbody>`;
+      }).join("");
+      const columnLayout = `<colgroup><col class="compare-axis-col">${ids.map(() => "<col>").join("")}</colgroup>`;
+      const addSlot = count < 4 ? '<button type="button" class="compare-add-column" data-add-column aria-label="添加第 ' + (count + 1) + ' 辆">+ 选车</button>' : "";
+      header.innerHTML = `<table class="compare-table" role="presentation" style="--vehicle-columns:${ids.length}">${columnLayout}<thead><tr><th class="axis-heading">项目${addSlot}</th>${heads}</tr></thead></table>`;
+      const names = ids.map(id => {
+        const v = ctx.runtime.VEHICLE_MAP[id];
+        return `<th scope="col">${U.vehicleNameMarkup(v.nameZh || v.nameEn)}</th>`;
+      }).join("");
+      table.innerHTML = `<table class="compare-table" style="--vehicle-columns:${ids.length}"><caption class="visually-hidden">车辆指标与相对基准车的差值，性能条刻度线表示基准分</caption>${columnLayout}<thead class="visually-hidden"><tr><th scope="col">项目</th>${names}</tr></thead>${groups}</table>`;
+      scroller.scrollLeft = scrollLeft;
+      scroller.scrollTop = scrollTop;
+      syncCompareViewport();
+      ctx.motion.animateComparison(table, previousBars);
+    }
+
+    function setComparePickerOpen(open) {
+      choosingCompare = open;
+      renderComparison();
+    }
+
+    function syncComparison() {
+      if (!ctx.state.compareIds.includes(ctx.state.baselineId)) ctx.state.baselineId = ctx.state.compareIds[0] || null;
+      ctx.runtime.saveCompare();
+      const count = ctx.state.compareIds.length;
+      const badge = document.getElementById("resultCompareCount");
+      const entrance = document.getElementById("btnCompareResults");
+      badge.hidden = !count;
+      ctx.motion.rollText(badge, count);
+      ctx.motion.rollText(document.getElementById("personalCompareCount"), count);
+      entrance.classList.toggle("has-selection", count > 0);
+      entrance.setAttribute("aria-label", count ? "车辆对比，已选 " + count + " 辆" : "车辆对比");
+      document.querySelectorAll("#contentRoot [data-compare-id]").forEach(btn => syncCompareButton(btn, ctx.runtime.VEHICLE_MAP[btn.dataset.compareId]));
+      if (ctx.state.activeDrawerId) ctx.drawer.updateDrawerCompareBtn();
+      if (ctx.overlays.getOpenLayer() === "compareModalBackdrop") renderComparison();
+    }
+
+    function toggleCompare(id) {
+      if (!ctx.runtime.VEHICLE_MAP[id]) return;
+      const index = ctx.state.compareIds.indexOf(id);
+      if (index < 0 && ctx.state.compareIds.length >= 4) {
+        ctx.runtime.showToast("最多可同时选择 4 辆。先移除一辆即可换车。");
+        return;
+      }
+      if (index < 0) ctx.state.compareIds.push(id);
+      else ctx.state.compareIds.splice(index, 1);
+      syncComparison();
+      if (!ctx.overlays.getOpenLayer()) {
+        const count = ctx.state.compareIds.length;
+        const notice = document.getElementById("compareNotice");
+        notice.hidden = false;
+        document.getElementById("toast").classList.remove("show", "has-action");
+        document.getElementById("compareNoticeText").textContent = "已选 " + count + " / 4 辆 · 还可添加 " + (4 - count) + " 辆";
+        clearTimeout(compareNoticeTimer);
+        compareNoticeTimer = setTimeout(() => {
+          if (notice.contains(document.activeElement)) document.getElementById("btnCompareResults").focus({ preventScroll: true });
+          hideCompareNotice();
+        }, 3500);
+      }
+    }
+
+    function openCompareModal(trigger) {
+      ctx.drawer.clearRequest();
+      if (ctx.overlays.getOpenLayer() === "compareModalBackdrop") return;
+      const detailSheet = ctx.drawer.getSheet();
+      const detailScrim = ctx.drawer.getBackdrop();
+      const fromDrawer = ctx.overlays.getOpenLayer() === "detailDrawer";
+      if (fromDrawer) {
+        ctx.drawer.setDrawerReturn({ trigger: ctx.overlays.getReturnFocus(), scrollTop: document.getElementById("drawerBody").scrollTop });
+        detailSheet.classList.remove("open");
+        ctx.drawer.getSpring()?.reset();
+        detailScrim.classList.remove("open");
+      }
+      document.getElementById("compareSearch").value = "";
+      setComparePickerOpen(ctx.state.compareIds.length < 2);
+      document.getElementById("compareModalBody").scrollTop = 0;
+      document.getElementById("compareModalBody").scrollLeft = 0;
+      ctx.overlays.openOverlay("compareModalBackdrop", trigger, "btnCloseCompareModal");
+      if (fromDrawer) {
+        detailSheet.inert = true;
+        detailSheet.setAttribute("aria-hidden", "true");
+      }
+      syncCompareViewport();
+    }
+
+    function bindCompareEvents() {
+      const scroller = document.getElementById("compareModalBody");
+      const header = document.getElementById("comparisonHeader");
+      scroller.addEventListener("scroll", syncCompareViewport, { passive: true });
+      document.getElementById("compareScrollHint").addEventListener("click", event => {
+        const button = event.target.closest("[data-compare-step]");
+        if (!button || button.getAttribute("aria-disabled") === "true") return;
+        const column = header.querySelector(".vehicle-heading");
+        scroller.scrollBy({
+          left: Number(button.dataset.compareStep) * column.offsetWidth,
+          behavior: ctx.reducedMotion.matches ? "instant" : "smooth"
+        });
+      });
+      header.addEventListener("focusin", event => {
+        const button = event.target.closest(".vehicle-heading");
+        if (!button) return;
+        scroller.scrollLeft = header.scrollLeft;
+        const visible = header.getBoundingClientRect();
+        const axis = header.querySelector(".axis-heading").getBoundingClientRect();
+        const cell = button.getBoundingClientRect();
+        if (cell.left < axis.right) scroller.scrollLeft += cell.left - axis.right;
+        else if (cell.right > visible.right) scroller.scrollLeft += cell.right - visible.right;
+        header.scrollLeft = scroller.scrollLeft;
+      });
+      if ("ResizeObserver" in window) {
+        new ResizeObserver(syncCompareViewport).observe(scroller);
+      }
+      const pickerToggle = document.getElementById("btnToggleComparePicker");
+      const search = document.getElementById("compareSearch");
+      const finish = document.getElementById("btnFinishCompare");
+      function openPicker(focusSearch = false) {
+        setComparePickerOpen(true);
+        (focusSearch ? search : document.querySelector("#compareSelected button")).focus({ preventScroll: true });
+        ctx.motion.spatialReveal(document.querySelectorAll("#compareCandidates button"), {
+          origin: "top-center",
+          scale: 0.96,
+          y: 6,
+          maxDelay: 85
+        });
+      }
+      pickerToggle.addEventListener("click", () => openPicker());
+      finish.addEventListener("click", () => {
+        setComparePickerOpen(false);
+        pickerToggle.focus({ preventScroll: true });
+      });
+      document.getElementById("btnCompareNotice").addEventListener("click", () => openCompareModal(document.getElementById("btnCompareResults")));
+      document.getElementById("btnShowDrawerCompare").addEventListener("click", event => openCompareModal(event.currentTarget));
+      document.getElementById("btnCompareResults").addEventListener("click", event => openCompareModal(event.currentTarget));
+      document.getElementById("btnClearCompare").addEventListener("click", function () {
+        if (!ctx.state.compareIds.length) return;
+        lastClearedCompare = { ids: [...ctx.state.compareIds], baselineId: ctx.state.baselineId };
+        ctx.state.compareIds = [];
+        syncComparison();
+        document.getElementById("compareSearch").focus({ preventScroll: true });
+        ctx.runtime.showToast("已清空对比车辆", {
+          actionLabel: "撤销",
+          duration: 5000,
+          onAction: () => {
+            if (!lastClearedCompare) return;
+            ctx.state.compareIds = lastClearedCompare.ids.filter(id => ctx.runtime.VEHICLE_MAP[id]);
+            ctx.state.baselineId = ctx.state.compareIds.includes(lastClearedCompare.baselineId)
+              ? lastClearedCompare.baselineId
+              : (ctx.state.compareIds[0] || null);
+            lastClearedCompare = null;
+            if (ctx.overlays.getOpenLayer() === "compareModalBackdrop") choosingCompare = ctx.state.compareIds.length < 2;
+            syncComparison();
+          }
+        });
+      });
+      document.getElementById("btnCompareBest")?.addEventListener("click", () => {
+        compareHighlightBest = !compareHighlightBest;
+        renderComparison();
+      });
+      document.getElementById("btnCompareDiff")?.addEventListener("click", () => {
+        if (ctx.state.compareIds.length < 2) return;
+        compareDiffOnly = !compareDiffOnly;
+        renderComparison();
+      });
+      document.getElementById("compareSelected").addEventListener("click", event => {
+        if (event.target.closest("[data-add]")) search.focus({ preventScroll: true });
+        const item = event.target.closest("[data-drop]");
+        if (!item) return;
+        const index = ctx.state.compareIds.indexOf(item.dataset.drop);
+        toggleCompare(item.dataset.drop);
+        (event.currentTarget.children[index]?.querySelector("button") || event.currentTarget.children[index] || search).focus({ preventScroll: true });
+      });
+      header.addEventListener("click", event => {
+        if (event.target.closest("[data-add-column]")) {
+          openPicker(true);
+          return;
+        }
+        const drop = event.target.closest("[data-drop]");
+        if (drop) {
+          const index = ctx.state.compareIds.indexOf(drop.dataset.drop);
+          toggleCompare(drop.dataset.drop);
+          const buttons = header.querySelectorAll("[data-drop]");
+          (choosingCompare ? search : buttons[Math.min(index, buttons.length - 1)]).focus({ preventScroll: true });
+          return;
+        }
+        const button = event.target.closest("[data-base-id]");
+        if (!button || button.dataset.baseId === ctx.state.baselineId) return;
+        ctx.state.baselineId = button.dataset.baseId;
+        syncComparison();
+        header.querySelector('[data-base-id][aria-pressed="true"]').focus({ preventScroll: true });
+      });
+      search.addEventListener("input", renderPicker);
+      document.getElementById("compareCandidates").addEventListener("click", event => {
+        const item = event.target.closest("[data-pick]");
+        if (!item || item.disabled) return;
+        const list = event.currentTarget.parentElement;
+        const scroll = list.scrollTop;
+        toggleCompare(item.dataset.pick);
+        event.currentTarget.querySelector('[data-pick="' + CSS.escape(item.dataset.pick) + '"]')?.focus({ preventScroll: true });
+        list.scrollTop = scroll;
+      });
+      document.getElementById("btnCloseCompareModal").addEventListener("click", () => ctx.overlays.closeOverlay());
+      document.getElementById("compareModalBackdrop").addEventListener("click", event => {
+        if (event.target === event.currentTarget) ctx.overlays.closeOverlay();
+      });
+    }
+
+    return {
+      hideCompareNotice,
+      toggleCompare,
+      syncComparison,
+      renderComparison,
+      openCompareModal,
+      bindCompareEvents
+    };
+  }
+
+  GTA_APP.modules = GTA_APP.modules || {};
+  GTA_APP.modules.createCompareModule = createCompareModule;
+})();

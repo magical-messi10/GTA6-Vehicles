@@ -1,11 +1,11 @@
-/* GTA 6 Vehicle Index · VA02 Editorial Graphic Style (Sunset / Vice City Skin)
-   Preserves all motion.css keyframes/transitions, searchOverlay spring layout,
-   detailDrawer DOM/structure, and keeps Los Santos (ios) skin isolated. */
+/* GTA 6 Vehicle Index · VA02 Editorial Graphic Style
+   Preserves motion.css keyframes/transitions, searchOverlay spring layout,
+   and detailDrawer DOM/structure. */
 
 /* ==========================================================================
    1. Global Editorial Palette & Surface Tokens (Section 一)
    ========================================================================== */
-:root[data-skin="sunset"] {
+:root {
   color-scheme: light;
   --paper: #faf7f1;
   --cream: #fff1dc;
@@ -85,47 +85,77 @@
   --tracker-mil: #aa234a;
 }
 
-html[data-skin="sunset"],
-:root[data-skin="sunset"] body {
-  background: var(--paper) !important;
+html,
+body {
+  background: var(--paper);
 }
 
-:root[data-skin="sunset"] .vc-stage-bg {
-  display: none !important;
+/* Right-Angle Editorial Geometry (migrated from legacy sunset base) */
+.lookup, .filter-shell, .mobile-filter-trigger, .brand-mode, .brand-mode button,
+.brand-directory-toggle, #brandBrowser .brand-choice, #brandBrowser .brand-choice::before,
+.brand-track, .brand-track > span, .filter-option, .filter-row-status, .result-count, .expand-switch,
+.stat-toggle, .display-options > summary, .display-options .toolbar-controls,
+.btn, .select-ctrl, .view-switch, .view-btn,
+.lookup-card, .lookup-card .result-card-main, .car-line > .compare-car, .card-visual,
+.card-corner-brand, .card-facts, .card-photo-reference, .garage-badge,
+.card-performance, .card-value, .ratings > span, .meter-track, .meter-track i,
+.table-wrap, .tracker-chip, .empty-state, .detail-drawer, .drawer-header, #vehiclePager,
+.filter-drawer, .filter-drawer-head, .filter-drawer-foot,
+.vehicle-photo, .vehicle-photo > img, .personal-record,
+.note-pad, .note-textarea, .modal-box, .modal-head, .picker, .picked-car, .brand-return, .toast,
+.compare-controls, .compare-switch, .compare-table, #comparisonTable .compare-table th,
+#comparisonTable .compare-table td, .metric-delta, .baseline-button, .compare-notice,
+.compare-meter, .glossary-popover, .photo-lightbox .lightbox-close,
+.photo-lightbox figcaption, .sort-choices span, #activeFilterChips button {
+  border-radius: 0;
 }
 
-:root[data-skin="sunset"] .app-scroll {
-  background: radial-gradient(ellipse 700px 550px at 100% 0, #f2e0e3 0, transparent 100%) no-repeat local, var(--paper) !important;
+.lookup-card, .lookup, .filter-shell, .result-card-main, .brand-choice::before {
+  --curve-size: 0px;
+  clip-path: none;
+}
+
+.app-scroll {
+  overflow-anchor: none;
+  background: radial-gradient(ellipse 700px 550px at 100% 0, #f2e0e3 0, transparent 100%) no-repeat local, var(--paper);
+}
+
+.card-panels.e04-clip {
+  overflow: hidden;
+  overflow: clip;
+  will-change: height;
+}
+
+.meter-track > i.e04-bar-managed {
+  transition: none !important;
 }
 
 /* ==========================================================================
    2. Topbar · Initial & Scrolled States (Section 二, D default + C toggle)
    ========================================================================== */
-:root[data-skin="sunset"] .topbar::before {
-  inset: 0 !important;
-  -webkit-mask-image: none !important;
-  mask-image: none !important;
-  background: var(--nav) !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+.topbar::before {
+  inset: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
+  background: var(--nav);
 }
 
-:root[data-skin="sunset"] .topbar-inner {
+.topbar-inner {
   gap: 10px;
   max-width: none;
 }
 
-:root[data-skin="sunset"] .topbar .brand-logo {
+.topbar .brand-logo {
   width: 44px;
   min-width: 44px;
 }
 
-:root[data-skin="sunset"] .topbar .brand-badge {
+.topbar .brand-badge {
   width: 42px;
   height: 32px;
 }
 
-:root[data-skin="sunset"] .topbar .top-action {
+.topbar .top-action {
   isolation: isolate;
   color: var(--ink);
   width: 42px;
@@ -133,7 +163,7 @@ html[data-skin="sunset"],
   position: relative;
 }
 
-:root[data-skin="sunset"] .topbar .top-action::before {
+.topbar .top-action::before {
   content: "";
   position: absolute;
   inset: 6px 3px;
@@ -143,73 +173,73 @@ html[data-skin="sunset"],
   box-shadow: 3px 3px var(--rose);
 }
 
-:root[data-skin="sunset"] .topbar .top-action svg {
+.topbar .top-action svg {
   width: 23px;
   height: 23px;
 }
 
-:root[data-skin="sunset"] .topbar #personalTrigger svg {
+.topbar #personalTrigger svg {
   width: 22px;
   height: 22px;
 }
 
-:root[data-skin="sunset"] #resultCompareCount {
+#resultCompareCount {
   color: var(--ink);
 }
 
-:root[data-skin="sunset"] .topbar-utilities {
+.topbar-utilities {
   gap: 8px;
 }
 
-:root[data-skin="sunset"] .topbar-utilities::before {
+.topbar-utilities::before {
   display: none;
 }
 
-:root[data-skin="sunset"] .topbar .search-track {
+.topbar .search-track {
   opacity: 0;
-  pointer-events: none !important;
-  background: transparent !important;
+  pointer-events: none;
+  background: transparent;
   transition: opacity var(--dur-ui, 180ms) var(--ease-out, cubic-bezier(.16, 1, .3, 1));
 }
 
-:root[data-skin="sunset"] .topbar .search-content {
+.topbar .search-content {
   pointer-events: none;
   color: var(--ink);
   background: transparent;
 }
 
-:root[data-skin="sunset"] body.va-scrolled .topbar .search-track,
-:root[data-skin="sunset"] body.search-overlay-open .topbar .search-track,
-:root[data-skin="sunset"] body:has(.topbar input:focus) .topbar .search-track {
+body.va-scrolled .topbar .search-track,
+body.search-overlay-open .topbar .search-track,
+body:has(.topbar input:focus) .topbar .search-track {
   opacity: 1;
-  pointer-events: auto !important;
-}
-
-:root[data-skin="sunset"] body.va-scrolled .topbar .search-content,
-:root[data-skin="sunset"] body.search-overlay-open .topbar .search-content,
-:root[data-skin="sunset"] body:has(.topbar input:focus) .topbar .search-content {
   pointer-events: auto;
 }
 
-:root[data-skin="sunset"] .topbar .search-input {
+body.va-scrolled .topbar .search-content,
+body.search-overlay-open .topbar .search-content,
+body:has(.topbar input:focus) .topbar .search-content {
+  pointer-events: auto;
+}
+
+.topbar .search-input {
   font-size: 14px;
 }
 
-:root[data-skin="sunset"] .topbar .search-input::placeholder {
+.topbar .search-input::placeholder {
   font-size: 12px;
   color: #616174;
 }
 
-:root[data-skin="sunset"] .topbar .search-kbd {
+.topbar .search-kbd {
   display: none;
 }
 
-:root[data-skin="sunset"] .topbar .search-clear {
+.topbar .search-clear {
   color: var(--ink);
 }
 
 /* D plan (default): search + utility actions merge into one continuous skewed cream bar */
-:root[data-skin="sunset"] body.va-scrolled:not(.search-overlay-open) .topbar-inner::after {
+body.va-scrolled:not(.search-overlay-open) .topbar-inner::after {
   content: "";
   position: absolute;
   top: 14px;
@@ -223,11 +253,11 @@ html[data-skin="sunset"],
   pointer-events: none;
 }
 
-:root[data-skin="sunset"] body.va-scrolled:not(.search-overlay-open) .topbar .top-action::before {
+body.va-scrolled:not(.search-overlay-open) .topbar .top-action::before {
   display: none;
 }
 
-:root[data-skin="sunset"] body.va-scrolled:not(.search-overlay-open) .topbar .top-action::after {
+body.va-scrolled:not(.search-overlay-open) .topbar .top-action::after {
   content: "";
   position: absolute;
   left: -4px;
@@ -238,41 +268,41 @@ html[data-skin="sunset"],
   transform: skew(-11deg);
 }
 
-:root[data-skin="sunset"] body.search-overlay-open .topbar .search-content,
-:root[data-skin="sunset"] body:has(.topbar input:focus):not(.va-scrolled) .topbar .search-content {
+body.search-overlay-open .topbar .search-content,
+body:has(.topbar input:focus):not(.va-scrolled) .topbar .search-content {
   background: var(--cream);
 }
 
 /* C plan (comparison option in Personal Drawer) */
-:root[data-skin="sunset"] body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar-inner::after {
+body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar-inner::after {
   display: none;
 }
 
-:root[data-skin="sunset"] body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .top-action::before {
+body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .top-action::before {
   display: block;
 }
 
-:root[data-skin="sunset"] body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .top-action::after {
+body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .top-action::after {
   display: none;
 }
 
-:root[data-skin="sunset"] body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .search-content {
+body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .search-content {
   color: var(--cream);
   background: linear-gradient(var(--rose), var(--rose)) left bottom / 100% 1px no-repeat;
 }
 
-:root[data-skin="sunset"] body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .search-input::placeholder {
+body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .search-input::placeholder {
   color: #ded4de;
 }
 
-:root[data-skin="sunset"] body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .search-clear {
+body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .search-clear {
   color: var(--cream);
 }
 
 /* ==========================================================================
    3. Hero Intro & Main Search Entry (Section 三)
    ========================================================================== */
-:root[data-skin="sunset"] #vaIntro {
+#vaIntro {
   max-width: 1256px;
   margin: 0 auto;
   padding: 23px 16px 15px;
@@ -281,14 +311,14 @@ html[data-skin="sunset"],
   align-items: end;
 }
 
-:root[data-skin="sunset"] #vaIntro .kicker {
+#vaIntro .kicker {
   font-size: 10px;
   font-weight: 750;
   letter-spacing: .16em;
   color: var(--muted);
 }
 
-:root[data-skin="sunset"] #vaIntro h1 {
+#vaIntro h1 {
   font-family: Impact, "Arial Narrow", system-ui, sans-serif;
   font-size: clamp(36px, 9vw, 57px);
   line-height: 1.03;
@@ -298,7 +328,7 @@ html[data-skin="sunset"],
   font-weight: 900;
 }
 
-:root[data-skin="sunset"] #vaHeroSearch {
+#vaHeroSearch {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -314,13 +344,13 @@ html[data-skin="sunset"],
   cursor: pointer;
 }
 
-:root[data-skin="sunset"] #vaHeroSearch svg {
+#vaHeroSearch svg {
   width: 20px;
   height: 20px;
   flex: none;
 }
 
-:root[data-skin="sunset"] #vaHeroSearch:focus-visible {
+#vaHeroSearch:focus-visible {
   outline: 2px solid var(--rose);
   outline-offset: 4px;
 }
@@ -328,364 +358,376 @@ html[data-skin="sunset"],
 /* ==========================================================================
    4. Brand Index (Section 四)
    ========================================================================== */
-:root[data-skin="sunset"] #appMain .lookup,
-:root[data-skin="sunset"] #appMain .filter-shell {
-  background: transparent !important;
-  box-shadow: none !important;
-  border: 0 !important;
-  padding: 0 !important;
+#appMain .lookup,
+#appMain .filter-shell {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  padding: 0;
 }
 
-:root[data-skin="sunset"] #appMain .lookup::before,
-:root[data-skin="sunset"] #appMain .lookup::after,
-:root[data-skin="sunset"] #appMain .filter-shell::before,
-:root[data-skin="sunset"] #appMain .filter-shell::after {
-  display: none !important;
+#appMain .lookup::before,
+#appMain .lookup::after,
+#appMain .filter-shell::before,
+#appMain .filter-shell::after {
+  display: none;
 }
 
-:root[data-skin="sunset"] #appMain .brand-browser-top {
+#appMain .brand-browser-top {
   margin-bottom: 10px;
 }
 
-:root[data-skin="sunset"] #brandDirectoryToggle {
+#brandDirectoryToggle {
   color: #8e4776;
-  background: transparent !important;
-  box-shadow: none !important;
+  background: transparent;
+  box-shadow: none;
   padding-inline: 2px;
   min-height: 36px;
 }
 
-:root[data-skin="sunset"] #brandBrowser .brand-mode {
+#brandBrowser .brand-mode {
   justify-content: flex-start;
-  gap: 26px !important;
-  background: transparent !important;
+  gap: 26px;
+  background: transparent;
 }
 
-:root[data-skin="sunset"] #brandBrowser .brand-mode::before {
-  display: none !important;
+#brandBrowser .brand-mode::before {
+  display: none;
 }
 
-:root[data-skin="sunset"] #brandBrowser [data-brand-mode] {
-  flex: none !important;
-  min-width: 0 !important;
-  padding: 5px 0 9px !important;
-  color: var(--muted) !important;
+#brandBrowser .brand-choice::before {
+  display: none;
+}
+
+#brandBrowser [data-brand-mode] {
+  flex: none;
+  min-width: 0;
+  padding: 5px 0 9px;
+  color: var(--muted);
   font-weight: 500;
   font-size: 15px;
 }
 
-:root[data-skin="sunset"] #brandBrowser [data-brand-mode][aria-pressed="true"] {
-  color: var(--ink) !important;
+#brandBrowser [data-brand-mode][aria-pressed="true"] {
+  color: var(--ink);
   font-weight: 750;
 }
 
-:root[data-skin="sunset"] #brandBrowser [data-brand-mode]::after {
-  inset: auto 0 0 !important;
+#brandBrowser [data-brand-mode]::after {
+  inset: auto 0 0;
   height: 2px;
   background: transparent;
 }
 
-:root[data-skin="sunset"] #brandBrowser [data-brand-mode][aria-pressed="true"]::after {
+#brandBrowser [data-brand-mode][aria-pressed="true"]::after {
   background: var(--rose);
 }
 
-:root[data-skin="sunset"] #brandBrowser .brand-choice {
-  border: 0 !important;
-  box-shadow: none !important;
-  background: transparent !important;
-  color: var(--ink) !important;
+#brandBrowser .brand-choice {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  color: var(--ink);
 }
 
-:root[data-skin="sunset"] #brandBrowser .brand-choice::before {
-  background: #e9dfe6 !important;
+#brandBrowser .brand-choice::before {
+  background: #e9dfe6;
 }
 
-:root[data-skin="sunset"] #brandBrowser .brand-choice[aria-pressed="true"] {
-  background: #e9dfe6 !important;
-  box-shadow: inset 0 -2px var(--rose) !important;
+#brandBrowser .brand-choice[aria-pressed="true"] {
+  background: #e9dfe6;
+  box-shadow: inset 0 -2px var(--rose);
 }
 
-:root[data-skin="sunset"] #brandBrowser .emblem i {
-  color: var(--muted) !important;
+#brandBrowser .emblem i {
+  color: var(--muted);
 }
 
-:root[data-skin="sunset"] #brandBrowser .brand-primary {
-  color: var(--ink) !important;
+#brandBrowser .brand-primary {
+  color: var(--ink);
 }
 
-:root[data-skin="sunset"] #brandBrowser .brand-secondary {
-  color: var(--muted) !important;
-  opacity: 1 !important;
+#brandBrowser .brand-secondary {
+  color: var(--muted);
+  opacity: 1;
 }
 
-:root[data-skin="sunset"] #brandBrowser .brand-page {
+#brandBrowser .brand-page {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-:root[data-skin="sunset"] #brandBrowser .brand-track {
+#brandBrowser .brand-track {
   margin-top: 5px;
 }
 
-:root[data-skin="sunset"] #brandBrowser .brand-track button {
-  background: transparent !important;
-  color: #d9d2d1 !important;
-  min-height: 17px !important;
+#brandBrowser .brand-track button {
+  background: transparent;
+  color: #d9d2d1;
+  min-height: 17px;
 }
 
-:root[data-skin="sunset"] #brandBrowser .brand-track button::before {
+#brandBrowser .brand-track button::before {
   height: 2px;
   border-radius: 0;
 }
 
-:root[data-skin="sunset"] #brandBrowser .brand-track button[aria-current] {
-  color: var(--rose) !important;
+#brandBrowser .brand-track button[aria-current] {
+  color: var(--rose);
 }
 
-:root[data-skin="sunset"] #brandBrowser .brand-track::after {
-  background: var(--rose) !important;
+#brandBrowser .brand-track::after {
+  background: var(--rose);
   height: 2px;
   border-radius: 0;
   margin-top: -1px;
 }
 
-:root[data-skin="sunset"] #appMain .filter-row-title {
-  color: var(--ink) !important;
+#appMain .filter-row-title {
+  color: var(--ink);
 }
 
-:root[data-skin="sunset"] #appMain .filter-row-status {
-  color: var(--muted) !important;
+#appMain .filter-row-status {
+  color: var(--muted);
 }
 
-:root[data-skin="sunset"] #appMain .filter-option:disabled {
-  color: #9e98a0 !important;
+#appMain .filter-option:disabled {
+  color: #9e98a0;
 }
 
 /* ==========================================================================
    5. Toolbar & Open Editorial Vehicle Cards (Section 五)
    ========================================================================== */
-:root[data-skin="sunset"] #appMain .toolbar {
+#appMain .toolbar {
   margin: 8px 0 15px;
   padding: 0;
   gap: 0;
 }
 
-:root[data-skin="sunset"] #appMain .toolbar::after,
-:root[data-skin="sunset"] #appMain .brand-gallery-rule,
-:root[data-skin="sunset"] #appMain .tool-sep {
-  display: none !important;
+#appMain .toolbar::after,
+#appMain .brand-gallery-rule,
+#appMain .tool-sep {
+  display: none;
 }
 
-:root[data-skin="sunset"] #appMain .result-meta {
-  display: none !important;
+#appMain .result-meta {
+  display: none;
 }
 
-:root[data-skin="sunset"] #appMain .result-tools {
+#appMain .result-tools {
   width: 100%;
   display: flex;
   justify-content: space-between;
   gap: 8px;
 }
 
-:root[data-skin="sunset"] #appMain .expand-switch {
+#appMain :is(.expand-switch, .view-switch) {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+#appMain .view-switch {
+  gap: 0;
+}
+
+#appMain .expand-switch {
   order: -2;
-  gap: 8px !important;
+  gap: 8px;
   margin-right: auto;
 }
 
-:root[data-skin="sunset"] #appMain .expand-switch::before {
+#appMain :is(.expand-switch, .view-switch)::before {
   display: none;
 }
 
-:root[data-skin="sunset"] #appMain .expand-switch .stat-toggle {
+#appMain .expand-switch .stat-toggle {
+  background: transparent;
+  border: 0;
   color: var(--ink);
   padding: 0 5px;
 }
 
-:root[data-skin="sunset"] #appMain .expand-switch .stat-toggle[aria-pressed="true"] {
-  color: #8e4776 !important;
-  box-shadow: inset 0 -2px var(--rose) !important;
-}
-
-:root[data-skin="sunset"] #appMain .mobile-filter-trigger,
-:root[data-skin="sunset"] #appMain .mobile-sort-trigger,
-:root[data-skin="sunset"] #appMain .display-options > summary,
-:root[data-skin="sunset"] #appMain .filter-option,
-:root[data-skin="sunset"] #appMain .view-btn {
-  color: var(--ink) !important;
-}
-
-:root[data-skin="sunset"] #appMain .filter-option[aria-pressed="true"],
-:root[data-skin="sunset"] #filterDrawer .filter-option[aria-pressed="true"],
-:root[data-skin="sunset"] #appMain .view-btn.active {
-  background: var(--surface-pill) !important;
-  color: var(--ink) !important;
+#appMain .expand-switch .stat-toggle[aria-pressed="true"] {
+  color: #8e4776;
   box-shadow: inset 0 -2px var(--rose);
 }
 
-:root[data-skin="sunset"] #appMain .brand-gallery-head {
-  --text-primary: var(--ink);
-  --text-secondary: var(--muted);
-  background: transparent !important;
-  box-shadow: none !important;
+#appMain .mobile-filter-trigger,
+#appMain .mobile-sort-trigger,
+#appMain .display-options > summary,
+#appMain .filter-option,
+#appMain .view-btn {
+  color: var(--ink);
 }
 
-:root[data-skin="sunset"] #appMain .brand-gallery-title strong {
+#appMain .filter-option[aria-pressed="true"],
+#filterDrawer .filter-option[aria-pressed="true"],
+#appMain .view-btn.active {
+  background: var(--surface-pill);
+  color: var(--ink);
+  box-shadow: inset 0 -2px var(--rose);
+}
+
+#appMain .brand-gallery-head {
+  --text-primary: var(--ink);
+  --text-secondary: var(--muted);
+  background: transparent;
+  box-shadow: none;
+}
+
+#appMain .brand-gallery-title strong {
   color: var(--ink);
   font-weight: 750;
 }
 
-:root[data-skin="sunset"] #appMain .brand-gallery-title small,
-:root[data-skin="sunset"] #appMain .brand-gallery-count {
+#appMain .brand-gallery-title small,
+#appMain .brand-gallery-count {
   color: var(--muted);
 }
 
-:root[data-skin="sunset"] #appMain .brand-group + .brand-group .brand-gallery-head::before {
+#appMain .brand-group + .brand-group .brand-gallery-head::before {
   display: none;
 }
 
-:root[data-skin="sunset"] #appMain .lookup-card {
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  outline: 0 !important;
-  --text-muted: var(--muted) !important;
+#appMain .lookup-card {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  outline: 0;
+  --text-muted: var(--muted);
 }
 
-:root[data-skin="sunset"] #appMain .lookup-card.is-inspected {
-  box-shadow: 0 0 0 2px var(--rose) !important;
+#appMain .lookup-card.is-inspected {
+  box-shadow: 0 0 0 2px var(--rose);
 }
 
-:root[data-skin="sunset"] #appMain .lookup-card::after,
-:root[data-skin="sunset"] #appMain .result-card-main::after,
-:root[data-skin="sunset"] #appMain .card-copy::after {
-  display: none !important;
+#appMain .lookup-card::after,
+#appMain .result-card-main::after,
+#appMain .card-copy::after {
+  display: none;
 }
 
-:root[data-skin="sunset"] #appMain .result-card-main {
-  background: transparent !important;
-  box-shadow: none !important;
+#appMain .result-card-main {
+  background: transparent;
+  box-shadow: none;
 }
 
-:root[data-skin="sunset"] #appMain .card-visual {
-  background: #e9e5e5 !important;
+.lookup-card .result-card-main:active {
+  transform: none;
+}
+
+#appMain .card-visual {
+  background: #e9e5e5;
   overflow: hidden;
 }
 
-:root[data-skin="sunset"] #appMain .card-visual img {
-  object-fit: contain !important;
-  transform: none !important;
-  filter: none !important;
-  -webkit-mask-image: none !important;
-  mask-image: none !important;
+#appMain .card-visual img {
+  object-fit: contain;
+  transform: none;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
-:root[data-skin="sunset"] #appMain .card-copy {
-  background: transparent !important;
-  padding: 7px 0 10px !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+#appMain .card-copy {
+  background: transparent;
+  padding: 7px 0 10px;
   color: var(--ink);
 }
 
-:root[data-skin="sunset"] #appMain .card-copy::before {
-  background: #e9dfe6 !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+#appMain .card-copy::before {
+  background: #e9dfe6;
 }
 
-:root[data-skin="sunset"] #appMain .card-en,
-:root[data-skin="sunset"] #appMain .card-facts,
-:root[data-skin="sunset"] #appMain .prototype-line,
-:root[data-skin="sunset"] #appMain .card-photo-empty {
-  color: var(--muted) !important;
+#appMain .card-en,
+#appMain .card-facts,
+#appMain .prototype-line,
+#appMain .card-photo-empty {
+  color: var(--muted);
 }
 
-:root[data-skin="sunset"] #appMain .card-performance {
-  background: #eee8e3 !important;
-  color: var(--ink) !important;
-  border: 0 !important;
-  box-shadow: none !important;
+#appMain .card-performance {
+  background: #eee8e3;
+  color: var(--ink);
+  border: 0;
+  box-shadow: none;
 }
 
-:root[data-skin="sunset"] #appMain .card-performance .meter-row,
-:root[data-skin="sunset"] #appMain .card-performance .meter-row > span:first-child,
-:root[data-skin="sunset"] #appMain .card-performance .ratings,
-:root[data-skin="sunset"] #appMain .card-performance .ratings small {
-  color: var(--muted) !important;
+#appMain .card-performance .meter-row,
+#appMain .card-performance .meter-row > span:first-child,
+#appMain .card-performance .ratings,
+#appMain .card-performance .ratings small {
+  color: var(--muted);
 }
 
-:root[data-skin="sunset"] #appMain .card-performance .meter-row > strong,
-:root[data-skin="sunset"] #appMain .card-performance .ratings .rating-value {
-  color: var(--ink) !important;
+#appMain .card-performance .meter-row > strong,
+#appMain .card-performance .ratings .rating-value {
+  color: var(--ink);
 }
 
-:root[data-skin="sunset"] #appMain .card-performance .meter-track {
-  background: #d6cdd0 !important;
+#appMain .card-performance .meter-track {
+  background: #d6cdd0;
 }
 
-:root[data-skin="sunset"] #appMain .card-performance .meter-track i,
-:root[data-skin="sunset"] #appMain .card-performance .meter-track i::after {
-  background: #3b3943 !important;
+#appMain .card-performance .meter-track i,
+#appMain .card-performance .meter-track i::after {
+  background: #3b3943;
 }
 
-:root[data-skin="sunset"] #appMain .card-performance .meter-track i::after {
-  box-shadow: 0 0 0 1px #eee8e3 !important;
+#appMain .card-performance .meter-track i::after {
+  box-shadow: 0 0 0 1px #eee8e3;
 }
 
-:root[data-skin="sunset"] #appMain .card-value {
+#appMain .card-value {
   background: #f5f0eb;
   color: var(--ink);
   border-top: 1px solid #d9d2d1;
 }
 
-:root[data-skin="sunset"] #appMain .card-value dt {
+#appMain .card-value dt {
   color: var(--muted);
 }
 
-:root[data-skin="sunset"] #appMain .card-value div:last-child dd {
+#appMain .card-value div:last-child dd {
   color: #8e4776;
 }
 
-:root[data-skin="sunset"] .garage-badge {
+.garage-badge {
   background: #e9dfe6;
   color: #8e4776;
   border: 1px solid var(--rose);
 }
 
-:root[data-skin="sunset"] .card-photo-reference {
+.card-photo-reference {
   background: rgba(250, 247, 241, .9);
   border: 1px solid #d9d2d1;
   color: var(--ink);
 }
 
-:root[data-skin="sunset"] .card-corner-brand {
-  background: transparent !important;
-  color: var(--ink) !important;
+.card-corner-brand {
+  background: transparent;
+  color: var(--ink);
 }
 
-:root[data-skin="sunset"] .brand-gallery-head .emblem {
-  filter: none !important;
+.brand-gallery-head .emblem {
 }
 
 /* ==========================================================================
    6. Vehicle Detail Drawer (Section 六) · Preserves DOM & Motion
    ========================================================================== */
-:root[data-skin="sunset"] #detailDrawer {
-  background: var(--paper) !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-  box-shadow: none !important;
-  border-radius: 0 !important;
+#detailDrawer {
+  background: var(--paper);
+  box-shadow: none;
+  border-radius: 0;
   --text-primary: var(--ink);
   --text-secondary: var(--muted);
   --text-muted: var(--muted);
   --rail-fg: var(--ink);
   --bg-surface: var(--paper);
   --border-subtle: #d9d2d1;
-  color: var(--ink) !important;
+  color: var(--ink);
 }
 
-:root[data-skin="sunset"] #detailDrawer::before {
+#detailDrawer::before {
   content: "";
   position: absolute;
   top: 0;
@@ -697,166 +739,157 @@ html[data-skin="sunset"],
   pointer-events: none;
 }
 
-:root[data-skin="sunset"] #detailDrawer .drawer-body {
-  color: var(--ink) !important;
+#detailDrawer .drawer-body {
+  color: var(--ink);
 }
 
-:root[data-skin="sunset"] #detailDrawer #drawerHeaderTitle strong {
-  color: var(--ink) !important;
+#detailDrawer #drawerHeaderTitle strong {
+  color: var(--ink);
 }
 
-:root[data-skin="sunset"] #detailDrawer #drawerHeaderTitle small {
-  color: var(--muted) !important;
+#detailDrawer #drawerHeaderTitle small {
+  color: var(--muted);
 }
 
-:root[data-skin="sunset"] #detailDrawer .drawer-header {
-  background: transparent !important;
+#detailDrawer .drawer-header {
+  background: transparent;
 }
 
-:root[data-skin="sunset"] #detailDrawer .drawer-actions button,
-:root[data-skin="sunset"] #detailDrawer #btnCloseDrawer {
-  color: var(--ink) !important;
-  background: transparent !important;
+#detailDrawer .drawer-actions button,
+#detailDrawer #btnCloseDrawer {
+  color: var(--ink);
+  background: transparent;
 }
 
-:root[data-skin="sunset"] #detailDrawer .drawer-actions button[aria-pressed="true"],
-:root[data-skin="sunset"] #detailDrawer #vehiclePager button[aria-pressed="true"] {
-  color: #8e4776 !important;
+#detailDrawer .drawer-actions button[aria-pressed="true"],
+#detailDrawer #vehiclePager button[aria-pressed="true"] {
+  color: #8e4776;
 }
 
-:root[data-skin="sunset"] #detailDrawer .vehicle-photo {
-  background: #e9e5e5 !important;
+#detailDrawer .vehicle-photo {
+  background: #e9e5e5;
 }
 
-:root[data-skin="sunset"] #detailDrawer .vehicle-photo > img {
-  object-fit: contain !important;
-  transform: none !important;
-  filter: none !important;
+#detailDrawer .vehicle-photo > img {
+  object-fit: contain;
+  transform: none;
 }
 
-:root[data-skin="sunset"] #detailDrawer .prototype-price,
-:root[data-skin="sunset"] #detailDrawer .prototype-line {
-  color: var(--ink) !important;
+#detailDrawer .prototype-price,
+#detailDrawer .prototype-line {
+  color: var(--ink);
 }
 
-:root[data-skin="sunset"] #detailDrawer .spec-performance {
-  background: #eee8e3 !important;
-  color: var(--ink) !important;
-  box-shadow: none !important;
+#detailDrawer .spec-performance {
+  background: #eee8e3;
+  color: var(--ink);
+  box-shadow: none;
   --hud-text: var(--ink);
   --hud-muted: var(--muted);
 }
 
-:root[data-skin="sunset"] #detailDrawer .spec-meter > span {
+#detailDrawer .spec-meter > span {
   background: #d6cdd0;
 }
 
-:root[data-skin="sunset"] #detailDrawer .spec-meter i,
-:root[data-skin="sunset"] #detailDrawer .spec-meter i::after {
+#detailDrawer .spec-meter i,
+#detailDrawer .spec-meter i::after {
   background: #3b3943;
 }
 
-:root[data-skin="sunset"] #detailDrawer .spec-meter i::after {
+#detailDrawer .spec-meter i::after {
   box-shadow: 0 0 0 1px #eee8e3;
 }
 
-:root[data-skin="sunset"] #detailDrawer .spec-rating {
-  background: transparent !important;
-  border-color: #d9d2d1 !important;
+#detailDrawer .spec-rating {
+  background: transparent;
+  border-color: #d9d2d1;
 }
 
-:root[data-skin="sunset"] #detailDrawer .spec-facts {
-  background: transparent !important;
-  border-top: 1px solid #d9d2d1 !important;
+#detailDrawer .spec-facts {
+  background: transparent;
+  border-top: 1px solid #d9d2d1;
 }
 
-:root[data-skin="sunset"] #detailDrawer .spec-fact {
-  background: transparent !important;
+#detailDrawer .spec-fact {
+  background: transparent;
 }
 
-:root[data-skin="sunset"] #detailDrawer .rank-lines,
-:root[data-skin="sunset"] #detailDrawer .spec-facts dt,
-:root[data-skin="sunset"] #detailDrawer .prototype-label {
-  color: var(--muted) !important;
+#detailDrawer .rank-lines,
+#detailDrawer .spec-facts dt,
+#detailDrawer .prototype-label {
+  color: var(--muted);
 }
 
-:root[data-skin="sunset"] #detailDrawer .spec-facts dd,
-:root[data-skin="sunset"] #detailDrawer .prototype-models,
-:root[data-skin="sunset"] #detailDrawer .personal-record,
-:root[data-skin="sunset"] #detailDrawer .personal-record h3,
-:root[data-skin="sunset"] #detailDrawer .personal-record small,
-:root[data-skin="sunset"] #detailDrawer .note-view,
-:root[data-skin="sunset"] #detailDrawer .note-textarea {
-  color: var(--ink) !important;
+#detailDrawer .spec-facts dd,
+#detailDrawer .prototype-models,
+#detailDrawer .personal-record,
+#detailDrawer .personal-record h3,
+#detailDrawer .personal-record small,
+#detailDrawer .note-view,
+#detailDrawer .note-textarea {
+  color: var(--ink);
 }
 
-:root[data-skin="sunset"] #detailDrawer .personal-action-btn,
-:root[data-skin="sunset"] #detailDrawer .note-save-state,
-:root[data-skin="sunset"] #detailDrawer .note-textarea::placeholder {
-  color: var(--muted) !important;
+#detailDrawer .personal-action-btn,
+#detailDrawer .note-save-state,
+#detailDrawer .note-textarea::placeholder {
+  color: var(--muted);
 }
 
-:root[data-skin="sunset"] #detailDrawer .note-pad {
-  background: #f0e9e6 !important;
-  box-shadow: none !important;
+#detailDrawer .note-pad {
+  background: #f0e9e6;
+  box-shadow: none;
 }
 
-:root[data-skin="sunset"] #detailDrawer #vehiclePager {
-  background: var(--paper) !important;
-  border-color: #d9d2d1 !important;
+#detailDrawer #vehiclePager {
+  background: var(--paper);
+  border-color: #d9d2d1;
 }
 
-:root[data-skin="sunset"] #detailDrawer #vehiclePager::after {
-  display: none !important;
+#detailDrawer #vehiclePager::after {
+  display: none;
 }
 
-:root[data-skin="sunset"] #detailDrawer #vehiclePager button,
-:root[data-skin="sunset"] #detailDrawer #vehiclePager .pager-count {
-  color: var(--ink) !important;
+#detailDrawer #vehiclePager button,
+#detailDrawer #vehiclePager .pager-count {
+  color: var(--ink);
 }
 
-:root[data-skin="sunset"] #drawerBackdrop {
-  background: #19192355 !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+#drawerBackdrop {
+  background: #19192355;
 }
 
-:root[data-skin="sunset"] body:has(#detailDrawer:is(.open, .spring-moving)) :is(#appScroll, #appTopbar, #searchOverlay.is-visible) {
-  filter: none !important;
-}
-
-:root[data-skin="sunset"] #detailDrawer .sheet-grabber::after {
+#detailDrawer .sheet-grabber::after {
   background: #bdb4b7;
 }
 
-:root[data-skin="sunset"] :is(#detailDrawer, #filterDrawer, #sortDrawer):not(.open):not(.spring-moving) {
-  box-shadow: none !important;
+:is(#detailDrawer, #filterDrawer, #sortDrawer):not(.open):not(.spring-moving) {
+  box-shadow: none;
 }
 
 /* ==========================================================================
    7. Secondary Drawers, Modals & Search Overlay (Section 七)
    ========================================================================== */
-:root[data-skin="sunset"] #personalDrawer,
-:root[data-skin="sunset"] #filterDrawer,
-:root[data-skin="sunset"] #sortDrawer,
-:root[data-skin="sunset"] .modal-box,
-:root[data-skin="sunset"] #searchOverlay {
-  background: var(--paper) !important;
-  color: var(--ink) !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+#personalDrawer,
+#filterDrawer,
+#sortDrawer,
+.modal-box,
+#searchOverlay {
+  background: var(--paper);
+  color: var(--ink);
 }
 
-:root[data-skin="sunset"] #personalDrawer * {
-  color: var(--ink) !important;
+#personalDrawer * {
+  color: var(--ink);
 }
 
-:root[data-skin="sunset"] #searchOverlay:not(.is-visible) {
-  background: transparent !important;
-  visibility: hidden !important;
+#searchOverlay:not(.is-visible) {
+  background: transparent;
+  visibility: hidden;
 }
 
-:root[data-skin="sunset"] #searchOverlay.is-visible {
+#searchOverlay.is-visible {
   visibility: visible;
   --so-fg: var(--ink);
   --so-fg-dim: var(--ink);
@@ -867,55 +900,56 @@ html[data-skin="sunset"],
   --so-thumb-fade: transparent;
 }
 
-:root[data-skin="sunset"] #searchOverlay::before,
-:root[data-skin="sunset"] #searchOverlay::after {
-  background: var(--paper) !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+#searchOverlay::before,
+#searchOverlay::after {
+  background: var(--paper);
 }
 
-:root[data-skin="sunset"] #searchOverlay .result-card-main,
-:root[data-skin="sunset"] #searchOverlay .lookup-card {
-  background: transparent !important;
-  box-shadow: none !important;
+#searchOverlay .result-card-main,
+#searchOverlay .lookup-card {
+  background: transparent;
+  box-shadow: none;
 }
 
-:root[data-skin="sunset"] #searchOverlay .card-visual {
-  background: #e9e5e5 !important;
+#searchOverlay .card-visual {
+  background: #e9e5e5;
 }
 
-:root[data-skin="sunset"] #searchOverlay .card-visual img {
-  object-fit: contain !important;
+#searchOverlay .card-visual img {
+  object-fit: contain;
 }
 
-:root[data-skin="sunset"] .va-note {
+.va-note {
+  display: grid;
+  gap: 8px;
   font-size: 12px;
   color: var(--muted);
   padding: 14px 0 24px;
   line-height: 1.65;
 }
 
-:root[data-skin="sunset"] .va-note button {
+.va-note button {
   background: transparent;
   border: 1px solid #d9d2d1;
   color: var(--ink);
-  padding: 6px 10px;
+  padding: 8px 10px;
+  text-align: left;
   font: inherit;
   cursor: pointer;
 }
 
-:root[data-skin="sunset"] .va-note button:hover {
+.va-note button:hover {
   border-color: var(--rose);
 }
 
 /* ==========================================================================
    7B. Compare Modal, Table, Picker & Notice
    ========================================================================== */
-:root[data-skin="sunset"] .modal-backdrop {
+.modal-backdrop {
   --compare-scrim: #19192355;
 }
 
-:root[data-skin="sunset"] #compareModalBackdrop .modal-box {
+#compareModalBackdrop .modal-box {
   --bg-surface: var(--paper);
   --bg-surface-2: #f0e9e6;
   --bg-surface-3: #e9dfe6;
@@ -928,47 +962,47 @@ html[data-skin="sunset"],
   box-shadow: 0 20px 52px rgba(25, 25, 35, .18);
 }
 
-:root[data-skin="sunset"] #compareModalBackdrop .modal-head {
+#compareModalBackdrop .modal-head {
   background: transparent;
   border-bottom: 1px solid #d9d2d1;
 }
 
-:root[data-skin="sunset"] #compareModalBackdrop #compareCount {
+#compareModalBackdrop #compareCount {
   color: var(--muted);
 }
 
-:root[data-skin="sunset"] #compareModalBackdrop .compare-head-actions .btn,
-:root[data-skin="sunset"] #compareModalBackdrop .baseline-button {
+#compareModalBackdrop .compare-head-actions .btn,
+#compareModalBackdrop .baseline-button {
   color: var(--ink);
   background: transparent;
 }
 
-:root[data-skin="sunset"] #compareModalBackdrop .compare-head-actions .btn:active,
-:root[data-skin="sunset"] #compareModalBackdrop .baseline-button:active {
+#compareModalBackdrop .compare-head-actions .btn:active,
+#compareModalBackdrop .baseline-button:active {
   background: #e9dfe6;
 }
 
-:root[data-skin="sunset"] #compareModalBackdrop #btnToggleComparePicker[aria-expanded="true"] {
+#compareModalBackdrop #btnToggleComparePicker[aria-expanded="true"] {
   background: #e9dfe6;
   color: #8e4776;
   box-shadow: inset 0 -2px var(--rose);
 }
 
-:root[data-skin="sunset"] #compareModalBackdrop .compare-switch {
+#compareModalBackdrop .compare-switch {
   background: #f0e9e6;
   color: var(--ink);
   border: 1px solid #d9d2d1;
 }
 
-:root[data-skin="sunset"] #compareModalBackdrop .compare-switch[aria-pressed="true"],
-:root[data-skin="sunset"] #compareModalBackdrop .compare-switch[aria-pressed="true"]:active {
+#compareModalBackdrop .compare-switch[aria-pressed="true"],
+#compareModalBackdrop .compare-switch[aria-pressed="true"]:active {
   background: #e9dfe6;
   color: #8e4776;
   border-color: var(--rose);
   box-shadow: inset 0 -2px var(--rose);
 }
 
-:root[data-skin="sunset"] #compareModalBackdrop .compare-table {
+#compareModalBackdrop .compare-table {
   background: var(--paper);
   --gain: #1d6f42;
   --gain-bg: #dcefe3;
@@ -978,122 +1012,122 @@ html[data-skin="sunset"],
   --bar-track: #e6dde0;
 }
 
-:root[data-skin="sunset"] #compareModalBackdrop .compare-header {
+#compareModalBackdrop .compare-header {
   background: #f0e9e6;
 }
 
-:root[data-skin="sunset"] #compareModalBackdrop .compare-table thead th {
+#compareModalBackdrop .compare-table thead th {
   background: #f0e9e6;
   color: var(--ink);
 }
 
-:root[data-skin="sunset"] #compareModalBackdrop .compare-table .axis-heading {
+#compareModalBackdrop .compare-table .axis-heading {
   background: #f0e9e6;
   color: var(--muted);
 }
 
-:root[data-skin="sunset"] #compareModalBackdrop .compare-table thead th:has([aria-pressed="true"]) {
+#compareModalBackdrop .compare-table thead th:has([aria-pressed="true"]) {
   background: #e9dfe6;
 }
 
-:root[data-skin="sunset"] #compareModalBackdrop .vehicle-heading:has([aria-pressed="true"]) {
+#compareModalBackdrop .vehicle-heading:has([aria-pressed="true"]) {
   box-shadow: inset 0 2px var(--rose), inset 0 -2px var(--rose);
 }
 
-:root[data-skin="sunset"] #compareModalBackdrop .baseline-button strong {
+#compareModalBackdrop .baseline-button strong {
   color: var(--ink);
 }
 
-:root[data-skin="sunset"] #compareModalBackdrop .baseline-button .baseline-label {
+#compareModalBackdrop .baseline-button .baseline-label {
   color: var(--muted);
 }
 
-:root[data-skin="sunset"] #compareModalBackdrop .baseline-button[aria-pressed="true"] .baseline-label {
+#compareModalBackdrop .baseline-button[aria-pressed="true"] .baseline-label {
   color: #8e4776;
   font-weight: 700;
 }
 
-:root[data-skin="sunset"] #compareModalBackdrop .vehicle-heading .compare-remove {
+#compareModalBackdrop .vehicle-heading .compare-remove {
   color: var(--muted);
 }
 
-:root[data-skin="sunset"] #compareModalBackdrop .compare-group th {
+#compareModalBackdrop .compare-group th {
   background: #eae3de;
   color: var(--ink);
 }
 
-:root[data-skin="sunset"] #compareModalBackdrop .compare-group small {
+#compareModalBackdrop .compare-group small {
   color: var(--muted);
 }
 
-:root[data-skin="sunset"] #compareModalBackdrop .compare-table tbody th[scope="row"] {
+#compareModalBackdrop .compare-table tbody th[scope="row"] {
   background: #f5f0eb;
   color: var(--ink);
 }
 
-:root[data-skin="sunset"] #compareModalBackdrop .compare-table td {
+#compareModalBackdrop .compare-table td {
   background: var(--paper);
   color: var(--ink);
 }
 
-:root[data-skin="sunset"] #compareModalBackdrop .compare-table td.is-baseline {
+#compareModalBackdrop .compare-table td.is-baseline {
   background: #f4edf2;
 }
 
-:root[data-skin="sunset"] #compareModalBackdrop .compare-table td.is-best {
+#compareModalBackdrop .compare-table td.is-best {
   background: #f6e7f0;
 }
 
-:root[data-skin="sunset"] #compareModalBackdrop .metric-number {
+#compareModalBackdrop .metric-number {
   color: var(--ink);
 }
 
-:root[data-skin="sunset"] #compareModalBackdrop .compare-table td.is-best .metric-number {
+#compareModalBackdrop .compare-table td.is-best .metric-number {
   color: #8e4776;
 }
 
-:root[data-skin="sunset"] #compareModalBackdrop .delta-neutral {
+#compareModalBackdrop .delta-neutral {
   color: #4a4654;
   background: #e6dfe3;
 }
 
-:root[data-skin="sunset"] #compareModalBackdrop .compare-meter > span {
+#compareModalBackdrop .compare-meter > span {
   background: #3b3943;
 }
 
-:root[data-skin="sunset"] #compareModalBackdrop .compare-table td.is-baseline .compare-meter > span {
+#compareModalBackdrop .compare-table td.is-baseline .compare-meter > span {
   background: #706a78;
 }
 
-:root[data-skin="sunset"] #compareModalBackdrop .compare-table td.is-best .compare-meter > span {
+#compareModalBackdrop .compare-table td.is-best .compare-meter > span {
   background: var(--rose);
 }
 
-:root[data-skin="sunset"] #compareModalBackdrop .baseline-marker {
+#compareModalBackdrop .baseline-marker {
   border-radius: 0;
   background: var(--ink);
   box-shadow: 0 0 0 1px var(--paper);
 }
 
-:root[data-skin="sunset"] #compareModalBackdrop .compare-scroll-hint {
+#compareModalBackdrop .compare-scroll-hint {
   background: #f0e9e6;
   color: var(--ink);
   border-top: 1px solid #d9d2d1;
 }
 
-:root[data-skin="sunset"] #compareModalBackdrop .compare-scroll-hint button {
+#compareModalBackdrop .compare-scroll-hint button {
   color: var(--ink);
 }
 
-:root[data-skin="sunset"] #compareModalBackdrop .compare-scroll-hint progress {
+#compareModalBackdrop .compare-scroll-hint progress {
   accent-color: var(--rose);
 }
 
-:root[data-skin="sunset"] #compareModalBody::-webkit-scrollbar-thumb {
+#compareModalBody::-webkit-scrollbar-thumb {
   background: #bdb4b7;
 }
 
-:root[data-skin="sunset"] #compareSearch {
+#compareSearch {
   border-radius: 0;
   background: #ffffff;
   color: var(--ink);
@@ -1101,271 +1135,266 @@ html[data-skin="sunset"],
   box-shadow: 3px 3px var(--rose);
 }
 
-:root[data-skin="sunset"] #compareSearch::placeholder {
+#compareSearch::placeholder {
   color: var(--muted);
   opacity: 1;
 }
 
-:root[data-skin="sunset"] #compareSelected :is(.picked-car, .compare-empty-slot) {
+#compareSelected :is(.picked-car, .compare-empty-slot) {
   border-radius: 0;
   background: #f0e9e6;
   color: var(--ink);
   border: 1px solid #d9d2d1;
 }
 
-:root[data-skin="sunset"] #compareSelected .compare-empty-slot {
+#compareSelected .compare-empty-slot {
   border-style: dashed;
   color: var(--muted);
 }
 
-:root[data-skin="sunset"] #compareCandidates button {
+#compareCandidates button {
   border-radius: 0;
   background: transparent;
   color: var(--ink);
   border: 1px solid #e6dedd;
 }
 
-:root[data-skin="sunset"] #compareCandidates button:hover {
+#compareCandidates button:hover {
   background: #f0e9e6;
 }
 
-:root[data-skin="sunset"] #compareCandidates button[aria-pressed="true"] {
+#compareCandidates button[aria-pressed="true"] {
   background: #e9dfe6;
   box-shadow: inset 3px 0 var(--rose);
 }
 
-:root[data-skin="sunset"] #compareModalBackdrop .compare-picker-foot .btn {
+#compareModalBackdrop .compare-picker-foot .btn {
   background: var(--nav);
   color: var(--cream);
 }
 
-:root[data-skin="sunset"] .compare-notice {
+.compare-notice {
   background: var(--nav);
   color: var(--cream);
   border: 1px solid var(--rose);
   box-shadow: 3px 3px var(--rose);
 }
 
-:root[data-skin="sunset"] .compare-notice button {
+.compare-notice button {
   color: #f6a9d8;
 }
 
 /* ==========================================================================
    7C. Filter/Sort Drawers, Desktop Table View, Empty State, Popover & Toast
    ========================================================================== */
-:root[data-skin="sunset"] #appMain #filterShell,
-:root[data-skin="sunset"] .filter-choice-row + .filter-choice-row {
-  border-top-color: #d9d2d1 !important;
+#appMain #filterShell,
+.filter-choice-row + .filter-choice-row {
+  border-top-color: #d9d2d1;
 }
 
-:root[data-skin="sunset"] .mobile-filter-count {
+.mobile-filter-count {
   background: var(--rose);
   color: #ffffff;
 }
 
-:root[data-skin="sunset"] #filterBackdrop,
-:root[data-skin="sunset"] #sortBackdrop {
-  background: #19192355 !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+#filterBackdrop,
+#sortBackdrop {
+  background: #19192355;
 }
 
-:root[data-skin="sunset"] #filterDrawer,
-:root[data-skin="sunset"] #sortDrawer {
-  border-top: 2px solid var(--rose) !important;
-  box-shadow: 0 -10px 32px rgba(25, 25, 35, .14) !important;
+#filterDrawer,
+#sortDrawer {
+  border-top: 2px solid var(--rose);
+  box-shadow: 0 -10px 32px rgba(25, 25, 35, .14);
 }
 
-:root[data-skin="sunset"] :is(#filterDrawer, #sortDrawer) .sheet-grabber::after {
+:is(#filterDrawer, #sortDrawer) .sheet-grabber::after {
   background: #bdb4b7;
 }
 
-:root[data-skin="sunset"] :is(#filterDrawer, #sortDrawer) .filter-drawer-head {
+:is(#filterDrawer, #sortDrawer) .filter-drawer-head {
   border-bottom: 1px solid #d9d2d1;
 }
 
-:root[data-skin="sunset"] :is(#filterDrawer, #sortDrawer) .filter-drawer-head button {
+:is(#filterDrawer, #sortDrawer) .filter-drawer-head button {
   color: var(--ink);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 
-:root[data-skin="sunset"] :is(#filterDrawer, #sortDrawer) .filter-drawer-foot {
+:is(#filterDrawer, #sortDrawer) .filter-drawer-foot {
   background: var(--paper);
   border-top: 1px solid #d9d2d1;
 }
 
-:root[data-skin="sunset"] :is(#filterDrawer, #sortDrawer) .filter-drawer-apply {
+:is(#filterDrawer, #sortDrawer) .filter-drawer-apply {
   background: var(--nav);
   color: var(--cream);
   font-weight: 700;
 }
 
-:root[data-skin="sunset"] #filterDrawer .filter-option {
+#filterDrawer .filter-option {
   background: transparent;
   color: var(--ink);
 }
 
-:root[data-skin="sunset"] #filterDrawer .filter-option:disabled {
+#filterDrawer .filter-option:disabled {
   color: #9e98a0;
 }
 
-:root[data-skin="sunset"] #filterDrawer .filter-option[aria-pressed="true"] {
-  background: #e9dfe6 !important;
-  color: #8e4776 !important;
-  box-shadow: inset 0 -2px var(--rose);
-}
-
-:root[data-skin="sunset"] #filterDrawer .filter-row-title,
-:root[data-skin="sunset"] #sortDrawer legend {
-  color: var(--ink);
-}
-
-:root[data-skin="sunset"] #filterDrawer .filter-row-status,
-:root[data-skin="sunset"] :is(#appMain, #filterDrawer) .filter-option-count {
-  color: var(--muted);
-}
-
-:root[data-skin="sunset"] :is(#appMain, #filterDrawer) .filter-row-status:not(:disabled) {
-  color: #8e4776 !important;
-}
-
-:root[data-skin="sunset"] #sortDrawer .sort-choices span {
-  background: #f0e9e6;
-  color: var(--ink);
-}
-
-:root[data-skin="sunset"] #sortDrawer .sort-choices input:checked + span {
+#filterDrawer .filter-option[aria-pressed="true"] {
   background: #e9dfe6;
   color: #8e4776;
   box-shadow: inset 0 -2px var(--rose);
 }
 
-:root[data-skin="sunset"] #activeFilterChips .active-chip,
-:root[data-skin="sunset"] #btnResetFilters {
+#filterDrawer .filter-row-title,
+#sortDrawer legend {
+  color: var(--ink);
+}
+
+#filterDrawer .filter-row-status,
+:is(#appMain, #filterDrawer) .filter-option-count {
+  color: var(--muted);
+}
+
+:is(#appMain, #filterDrawer) .filter-row-status:not(:disabled) {
+  color: #8e4776;
+}
+
+#sortDrawer .sort-choices span {
+  background: #f0e9e6;
+  color: var(--ink);
+}
+
+#sortDrawer .sort-choices input:checked + span {
+  background: #e9dfe6;
+  color: #8e4776;
+  box-shadow: inset 0 -2px var(--rose);
+}
+
+#activeFilterChips button,
+#btnResetFilters {
   background: #f0e9e6;
   color: var(--ink);
   border: 1px solid #d9d2d1;
 }
 
-:root[data-skin="sunset"] #appMain .display-options[open] > summary {
-  background: #e9dfe6 !important;
-  color: #8e4776 !important;
+#appMain .display-options[open] > summary {
+  background: #e9dfe6;
+  color: #8e4776;
   box-shadow: inset 0 -2px var(--rose);
 }
 
-:root[data-skin="sunset"] #resultToolbar #displayOptions .toolbar-controls {
+#resultToolbar #displayOptions .toolbar-controls {
   background: var(--paper);
   color: var(--ink);
   border: 1.5px solid var(--ink);
   box-shadow: 4px 4px var(--rose);
 }
 
-:root[data-skin="sunset"] #displayOptions .toolbar-controls :is(select, button, .filter-label) {
+#displayOptions .toolbar-controls :is(select, button, .filter-label) {
   color: var(--ink);
 }
 
-:root[data-skin="sunset"] #displayOptions .toolbar-controls :is(select, button) {
+#displayOptions .toolbar-controls :is(select, button) {
   background: #ffffff;
   border: 1px solid #d9d2d1;
 }
 
-:root[data-skin="sunset"] .table-wrap,
-:root[data-skin="sunset"] .empty-state {
+.table-wrap,
+.empty-state {
   background: var(--paper);
   border: 1px solid #d9d2d1;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
   color: var(--ink);
 }
 
-:root[data-skin="sunset"] .empty-state p {
+.empty-state p {
   color: var(--muted);
 }
 
-:root[data-skin="sunset"] .empty-state .btn {
+.empty-state .btn {
   background: #f0e9e6;
   color: var(--ink);
   border: 1px solid #d9d2d1;
 }
 
-:root[data-skin="sunset"] .empty-state .btn-cyan {
+.empty-state .btn-cyan {
   background: var(--nav);
   color: var(--cream);
   border-color: var(--nav);
 }
 
-:root[data-skin="sunset"] .rank-table th {
+.rank-table th {
   background: #f0e9e6;
   border-bottom: 1px solid #d9d2d1;
   color: #8e4776;
 }
 
-:root[data-skin="sunset"] .rank-table td {
+.rank-table td {
   border-bottom-color: #e6dedd;
   color: var(--ink);
 }
 
-:root[data-skin="sunset"] .rank-table tbody tr:hover td {
+.rank-table tbody tr:hover td {
   background: #f4edf2;
 }
 
-:root[data-skin="sunset"] .term-help {
+.term-help {
   text-decoration-color: #61617488;
 }
 
-:root[data-skin="sunset"] .glossary-popover {
+.glossary-popover {
   background: var(--paper);
   color: var(--ink);
   border: 1.5px solid var(--ink);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
   box-shadow: 4px 4px var(--rose);
 }
 
-:root[data-skin="sunset"] .brand-return {
+.brand-return {
   background: var(--paper);
   color: var(--ink);
   border: 1.5px solid var(--ink);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
   box-shadow: 3px 3px var(--rose);
 }
 
-:root[data-skin="sunset"] .toast {
+.toast {
   background: var(--nav);
   color: var(--cream);
   box-shadow: 3px 3px var(--rose);
 }
 
-:root[data-skin="sunset"] .toast-action {
+.toast-action {
   background: var(--cream);
   color: var(--ink);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  :root[data-skin="sunset"] #brandDirectoryToggle:hover,
-  :root[data-skin="sunset"] #brandBrowser .brand-choice:not([aria-pressed="true"]):hover {
-    background: #f0e9e6 !important;
-  }
-
-  :root[data-skin="sunset"] #brandBrowser [data-brand-mode]:not([aria-pressed="true"]):hover {
-    background: transparent;
-    color: var(--ink) !important;
-  }
-
-  :root[data-skin="sunset"] .results :is(.stat-toggle:not([aria-pressed="true"]), .display-options:not([open]) > summary):hover {
+  #brandDirectoryToggle:hover,
+  #brandBrowser .brand-choice:not([aria-pressed="true"]):hover {
     background: #f0e9e6;
   }
 
-  :root[data-skin="sunset"] #btnResetFilters:hover {
+  #brandBrowser [data-brand-mode]:not([aria-pressed="true"]):hover {
+    background: transparent;
+    color: var(--ink);
+  }
+
+  .results :is(.stat-toggle:not([aria-pressed="true"]), .display-options:not([open]) > summary):hover {
+    background: #f0e9e6;
+  }
+
+  #btnResetFilters:hover {
     background: #e9dfe6;
     color: var(--ink);
   }
 
-  :root[data-skin="sunset"] .rank-table tbody tr:hover {
+  .rank-table tbody tr:hover {
     background: #f4edf2;
   }
 
-  :root[data-skin="sunset"] .rank-table tbody tr:hover > :first-child {
+  .rank-table tbody tr:hover > :first-child {
     box-shadow: inset 2px 0 var(--rose);
   }
 }
@@ -1374,140 +1403,140 @@ html[data-skin="sunset"],
    8. Responsive Rules · Desktop (>=1100px) & Mobile (<=720px) (Section 四, 八)
    ========================================================================== */
 @media (min-width: 1100px) {
-  :root[data-skin="sunset"] #vaIntro {
+  #vaIntro {
     max-width: none;
     padding: 26px 20px 18px;
     grid-template-columns: 1fr minmax(280px, 42%);
   }
 
-  :root[data-skin="sunset"] .va-scrolled .topbar .search-track {
+  .va-scrolled .topbar .search-track {
     flex: 1 1 auto;
     max-width: none;
     margin-left: 0;
     margin-right: 0;
   }
 
-  :root[data-skin="sunset"] .va-scrolled .topbar-inner::after {
-    left: 74px !important;
-    right: 22px !important;
+  .va-scrolled .topbar-inner::after {
+    left: 74px;
+    right: 22px;
   }
 
-  :root[data-skin="sunset"] #detailDrawer::before {
+  #detailDrawer::before {
     top: var(--nav-inset);
   }
 
-  :root[data-skin="sunset"] #detailDrawer {
-    border-left: 1px solid #d9d2d1 !important;
+  #detailDrawer {
+    border-left: 1px solid #d9d2d1;
   }
 
-  :root[data-skin="sunset"] #appMain .lookup-sidebar {
+  #appMain .lookup-sidebar {
     border-right: 1px solid #d9d2d1;
     padding-right: 12px;
   }
 
-  :root[data-skin="sunset"] #brandBrowser [data-brand-mode] {
+  #brandBrowser [data-brand-mode] {
     font-size: 13px;
   }
 
-  :root[data-skin="sunset"] #brandBrowser .brand-mode {
-    gap: 14px !important;
+  #brandBrowser .brand-mode {
+    gap: 14px;
   }
 
-  :root[data-skin="sunset"] #brandBrowser .brand-page {
+  #brandBrowser .brand-page {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 720px) {
-  :root[data-skin="sunset"] #appMain .lookup-layout {
+  #appMain .lookup-layout {
     padding-top: 0;
   }
 
-  :root[data-skin="sunset"] #appMain .cards-grid {
-    gap: 12px !important;
-    row-gap: 15px !important;
+  #appMain .cards-grid {
+    gap: 12px;
+    row-gap: 15px;
   }
 
-  :root[data-skin="sunset"] #appMain .view-switch {
-    display: none !important;
+  #appMain .view-switch {
+    display: none;
   }
 
-  :root[data-skin="sunset"] #appMain .toolbar {
-    margin-top: 3px !important;
+  #appMain .toolbar {
+    margin-top: 3px;
   }
 
-  :root[data-skin="sunset"] #appMain .toolbar .result-tools {
-    flex-wrap: nowrap !important;
+  #appMain .toolbar .result-tools {
+    flex-wrap: nowrap;
   }
 
-  :root[data-skin="sunset"] #appMain .expand-switch {
-    gap: 4px !important;
-  }
-
-  :root[data-skin="sunset"] #appMain .brand-browser-top {
-    margin: 0 0 10px !important;
-  }
-
-  :root[data-skin="sunset"] #appMain .brand-gallery-head {
-    padding-top: 0;
-    gap: 8px !important;
-  }
-
-  :root[data-skin="sunset"] #appMain .result-tools button {
-    font-size: 13px !important;
-  }
-
-  :root[data-skin="sunset"] #appMain .lookup-sidebar {
+  #appMain .expand-switch {
     gap: 4px;
   }
 
-  :root[data-skin="sunset"] #appMain .brand-page {
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  #appMain .brand-browser-top {
+    margin: 0 0 10px;
   }
 
-  :root[data-skin="sunset"] #appMain .brand-rail {
-    padding-top: 0 !important;
+  #appMain .brand-gallery-head {
+    padding-top: 0;
+    gap: 8px;
+  }
+
+  #appMain .result-tools button {
+    font-size: 13px;
+  }
+
+  #appMain .lookup-sidebar {
+    gap: 4px;
+  }
+
+  #appMain .brand-page {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  #appMain .brand-rail {
+    padding-top: 0;
     padding-bottom: 0;
   }
 
-  :root[data-skin="sunset"] #appMain .brand-choice {
-    padding-top: 3px !important;
-    padding-bottom: 3px !important;
+  #appMain .brand-choice {
+    padding-top: 3px;
+    padding-bottom: 3px;
   }
 
-  :root[data-skin="sunset"] #appMain .brand-rail .brand-choice {
+  #appMain .brand-rail .brand-choice {
     grid-template-rows: 39px auto;
   }
 
-  :root[data-skin="sunset"] #appMain .brand-rail .emblem {
+  #appMain .brand-rail .emblem {
     --logo-height: 39px;
   }
 
-  :root[data-skin="sunset"] #appMain .brand-rail .brand-choice .emblem::after {
+  #appMain .brand-rail .brand-choice .emblem::after {
     min-width: 26px;
     min-height: 23px;
     background-size: contain;
   }
 
-  :root[data-skin="sunset"] #appMain .brand-rail .brand-copy {
-    min-height: 0 !important;
+  #appMain .brand-rail .brand-copy {
+    min-height: 0;
   }
 
-  :root[data-skin="sunset"] #appMain .brand-rail .brand-primary {
-    font-size: 12px !important;
+  #appMain .brand-rail .brand-primary {
+    font-size: 12px;
   }
 
-  :root[data-skin="sunset"] #appMain .brand-track {
-    margin-top: 2px !important;
+  #appMain .brand-track {
+    margin-top: 2px;
   }
 
-  :root[data-skin="sunset"] #appMain .card-copy .result-card-name {
+  #appMain .card-copy .result-card-name {
     font-size: 13px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root[data-skin="sunset"] .topbar .search-track {
+  .topbar .search-track {
     transition: none;
   }
 }

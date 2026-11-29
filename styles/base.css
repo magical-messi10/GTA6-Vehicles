@@ -1112,9 +1112,7 @@
     align-items: center;
     padding: 2px 5px;
     border-radius: 6px;
-    background: rgba(255, 255, 255, .82);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
+    background: rgba(255, 255, 255, .92);
     pointer-events: none;
   }
   .card-corner-brand .emblem { --logo-height: 17px; background: transparent; box-shadow: none; }
@@ -1167,16 +1165,6 @@
     padding: 9px 11px 10px;
     gap: 5px;
     background: var(--card-surface);
-  }
-  :is(.card-copy, .card-performance).has-card-backdrop {
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-  }
-  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-    :is(.card-copy, .card-performance).has-card-backdrop {
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
   }
   .card-copy::before {
     content: "";
@@ -1411,8 +1399,6 @@
     top: 0;
     z-index: 5;
     background: var(--glass-elevated);
-    -webkit-backdrop-filter: blur(16px);
-    backdrop-filter: blur(16px);
     padding: 10px 12px;
     text-align: left;
     font-size: 12px;
@@ -1521,8 +1507,6 @@
     color: var(--accent);
     border: 1px solid var(--border-subtle);
     box-shadow: var(--shadow-md);
-    -webkit-backdrop-filter: blur(16px) saturate(145%);
-    backdrop-filter: blur(16px) saturate(145%);
     font-size: 14px;
     font-weight: 600;
   }
@@ -1547,8 +1531,6 @@
     inset: 0;
     z-index: 80;
     background: var(--scrim);
-    -webkit-backdrop-filter: blur(4px);
-    backdrop-filter: blur(4px);
     opacity: 0;
     pointer-events: none;
     transition: opacity var(--dur-ui) ease-out;
@@ -1563,8 +1545,6 @@
     z-index: 90;
     width: min(500px, calc(100vw - 24px));
     background: var(--sheet);
-    -webkit-backdrop-filter: saturate(180%) blur(32px);
-    backdrop-filter: saturate(180%) blur(32px);
     border-radius: 24px;
     box-shadow: var(--shadow-sheet), inset 0 0 0 .5px var(--border-subtle);
     display: flex;
@@ -1820,8 +1800,6 @@
     display: flex;
     flex-direction: column;
     background: var(--sheet);
-    -webkit-backdrop-filter: saturate(180%) blur(32px);
-    backdrop-filter: saturate(180%) blur(32px);
     border-radius: 26px 26px 0 0;
     box-shadow: var(--shadow-sheet), inset 0 0 0 .5px var(--border-subtle);
     overflow: hidden;
@@ -1923,23 +1901,16 @@
   }
   .modal-backdrop.open { visibility: visible; pointer-events: auto; transition: none; }
 
-  /* Keep the page blur stationary while the comparison panel moves. */
   .modal-backdrop::before {
     content: "";
     position: absolute;
     inset: 0;
     background: var(--compare-scrim, var(--scrim));
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
     opacity: 0;
     pointer-events: none;
     transition: opacity var(--dur-ui) var(--ease-out);
   }
   .modal-backdrop.open::before { opacity: 1; }
-
-  @media (prefers-reduced-transparency: reduce) {
-    .modal-backdrop::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
-  }
 
   .modal-box {
     width: min(920px, 100%);
@@ -2302,7 +2273,7 @@
     position: fixed; z-index: 70; inset-inline: 0; margin-inline: auto; width: max-content;
     max-width: calc(100% - 20px); bottom: max(18px, calc(12px + env(safe-area-inset-bottom, 0px)));
     display: flex; gap: 8px; align-items: center; padding: 4px 6px 4px 11px;
-    color: var(--text-primary); background: var(--glass); backdrop-filter: blur(22px) saturate(125%);
+    color: var(--text-primary); background: var(--glass);
     border: 1px solid var(--border-subtle); border-radius: var(--radius-sm);
     box-shadow: inset 0 1px #ffffff38, var(--shadow-md); font-size: 13px;
   }
@@ -2397,9 +2368,7 @@
     display: grid;
     place-items: center;
     padding: max(20px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(20px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
-    background: rgba(10, 8, 18, .82);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+    background: rgba(16, 16, 24, .92);
     opacity: 0;
     pointer-events: none;
     transition: opacity var(--dur-ui) var(--ease-out);
@@ -2718,14 +2687,6 @@
   @media (hover: none) {
     .app-scroll, .brand-rail { scrollbar-width: none; }
     .app-scroll::-webkit-scrollbar, .brand-rail::-webkit-scrollbar { display: none; }
-  }
-
-  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-    .drawer-header, .display-options .toolbar-controls, .modal-head {
-      background: var(--bg-surface);
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
-    }
   }
 
 }

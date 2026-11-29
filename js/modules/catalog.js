@@ -1,0 +1,541 @@
+"use strict";
+
+(function () {
+  const GTA_APP = (window.GTA_APP = window.GTA_APP || {});
+
+  function createCatalogModule(ctx) {
+    const U = GTA_APP.utils;
+    const cardNodes = new Map();
+    const cardNodesByVehicle = new Map();
+    const cardsGrid = document.createElement("div");
+    const brandGroupsRoot = document.createElement("div");
+    brandGroupsRoot.className = "brand-groups";
+    const singleCardColumn = matchMedia("(max-width: 351px)");
+    const threeCardColumns = matchMedia("(min-width: 1580px)");
+    let cardPhotoObserver;
+    let galleryLogoObserver;
+
+    const expandedCardNodes = new Set();
+    const pendingCardExpansions = new Set();
+    let cardExpansionObserver;
+    let cardExpansionFrame = 0;
+
+    const cardFavGlyph = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1V21l-6-4-6 4z"/></svg>';
+
+    function getVehiclePhoto(vehicle) {
+      return ctx.vehiclePhotoIndex[vehicle.nameEn];
+    }
+
+    function galleryLogoObserverForViewport() {
+      if (!("IntersectionObserver" in window)) return null;
+      galleryLogoObserver ||= new IntersectionObserver(entries => {
+        for (const { target, isIntersecting } of entries) {
+          if (!isIntersecting || !target.isConnected) continue;
+          target.classList.remove("is-logo-pending");
+          galleryLogoObserver.unobserve(target);
+        }
+      }, { root: document.getElementById("appScroll"), rootMargin: "280px 0px" });
+      return galleryLogoObserver;
+    }
+
+    function queueCardPhoto(img, priority = false) {
+      if (!img || img.hasAttribute("src")) return;
+      if (priority || !("IntersectionObserver" in window)) {
+        cardPhotoObserver?.unobserve(img);
+        if (priority) img.fetchPriority = "high";
+        img.src = img.dataset.src;
+        return;
+      }
+      cardPhotoObserver ||= new IntersectionObserver(entries => {
+        for (const { target, isIntersecting } of entries) {
+          if (!isIntersecting || !target.isConnected) continue;
+          cardPhotoObserver.unobserve(target);
+          target.src = target.dataset.src;
+        }
+      }, { root: document.getElementById("appScroll"), rootMargin: "360px 0px" });
+      cardPhotoObserver.observe(img);
+    }
+
+    function updateCardStatusIcon(element, favorite) {
+      element.toggleAttribute("hidden", !favorite);
+      const button = element.closest(".result-card-main");
+      const refs = button.getAttribute("aria-describedby").split(" ").filter(id => id !== element.id);
+      if (favorite) refs.push(element.id);
+      button.setAttribute("aria-describedby", refs.join(" "));
+    }
+
+    function cardPhoto(v) {
+      const photo = getVehiclePhoto(v);
+      const preservePhoto = ["Vapid Rumpo", "Cartright Biff", "Vapid Dominator GTX"].includes(v.nameEn);
+      const isStudio = Boolean(photo) && !preservePhoto && !photo.reference;
+      const imgClasses = [preservePhoto ? "photo-contain" : "", isStudio ? "is-studio" : ""].filter(Boolean).join(" ");
+      const visual = photo ? `<img width="${photo.width}" height="${photo.height}"${imgClasses ? ` class="${imgClasses}"` : ""} data-src="${U.escHtml(photo.thumb || photo.src)}" decoding="async" draggable="false" alt="">`
+        : '<span class="card-photo-empty">暂无车图</span>';
+      return `<span class="card-visual">\n      ${visual}\n    </span>`;
+    }
+
+    function prototypeRows(v, compact = false) {
+      const text = U.displayPrototype(v);
+      if (!text) return '<span class="prototype-line is-missing">原型未知</span>';
+      const keys = v.realBrandKeys.filter(key => key !== U.unlabeledBrand);
+      const groups = new Map();
+      let current = keys[0];
+      const parts = text.split(/／|\s+\/\s+/);
+      for (const part of parts) {
+        current = keys.find(key => part.trimStart().startsWith(key)) || current;
+        const model = compact ? part.replace(/（[^（）]*）/g, "").trim() || part : part;
+        if (!groups.has(current)) groups.set(current, []);
+        groups.get(current).push(model);
+      }
+      if (parts.length === 1 && keys.length > 1) {
+        for (const key of keys.filter(key => key !== current)) {
+          const related = text.match(/（([^（）]+)）/)?.[1];
+          const start = text.indexOf(key);
+          groups.set(key, [related?.startsWith(key) ? related : start >= 0 ? text.slice(start) : key]);
+        }
+      }
+      return Array.from(groups, ([key, models]) => '<span class="prototype-line">' +
+        (key ? ctx.runtime.emblem("real", key) : "") + "<span>" + U.escHtml(models.join("／")) + "</span></span>").join("");
+    }
+
+    function cardFacts(v, titleId) {
+      return '<span class="card-facts" id="' + titleId + '">' + prototypeRows(v, true) + "</span>";
+    }
+
+    function flushCardExpansions() {
+      cardExpansionFrame = 0;
+      const scroller = document.getElementById("appScroll");
+      const e04 = window.GTA_E04_CARD_MOTION;
+      const wantsAnchor = Boolean(e04 && scroller && scroller.scrollTop > 4 && e04.canCompensateMainScroll());
+      const anchorEl = wantsAnchor ? e04.pickAnchorElement() : null;
+      const beforeTop = anchorEl ? anchorEl.getBoundingClientRect().top : 0;
+      let count = 0;
+      for (const node of pendingCardExpansions) {
+        pendingCardExpansions.delete(node);
+        if (!node.isConnected || ctx.state.cardExpandMode === "none") continue;
+        cardExpansion(cardNodes.get(node.dataset.cardKey), ctx.runtime.VEHICLE_MAP[node.dataset.id]);
+        if (++count >= 8) break;
+      }
+      if (anchorEl && anchorEl.isConnected && scroller && e04.canCompensateMainScroll()) {
+        const drift = anchorEl.getBoundingClientRect().top - beforeTop;
+        if (Math.abs(drift) > 0.5) e04.applyMainScrollCompensation(drift);
+      }
+      if (pendingCardExpansions.size) cardExpansionFrame = requestAnimationFrame(flushCardExpansions);
+    }
+
+    function queueCardExpansion(card) {
+      if (card.expandMode === ctx.state.cardExpandMode) return;
+      if (!("IntersectionObserver" in window)) {
+        cardExpansion(card, ctx.runtime.VEHICLE_MAP[card.id]);
+        return;
+      }
+      cardExpansionObserver ||= new IntersectionObserver(entries => {
+        for (const { target, isIntersecting } of entries) {
+          if (!isIntersecting || !target.isConnected) continue;
+          cardExpansionObserver.unobserve(target);
+          pendingCardExpansions.add(target);
+        }
+        if (!cardExpansionFrame && pendingCardExpansions.size) {
+          cardExpansionFrame = requestAnimationFrame(flushCardExpansions);
+        }
+      }, { root: document.getElementById("appScroll"), rootMargin: "85% 0px" });
+      cardExpansionObserver.observe(card.node);
+    }
+
+    function cardExpansion(card, vehicle, transitions) {
+      const mode = ctx.state.cardExpandMode;
+      if (card.expandMode === mode) return;
+      card.expandMode = mode;
+      if (mode === "none") expandedCardNodes.delete(card);
+      else expandedCardNodes.add(card);
+      const update = () => {
+        if (mode === "stats" && !card.performance) {
+          card.panels.insertAdjacentHTML("beforeend", '<section class="card-performance" aria-label="车辆性能">' + U.performance(vehicle) + "</section>");
+          card.performance = card.panels.lastElementChild;
+        }
+        if (mode === "value" && !card.value) {
+          const values = [["登记成本", U.registrationLabel(vehicle)], ["出售价值", U.saleLabel(vehicle)], ["现实参考价", U.fmtRealPrice(vehicle)]];
+          card.panels.insertAdjacentHTML("beforeend", '<dl class="card-value">' + values.map(([label, price]) =>
+            "<div><dt>" + label + "</dt><dd>" + U.escHtml(price || "暂无") + "</dd></div>").join("") + "</dl>");
+          card.value = card.panels.lastElementChild;
+        }
+        if (mode !== "none" || !transitions) {
+          if (card.performance) card.performance.hidden = mode !== "stats";
+          if (card.value) card.value.hidden = mode !== "value";
+        }
+      };
+      if (transitions) transitions.push({ container: card.panels, update, open: mode !== "none" });
+      else {
+        for (const motion of card.panels.getAnimations()) motion.cancel();
+        card.panels.classList.remove("is-resizing");
+        update();
+        card.panels.hidden = mode === "none";
+        card.panels.inert = mode === "none";
+      }
+    }
+
+    function cardFaceMarkup({ suffix, name = "", descriptions = "", visual, title = "", english = "", isReference, facts, favorite }) {
+      return `<div class="car-line">
+      <button type="button" class="result-card-main" aria-label="查看 ${name} 详情"${descriptions ? ' aria-describedby="' + descriptions + '"' : ""}>
+        ${visual}
+        <span class="card-copy">
+          <span class="car-words">
+            <strong class="result-card-name">${title}</strong>
+            <span class="card-en" id="english-${suffix}" lang="en"${english ? "" : " hidden"}>${english}</span>
+            <small class="card-photo-reference"${isReference ? "" : " hidden"}>参考图</small>
+          </span>
+          <span class="card-foot">
+            ${facts}
+            <span class="card-bookmark" id="favorite-${suffix}"${favorite ? "" : " hidden"}>${cardFavGlyph}<span class="visually-hidden">已收藏</span></span>
+          </span>
+        </span>
+      </button>
+    </div>`;
+    }
+
+    function cardMarkup(v, groupKey = "flat", showCornerBrand = true) {
+      const name = U.escHtml(U.vehicleDisplayName(v));
+      const suffix = encodeURIComponent(groupKey) + "-" + v.rowNum;
+      const englishId = "english-" + suffix;
+      const pricesId = "prices-" + suffix;
+      const favorite = U.isFavorite(ctx.state.garage[v.id]);
+      const facts = cardFacts(v, pricesId);
+      const tone = ctx.cardPhotoTones[v.nameEn];
+      const paint = tone ? ` style="--photo-top:${tone[0]};--photo-bottom:${tone[1]}"` : "";
+      const cardKey = groupKey + "|" + v.id;
+
+      const isReference = getVehiclePhoto(v)?.reference;
+      const descriptions = [v.nameZh && englishId, pricesId, favorite && "favorite-" + suffix].filter(Boolean).join(" ");
+      return `<article class="lookup-card" data-id="${U.escHtml(v.id)}" data-card-key="${U.escHtml(cardKey)}"${paint}>
+      ${cardFaceMarkup({ suffix, name, descriptions, visual: cardPhoto(v, showCornerBrand), title: U.vehicleNameMarkup(v.nameZh || v.nameEn),
+        english: v.nameZh ? U.vehicleNameMarkup(v.nameEn) : "", isReference, facts, favorite })}
+      <div class="card-panels" hidden></div>
+    </article>`;
+    }
+
+    function registerCardNode(cardKey, vehicle, node) {
+      const entry = {
+        key: cardKey,
+        id: vehicle.id,
+        node,
+        image: node.querySelector(".card-visual > img"),
+        status: node.querySelector(".card-bookmark"),
+        panels: node.querySelector(".card-panels"),
+        performance: null,
+        value: null,
+        favorite: U.isFavorite(ctx.state.garage[vehicle.id])
+      };
+      cardNodes.set(cardKey, entry);
+      let set = cardNodesByVehicle.get(vehicle.id);
+      if (!set) {
+        set = new Set();
+        cardNodesByVehicle.set(vehicle.id, set);
+      }
+      set.add(entry);
+      return entry;
+    }
+
+    function groupVehiclesByBrand(list) {
+      const mode = ctx.state.brandMode;
+      const activeBrand = ctx.state.brandFilters[mode];
+      const buckets = new Map();
+      const otherVehicles = [];
+      const otherSeen = new Set();
+
+      for (const v of list) {
+        if (activeBrand) {
+          if (!buckets.has(activeBrand)) buckets.set(activeBrand, []);
+          buckets.get(activeBrand).push(v);
+          continue;
+        }
+        let placed = false;
+        for (const key of U.brandKeys(v, mode)) {
+          if (key !== U.unlabeledBrand && (ctx.brands.staticBrandCounts[mode].get(key) || 0) >= 3) {
+            if (!buckets.has(key)) buckets.set(key, []);
+            buckets.get(key).push(v);
+            placed = true;
+          }
+        }
+        if (!placed && !otherSeen.has(v.id)) {
+          otherSeen.add(v.id);
+          otherVehicles.push(v);
+        }
+      }
+
+      const pinned = ctx.brands.modes[mode].pinned;
+      const sortedKeys = ctx.brands.sortedBrandList(mode).map(b => b.key);
+      const orderedKeys = [
+        ...pinned.filter(k => buckets.has(k)),
+        ...sortedKeys.filter(k => buckets.has(k) && !pinned.includes(k)),
+        ...Array.from(buckets.keys()).filter(k => !pinned.includes(k) && !sortedKeys.includes(k))
+      ];
+      const groups = orderedKeys.map(key => ({
+        key,
+        brand: ctx.brands.modes[mode].brands.get(key),
+        vehicles: buckets.get(key),
+        showCornerBrand: false
+      }));
+      if (otherVehicles.length) {
+        groups.push({
+          key: "__other__",
+          brand: { key: "__other__", primary: "其他品牌", secondary: "INDEPENDENT" },
+          vehicles: otherVehicles,
+          showCornerBrand: false
+        });
+      }
+      return groups;
+    }
+
+    function hydrateCardsGrid(grid, list, groupKey, showCornerBrand, eagerRemaining) {
+      const missing = list.filter(v => !cardNodes.has(groupKey + "|" + v.id));
+      if (missing.length) {
+        const template = document.createElement("template");
+        template.innerHTML = missing.map(v => cardMarkup(v, groupKey, showCornerBrand)).join("");
+        missing.forEach((v, index) => registerCardNode(groupKey + "|" + v.id, v, template.content.children[index]));
+      }
+      const activeKeys = new Set(list.map(v => groupKey + "|" + v.id));
+      for (const node of Array.from(grid.children)) {
+        if (activeKeys.has(node.dataset.cardKey)) continue;
+        const entry = cardNodes.get(node.dataset.cardKey);
+        if (entry?.image && !entry.image.hasAttribute("src")) cardPhotoObserver?.unobserve(entry.image);
+        node.remove();
+      }
+      grid.dataset.expand = ctx.state.cardExpandMode;
+      let next = grid.firstElementChild;
+      let remaining = eagerRemaining;
+      for (const vehicle of list) {
+        const card = cardNodes.get(groupKey + "|" + vehicle.id);
+        const { node, image, status } = card;
+        const needsObservation = !grid.isConnected || node.parentElement !== grid;
+        const favorite = U.isFavorite(ctx.state.garage[vehicle.id]);
+        if (card.favorite !== favorite) {
+          updateCardStatusIcon(status, favorite);
+          card.favorite = favorite;
+        }
+        if (ctx.state.cardExpandMode !== "none") queueCardExpansion(card);
+        else if (expandedCardNodes.has(card)) cardExpansion(card, vehicle);
+        if (node === next) next = next.nextElementSibling;
+        else grid.insertBefore(node, next);
+        const priority = remaining > 0;
+        if (priority) remaining--;
+        if (priority || needsObservation) queueCardPhoto(image, priority);
+      }
+      return remaining;
+    }
+
+    function renderCardsView(root, list) {
+      cardExpansionObserver?.disconnect();
+      galleryLogoObserver?.disconnect();
+      pendingCardExpansions.clear();
+      const eagerCount = singleCardColumn.matches ? 2 : threeCardColumns.matches ? 4 : 3;
+      if (ctx.state.sortField === "default") {
+        const groups = groupVehiclesByBrand(list);
+        const mode = ctx.state.brandMode;
+        const sections = new Map(Array.from(brandGroupsRoot.children).map(el => [el.dataset.brandGroup, el]));
+        const fragment = document.createDocumentFragment();
+        let remaining = eagerCount;
+        const logos = galleryLogoObserverForViewport();
+
+        for (const group of groups) {
+          const sectionKey = mode + ":" + group.key;
+          let section = sections.get(sectionKey);
+          if (!section) {
+            section = document.createElement("section");
+            section.className = "brand-group";
+            section.dataset.brandGroup = sectionKey;
+            const head = document.createElement("header");
+            head.className = "brand-gallery-head";
+            if (logos && remaining === 0) head.classList.add("is-logo-pending");
+            const mark = group.key === "__other__" ? "" : ctx.runtime.emblem(mode, group.key);
+            const primary = U.escHtml(group.brand?.primary || group.key);
+            const secondary = group.brand?.secondary ? `<small lang="en">${U.escHtml(group.brand.secondary)}</small>` : "";
+            head.innerHTML = `${mark}<div class="brand-gallery-title"><strong>${primary}</strong>${secondary}</div><span class="brand-gallery-rule" aria-hidden="true"></span><span class="brand-gallery-count"></span>`;
+            const grid = document.createElement("div");
+            grid.className = "cards-grid";
+            section.append(head, grid);
+          } else {
+            sections.delete(sectionKey);
+          }
+          section.querySelector(".brand-gallery-count").textContent = group.vehicles.length + " 辆";
+          const grid = section.querySelector(".cards-grid");
+          remaining = hydrateCardsGrid(grid, group.vehicles, sectionKey, group.showCornerBrand, remaining);
+          fragment.appendChild(section);
+        }
+        for (const stale of sections.values()) {
+          stale.querySelectorAll(".card-visual > img").forEach(img => {
+            if (!img.hasAttribute("src")) cardPhotoObserver?.unobserve(img);
+          });
+        }
+        brandGroupsRoot.replaceChildren(fragment);
+        if (brandGroupsRoot.parentElement !== root) root.replaceChildren(brandGroupsRoot);
+        if (logos) brandGroupsRoot.querySelectorAll(".is-logo-pending").forEach(head => logos.observe(head));
+        return;
+      }
+
+      cardsGrid.className = "cards-grid is-flat";
+      hydrateCardsGrid(cardsGrid, list, "flat", false, eagerCount);
+      if (cardsGrid.parentElement !== root) root.replaceChildren(cardsGrid);
+    }
+
+    function updateGarageBadge(target, text) {
+      const old = target.querySelector(".garage-badge");
+      if (old && !text) old.remove();
+      if (old && text) old.textContent = text;
+      if (!old && text) {
+        const badge = document.createElement("small");
+        badge.className = "garage-badge";
+        badge.textContent = text;
+        target.appendChild(badge);
+      }
+    }
+
+    function syncGarageBadge(id) {
+      if (!id) return;
+      const personal = U.personalLabel(ctx.state.garage[id]);
+      const cards = cardNodesByVehicle.get(id);
+      if (cards) {
+        for (const card of cards) {
+          card.favorite = U.isFavorite(ctx.state.garage[id]);
+          updateCardStatusIcon(card.status, card.favorite);
+        }
+      }
+      const row = Array.from(document.querySelectorAll("#contentRoot tr[data-id]")).find(item => item.dataset.id === id);
+      const tableTarget = row?.querySelector(".table-car-main");
+      if (tableTarget) updateGarageBadge(tableTarget, personal);
+      ctx.searchOverlay?.syncBookmark(id);
+    }
+
+    function renderTableView(root, list) {
+      const sortArrow = function (col) {
+        if (ctx.state.sortField !== col) return "";
+        return ctx.state.sortDir === "asc" ? " ↑" : " ↓";
+      };
+      const rowsHtml = list.map(function (v) {
+        const g = ctx.state.garage[v.id];
+        const mainName = v.nameZh || v.nameEn;
+        const subName = v.nameZh ? v.nameEn : v.brand;
+        const priceStr = U.fmtRealPrice(v);
+        const trackerHtml = v.tracker
+          ? `<span class="tracker-chip ${U.trackerClass(v.tracker)}">${U.escHtml(v.tracker)}</span>`
+          : `<span class="cell-null">--</span>`;
+
+        return `
+        <tr data-id="${U.escHtml(v.id)}">
+          <td class="col-name">
+            <div class="table-car-main">
+              <button type="button" class="table-car-link">${ctx.runtime.emblem("game", v.gameBrandKey)}<span>${U.vehicleNameMarkup(mainName)}</span></button>
+              ${U.personalLabel(g) ? `<small class="garage-badge">${U.personalLabel(g)}</small>` : ""}
+            </div>
+            <div class="table-car-sub">${U.vehicleNameMarkup(subName)}</div>
+          </td>
+          <td class="col-proto">${ctx.runtime.prototypeText(v)}</td>
+          <td class="col-price">${priceStr ? U.escHtml(priceStr) : '<span class="cell-null">--</span>'}</td>
+          <td class="col-left">${U.escHtml(v.brand)}</td>
+          <td class="col-left">${U.escHtml(U.vehicleClassification(v) || "--")}</td>
+          <td class="col-left">${trackerHtml}</td>
+          <td>${U.saleLabel(v) ? U.escHtml(U.saleLabel(v)) : '<span class="cell-null">--</span>'}</td>
+          <td>${U.registrationLabel(v) ? U.escHtml(U.registrationLabel(v)) : '<span class="cell-null">--</span>'}</td>
+          <td>${v.ratingOnRoad !== null ? v.ratingOnRoad : '<span class="cell-null">--</span>'}</td>
+          <td>${v.ratingOffRoad !== null ? v.ratingOffRoad : '<span class="cell-null">--</span>'}</td>
+          <td>${ctx.runtime.compareButton(v)}</td>
+        </tr>
+      `;
+      }).join("");
+
+      root.innerHTML = `
+      <div class="table-wrap" tabindex="0" aria-label="车辆数据表，可以横向滚动">
+        <table class="rank-table">
+          <thead>
+            <tr>
+              <th class="col-name">载具</th>
+              <th class="col-left">现实原型</th>
+              <th aria-sort="${ctx.state.sortField === "realPriceMin" ? (ctx.state.sortDir === "asc" ? "ascending" : "descending") : "none"}"><button type="button" class="rank-sort" data-sort-col="realPriceMin">现实价${sortArrow("realPriceMin")}</button></th>
+              <th class="col-left">品牌</th>
+              <th class="col-left">类型 / 领域</th>
+              <th class="col-left">追踪器</th>
+              <th aria-sort="${ctx.state.sortField === "sellValue" ? (ctx.state.sortDir === "asc" ? "ascending" : "descending") : "none"}"><button type="button" class="rank-sort" data-sort-col="sellValue">出售价值${sortArrow("sellValue")}</button></th>
+              <th aria-sort="${ctx.state.sortField === "regFee" ? (ctx.state.sortDir === "asc" ? "ascending" : "descending") : "none"}"><button type="button" class="rank-sort" data-sort-col="regFee">登记成本${sortArrow("regFee")}</button></th>
+              <th aria-sort="${ctx.state.sortField === "ratingOnRoad" ? (ctx.state.sortDir === "asc" ? "ascending" : "descending") : "none"}"><button type="button" class="rank-sort" data-sort-col="ratingOnRoad">柏油路${sortArrow("ratingOnRoad")}</button></th>
+              <th aria-sort="${ctx.state.sortField === "ratingOffRoad" ? (ctx.state.sortDir === "asc" ? "ascending" : "descending") : "none"}"><button type="button" class="rank-sort" data-sort-col="ratingOffRoad">越野${sortArrow("ratingOffRoad")}</button></th>
+              <th>对比</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+    `;
+    }
+
+    function clearObservers() {
+      cardPhotoObserver?.disconnect();
+      cardExpansionObserver?.disconnect();
+      pendingCardExpansions.clear();
+    }
+
+    function applyCardExpandModeChange() {
+      const viewport = document.getElementById("appScroll").getBoundingClientRect();
+      const top = document.getElementById("appTopbar").getBoundingClientRect().bottom;
+      const grids = document.querySelectorAll("#contentRoot .cards-grid");
+      const visible = new Set();
+      for (const grid of grids) {
+        const bounds = grid.getBoundingClientRect();
+        if (bounds.bottom < top || bounds.top > viewport.bottom) continue;
+        for (const node of grid.children) {
+          if (visible.size === 12) break;
+          const cardBounds = node.getBoundingClientRect();
+          if (cardBounds.top >= viewport.bottom) break;
+          if (cardBounds.bottom > top) visible.add(node);
+        }
+      }
+      cardExpansionObserver?.disconnect();
+      pendingCardExpansions.clear();
+      const scrollerEl = document.getElementById("appScroll");
+      const e04 = window.GTA_E04_CARD_MOTION;
+      const offscreenAnchor = e04 && scrollerEl && scrollerEl.scrollTop > 4
+        ? (e04.resetForNewIntent(), e04.canCompensateMainScroll() ? e04.pickAnchorElement() : null)
+        : null;
+      const offscreenBeforeTop = offscreenAnchor ? offscreenAnchor.getBoundingClientRect().top : 0;
+      for (const card of expandedCardNodes) {
+        if (visible.has(card.node)) continue;
+        for (const motion of card.panels.getAnimations()) motion.cancel();
+        card.panels.classList.remove("is-resizing", "e04-clip");
+        card.panels.style.height = "";
+        card.panels.hidden = true;
+        card.panels.inert = true;
+        card.expandMode = "none";
+        expandedCardNodes.delete(card);
+      }
+      if (offscreenAnchor && offscreenAnchor.isConnected && e04.canCompensateMainScroll()) {
+        const drift = offscreenAnchor.getBoundingClientRect().top - offscreenBeforeTop;
+        if (Math.abs(drift) > 0.5) e04.applyMainScrollCompensation(drift);
+      }
+      for (const grid of grids) grid.dataset.expand = ctx.state.cardExpandMode;
+      const transitions = ctx.reducedMotion.matches ? undefined : [];
+      for (const node of visible) {
+        cardExpansion(cardNodes.get(node.dataset.cardKey), ctx.runtime.VEHICLE_MAP[node.dataset.id], transitions);
+      }
+      if (transitions?.length) ctx.motion.transitionHeights(transitions);
+      if (ctx.state.cardExpandMode !== "none") {
+        for (const grid of grids) {
+          for (const node of grid.children) queueCardExpansion(cardNodes.get(node.dataset.cardKey));
+        }
+      }
+    }
+
+    return {
+      getVehiclePhoto,
+      prototypeRows,
+      cardFaceMarkup,
+      renderCardsView,
+      renderTableView,
+      syncGarageBadge,
+      clearObservers,
+      applyCardExpandModeChange,
+      getCardNode: key => cardNodes.get(key),
+      getCardNodesForVehicle: id => cardNodesByVehicle.get(id)
+    };
+  }
+
+  GTA_APP.modules = GTA_APP.modules || {};
+  GTA_APP.modules.createCatalogModule = createCatalogModule;
+})();

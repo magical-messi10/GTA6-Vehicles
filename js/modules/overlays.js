@@ -1,0 +1,351 @@
+"use strict";
+
+(function () {
+  const GTA_APP = (window.GTA_APP = window.GTA_APP || {});
+
+  function createOverlaysModule(ctx) {
+    const U = GTA_APP.utils;
+
+    const MOBILE_SORT_LABELS = {
+      realPriceMin: "参考价",
+      ratingOnRoad: "柏油评级",
+      ratingOffRoad: "越野评级",
+      onRoad: "柏油操控",
+      offRoad: "越野操控"
+    };
+
+    const GLOSSARY_TERMS = {
+      tracker: { title: "追踪器等级", text: "无 / 普通 / 高级 / 军用：街头盗窃或转移载具时对应的安保与破解难度。" },
+      rigidity: { title: "刚度", text: "0–10 分抗变形与耐撞性能，分数越高在碰撞中越耐冲击。" },
+      regFee: { title: "登记成本", text: "将该载具合法登记入个人车库/名下所需的游戏内费用（越低越省）。" },
+      domain: { title: "改装领域", text: "部分载具拥有专属改装工坊（如改装车、低底盘等），无则使用通用工坊。" }
+    };
+
+    let openLayer = null;
+    let returnFocus = null;
+    let savedSearchOverlayScroll = 0;
+    let sortSpring = null;
+
+    const glossaryPopover = document.getElementById("glossaryPopover");
+    let glossaryAnchor = null;
+
+    function openOverlay(id, trigger, closeId) {
+      ctx.compare.hideCompareNotice();
+      const layer = document.getElementById(id);
+      const detailSpring = ctx.drawer.getSpring();
+      const startY = id === "detailDrawer" && ctx.phoneSheet.matches ? detailSpring?.readY() ?? 0 : 0;
+      const keepSearchBackdrop = Boolean(ctx.searchOverlay?.isOpen() && !ctx.desktopWorkbench.matches);
+      if (keepSearchBackdrop) savedSearchOverlayScroll = document.getElementById("searchScroll")?.scrollTop || 0;
+      returnFocus = trigger;
+      openLayer = id;
+      layer.inert = false;
+      layer.classList.add("open");
+      layer.setAttribute("aria-hidden", "false");
+      document.getElementById(closeId).focus({ preventScroll: true });
+      const bgKeys = id === "compareModalBackdrop" && ctx.desktopWorkbench.matches
+        ? ["appTopbar", "appMain", "detailDrawer"]
+        : keepSearchBackdrop
+          ? ["appTopbar", "appMain", "searchOverlay"]
+          : ["appTopbar", "appMain"];
+      bgKeys.forEach(key => { document.getElementById(key).inert = true; });
+      document.body.classList.add("layer-open");
+      if (id === "detailDrawer") detailSpring?.open(startY);
+      if (id === "filterDrawer") ctx.filters.getSpring()?.open();
+      if (id === "sortDrawer") sortSpring?.open();
+    }
+
+    function closeOverlay(flingVelocity = null) {
+      ctx.drawer.clearRequest();
+      if (!openLayer) return;
+      const layer = document.getElementById(openLayer);
+      const wasDrawer = openLayer === "detailDrawer";
+      const wasFilterDrawer = openLayer === "filterDrawer";
+      const wasSortDrawer = openLayer === "sortDrawer";
+      const drawerReturn = ctx.drawer.getDrawerReturn();
+      if (!wasDrawer && !wasFilterDrawer && !wasSortDrawer && drawerReturn) {
+        const { trigger, scrollTop } = drawerReturn;
+        ctx.drawer.setDrawerReturn(null);
+        layer.classList.remove("open");
+        document.getElementById("drawerBackdrop").classList.add("open");
+        const compareButton = document.getElementById("btnShowDrawerCompare");
+        const focusId = compareButton.hidden ? "drawerCompareBtn" : compareButton.id;
+        openOverlay("detailDrawer", trigger, focusId);
+        layer.inert = true;
+        layer.setAttribute("aria-hidden", "true");
+        document.getElementById("drawerBody").scrollTop = scrollTop;
+        return;
+      }
+      const detailSpring = ctx.drawer.getSpring();
+      const filterSpring = ctx.filters.getSpring();
+      const activeSpring = wasDrawer ? detailSpring : wasFilterDrawer ? filterSpring : wasSortDrawer ? sortSpring : null;
+      const startY = activeSpring && ctx.phoneSheet.matches ? activeSpring.readY() ?? 0 : 0;
+      const velocity = typeof flingVelocity === "number" ? flingVelocity : (activeSpring?.velocity ?? 0);
+      const drawerId = ctx.state.activeDrawerId || ctx.drawer.getClosingId();
+      const keepClosingInteractive = wasDrawer && ctx.phoneSheet.matches && !ctx.reducedMotion.matches;
+      ctx.drawer.setClosingId(keepClosingInteractive ? drawerId : null);
+      openLayer = null;
+      if (wasDrawer && !ctx.desktopWorkbench.matches) ctx.state.activeDrawerId = null;
+      const keepSearchBackdrop = Boolean(ctx.searchOverlay?.isOpen() && !ctx.desktopWorkbench.matches);
+      const bgKeys = ctx.desktopWorkbench.matches
+        ? ["appTopbar", "appMain", "detailDrawer"]
+        : keepSearchBackdrop
+          ? ["appTopbar", "searchOverlay"]
+          : ["appTopbar", "appMain"];
+      bgKeys.forEach(key => { document.getElementById(key).inert = false; });
+      if (keepSearchBackdrop) {
+        const searchScrollEl = document.getElementById("searchScroll");
+        if (searchScrollEl) searchScrollEl.scrollTop = savedSearchOverlayScroll;
+      }
+      document.body.classList.remove("layer-open");
+      document.getElementById("drawerBackdrop").classList.remove("open");
+      if (wasFilterDrawer) {
+        ctx.filters.getBackdrop().classList.remove("open");
+        document.getElementById("mobileFilterTrigger")?.setAttribute("aria-expanded", "false");
+      }
+      if (wasSortDrawer) {
+        document.getElementById("sortBackdrop").classList.remove("open");
+        document.getElementById("mobileSortTrigger").setAttribute("aria-expanded", "false");
+      }
+      if (wasDrawer && ctx.state.favoritesOnly && !U.isFavorite(ctx.state.garage[drawerId])) ctx.renderMain();
+      let trigger = returnFocus;
+      if (wasDrawer && !trigger?.isConnected) {
+        trigger = Array.from(document.querySelectorAll("#contentRoot [data-id]")).find(row => row.dataset.id === drawerId)
+          ?.querySelector(".result-card-main, .table-car-link");
+      }
+      const fallbackFocusEl = document.getElementById(keepSearchBackdrop ? "searchInput" : "resultToolbar");
+      (trigger?.isConnected ? trigger : fallbackFocusEl).focus({ preventScroll: true });
+      layer.classList.remove("open");
+      layer.setAttribute("aria-hidden", "true");
+      layer.inert = !keepClosingInteractive;
+      if (activeSpring) activeSpring.close(startY, velocity);
+      returnFocus = null;
+      if (wasDrawer) {
+        ctx.drawer.clearNearbyPhotos();
+        ctx.catalog.syncGarageBadge(drawerId);
+        ctx.syncUrlState();
+      }
+    }
+
+    function handleLayerKey(e) {
+      if (!openLayer && !(ctx.drawer.hasPendingRequest() && e.key === "Escape")) return false;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeOverlay();
+      }
+      if (e.key === "Tab" && openLayer) {
+        const items = Array.from(document.getElementById(openLayer).querySelectorAll('a[href],button,input,textarea,select,summary,[tabindex="0"]'))
+          .filter(node => node.tabIndex >= 0 && !node.matches(":disabled") && !node.closest("[inert]") &&
+            node.getClientRects().length && getComputedStyle(node).visibility === "visible");
+        const first = items[0], last = items.at(-1);
+        if (!first) return true;
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+      return true;
+    }
+
+    function updateSortButtonUI() {
+      const label = document.getElementById("sortDirLabel");
+      const icon = document.getElementById("sortDirIcon");
+      const isDefault = ctx.state.sortField === "default";
+      document.getElementById("sortDirBtn").hidden = isDefault;
+      const field = document.getElementById("sortFieldSelect").selectedOptions[0];
+      const arrow = ctx.state.sortDir === "asc" ? " ↑" : " ↓";
+      const sortSummary = document.getElementById("sortSummary");
+      sortSummary.textContent = isDefault ? "排序" : field.textContent + arrow;
+      sortSummary.parentElement.setAttribute("aria-label", isDefault ? "排序" : `排序，${sortSummary.textContent}`);
+      const mobileSort = document.getElementById("mobileSortTrigger");
+      const mobileFieldLabel = MOBILE_SORT_LABELS[ctx.state.sortField] || field.textContent;
+      mobileSort.dataset.sorted = String(!isDefault);
+      mobileSort.querySelector("span").textContent = isDefault ? "排序" : mobileFieldLabel + arrow;
+      mobileSort.setAttribute("aria-label", sortSummary.parentElement.getAttribute("aria-label"));
+      if (ctx.state.sortDir === "asc") {
+        label.textContent = "从低到高";
+        icon.style.transform = "rotate(180deg)";
+      } else {
+        label.textContent = "从高到低";
+        icon.style.transform = "rotate(0deg)";
+      }
+    }
+
+    function bindSortDrawer() {
+      const trigger = document.getElementById("mobileSortTrigger");
+      const panel = document.getElementById("sortDrawer");
+      const backdrop = document.getElementById("sortBackdrop");
+      const form = document.getElementById("sortDrawerForm");
+      const fields = document.getElementById("sortDrawerFields");
+      const direction = document.getElementById("sortDrawerDirection");
+      const select = document.getElementById("sortFieldSelect");
+      const optionMarkup = option => `<label><input type="radio" name="field" value="${U.escHtml(option.value)}"><span>${U.escHtml(option.textContent)}</span></label>`;
+      fields.innerHTML = Array.from(select.children, group => {
+        if (group.tagName === "OPTION") return '<div class="sort-choices">' + optionMarkup(group) + "</div>";
+        return `<fieldset><legend>${U.escHtml(group.label)}</legend><div class="sort-choices">${Array.from(group.children, optionMarkup).join("")}</div></fieldset>`;
+      }).join("");
+      sortSpring = ctx.motion.createSpringDrawer({
+        panel,
+        handleSelector: ".sheet-grabber, .filter-drawer-head",
+        scrollEl: form,
+        backdrop,
+        isEnabled: () => ctx.phoneSheet.matches,
+        isOpen: () => openLayer === "sortDrawer",
+        onDismissRequest: velocity => closeOverlay(velocity)
+      });
+      trigger.addEventListener("click", () => {
+        form.elements.field.value = ctx.state.sortField;
+        form.elements.direction.value = ctx.state.sortDir;
+        direction.hidden = ctx.state.sortField === "default";
+        form.scrollTop = 0;
+        trigger.setAttribute("aria-expanded", "true");
+        backdrop.classList.add("open");
+        openOverlay("sortDrawer", trigger, "btnCloseSortDrawer");
+      });
+      form.addEventListener("change", event => {
+        if (event.target.name !== "field") return;
+        const field = event.target.value;
+        direction.hidden = field === "default";
+        form.elements.direction.value = field === ctx.state.sortField ? ctx.state.sortDir : field === "regFee" ? "asc" : "desc";
+      });
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        const field = form.elements.field.value;
+        const dir = form.elements.direction.value;
+        closeOverlay();
+        if (field === ctx.state.sortField && dir === ctx.state.sortDir) return;
+        ctx.state.sortField = select.value = field;
+        ctx.state.sortDir = dir;
+        updateSortButtonUI();
+        ctx.renderMain({ flip: true, reason: "sort" });
+      });
+      document.getElementById("btnCloseSortDrawer").addEventListener("click", () => closeOverlay());
+      backdrop.addEventListener("click", () => closeOverlay());
+      ctx.desktopWorkbench.addEventListener("change", () => {
+        if (ctx.desktopWorkbench.matches && openLayer === "sortDrawer") closeOverlay();
+        sortSpring.reset();
+      });
+    }
+
+    function bindPersonalEvents(panel) {
+      const trigger = document.getElementById("personalTrigger");
+      trigger.addEventListener("click", () => {
+        ctx.drawer.clearRequest();
+        ctx.compare.hideCompareNotice();
+        trigger.focus({ preventScroll: true });
+        panel.showModal();
+        trigger.setAttribute("aria-expanded", "true");
+      });
+      panel.addEventListener("close", () => {
+        trigger.setAttribute("aria-expanded", String(panel.open));
+      });
+      let closing = false;
+      async function leavePersonal(afterClose) {
+        if (!panel.open || closing) return;
+        closing = true;
+        await ctx.motion.closeDialogAnimated(panel);
+        closing = false;
+        trigger.setAttribute("aria-expanded", "false");
+        afterClose?.();
+      }
+      document.getElementById("btnClosePersonal").addEventListener("click", () => leavePersonal());
+      panel.addEventListener("cancel", event => {
+        event.preventDefault();
+        leavePersonal();
+      });
+      let pressedBackdrop = false;
+      panel.addEventListener("pointerdown", event => { pressedBackdrop = event.target === panel; });
+      panel.addEventListener("click", event => {
+        if (pressedBackdrop && event.target === panel) leavePersonal();
+        pressedBackdrop = false;
+      });
+      document.getElementById("btnOpenCompare").addEventListener("click", () => {
+        panel.close();
+        closing = false;
+        trigger.setAttribute("aria-expanded", "false");
+        ctx.compare.openCompareModal(trigger);
+      });
+      document.getElementById("btnOpenFavorites").addEventListener("click", () => {
+        panel.close();
+        closing = false;
+        trigger.setAttribute("aria-expanded", "false");
+        ctx.state.favoritesOnly = !ctx.state.favoritesOnly;
+        if (ctx.state.favoritesOnly) ctx.filters.resetFilters({ flip: false });
+        ctx.renderMain({ flip: !ctx.state.favoritesOnly, reason: "favorites" });
+        const toolbar = document.getElementById("resultToolbar");
+        toolbar.scrollIntoView({ block: "start" });
+        toolbar.focus({ preventScroll: true });
+      });
+      window.addEventListener("storage", event => {
+        if (event.storageArea !== localStorage || (event.key !== U.GARAGE_STORAGE_KEY && event.key !== null) || ctx.runtime.isGarageSavePending()) return;
+        ctx.state.garage = U.loadGarage(ctx.state.garage);
+        ctx.runtime.syncFavoriteCount();
+        if (ctx.state.activeDrawerId) ctx.drawer.updateFavoriteButton();
+        else ctx.renderMain();
+      });
+    }
+
+    function hideGlossary() {
+      if (!glossaryPopover || glossaryPopover.hidden) return;
+      glossaryPopover.hidden = true;
+      if (glossaryAnchor?.isConnected) glossaryAnchor.setAttribute("aria-expanded", "false");
+      glossaryAnchor = null;
+    }
+
+    function showGlossary(button) {
+      const info = GLOSSARY_TERMS[button.dataset.term];
+      if (!info || !glossaryPopover) return;
+      if (glossaryAnchor === button && !glossaryPopover.hidden) {
+        hideGlossary();
+        return;
+      }
+      if (glossaryAnchor?.isConnected) glossaryAnchor.setAttribute("aria-expanded", "false");
+      glossaryAnchor = button;
+      button.setAttribute("aria-expanded", "true");
+      glossaryPopover.innerHTML = `<strong>${U.escHtml(info.title)}</strong><span>${U.escHtml(info.text)}</span>`;
+      glossaryPopover.hidden = false;
+      const rect = button.getBoundingClientRect();
+      const popRect = glossaryPopover.getBoundingClientRect();
+      const left = Math.max(12, Math.min(window.innerWidth - popRect.width - 12, rect.left - 8));
+      const top = rect.bottom + 8 + popRect.height <= window.innerHeight - 12
+        ? rect.bottom + 8
+        : Math.max(12, rect.top - popRect.height - 8);
+      glossaryPopover.style.left = left + "px";
+      glossaryPopover.style.top = top + "px";
+    }
+
+    function bindGlossaryEvents() {
+      document.addEventListener("click", event => {
+        const helpBtn = event.target.closest(".term-help");
+        if (helpBtn) {
+          event.preventDefault();
+          event.stopPropagation();
+          showGlossary(helpBtn);
+          return;
+        }
+        if (!glossaryPopover.hidden && !glossaryPopover.contains(event.target)) {
+          hideGlossary();
+        }
+      });
+      document.getElementById("appScroll")?.addEventListener("scroll", hideGlossary, { passive: true });
+      document.getElementById("drawerBody")?.addEventListener("scroll", hideGlossary, { passive: true });
+    }
+
+    return {
+      getOpenLayer: () => openLayer,
+      setOpenLayer: id => { openLayer = id; },
+      clearOpenLayer: () => { openLayer = null; },
+      getReturnFocus: () => returnFocus,
+      setReturnFocus: el => { returnFocus = el; },
+      openOverlay,
+      closeOverlay,
+      handleLayerKey,
+      updateSortButtonUI,
+      bindSortDrawer,
+      bindPersonalEvents,
+      hideGlossary,
+      isGlossaryVisible: () => Boolean(glossaryPopover && !glossaryPopover.hidden),
+      bindGlossaryEvents
+    };
+  }
+
+  GTA_APP.modules = GTA_APP.modules || {};
+  GTA_APP.modules.createOverlaysModule = createOverlaysModule;
+})();
