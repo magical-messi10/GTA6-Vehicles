@@ -410,7 +410,6 @@
         figure.style.aspectRatio = `${image.width} / ${image.height}`;
         const caption = [U.vehicleDisplayName(v), U.displayPrototype(v)].filter(Boolean).join(" · ");
         image.dataset.caption = caption;
-        image.dataset.noDrag = "";
         image.tabIndex = 0;
         image.setAttribute("role", "button");
         image.setAttribute("aria-label", `放大查看 ${U.vehicleDisplayName(v)} 大图`);
@@ -421,7 +420,7 @@
           figure.classList.add("is-ready");
         } else {
           photoReady.then(ready => {
-            if (!ready) { figure.remove(); return; }
+            if (!ready) { figure.remove(); if (!docked) detailSpring?.refreshMeasure?.(); return; }
             figure.classList.add("is-ready");
           });
         }
@@ -451,9 +450,11 @@
         document.getElementById("drawerBackdrop").classList.add("open");
         if (!switching) {
           ctx.overlays.openOverlay("detailDrawer", trigger, "btnCloseDrawer");
+        } else {
+          detailSpring?.refreshMeasure?.();
         }
       }
-      if (!switching && !auto) ctx.motion.revealGroup(Array.from(body.children).filter(panel => !panel.matches(".vehicle-photo")), 3);
+      if (!switching && !auto && docked) ctx.motion.revealGroup(Array.from(body.children).filter(panel => !panel.matches(".vehicle-photo")), 3);
     }
 
     function syncInspectorMode() {
@@ -506,6 +507,30 @@
         handleSelector: ".sheet-grabber, .drawer-header",
         scrollEl: document.getElementById("drawerBody"),
         backdrop: detailScrim,
+        e02: true,
+        getBgTargets: () => {
+          const searchOverlay = document.getElementById("searchOverlay");
+          return [
+            document.getElementById("appTopbar"),
+            document.getElementById("appScroll"),
+            searchOverlay?.classList.contains("is-visible") ? searchOverlay : null
+          ];
+        },
+        getLayerMap: () => {
+          const body = document.getElementById("drawerBody");
+          return {
+            heading: document.getElementById("drawerHeaderTitle"),
+            photo: body?.querySelector(".vehicle-photo") || null,
+            proto: body?.querySelector(".prototype-showcase") || null,
+            perf: body?.querySelector(".spec-performance") || null,
+            facts: [
+              body?.querySelector(".spec-facts") || null,
+              body?.querySelector("#personalRecord") || null
+            ]
+          };
+        },
+        getBarFills: () => document.querySelectorAll("#drawerBody .spec-meter i"),
+        getBarTracks: () => document.querySelectorAll("#drawerBody .spec-meter > span"),
         isEnabled: () => ctx.phoneSheet.matches,
         isOpen: () => ctx.overlays.getOpenLayer() === "detailDrawer",
         onReopen: () => {

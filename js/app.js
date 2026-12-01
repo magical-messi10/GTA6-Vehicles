@@ -13,6 +13,8 @@ async function startVehicleIndex() {
 
   const vehicles = rawDataset.vehicles || [];
   let suppressUrlSync = false;
+  let lastFilteredCount = vehicles.length;
+  let syncFloatingExpandDock = () => {};
 
   const ctx = {
     rawDataset,
@@ -84,6 +86,7 @@ async function startVehicleIndex() {
 
   function renderMain({ flip = false, reason = "", skipBrandRail = false } = {}) {
     const filtered = ctx.filters.getFilteredVehicles();
+    lastFilteredCount = filtered.length;
     const filteredActive = ctx.filters.hasActiveFilters();
     const titleTextEl = document.getElementById("resultTitleText");
     const countWrapEl = document.getElementById("resultCountWrap");
@@ -135,6 +138,7 @@ async function startVehicleIndex() {
         });
         restoreCompareFocus();
         if (ctx.desktopWorkbench.matches) ctx.drawer.renderEmptyInspector();
+        syncFloatingExpandDock();
         syncUrlState();
         return;
       }
@@ -155,6 +159,7 @@ async function startVehicleIndex() {
       });
       restoreCompareFocus();
       if (ctx.desktopWorkbench.matches) ctx.drawer.renderEmptyInspector();
+      syncFloatingExpandDock();
       syncUrlState();
       return;
     }
@@ -186,6 +191,7 @@ async function startVehicleIndex() {
         ctx.drawer.syncInspectedCard(ctx.state.activeDrawerId);
       }
     }
+    syncFloatingExpandDock();
     syncUrlState();
   }
 
@@ -440,20 +446,63 @@ async function startVehicleIndex() {
     document.getElementById("btnResetFilters").addEventListener("click", ctx.filters.resetFiltersAndFocusResults);
 
     const expandSwitch = document.getElementById("expandSwitch");
+    const floatingExpandDock = document.getElementById("floatingExpandDock");
     const updateExpandMarker = ctx.motion.syncMarker(expandSwitch, () => expandSwitch.querySelector("[aria-pressed=true]"));
     const expansionButtons = {
       value: document.getElementById("btnToggleCardValue"),
       stats: document.getElementById("btnToggleCardStats")
     };
-    for (const [mode, button] of Object.entries(expansionButtons)) {
-      button.addEventListener("click", () => {
-        ctx.state.cardExpandMode = ctx.state.cardExpandMode === mode ? "none" : mode;
-        for (const [key, control] of Object.entries(expansionButtons)) {
-          control.setAttribute("aria-pressed", String(key === ctx.state.cardExpandMode));
+    const floatingExpandButtons = floatingExpandDock
+      ? {
+          value: floatingExpandDock.querySelector('[data-expand-mode="value"]'),
+          stats: floatingExpandDock.querySelector('[data-expand-mode="stats"]')
         }
-        updateExpandMarker();
-        ctx.catalog.applyCardExpandModeChange();
-      });
+      : null;
+    function syncExpandButtonsUI() {
+      for (const [key, control] of Object.entries(expansionButtons)) {
+        control.setAttribute("aria-pressed", String(key === ctx.state.cardExpandMode));
+      }
+      if (floatingExpandButtons) {
+        for (const [key, control] of Object.entries(floatingExpandButtons)) {
+          control?.setAttribute("aria-pressed", String(key === ctx.state.cardExpandMode));
+        }
+      }
+      updateExpandMarker();
+    }
+    function toggleCardExpandMode(mode) {
+      ctx.state.cardExpandMode = ctx.state.cardExpandMode === mode ? "none" : mode;
+      syncExpandButtonsUI();
+      ctx.catalog.applyCardExpandModeChange();
+    }
+    for (const [mode, button] of Object.entries(expansionButtons)) {
+      button.addEventListener("click", () => toggleCardExpandMode(mode));
+    }
+    floatingExpandDock?.addEventListener("click", event => {
+      const button = event.target.closest("[data-expand-mode]");
+      if (button) toggleCardExpandMode(button.dataset.expandMode);
+    });
+
+    const dockScroller = document.getElementById("appScroll");
+    const dockTopbar = document.getElementById("appTopbar");
+    let dockRaf = 0;
+    syncFloatingExpandDock = () => {
+      dockRaf = 0;
+      if (!floatingExpandDock) return;
+      const activeCards = ctx.state.view === "cards" && lastFilteredCount > 0 && !expandSwitch.hidden;
+      if (!activeCards) {
+        floatingExpandDock.hidden = true;
+        return;
+      }
+      const topEdge = dockTopbar ? dockTopbar.getBoundingClientRect().bottom : 58;
+      const expandOffscreen = expandSwitch.getBoundingClientRect().bottom <= topEdge + 1;
+      floatingExpandDock.hidden = !expandOffscreen;
+    };
+    const scheduleFloatingExpandDock = () => {
+      if (!dockRaf) dockRaf = requestAnimationFrame(syncFloatingExpandDock);
+    };
+    if (floatingExpandDock && dockScroller) {
+      dockScroller.addEventListener("scroll", scheduleFloatingExpandDock, { passive: true });
+      window.addEventListener("resize", scheduleFloatingExpandDock, { passive: true });
     }
 
     const viewSwitch = document.querySelector(".view-switch");
@@ -468,6 +517,7 @@ async function startVehicleIndex() {
       document.querySelector(".tool-sep").hidden = ctx.state.view !== "cards";
       updateViewMarker();
       updateExpandMarker();
+      syncFloatingExpandDock();
     };
     syncView();
     ctx.tableViewAllowed.addEventListener("change", () => {
@@ -498,6 +548,7 @@ async function startVehicleIndex() {
       syncView();
       renderMain({ reason: ctx.state.view === "cards" ? "view-cards" : "view-table" });
       if (anchor) ctx.filters.restoreScrollAnchor(anchor);
+      syncFloatingExpandDock();
     });
 
     document.getElementById("contentRoot").addEventListener("click", function (e) {

@@ -1491,28 +1491,35 @@
   }
   .empty-state h3 { color: var(--text-primary); font-size: 18px; margin-bottom: 6px; }
 
-  .brand-return {
+  .floating-expand {
     position: fixed;
     z-index: 34;
-    right: max(15px, env(safe-area-inset-right, 0px));
-    bottom: max(16px, calc(8px + env(safe-area-inset-bottom, 0px)));
+    right: max(16px, env(safe-area-inset-right, 0px));
+    bottom: max(16px, calc(10px + env(safe-area-inset-bottom, 0px)));
+    display: inline-flex;
+    align-items: stretch;
+    background: var(--glass-elevated);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-md);
+  }
+  .floating-expand[hidden],
+  .layer-open .floating-expand,
+  .search-overlay-open .floating-expand { display: none; }
+  .floating-expand-btn {
     min-height: 44px;
+    min-width: 44px;
+    padding: 0 13px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    padding: 0 15px;
-    border-radius: 999px;
-    background: var(--glass-elevated);
-    color: var(--accent);
-    border: 1px solid var(--border-subtle);
-    box-shadow: var(--shadow-md);
-    font-size: 14px;
+    gap: 5px;
+    font-size: 13px;
     font-weight: 600;
+    color: var(--text-primary);
+    white-space: nowrap;
   }
-  .brand-return svg { width: 16px; height: 16px; }
-  .brand-return:not([hidden]) { animation: catalog-reveal var(--dur-ui) var(--ease-out); }
-  .layer-open .brand-return { display: none; }
+  .floating-expand-btn svg { width: 15px; height: 15px; flex: none; }
+  .floating-expand:not([hidden]) { animation: catalog-reveal var(--dur-ui) var(--ease-out); }
 
   @keyframes catalog-confirm {
     0% { transform: scale(.82); }
@@ -2279,7 +2286,7 @@
   }
   .compare-notice button { min-height: 44px; padding-inline: 9px; font-weight: 600; color: var(--accent); white-space: nowrap; }
   @media (max-width: 960px) {
-    body:has(#returnToBrands:not([hidden])) .compare-notice { bottom: calc(66px + env(safe-area-inset-bottom, 0px)); }
+    body:has(#floatingExpandDock:not([hidden])) .compare-notice { bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
   }
   /* --- Floating Toast --- */
   .toast {
@@ -2485,7 +2492,9 @@
   }
 
   @media (min-width: 1100px) {
-    .brand-return { display: none; }
+    .workspace-stage:not(.is-inspector-closed) .floating-expand {
+      right: calc(var(--inspector-width, clamp(380px, 31vw, 460px)) + 20px);
+    }
     .lookup-sidebar {
       max-height: calc(100dvh - var(--nav-inset, 58px) - 24px);
       overflow-y: auto;

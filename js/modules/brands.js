@@ -422,13 +422,10 @@
       });
 
       const scroller = document.getElementById("appScroll");
-      const panel = document.querySelector(".lookup");
-      const back = document.getElementById("returnToBrands");
       function jumpToBrands(event) {
         document.querySelector('[data-brand-mode="' + ctx.state.brandMode + '"]').focus({ preventScroll: true });
         scroller.scrollTo({ top: 0, behavior: ctx.reducedMotion.matches || !event.detail ? "auto" : "smooth" });
       }
-      back.addEventListener("click", jumpToBrands);
       document.getElementById("brandHome").addEventListener("click", event => {
         ctx.drawer.clearRequest();
         if (ctx.state.favoritesOnly) {
@@ -437,20 +434,6 @@
         }
         jumpToBrands(event);
       });
-      if (typeof IntersectionObserver === "function") {
-        const topbar = document.getElementById("appTopbar");
-        let observer;
-        function observeBelowTopbar() {
-          observer?.disconnect();
-          observer = new IntersectionObserver(([entry]) => {
-            if (!entry.rootBounds) return;
-            back.hidden = entry.boundingClientRect.bottom > entry.rootBounds.top;
-          }, { root: scroller, rootMargin: `-${topbar.offsetHeight}px 0px 0px` });
-          observer.observe(panel);
-        }
-        observeBelowTopbar();
-        new ResizeObserver(observeBelowTopbar).observe(topbar);
-      }
     }
 
     return {

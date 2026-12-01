@@ -87,7 +87,7 @@
 
 html,
 body {
-  background: var(--paper);
+  background: radial-gradient(460px 300px at 90% 6%, rgba(180, 91, 148, .12), transparent 68%), var(--paper);
 }
 
 /* Right-Angle Editorial Geometry (migrated from legacy sunset base) */
@@ -102,7 +102,8 @@ body {
 .table-wrap, .tracker-chip, .empty-state, .detail-drawer, .drawer-header, #vehiclePager,
 .filter-drawer, .filter-drawer-head, .filter-drawer-foot,
 .vehicle-photo, .vehicle-photo > img, .personal-record,
-.note-pad, .note-textarea, .modal-box, .modal-head, .picker, .picked-car, .brand-return, .toast,
+.note-pad, .note-textarea, .modal-box, .modal-head, .picker, .picked-car,
+.floating-expand, .floating-expand-btn, .toast,
 .compare-controls, .compare-switch, .compare-table, #comparisonTable .compare-table th,
 #comparisonTable .compare-table td, .metric-delta, .baseline-button, .compare-notice,
 .compare-meter, .glossary-popover, .photo-lightbox .lightbox-close,
@@ -857,7 +858,13 @@ body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .search-clear {
 }
 
 #drawerBackdrop {
-  background: #19192355;
+  background: #241c2f;
+  /* The drawer engine owns this backdrop's opacity; a CSS replay after hand-off flashes it. */
+  transition: none;
+}
+
+#drawerBackdrop.open:not(.e02-managed) {
+  opacity: .10;
 }
 
 #detailDrawer .sheet-grabber::after {
@@ -866,6 +873,18 @@ body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .search-clear {
 
 :is(#detailDrawer, #filterDrawer, #sortDrawer):not(.open):not(.spring-moving) {
   box-shadow: none;
+}
+
+@media (max-width: 1099px) {
+  #detailDrawer {
+    bottom: -56px;
+    padding-bottom: 56px;
+    box-shadow: 0 -10px 28px rgba(32, 22, 42, .13);
+  }
+  /* Native vertical scroll (120Hz on iOS); the sheet only takes over on a pull-down at the top. */
+  #detailDrawer .drawer-body {
+    touch-action: pan-y;
+  }
 }
 
 /* ==========================================================================
@@ -1352,11 +1371,40 @@ body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .search-clear {
   box-shadow: 4px 4px var(--rose);
 }
 
-.brand-return {
+.floating-expand {
   background: var(--paper);
-  color: var(--ink);
   border: 1.5px solid var(--ink);
   box-shadow: 3px 3px var(--rose);
+}
+
+.floating-expand-btn {
+  background: transparent;
+  border: 0;
+  color: var(--ink);
+  transition: background-color var(--dur-ui) var(--ease-out), color var(--dur-ui) var(--ease-out);
+}
+
+.floating-expand-btn + .floating-expand-btn {
+  border-left: 1px solid #d9d2d1;
+}
+
+.floating-expand-btn[aria-pressed="true"] {
+  background: var(--nav);
+  color: var(--cream);
+  box-shadow: inset 0 -2px var(--rose);
+}
+
+.floating-expand-btn:active {
+  background: #e9dfe6;
+}
+
+.floating-expand-btn[aria-pressed="true"]:active {
+  background: #2f2d36;
+}
+
+.floating-expand-btn:focus-visible {
+  outline: 2px solid var(--rose);
+  outline-offset: -3px;
 }
 
 .toast {
@@ -1381,7 +1429,8 @@ body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .search-clear {
     color: var(--ink);
   }
 
-  .results :is(.stat-toggle:not([aria-pressed="true"]), .display-options:not([open]) > summary):hover {
+  .results :is(.stat-toggle:not([aria-pressed="true"]), .display-options:not([open]) > summary):hover,
+  .floating-expand-btn:not([aria-pressed="true"]):hover {
     background: #f0e9e6;
   }
 

@@ -452,8 +452,30 @@
     resistance = 0.23,
     backdropExponent = 1.8,
     velocityWindow = 90,
-    maxVelocity = 2400
+    maxVelocity = 2400,
+    e02 = false,
+    getBgTargets = null,
+    getLayerMap = null,
+    getBarFills = null,
+    getBarTracks = null
   }) {
+    if (e02 && window.E02DrawerMotion) {
+      return window.E02DrawerMotion.createEngine({
+        sheet,
+        backdrop,
+        scrollEl,
+        getBgTargets,
+        getLayerMap,
+        getBarFills,
+        getBarTracks,
+        isEnabled,
+        isOpen,
+        isReducedMotion: () => reduced.matches,
+        onDismissRequest,
+        onReopen,
+        onSettled
+      });
+    }
     let position = 0;
     let velocity = 0;
     let target = 0;
