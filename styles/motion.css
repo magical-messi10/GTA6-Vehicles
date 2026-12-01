@@ -53,6 +53,7 @@
 #detailDrawer.e02-sheet-active { transition: none !important; will-change: transform; }
 .e02-bg-active { transition: none !important; }
 .e02-bg-active.e02-bg-moving { will-change: transform; }
+.e02-layer-managed { will-change: transform, opacity; }
 #drawerBackdrop.e02-managed { transition: none !important; will-change: opacity; }
 #detailDrawer .spec-meter i.e02-bar-managed { transition: none !important; will-change: transform; }
 .roll-digit { display: inline-block; }

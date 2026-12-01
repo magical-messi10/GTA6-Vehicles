@@ -402,10 +402,14 @@
       sheet.classList.toggle("spring-moving", active);
       sheet.classList.toggle("e02-sheet-active", active);
       if (backdrop) backdrop.classList.toggle("e02-managed", active);
-      const { fills, bgTargets } = resolveTargets();
+      const { resolvedLayers, fills, bgTargets } = resolveTargets();
       for (let i = 0; i < bgTargets.length; i++) {
         bgTargets[i].classList.toggle("e02-bg-active", active || p > 0.001);
         bgTargets[i].classList.toggle("e02-bg-moving", active);
+      }
+      for (let i = 0; i < resolvedLayers.length; i++) {
+        const els = resolvedLayers[i];
+        for (let j = 0; j < els.length; j++) els[j].classList.toggle("e02-layer-managed", active);
       }
       for (let i = 0; i < fills.length; i++) {
         fills[i].classList.toggle("e02-bar-managed", active);
@@ -433,6 +437,7 @@
       for (let i = 0; i < resolvedLayers.length; i++) {
         const els = resolvedLayers[i];
         for (let j = 0; j < els.length; j++) {
+          els[j].classList.remove("e02-layer-managed");
           els[j].style.removeProperty("transform");
           els[j].style.removeProperty("opacity");
           els[j].style.removeProperty("will-change");
@@ -481,6 +486,7 @@
         const op = String(st.alpha.toFixed(3));
         const els = resolvedLayers[i];
         for (let j = 0; j < els.length; j++) {
+          els[j].classList.add("e02-layer-managed");
           els[j].style.transform = tf;
           els[j].style.opacity = op;
         }
@@ -580,6 +586,7 @@
         for (let i = 0; i < resolvedLayers.length; i++) {
           const els = resolvedLayers[i];
           for (let j = 0; j < els.length; j++) {
+            els[j].classList.remove("e02-layer-managed");
             els[j].style.removeProperty("transform");
             els[j].style.removeProperty("opacity");
           }
