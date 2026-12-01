@@ -475,6 +475,7 @@
         heroStage.classList.remove("is-scrolled");
       }
       if (homeNav) homeNav.classList.remove("is-past-hero");
+      document.querySelectorAll("#homeNavLinks .home-nav-link").forEach(a => a.classList.toggle("is-active", a.dataset.navSec === "heroStage"));
     }
 
     function initHeroMotion() {
