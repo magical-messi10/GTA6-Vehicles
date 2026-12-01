@@ -34,10 +34,22 @@
     ];
 
     let compareNoticeTimer;
+    let clearArmTimer;
+    let clearArmed = false;
     let choosingCompare = true;
     let compareHighlightBest = true;
     let compareDiffOnly = false;
     let lastClearedCompare = null;
+
+    function resetClearArm() {
+      clearTimeout(clearArmTimer);
+      clearArmed = false;
+      const clearBtn = document.getElementById("btnClearCompare");
+      if (clearBtn) {
+        clearBtn.textContent = "清空";
+        clearBtn.classList.remove("is-confirming");
+      }
+    }
 
     function formatCompareValue(value, kind) {
       if (kind === "score") return U.fmtStat(value);
@@ -163,7 +175,7 @@
           const v = ctx.runtime.VEHICLE_MAP[id];
           const name = U.escHtml(U.vehicleDisplayName(v));
           return '<div class="picked-car">' + compareThumbnail(v) + '<div class="picked-name">' + ctx.runtime.emblem("game", v.gameBrandKey) +
-            "<b>" + U.vehicleNameMarkup(v.nameZh || v.nameEn) + "</b></div>" + (id === ctx.state.baselineId ? "<small>基准车</small>" : "") +
+            "<b>" + U.vehicleNameMarkup(v.nameZh || v.nameEn) + "</b></div>" +
             '<button type="button" data-drop="' + U.escHtml(id) + '" aria-label="移除 ' + name + '">×</button></div>';
         }).join("");
         const finish = document.getElementById("btnFinishCompare");
@@ -179,9 +191,9 @@
         const v = ctx.runtime.VEHICLE_MAP[id];
         const name = U.escHtml(U.vehicleDisplayName(v));
         const isBase = id === base.id;
+        const brandMark = v.gameBrandKey !== U.unlabeledBrand ? ctx.runtime.emblem("game", v.gameBrandKey) : "";
         return `<th scope="col" class="vehicle-heading"><button type="button" class="baseline-button" data-base-id="${U.escHtml(id)}" aria-pressed="${isBase}" aria-label="${name}，${isBase ? "当前基准车" : "设为基准车"}">
-        <span class="baseline-label">${isBase ? "基准车" : "设为基准"}</span>
-        <strong>${U.vehicleNameMarkup(v.nameZh || v.nameEn)}</strong></button><button type="button" class="compare-remove" data-drop="${U.escHtml(id)}" aria-label="移除 ${name}">×</button></th>`;
+        <span class="compare-head-card">${brandMark}<span class="compare-head-text"><strong>${U.vehicleNameMarkup(v.nameZh || v.nameEn)}</strong><span class="baseline-label">${isBase ? "基准车" : "设为基准"}</span></span></span></button><button type="button" class="compare-remove" data-drop="${U.escHtml(id)}" aria-label="移除 ${name}">×</button></th>`;
       }).join("");
       const groups = comparisonGroups.map(group => {
         let visibleRows = 0;
@@ -201,7 +213,7 @@
           if (!hideRow) visibleRows++;
 
           let bestVal = null;
-          if (compareHighlightBest && ids.length >= 2 && row.field) {
+          if (ids.length >= 2 && row.field) {
             const validNums = rawVals.map(item => item.num).filter(n => n !== null);
             if (validNums.length >= 2 && new Set(validNums).size > 1) {
               bestVal = row.lower ? Math.min(...validNums) : Math.max(...validNums);
@@ -217,18 +229,18 @@
             return `<td data-vehicle-id="${U.escHtml(id)}"${clsAttr}>${row.html ? row.html(v) : comparisonMetric(v, base, row)}</td>`;
           }).join("");
           const label = row.label.replace(/^(柏油路|越野|追踪器|现实)(操控性|评级|等级|参考价)$/, (_, first, last) => `<span class="axis-token">${first}</span><span class="axis-token">${last}</span>`);
-          return `<tr${row.field ? ' data-field="' + row.field + '"' : ""}${hideRow ? ' class="is-same-row" hidden' : ""}><th scope="row">${label}</th>${cells}</tr>`;
+          return `<tr${row.field ? ' data-field="' + row.field + '"' : ""}${allSame && ids.length >= 2 ? ' data-same-row="true"' : ""}${hideRow ? ' class="is-same-row" hidden' : ""}><th scope="row">${label}</th>${cells}</tr>`;
         }).join("");
         const hideGroup = visibleRows === 0;
         return `<tbody${hideGroup ? ' class="is-empty-group" hidden' : ""}><tr class="compare-group"><th scope="rowgroup" colspan="${ids.length + 1}"><span>${group.title}${group.note ? "<small>" + group.note + "</small>" : ""}</span></th></tr>${rows}</tbody>`;
       }).join("");
       const columnLayout = `<colgroup><col class="compare-axis-col">${ids.map(() => "<col>").join("")}</colgroup>`;
-      const addSlot = count < 4 ? '<button type="button" class="compare-add-column" data-add-column aria-label="添加第 ' + (count + 1) + ' 辆">+ 选车</button>' : "";
-      header.innerHTML = `<table class="compare-table" role="presentation" style="--vehicle-columns:${ids.length}">${columnLayout}<thead><tr><th class="axis-heading">项目${addSlot}</th>${heads}</tr></thead></table>`;
+      header.innerHTML = `<table class="compare-table" role="presentation" style="--vehicle-columns:${ids.length}">${columnLayout}<thead><tr><th class="axis-heading">项目</th>${heads}</tr></thead></table>`;
       const names = ids.map(id => {
         const v = ctx.runtime.VEHICLE_MAP[id];
         return `<th scope="col">${U.vehicleNameMarkup(v.nameZh || v.nameEn)}</th>`;
       }).join("");
+      table.dataset.highlightBest = String(compareHighlightBest);
       table.innerHTML = `<table class="compare-table" style="--vehicle-columns:${ids.length}"><caption class="visually-hidden">车辆指标与相对基准车的差值，性能条刻度线表示基准分</caption>${columnLayout}<thead class="visually-hidden"><tr><th scope="col">项目</th>${names}</tr></thead>${groups}</table>`;
       scroller.scrollLeft = scrollLeft;
       scroller.scrollTop = scrollTop;
@@ -294,6 +306,7 @@
         detailScrim.classList.remove("open");
       }
       document.getElementById("compareSearch").value = "";
+      resetClearArm();
       setComparePickerOpen(ctx.state.compareIds.length < 2);
       document.getElementById("compareModalBody").scrollTop = 0;
       document.getElementById("compareModalBody").scrollLeft = 0;
@@ -355,6 +368,15 @@
       document.getElementById("btnCompareResults").addEventListener("click", event => openCompareModal(event.currentTarget));
       document.getElementById("btnClearCompare").addEventListener("click", function () {
         if (!ctx.state.compareIds.length) return;
+        if (ctx.state.compareIds.length >= 2 && !clearArmed) {
+          clearArmed = true;
+          this.textContent = "确认清空";
+          this.classList.add("is-confirming");
+          clearTimeout(clearArmTimer);
+          clearArmTimer = setTimeout(resetClearArm, 2600);
+          return;
+        }
+        resetClearArm();
         lastClearedCompare = { ids: [...ctx.state.compareIds], baselineId: ctx.state.baselineId };
         ctx.state.compareIds = [];
         syncComparison();
@@ -374,14 +396,43 @@
           }
         });
       });
-      document.getElementById("btnCompareBest")?.addEventListener("click", () => {
+      document.getElementById("btnCompareBest")?.addEventListener("click", function () {
         compareHighlightBest = !compareHighlightBest;
-        renderComparison();
+        this.setAttribute("aria-pressed", String(compareHighlightBest));
+        const table = document.getElementById("comparisonTable");
+        if (table) table.dataset.highlightBest = String(compareHighlightBest);
       });
-      document.getElementById("btnCompareDiff")?.addEventListener("click", () => {
+      document.getElementById("btnCompareDiff")?.addEventListener("click", function () {
         if (ctx.state.compareIds.length < 2) return;
         compareDiffOnly = !compareDiffOnly;
-        renderComparison();
+        this.setAttribute("aria-pressed", String(compareDiffOnly));
+        const table = document.getElementById("comparisonTable");
+        const scroller = document.getElementById("compareModalBody");
+        if (!table || table.hidden) return;
+        const rows = Array.from(table.querySelectorAll("tbody tr"));
+        const prevRects = ctx.motion.captureFlip(rows, {
+          keyOf: tr => tr.dataset.field || tr.querySelector("th")?.textContent?.trim(),
+          viewportEl: scroller,
+          maxItems: 30
+        });
+        table.querySelectorAll("tbody").forEach(tbody => {
+          let visibleCount = 0;
+          tbody.querySelectorAll("tr:not(.compare-group)").forEach(tr => {
+            const hide = compareDiffOnly && tr.dataset.sameRow === "true";
+            tr.classList.toggle("is-same-row", hide);
+            tr.hidden = hide;
+            if (!hide) visibleCount++;
+          });
+          const empty = visibleCount === 0;
+          tbody.classList.toggle("is-empty-group", empty);
+          tbody.hidden = empty;
+        });
+        syncCompareViewport();
+        ctx.motion.playFlip(Array.from(table.querySelectorAll("tbody tr")), prevRects, {
+          keyOf: tr => tr.dataset.field || tr.querySelector("th")?.textContent?.trim(),
+          viewportEl: scroller,
+          maxItems: 30
+        });
       });
       document.getElementById("compareSelected").addEventListener("click", event => {
         if (event.target.closest("[data-add]")) search.focus({ preventScroll: true });
@@ -392,10 +443,6 @@
         (event.currentTarget.children[index]?.querySelector("button") || event.currentTarget.children[index] || search).focus({ preventScroll: true });
       });
       header.addEventListener("click", event => {
-        if (event.target.closest("[data-add-column]")) {
-          openPicker(true);
-          return;
-        }
         const drop = event.target.closest("[data-drop]");
         if (drop) {
           const index = ctx.state.compareIds.indexOf(drop.dataset.drop);
@@ -420,9 +467,15 @@
         event.currentTarget.querySelector('[data-pick="' + CSS.escape(item.dataset.pick) + '"]')?.focus({ preventScroll: true });
         list.scrollTop = scroll;
       });
-      document.getElementById("btnCloseCompareModal").addEventListener("click", () => ctx.overlays.closeOverlay());
+      document.getElementById("btnCloseCompareModal").addEventListener("click", () => {
+        resetClearArm();
+        ctx.overlays.closeOverlay();
+      });
       document.getElementById("compareModalBackdrop").addEventListener("click", event => {
-        if (event.target === event.currentTarget) ctx.overlays.closeOverlay();
+        if (event.target === event.currentTarget) {
+          resetClearArm();
+          ctx.overlays.closeOverlay();
+        }
       });
     }
 

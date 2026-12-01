@@ -30,6 +30,7 @@
     const searchEmpty = document.getElementById("searchEmpty");
     const appScrollEl = document.getElementById("appScroll");
     const appMainEl = document.getElementById("appMain");
+    const vaHero = document.getElementById("vaHeroSearch");
 
     if (!topbarEl || !brandSlot || !searchTrack || !searchContent || !actionsSlot || !cancelSlot || !cancelBtn || !searchOverlay || !searchScroll) {
       return null;
@@ -44,6 +45,7 @@
     const clamp01 = (x) => Math.max(0, Math.min(1, x));
     const smooth01 = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
     const range01 = (p, a, b) => clamp01((p - a) / (b - a));
+    const lerp = (a, b, t) => a + (b - a) * t;
 
     const loadStoredList = (key, maxLen, filterFn) => {
       try {
@@ -60,95 +62,75 @@
     };
 
     let recentSearches = loadStoredList(HISTORY_KEY, 8, s => s.trim().length > 0);
-    let recentViewedIds = loadStoredList(VIEWED_KEY, 6, id => Boolean(ctx.runtime.VEHICLE_MAP[id]));
+    let recentViewedIds = loadStoredList(VIEWED_KEY, 4, id => Boolean(ctx.runtime.VEHICLE_MAP[id]));
 
     const viewedPool = [];
     const resultPool = [];
-    let searchCardSeq = 0;
 
-    const createSearchCardNode = () => {
-      const suffix = "search-" + (++searchCardSeq);
-      const card = document.createElement("article");
-      card.className = "lookup-card";
-      card.innerHTML = ctx.catalog.cardFaceMarkup({
-        suffix,
-        visual: '<span class="card-visual"><img decoding="async" draggable="false" alt="" hidden><span class="card-photo-empty" hidden>暂无车图</span></span>',
-        facts: '<span class="card-facts" id="prices-' + suffix + '"></span>'
-      });
-      return {
-        suffix,
-        card,
-        button: card.querySelector(".result-card-main"),
-        img: card.querySelector(".card-visual > img"),
-        empty: card.querySelector(".card-photo-empty"),
-        name: card.querySelector(".result-card-name"),
-        en: card.querySelector(".card-en"),
-        refBadge: card.querySelector(".card-photo-reference"),
-        proto: card.querySelector(".card-facts"),
-        bookmark: card.querySelector(".card-bookmark")
-      };
-    };
-
-    const acquireCardEntry = (pool, index) => {
-      if (!pool[index]) pool[index] = createSearchCardNode();
-      return pool[index];
-    };
-
-    const bindSearchCard = (entry, v, eager, deferPhoto = false) => {
-      const favorite = U.isFavorite(ctx.state.garage[v.id]);
-      const name = U.vehicleDisplayName(v);
-      entry.card.dataset.id = v.id;
-      const tone = ctx.cardPhotoTones[v.nameEn];
-      if (tone) {
-        entry.card.style.setProperty("--photo-top", tone[0]);
-        entry.card.style.setProperty("--photo-bottom", tone[1]);
-      } else {
-        entry.card.style.removeProperty("--photo-top");
-        entry.card.style.removeProperty("--photo-bottom");
-      }
-      entry.name.innerHTML = U.vehicleNameMarkup(name);
-      if (v.nameZh) {
-        entry.en.innerHTML = U.vehicleNameMarkup(v.nameEn);
-        entry.en.hidden = false;
-      } else {
-        entry.en.textContent = "";
-        entry.en.hidden = true;
-      }
-      entry.proto.innerHTML = ctx.catalog.prototypeRows(v, true);
-      entry.button.setAttribute("aria-label", `查看 ${name} 详情`);
-      const descriptions = [v.nameZh && `english-${entry.suffix}`, `prices-${entry.suffix}`, favorite && `favorite-${entry.suffix}`].filter(Boolean).join(" ");
-      entry.button.setAttribute("aria-describedby", descriptions);
-      entry.bookmark.toggleAttribute("hidden", !favorite);
+    const bindThumbnail = (imgEl, emptyEl, v, eager, deferPhoto, entry) => {
       const photo = ctx.catalog.getVehiclePhoto(v);
-      entry.refBadge.toggleAttribute("hidden", !photo?.reference);
       if (photo?.src) {
         const preservePhoto = ["Vapid Rumpo", "Cartright Biff", "Vapid Dominator GTX"].includes(v.nameEn);
         const isStudio = !preservePhoto && !photo.reference;
-        entry.img.width = photo.width;
-        entry.img.height = photo.height;
-        entry.img.classList.toggle("photo-contain", preservePhoto);
-        entry.img.classList.toggle("is-studio", isStudio);
-        entry.img.loading = eager ? "eager" : "lazy";
+        imgEl.width = photo.width;
+        imgEl.height = photo.height;
+        imgEl.classList.toggle("photo-contain", preservePhoto);
+        imgEl.classList.toggle("is-studio", isStudio);
+        imgEl.loading = eager ? "eager" : "lazy";
         const source = photo.thumb || photo.src;
-        entry.pendingPhoto = "";
-        if (entry.img.getAttribute("src") !== source) {
-          if (deferPhoto) {
-            entry.img.removeAttribute("src");
+        if (entry) entry.pendingPhoto = "";
+        if (imgEl.getAttribute("src") !== source) {
+          if (deferPhoto && entry) {
+            imgEl.removeAttribute("src");
             entry.pendingPhoto = source;
           } else {
-            entry.img.src = source;
+            imgEl.src = source;
           }
         }
-        entry.img.hidden = false;
-        entry.empty.hidden = true;
+        imgEl.hidden = false;
+        if (emptyEl) emptyEl.hidden = true;
       } else {
-        entry.pendingPhoto = "";
-        entry.img.removeAttribute("src");
-        entry.img.classList.remove("photo-contain", "is-studio");
-        entry.img.hidden = true;
-        entry.empty.hidden = false;
+        if (entry) entry.pendingPhoto = "";
+        imgEl.removeAttribute("src");
+        imgEl.classList.remove("photo-contain", "is-studio");
+        imgEl.hidden = true;
+        if (emptyEl) emptyEl.hidden = false;
       }
-      return entry.card;
+    };
+
+    const createSearchRowNode = () => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "search-row";
+      btn.innerHTML =
+        '<span class="search-row-thumb"><img decoding="async" draggable="false" alt="" hidden><span class="search-row-empty" hidden>暂无车图</span></span>' +
+        '<span class="search-row-copy">' +
+          '<strong class="search-row-title"></strong>' +
+          '<span class="search-row-proto"></span>' +
+        '</span>';
+      return {
+        btn,
+        img: btn.querySelector(".search-row-thumb > img"),
+        empty: btn.querySelector(".search-row-empty"),
+        title: btn.querySelector(".search-row-title"),
+        proto: btn.querySelector(".search-row-proto"),
+        pendingPhoto: ""
+      };
+    };
+
+    const acquireRowEntry = (pool, index) => {
+      if (!pool[index]) pool[index] = createSearchRowNode();
+      return pool[index];
+    };
+
+    const bindSearchRow = (entry, v, eager, deferPhoto = false) => {
+      const name = U.vehicleDisplayName(v);
+      entry.btn.dataset.id = v.id;
+      entry.btn.setAttribute("aria-label", `查看 ${name} 详情`);
+      entry.title.innerHTML = U.vehicleNameMarkup(name);
+      entry.proto.innerHTML = ctx.catalog.prototypeRows(v, true);
+      bindThumbnail(entry.img, entry.empty, v, eager, deferPhoto, entry);
+      return entry.btn;
     };
 
     const syncIdleEmptyState = () => {
@@ -171,30 +153,35 @@
     };
 
     const renderRecentViewed = () => {
-      recentViewedIds = recentViewedIds.filter(id => Boolean(ctx.runtime.VEHICLE_MAP[id]));
-      const previous = new Map(viewedPool.map(entry => [entry.card.dataset.id, entry]));
+      recentViewedIds = recentViewedIds.filter(id => Boolean(ctx.runtime.VEHICLE_MAP[id])).slice(0, 4);
+      const previous = new Map(viewedPool.map(entry => [entry.btn.dataset.id, entry]));
       const entries = recentViewedIds.map(id => {
         const existing = previous.get(id);
         if (existing) return existing;
-        const entry = createSearchCardNode();
-        bindSearchCard(entry, ctx.runtime.VEHICLE_MAP[id], true, !isSearchOpen);
+        const entry = createSearchRowNode();
+        bindSearchRow(entry, ctx.runtime.VEHICLE_MAP[id], true, !isSearchOpen);
         return entry;
       });
       viewedPool.splice(0, viewedPool.length, ...entries);
-      recentViewedGrid.replaceChildren(...entries.map(entry => entry.card));
+      recentViewedGrid.replaceChildren(...entries.map(entry => entry.btn));
       regionRecentViewed.hidden = entries.length === 0;
       syncIdleEmptyState();
     };
 
     let isSearchOpen = false;
     let overlayVisible = false;
+    let searchMode = null; // "hero" | "topbar"
+    let pendingHeroRect = null;
+    let flight = null;
+    let desktopFlightSpring = null;
+    let heroPressTimer = 0;
     let savedAppScrollTop = 0;
     let lastRenderedQuery = "\x00";
     let lastTopbarWidth = 0;
     let isComposing = false;
     let pendingCompositionRender = false;
     let recentPhotoFrame = 0;
-    const geom = { trackWidth: 0, restLeftInset: 0, restRightInset: 0 };
+    const geom = { trackWidth: 0 };
 
     const scheduleRecentPhotos = () => {
       if (recentPhotoFrame || !viewedPool.some(entry => entry.pendingPhoto)) return;
@@ -241,7 +228,7 @@
         searchResults.hidden = false;
         searchResultCountTitle.textContent = `匹配到 ${matches.length} 辆载具`;
         const nodes = matches.map((v, idx) =>
-          bindSearchCard(acquireCardEntry(resultPool, idx), v, idx < 6)
+          bindSearchRow(acquireRowEntry(resultPool, idx), v, idx < 8)
         );
         searchResultGrid.replaceChildren(...nodes);
       }
@@ -253,20 +240,13 @@
 
     const measureTopbarGeometry = () => {
       if (ctx.desktopWorkbench.matches) return;
-      const left = searchTrack.offsetLeft;
       geom.trackWidth = searchTrack.offsetWidth;
-      geom.restLeftInset = Math.max(0, brandSlot.offsetLeft + brandSlot.offsetWidth + 10 - left);
-      geom.restRightInset = Math.max(0, left + geom.trackWidth - actionsSlot.offsetLeft + 8);
       lastTopbarWidth = topbarEl.clientWidth;
     };
 
     const applyTransitionFrame = (rawP) => {
       if (ctx.desktopWorkbench.matches) return;
       const p = clamp01(rawP);
-      const safeLeft = Math.max(0, geom.restLeftInset * (1 - p));
-      const safeRight = Math.max(0, geom.restRightInset * (1 - p));
-      searchTrack.style.setProperty("--search-left", safeLeft.toFixed(2) + "px");
-      searchTrack.style.setProperty("--search-right", (safeLeft + safeRight).toFixed(2) + "px");
 
       const sideOut = Math.min(1, p * 1.35);
       const sideAlpha = 1 - sideOut;
@@ -296,16 +276,345 @@
       searchOverlay.style.setProperty("--tint-alpha", fog.toFixed(3));
       searchScroll.style.opacity = smooth01(range01(p, 0.32, 0.86)).toFixed(3);
       const r1 = smooth01(range01(p, 0.18, 0.91));
-      const r2 = smooth01(range01(p, 0.27, 0.96));
+      const r2 = smooth01(range01(p, 0.26, 0.96));
       regionRecentSearch.style.opacity = r1.toFixed(3);
       regionRecentSearch.style.transform = `translate3d(0,${(10 * (1 - r1)).toFixed(2)}px,0)`;
       regionRecentViewed.style.opacity = r2.toFixed(3);
-      regionRecentViewed.style.transform = `translate3d(0,${(14 * (1 - r2)).toFixed(2)}px,0)`;
+      regionRecentViewed.style.transform = `translate3d(0,${(12 * (1 - r2)).toFixed(2)}px,0)`;
     };
+
+    // ===== E01 hero → full-screen search flight (visual carrier + crossfade) =====
+    const isReduced = () => ctx.reducedMotion.matches;
+
+    const buildFlight = (fromRect) => {
+      const el = document.createElement("div");
+      el.className = "e01-flight";
+      el.setAttribute("aria-hidden", "true");
+      const bg = document.createElement("div");
+      bg.className = "e01-flight-bg";
+      const paper = document.createElement("div");
+      paper.className = "e01-flight-paper";
+      const cream = document.createElement("div");
+      cream.className = "e01-flight-cream";
+      if (document.body.classList.contains("va-mode-c")) cream.classList.add("is-c");
+      bg.append(paper, cream);
+      const fg = document.createElement("div");
+      fg.className = "e01-flight-fg";
+
+      const heroIcon = vaHero?.querySelector("svg");
+      const icon = heroIcon ? heroIcon.cloneNode(true) : document.createElement("span");
+      icon.classList.add("e01-flight-icon");
+      if (heroIcon) {
+        const ics = getComputedStyle(heroIcon);
+        icon.style.width = ics.width;
+        icon.style.height = ics.height;
+        icon.style.color = ics.color;
+      }
+      const heroSpan = vaHero?.querySelector("span");
+      const big = document.createElement("span");
+      big.className = "e01-flight-big";
+      big.textContent = heroSpan?.textContent || "搜索车辆、品牌或现实原型";
+      if (heroSpan) {
+        const hs = getComputedStyle(heroSpan);
+        big.style.font = hs.font;
+        big.style.color = hs.color;
+        big.style.letterSpacing = hs.letterSpacing;
+      }
+      const small = document.createElement("span");
+      small.className = "e01-flight-small";
+      small.textContent = searchInput.value || searchInput.placeholder || "车名/品牌/原型";
+      fg.append(icon, big, small);
+      el.append(bg, fg);
+      document.body.appendChild(el);
+
+      bg.style.left = fromRect.left + "px";
+      bg.style.top = fromRect.top + "px";
+      bg.style.width = fromRect.width + "px";
+      bg.style.height = fromRect.height + "px";
+
+      const iconRect = heroIcon
+        ? heroIcon.getBoundingClientRect()
+        : { left: fromRect.left + 12, top: fromRect.top + 11, width: 20, height: 20 };
+      fg.style.left = iconRect.left + "px";
+      fg.style.top = iconRect.top + "px";
+      fg.style.height = iconRect.height + "px";
+      const gap = vaHero ? parseFloat(getComputedStyle(vaHero).columnGap) || 12 : 12;
+      big.style.left = (iconRect.width + gap) + "px";
+
+      flight = {
+        el, bg, paper, cream, fg, big, small,
+        from: fromRect,
+        iconFrom: { left: iconRect.left, top: iconRect.top },
+        to: null,
+        iconTo: null
+      };
+    };
+
+    const aimFlight = () => {
+      if (!flight) return;
+      const trackRect = searchTrack.getBoundingClientRect();
+      const iconEl = searchContent.querySelector(".search-icon");
+      const iconRect = iconEl ? iconEl.getBoundingClientRect() : trackRect;
+      const inputRect = searchInput.getBoundingClientRect();
+      flight.to = { left: trackRect.left, top: trackRect.top, width: Math.max(1, trackRect.width), height: Math.max(1, trackRect.height) };
+      flight.iconTo = { left: iconRect.left, top: iconRect.top };
+      // Land the placeholder text where the real placeholder sits (icon inset + input padding),
+      // so the small text never rides over the magnifier mid-flight.
+      const padLeft = parseFloat(getComputedStyle(searchInput).paddingInlineStart) || 0;
+      flight.small.style.left = Math.max(0, inputRect.left - iconRect.left + padLeft) + "px";
+    };
+
+    const removeFlight = () => {
+      clearTimeout(heroPressTimer);
+      vaHero?.classList.remove("is-pressing");
+      if (flight) {
+        flight.el.remove();
+        flight = null;
+      }
+      vaHero?.style.removeProperty("opacity");
+      vaHero?.style.removeProperty("pointer-events");
+      searchContent.style.removeProperty("opacity");
+      searchTrack.style.removeProperty("opacity");
+    };
+
+    const resetHeroArtifacts = () => {
+      removeFlight();
+      if (appScrollEl) {
+        appScrollEl.style.removeProperty("transform");
+        appScrollEl.style.removeProperty("transform-origin");
+        appScrollEl.style.removeProperty("will-change");
+        appScrollEl.style.removeProperty("opacity");
+      }
+    };
+
+    const paintFlight = (rawP, desktop = false) => {
+      if (!flight || !flight.to) return;
+      const k = clamp01(rawP);
+      const { from, to, iconFrom, iconTo } = flight;
+      const sx = to.width / from.width;
+      const sy = to.height / from.height;
+      flight.bg.style.transform = `translate3d(${((to.left - from.left) * k).toFixed(2)}px,${((to.top - from.top) * k).toFixed(2)}px,0) scale(${(1 + (sx - 1) * k).toFixed(4)},${(1 + (sy - 1) * k).toFixed(4)})`;
+      // A03.2 direct-search fill blend: paper → cream over the first stretch of the flight.
+      const creamA = smooth01(range01(k, 0.04, 0.45));
+      flight.paper.style.opacity = (1 - creamA).toFixed(3);
+      flight.cream.style.opacity = creamA.toFixed(3);
+      flight.fg.style.transform = `translate3d(${((iconTo.left - iconFrom.left) * k).toFixed(2)}px,${((iconTo.top - iconFrom.top) * k).toFixed(2)}px,0)`;
+      flight.big.style.opacity = (1 - smooth01(range01(k, 0.05, 0.32))).toFixed(3);
+      flight.small.style.opacity = smooth01(range01(k, 0.30, 0.62)).toFixed(3);
+      const handoff = smooth01(range01(k, 0.86, 1));
+      flight.el.style.opacity = (1 - handoff).toFixed(3);
+      flight.el.style.display = k >= 0.999 ? "none" : "block";
+      if (desktop) {
+        searchTrack.style.opacity = handoff.toFixed(3);
+      } else {
+        searchContent.style.opacity = handoff.toFixed(3);
+        searchTrack.style.setProperty("--plate-op", handoff.toFixed(3));
+      }
+      vaHero.style.opacity = "0";
+    };
+
+    // S1 rest geometry is owned by app.js (--plate-l/--plate-r/--content-shift/--content-right).
+    // The S2 state is the full track box with no content inset, so the plate only
+    // travels from the docked box to the track edges (skew is kept in D).
+    const getCancelReserve = () => {
+      const w = cancelSlot.getBoundingClientRect().width || cancelSlot.offsetWidth;
+      return Math.max(54, Math.ceil(w > 0 ? w + 8 : 60));
+    };
+    let restPlate = null;
+    const measurePlateGeom = () => {
+      restPlate = {
+        l: parseFloat(searchTrack.style.getPropertyValue("--plate-l")) || 0,
+        r: parseFloat(searchTrack.style.getPropertyValue("--plate-r")) || 0,
+        shift: parseFloat(searchTrack.style.getPropertyValue("--content-shift")) || 0,
+        clip: parseFloat(searchTrack.style.getPropertyValue("--content-right")) || 0,
+        cancelReserve: getCancelReserve()
+      };
+    };
+    const setPlateProgress = (rawP) => {
+      if (!restPlate) measurePlateGeom();
+      const k = clamp01(rawP);
+      searchTrack.style.setProperty("--plate-l", lerp(restPlate.l, 0, k).toFixed(2) + "px");
+      searchTrack.style.setProperty("--plate-r", lerp(restPlate.r, 0, k).toFixed(2) + "px");
+      searchTrack.style.setProperty("--content-shift", lerp(restPlate.shift, 0, k).toFixed(2) + "px");
+      searchTrack.style.setProperty("--content-right", lerp(restPlate.clip, restPlate.cancelReserve, k).toFixed(2) + "px");
+      searchTrack.style.setProperty("--plate-op", "1");
+    };
+    const setPlateFull = () => {
+      searchTrack.style.setProperty("--plate-l", "0px");
+      searchTrack.style.setProperty("--plate-r", "0px");
+      searchTrack.style.setProperty("--plate-op", "1");
+    };
+    const clearPlate = () => {
+      ["--plate-op", "--plate-l", "--plate-r", "--content-shift", "--content-right"].forEach(prop => searchTrack.style.removeProperty(prop));
+      restPlate = null;
+    };
+    const setContentOpen = () => {
+      searchTrack.style.setProperty("--content-shift", "0px");
+      searchTrack.style.setProperty("--content-right", `${getCancelReserve()}px`);
+    };
+    const setContentRest = () => {
+      searchTrack.style.removeProperty("--content-shift");
+      searchTrack.style.removeProperty("--content-right");
+    };
+
+    const paintHeroSides = (p) => {
+      const reduced = isReduced();
+      const t = reduced ? (p > 0.5 ? 1 : 0) : smooth01(range01(p, 0, 0.40));
+      brandSlot.style.opacity = (1 - t).toFixed(3);
+      brandSlot.style.transform = reduced ? "none" : `translate3d(${(-18 * t).toFixed(2)}px,0,0) scale(${(1 - 0.07 * t).toFixed(4)})`;
+      actionsSlot.style.opacity = (1 - t).toFixed(3);
+      actionsSlot.style.transform = reduced ? "none" : `translate3d(${(16 * t).toFixed(2)}px,0,0) scale(${(1 - 0.06 * t).toFixed(4)})`;
+      const sideInteractive = !reduced && p <= 0.2;
+      brandSlot.style.pointerEvents = sideInteractive ? "auto" : "none";
+      actionsSlot.style.pointerEvents = sideInteractive ? "auto" : "none";
+      brandSlot.inert = !sideInteractive;
+      actionsSlot.inert = !sideInteractive;
+
+      const ct = reduced ? (p > 0.5 ? 1 : 0) : smooth01(range01(p, 0.72, 0.96));
+      cancelSlot.style.opacity = ct.toFixed(3);
+      cancelSlot.style.transform = reduced ? "translate3d(0,-50%,0)" : `translate3d(${(8 * (1 - ct)).toFixed(2)}px,-50%,0)`;
+      const cancelReady = (reduced ? p > 0.5 : p > 0.75) && isSearchOpen;
+      cancelSlot.style.pointerEvents = cancelReady ? "auto" : "none";
+      cancelSlot.inert = !cancelReady;
+    };
+
+    const paintHeroCanvas = (p) => {
+      const reduced = isReduced();
+      // A03.2: the page recedes and fades while the warm canvas fades in behind it,
+      // so the 0.968 + 10px retreat reads through the haze instead of being covered flat.
+      if (appScrollEl) {
+        appScrollEl.style.opacity = reduced
+          ? (p > 0.5 ? "0" : "")
+          : (1 - smooth01(range01(p, 0.02, 0.62))).toFixed(3);
+      }
+      searchOverlay.style.setProperty("--tint-alpha", (reduced ? (p > 0.5 ? 1 : 0) : smooth01(range01(p, 0.02, 0.70))).toFixed(3));
+      searchScroll.style.opacity = (reduced ? (p > 0.5 ? 1 : 0) : smooth01(range01(p, 0.08, 0.34))).toFixed(3);
+      const r1 = reduced ? (p > 0.5 ? 1 : 0) : smooth01(range01(p, 0.25, 0.90));
+      const r2 = reduced ? (p > 0.5 ? 1 : 0) : smooth01(range01(p, 0.33, 0.98));
+      regionRecentSearch.style.opacity = r1.toFixed(3);
+      regionRecentSearch.style.transform = reduced ? "" : `translate3d(0,${(10 * (1 - r1)).toFixed(2)}px,0)`;
+      regionRecentViewed.style.opacity = r2.toFixed(3);
+      regionRecentViewed.style.transform = reduced ? "" : `translate3d(0,${(12 * (1 - r2)).toFixed(2)}px,0)`;
+    };
+
+    const paintHeroFlow = (rawP) => {
+      const p = clamp01(rawP);
+      const reduced = isReduced();
+      paintHeroSides(p);
+      paintHeroCanvas(p);
+      if (!reduced && appScrollEl) {
+        const vh = Math.max(1, window.innerHeight);
+        appScrollEl.style.transformOrigin = `50% ${(vh * 0.08).toFixed(2)}px`;
+        appScrollEl.style.transform = `translate3d(0,${(10 * p).toFixed(2)}px,0) scale(${(1 - 0.032 * p).toFixed(4)})`;
+        appScrollEl.style.willChange = p > 0.001 && p < 0.999 ? "transform" : "";
+      }
+      if (flight && !reduced) paintFlight(p);
+      else if (reduced) searchContent.style.opacity = p > 0.5 ? "1" : "";
+      else searchContent.style.opacity = smooth01(range01(p, 0.86, 1)).toFixed(3);
+    };
+
+    const paintTopbarFlow = (rawP) => {
+      const p = clamp01(rawP);
+      const reduced = isReduced();
+      const t = reduced ? (p > 0.5 ? 1 : 0) : smooth01(range01(p, 0, 0.40));
+      brandSlot.style.opacity = (1 - t).toFixed(3);
+      brandSlot.style.transform = reduced ? "none" : `translate3d(${(-18 * t).toFixed(2)}px,0,0) scale(${(1 - 0.07 * t).toFixed(4)})`;
+      actionsSlot.style.opacity = (1 - t).toFixed(3);
+      actionsSlot.style.transform = reduced ? "none" : `translate3d(${(16 * t).toFixed(2)}px,0,0) scale(${(1 - 0.06 * t).toFixed(4)})`;
+      const sideInteractive = !reduced && p <= 0.2;
+      brandSlot.style.pointerEvents = sideInteractive ? "auto" : "none";
+      actionsSlot.style.pointerEvents = sideInteractive ? "auto" : "none";
+      brandSlot.inert = !sideInteractive;
+      actionsSlot.inert = !sideInteractive;
+
+      const ct = reduced ? (p > 0.5 ? 1 : 0) : smooth01(range01(p, 0.72, 0.96));
+      cancelSlot.style.opacity = ct.toFixed(3);
+      cancelSlot.style.transform = reduced ? "translate3d(0,-50%,0)" : `translate3d(${(8 * (1 - ct)).toFixed(2)}px,-50%,0)`;
+      const cancelReady = (reduced ? p > 0.5 : p > 0.75) && isSearchOpen;
+      cancelSlot.style.pointerEvents = cancelReady ? "auto" : "none";
+      cancelSlot.inert = !cancelReady;
+
+      setPlateProgress(reduced ? 1 : p);
+      paintHeroCanvas(p);
+      if (!reduced && appScrollEl) {
+        const vh = Math.max(1, window.innerHeight);
+        appScrollEl.style.transformOrigin = `50% ${(vh * 0.08).toFixed(2)}px`;
+        appScrollEl.style.transform = `translate3d(0,${(10 * p).toFixed(2)}px,0) scale(${(1 - 0.032 * p).toFixed(4)})`;
+        appScrollEl.style.willChange = p > 0.001 && p < 0.999 ? "transform" : "";
+      }
+    };
+
+    const startTopbarExpand = () => {
+      searchMode = "topbar";
+      applyTransitionFrame(0);
+      measurePlateGeom();
+      paintTopbarFlow(0);
+    };
+
+    const startHeroFlight = (rect) => {
+      searchMode = "hero";
+      applyTransitionFrame(0);
+      measurePlateGeom();
+      setContentOpen();
+      setPlateFull();
+      if (isReduced()) {
+        searchTrack.style.setProperty("--plate-op", "1");
+        searchContent.style.opacity = "1";
+        paintHeroFlow(1);
+        return;
+      }
+      buildFlight(rect);
+      aimFlight();
+      vaHero.style.opacity = "0";
+      vaHero.style.pointerEvents = "none";
+      searchTrack.style.setProperty("--plate-op", "0");
+      paintHeroFlow(0);
+    };
+
+    const runDesktopHeroFlight = (rect) => {
+      if (desktopFlightSpring || isSearchOpen || overlayVisible) return;
+      searchInput.focus({ preventScroll: true });
+      if (isReduced()) {
+        vaHero.style.opacity = "0";
+        vaHero.style.pointerEvents = "none";
+        return;
+      }
+      searchTrack.style.opacity = "0";
+      buildFlight(rect);
+      aimFlight();
+      vaHero.style.opacity = "0";
+      vaHero.style.pointerEvents = "none";
+      const spring = ctx.motion.createContinuousSpring({
+        stiffness: 600,
+        damping: 42,
+        onUpdate: p => paintFlight(p, true),
+        onRest: () => {
+          desktopFlightSpring = null;
+          removeFlight();
+          // Desktop focus state owns the search: keep the page hero out until the input blurs.
+          vaHero.style.opacity = "0";
+          vaHero.style.pointerEvents = "none";
+        }
+      });
+      desktopFlightSpring = spring;
+      spring.setTarget(1);
+    };
+
+    // Desktop: the page hero yields to the topbar bar while the input is focused.
+    searchInput.addEventListener("focusout", () => {
+      if (!ctx.desktopWorkbench.matches || overlayVisible) return;
+      if (document.activeElement === searchInput) return;
+      vaHero?.style.removeProperty("opacity");
+      vaHero?.style.removeProperty("pointer-events");
+    });
 
     const finishCloseOverlay = () => {
       if (!overlayVisible) return;
       overlayVisible = false;
+      resetHeroArtifacts();
+      clearPlate();
+      setContentRest();
+      searchMode = null;
       paintOverlay(0);
       searchOverlay.classList.remove("is-visible");
       searchOverlay.setAttribute("aria-hidden", "true");
@@ -314,6 +623,8 @@
       if (appMainEl) appMainEl.inert = false;
       searchScroll.scrollTop = 0;
       if (appScrollEl) appScrollEl.scrollTop = savedAppScrollTop;
+      measureTopbarGeometry();
+      applyTransitionFrame(0);
       if (ctx.state.search) {
         ctx.state.search = "";
         ctx.renderMain({ flip: false, reason: "clear-search" });
@@ -325,9 +636,15 @@
       damping: 41,
       mass: 1,
       onUpdate(val) {
-        applyTransitionFrame(val);
-        if (overlayVisible) paintOverlay(val);
-        if (!isSearchOpen && val <= 0.04 && overlayVisible) {
+        if (searchMode === "hero") {
+          paintHeroFlow(val);
+        } else if (searchMode === "topbar") {
+          paintTopbarFlow(val);
+        } else {
+          applyTransitionFrame(val);
+          if (overlayVisible) paintOverlay(val);
+        }
+        if (!isSearchOpen && overlayVisible && val <= (searchMode === "hero" ? 0.012 : 0.04)) {
           finishCloseOverlay();
         }
       },
@@ -342,6 +659,8 @@
 
     const openSearch = () => {
       if (ctx.desktopWorkbench.matches || isSearchOpen) return;
+      const heroRect = pendingHeroRect;
+      pendingHeroRect = null;
       const reopening = overlayVisible;
       if (!overlayVisible) {
         savedAppScrollTop = appScrollEl ? appScrollEl.scrollTop : 0;
@@ -351,8 +670,15 @@
         searchOverlay.inert = false;
         searchOverlay.setAttribute("aria-hidden", "false");
         searchOverlay.classList.add("is-visible");
+        if (appMainEl) appMainEl.inert = true;
+        if (heroRect) {
+          startHeroFlight(heroRect);
+        } else {
+          startTopbarExpand();
+        }
       }
       isSearchOpen = true;
+      searchSpring.setParams(506, 43);
       searchSpring.setTarget(1);
       if (searchInput.value.trim()) {
         lastRenderedQuery = "\x00";
@@ -375,6 +701,7 @@
       searchInput.value = "";
       syncSearchClearUI(false);
       lastRenderedQuery = "\x00";
+      searchSpring.setParams(702, 53);
       searchSpring.setTarget(0);
     };
 
@@ -388,25 +715,12 @@
 
     const recordViewed = (id) => {
       if (!id || !ctx.runtime.VEHICLE_MAP[id]) return;
-      recentViewedIds = [id, ...recentViewedIds.filter(item => item !== id)].slice(0, 6);
+      recentViewedIds = [id, ...recentViewedIds.filter(item => item !== id)].slice(0, 4);
       saveStoredList(VIEWED_KEY, recentViewedIds);
       renderRecentViewed();
     };
 
-    const syncBookmark = (id) => {
-      if (!id) return;
-      const fav = U.isFavorite(ctx.state.garage[id]);
-      [viewedPool, resultPool].forEach(pool => {
-        pool.forEach(entry => {
-          if (entry.card.dataset.id !== id) return;
-          entry.bookmark.toggleAttribute("hidden", !fav);
-          const favId = `favorite-${entry.suffix}`;
-          const refs = (entry.button.getAttribute("aria-describedby") || "").split(" ").filter(token => token && token !== favId);
-          if (fav) refs.push(favId);
-          entry.button.setAttribute("aria-describedby", refs.join(" "));
-        });
-      });
-    };
+    const syncBookmark = () => {};
 
     const onDesktopEnter = () => {
       if (!isSearchOpen && !overlayVisible) {
@@ -416,6 +730,10 @@
         return;
       }
       searchSpring.stop();
+      resetHeroArtifacts();
+      clearPlate();
+      setContentRest();
+      searchMode = null;
       isSearchOpen = false;
       overlayVisible = false;
       paintOverlay(0);
@@ -424,6 +742,15 @@
       searchOverlay.inert = true;
       document.body.classList.remove("search-overlay-open");
       if (appMainEl) appMainEl.inert = false;
+      brandSlot.style.removeProperty("opacity");
+      brandSlot.style.removeProperty("transform");
+      brandSlot.style.removeProperty("pointer-events");
+      actionsSlot.style.removeProperty("opacity");
+      actionsSlot.style.removeProperty("transform");
+      actionsSlot.style.removeProperty("pointer-events");
+      cancelSlot.style.removeProperty("opacity");
+      cancelSlot.style.removeProperty("transform");
+      cancelSlot.style.removeProperty("pointer-events");
       brandSlot.inert = false;
       actionsSlot.inert = false;
       cancelSlot.inert = true;
@@ -476,8 +803,31 @@
       }
     });
 
+    const pressHero = () => {
+      if (isReduced()) return;
+      vaHero?.classList.add("is-pressing");
+      clearTimeout(heroPressTimer);
+      heroPressTimer = setTimeout(() => vaHero?.classList.remove("is-pressing"), 90);
+    };
+    vaHero?.addEventListener("pointerdown", pressHero, { passive: true });
+    vaHero?.addEventListener("click", () => {
+      if (isSearchOpen || overlayVisible) return;
+      if (ctx.desktopWorkbench.matches) {
+        runDesktopHeroFlight(vaHero.getBoundingClientRect());
+        return;
+      }
+      pendingHeroRect = vaHero.getBoundingClientRect();
+      searchInput.focus({ preventScroll: true });
+      if (!isSearchOpen) openSearch();
+    });
+
     searchInput.addEventListener("focus", () => {
-      if (!ctx.desktopWorkbench.matches) openSearch();
+      if (ctx.desktopWorkbench.matches) {
+        vaHero.style.opacity = "0";
+        vaHero.style.pointerEvents = "none";
+        return;
+      }
+      openSearch();
     });
     searchInput.addEventListener("click", () => {
       if (!ctx.desktopWorkbench.matches && !isSearchOpen) openSearch();
@@ -522,10 +872,9 @@
     });
 
     const handleSearchCardClick = (e) => {
-      const trigger = e.target.closest(".result-card-main");
-      const card = trigger?.closest(".lookup-card[data-id]");
-      if (!card) return;
-      const id = card.dataset.id;
+      const trigger = e.target.closest(".search-row[data-id]");
+      if (!trigger) return;
+      const id = trigger.dataset.id;
       if (!id || !ctx.runtime.VEHICLE_MAP[id]) return;
       if (searchInput.value.trim()) commitRecentSearch(searchInput.value);
       recordViewed(id);

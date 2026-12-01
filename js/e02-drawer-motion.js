@@ -602,13 +602,17 @@
       onSettled?.({ closed: to === 0 });
     }
 
-    function launchFlight(to, velocityNorm = v) {
+    function launchFlight(to, velocityNorm = null) {
       cancelActiveFlight();
       cancelAnimationFrame(inertiaRaf);
       inertiaRaf = 0;
       stopDragLoop();
       target = to;
-      v = Number.isFinite(velocityNorm) ? velocityNorm : 0;
+      if (typeof velocityNorm === "number" && Number.isFinite(velocityNorm)) {
+        v = velocityNorm;
+      } else if (!Number.isFinite(v)) {
+        v = 0;
+      }
 
       if (!isEnabled() || isReducedMotion() || typeof sheet.animate !== "function") {
         finish(to);
@@ -1101,9 +1105,9 @@
           syncSecondaryImmediate(0, 0);
           paintInline(0);
         }
-        return launchFlight(1, v);
+        return launchFlight(1, null);
       },
-      close: (startY = 0, flingVelocityPxPerSec = 0) => {
+      close: (startY = 0, flingVelocityPxPerSec = null) => {
         measure();
         const h = travel();
         if (!activeFlight && !drag && typeof startY === "number" && Number.isFinite(startY)) {
@@ -1115,7 +1119,7 @@
         }
         const velNorm = typeof flingVelocityPxPerSec === "number" && Number.isFinite(flingVelocityPxPerSec)
           ? (-flingVelocityPxPerSec / h)
-          : v;
+          : null;
         return launchFlight(0, velNorm);
       },
       setProgress: (prog, { syncBars = true } = {}) => {

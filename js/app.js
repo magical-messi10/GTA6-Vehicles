@@ -58,6 +58,8 @@ async function startVehicleIndex() {
   ctx.drawer = M.createDetailDrawerModule(ctx);
   ctx.overlays = M.createOverlaysModule(ctx);
   ctx.searchOverlay = null;
+  ctx.atlas = M.createAtlasModule ? M.createAtlasModule(ctx) : null;
+  ctx.home = M.createHomeModule ? M.createHomeModule(ctx) : null;
 
   function syncUrlState() {
     if (suppressUrlSync) return;
@@ -603,25 +605,341 @@ async function startVehicleIndex() {
     const vaHero = document.getElementById("vaHeroSearch");
     const vaToggleMode = document.getElementById("vaToggleMode");
     if (appScrollEl && topbar && vaHero) {
+      const searchTrackEl = document.getElementById("searchTrack");
+      const searchContentEl = document.getElementById("searchContent");
+      const brandEl = document.getElementById("brandHome");
+      const actionsEl = document.getElementById("actionsSlot");
+      const ENTER_EDGE = 6;   // hero bottom within 6px of the topbar line -> dock
+      const EXIT_EDGE = 18;   // hero bottom 18px below the line -> release (12px hysteresis)
+      const clamp01 = v => (v < 0 ? 0 : v > 1 ? 1 : v);
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const seg = (a, b, x) => {
+        const t = clamp01((x - a) / Math.max(1e-4, b - a));
+        return t * t * (3 - 2 * t);
+      };
+      const overlayOpen = () => document.body.classList.contains("search-overlay-open");
+      const isModeD = () => !document.body.classList.contains("va-mode-c");
+
+      let phase = "s0";   // s0 | in | s1 | out
+      let slot = null;
+      let carrier = null;
       let vaRaf = 0;
-      const syncVaScrolled = () => {
-        vaRaf = 0;
-        const scrolled = vaHero.getBoundingClientRect().bottom <= topbar.getBoundingClientRect().bottom + 5;
-        document.body.classList.toggle("va-scrolled", scrolled);
+      let lastScrollTop = appScrollEl.scrollTop;
+      let lastScrollTs = performance.now();
+      let scrollVel = 0;
+
+      const heroRect = () => vaHero.getBoundingClientRect();
+      const topbarLine = () => topbar.getBoundingClientRect().bottom;
+
+      // Docked geometry: plate spans logo→VS/menu seam (D) or logo→utilities (C);
+      // the merged D plate continues under the VS/menu badges up to their plate edge.
+      const measureSlot = () => {
+        const track = searchTrackEl.getBoundingClientRect();
+        const brand = brandEl.getBoundingClientRect();
+        const actions = actionsEl.getBoundingClientRect();
+        const last = actionsEl.lastElementChild ? actionsEl.lastElementChild.getBoundingClientRect() : actions;
+        const padLeft = parseFloat(getComputedStyle(searchInput).paddingInlineStart) || 0;
+        const iconEl = searchContentEl.querySelector(".search-icon");
+        const iconBox = iconEl ? iconEl.getBoundingClientRect() : { width: 20, height: 20 };
+        const plateLeft = Math.max(brand.right + 10, track.left - 4);
+        const seamRight = actions.left - 8;
+        const plateRight = isModeD() ? Math.max(seamRight, last.right - 2) : seamRight;
+        const contentShift = Math.max(0, plateLeft - track.left);
+        slot = {
+          left: plateLeft,
+          right: plateRight,
+          top: track.top + 4,
+          height: Math.max(1, track.height - 8),
+          trackLeft: track.left,
+          trackRight: track.right,
+          contentShift,
+          contentClip: Math.max(0, track.right + contentShift - seamRight),
+          plateInsetL: plateLeft - track.left,
+          seamInsetR: track.right - seamRight,
+          mergedInsetR: track.right - plateRight,
+          iconH: iconBox.height || 20,
+          textLeft: plateLeft + padLeft,
+          textCenterY: track.top + track.height / 2
+        };
       };
-      const scheduleVaScrolled = () => {
-        if (!vaRaf) vaRaf = requestAnimationFrame(syncVaScrolled);
+
+      const applyRestGeometry = () => {
+        if (!slot) return;
+        searchTrackEl.style.setProperty("--plate-l", `${(slot.left - slot.trackLeft).toFixed(2)}px`);
+        searchTrackEl.style.setProperty("--plate-r", `${(slot.trackRight - slot.right).toFixed(2)}px`);
+        searchTrackEl.style.setProperty("--content-shift", `${slot.contentShift.toFixed(2)}px`);
+        searchTrackEl.style.setProperty("--content-right", `${slot.contentClip.toFixed(2)}px`);
       };
-      appScrollEl.addEventListener("scroll", scheduleVaScrolled, { passive: true });
-      window.addEventListener("resize", scheduleVaScrolled, { passive: true });
-      syncVaScrolled();
-      vaHero.addEventListener("click", () => {
-        searchInput.focus({ preventScroll: true });
-        searchInput.click();
+      const clearRestGeometry = () => {
+        ["--plate-l", "--plate-r", "--content-shift", "--content-right"].forEach(prop => searchTrackEl.style.removeProperty(prop));
+      };
+
+      // ---- Dock carrier: one search box riding hero ⇄ topbar slot ----
+      const dropCarrier = () => {
+        if (!carrier) return;
+        carrier.el.remove();
+        carrier = null;
+      };
+
+      const buildCarrier = () => {
+        if (carrier) return carrier;
+        const el = document.createElement("div");
+        el.className = "e01-dock";
+        el.setAttribute("aria-hidden", "true");
+        const box = document.createElement("div");
+        box.className = "e01-dock-box";
+        const paper = document.createElement("div");
+        paper.className = "e01-dock-paper";
+        const plate = document.createElement("div");
+        plate.className = "e01-dock-plate";
+        if (!isModeD()) plate.classList.add("is-c");
+        box.append(paper, plate);
+        const heroIcon = vaHero.querySelector("svg");
+        const icon = heroIcon ? heroIcon.cloneNode(true) : document.createElement("span");
+        icon.classList.add("e01-dock-icon");
+        if (heroIcon) {
+          const ics = getComputedStyle(heroIcon);
+          icon.style.width = ics.width;
+          icon.style.height = ics.height;
+        }
+        const heroSpan = vaHero.querySelector("span");
+        const big = document.createElement("span");
+        big.className = "e01-dock-big";
+        big.textContent = heroSpan ? heroSpan.textContent : "搜索车辆、品牌或现实原型";
+        if (heroSpan) {
+          const hs = getComputedStyle(heroSpan);
+          if (hs.font) big.style.font = hs.font;
+          else {
+            big.style.fontSize = hs.fontSize;
+            big.style.fontWeight = hs.fontWeight;
+            big.style.fontFamily = hs.fontFamily;
+          }
+          big.style.color = hs.color;
+          big.style.letterSpacing = hs.letterSpacing;
+        }
+        const small = document.createElement("span");
+        small.className = "e01-dock-small";
+        small.textContent = searchInput.value || searchInput.placeholder || "车名/品牌/原型";
+        el.append(box, icon, big, small);
+        document.body.appendChild(el);
+        carrier = { el, box, paper, plate, icon, big, small };
+        return carrier;
+      };
+
+      const paintDock = rawQ => {
+        if (!carrier || !slot) return;
+        const q = clamp01(rawQ);
+        const hero = heroRect();
+        const size = seg(0.12, 0.88, q);
+        const pos = 1 - Math.pow(1 - q, 2.2);
+        const x = lerp(hero.left, slot.left, size);
+        const w = Math.max(1, lerp(hero.width, slot.right - slot.left, size));
+        const y = lerp(hero.top, slot.top, pos);
+        const h = Math.max(1, lerp(hero.height, slot.height, size));
+
+        carrier.box.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`;
+        carrier.box.style.width = w.toFixed(2) + "px";
+        carrier.box.style.height = h.toFixed(2) + "px";
+
+        carrier.paper.style.opacity = (1 - seg(0.2, 0.62, q)).toFixed(3);
+        carrier.plate.style.opacity = seg(0.16, 0.56, q).toFixed(3);
+        carrier.plate.style.setProperty("--dock-skew", `${((isModeD() ? -11 : 0) * seg(0.38, 0.92, q)).toFixed(2)}deg`);
+        const shadow = lerp(4, 3, seg(0.3, 0.8, q));
+        carrier.plate.style.boxShadow = `${shadow.toFixed(2)}px ${shadow.toFixed(2)}px var(--rose)`;
+
+        carrier.icon.style.left = "11px";
+        carrier.icon.style.top = ((h - slot.iconH) / 2).toFixed(2) + "px";
+        carrier.big.style.left = "44px";
+        carrier.big.style.top = (h / 2).toFixed(2) + "px";
+        carrier.big.style.opacity = (1 - seg(0.08, 0.4, q)).toFixed(3);
+        carrier.small.style.left = (slot.textLeft - x).toFixed(2) + "px";
+        carrier.small.style.top = (slot.textCenterY - y).toFixed(2) + "px";
+        carrier.small.style.opacity = seg(0.55, 0.82, q).toFixed(3);
+
+        // The topbar bar itself lands: fades in, rises 9px into the slot, skews to -11°,
+        // then its cream plate runs rightward under VS/menu as their own plates fade out.
+        const barOp = seg(0.12, 0.72, q);
+        searchTrackEl.style.opacity = barOp.toFixed(3);
+        searchTrackEl.style.setProperty("--plate-op", barOp.toFixed(3));
+        const merge = isModeD() ? seg(0.45, 0.92, q) : 0;
+        searchTrackEl.style.setProperty("--plate-l", `${slot.plateInsetL.toFixed(2)}px`);
+        searchTrackEl.style.setProperty("--plate-r", `${lerp(slot.seamInsetR, slot.mergedInsetR, merge).toFixed(2)}px`);
+        searchTrackEl.style.setProperty("--plate-skew", `${((isModeD() ? -11 : 0) * seg(0.18, 0.9, q)).toFixed(2)}deg`);
+        searchTrackEl.style.setProperty("--dock-lift", `${(9 * (1 - seg(0.08, 0.85, q))).toFixed(2)}px`);
+        topbar.style.setProperty("--dock-merge", merge.toFixed(3));
+        carrier.el.style.opacity = (1 - seg(0.84, 0.97, q)).toFixed(3);
+      };
+
+      const settleDocked = () => {
+        dockSpring.stop();
+        phase = "s1";
+        dropCarrier();
+        document.body.classList.remove("s1-catch");
+        document.body.classList.add("s1-docked", "va-scrolled");
+        searchTrackEl.style.removeProperty("opacity");
+        searchTrackEl.style.removeProperty("--dock-lift");
+        searchTrackEl.style.removeProperty("--plate-skew");
+        searchTrackEl.style.setProperty("--plate-op", "1");
+        measureSlot();
+        applyRestGeometry();
+        topbar.style.setProperty("--dock-merge", isModeD() ? "1" : "0");
+        vaHero.style.visibility = "hidden";
+      };
+
+      const settleUndocked = () => {
+        dockSpring.stop();
+        phase = "s0";
+        dropCarrier();
+        document.body.classList.remove("s1-catch", "s1-docked", "va-scrolled");
+        searchTrackEl.style.removeProperty("opacity");
+        searchTrackEl.style.removeProperty("--plate-op");
+        searchTrackEl.style.removeProperty("--dock-lift");
+        searchTrackEl.style.removeProperty("--plate-skew");
+        clearRestGeometry();
+        topbar.style.setProperty("--dock-merge", "0");
+        vaHero.style.visibility = "";
+      };
+
+      const dockSpring = ctx.motion.createContinuousSpring({
+        stiffness: 480,
+        damping: 38,
+        onUpdate: value => {
+          paintDock(value);
+          // The bar is visually final ~1px before the spring's analytical rest; settle and
+          // hand interaction over to the real bar instead of waiting out the long tail.
+          if (phase === "in" && value >= 0.999) settleDocked();
+          else if (phase === "out" && value <= 0.001) settleUndocked();
+        },
+        onRest: value => (value >= 0.5 ? settleDocked() : settleUndocked())
       });
+
+      const enterDock = () => {
+        phase = "in";
+        measureSlot();
+        applyRestGeometry();
+        vaHero.style.visibility = "hidden";
+        document.body.classList.add("s1-catch");
+        buildCarrier();
+        if (ctx.reducedMotion.matches) {
+          settleDocked();
+          return;
+        }
+        dockSpring.setParams(480, 38);
+        dockSpring.setMotion(0, Math.min(2.5, Math.max(0, scrollVel / 420)));
+        paintDock(0);
+        dockSpring.setTarget(1);
+      };
+
+      const releaseDock = () => {
+        phase = "out";
+        if (!slot) measureSlot();
+        buildCarrier();
+        if (ctx.reducedMotion.matches) {
+          settleUndocked();
+          return;
+        }
+        paintDock(1);
+        dockSpring.setParams(520, 42);
+        dockSpring.setTarget(0);
+      };
+
+      const syncDock = () => {
+        vaRaf = 0;
+        if (document.body.classList.contains("is-portal-view") || overlayOpen()) return;
+        const hero = heroRect();
+        const line = topbarLine();
+        if (phase === "s0") {
+          if (hero.bottom <= line + ENTER_EDGE) enterDock();
+        } else if (phase === "s1") {
+          if (hero.bottom >= line + EXIT_EDGE) releaseDock();
+        } else if (phase === "in") {
+          if (hero.bottom >= line + EXIT_EDGE) {
+            phase = "out";
+            dockSpring.setTarget(0);
+          }
+        } else if (phase === "out") {
+          if (hero.bottom <= line + ENTER_EDGE) {
+            phase = "in";
+            dockSpring.setTarget(1);
+          }
+        }
+      };
+      const scheduleDockSync = () => {
+        if (document.body.classList.contains("is-portal-view")) return;
+        if (!vaRaf) vaRaf = requestAnimationFrame(syncDock);
+      };
+
+      const restoreDockState = () => {
+        if (document.body.classList.contains("is-portal-view") || overlayOpen()) return;
+        measureSlot();
+        if (heroRect().bottom <= topbarLine() + ENTER_EDGE) settleDocked();
+        else settleUndocked();
+        scheduleDockSync();
+      };
+
+      appScrollEl.addEventListener("scroll", () => {
+        const now = performance.now();
+        const top = appScrollEl.scrollTop;
+        scrollVel = ((top - lastScrollTop) / Math.max(8, now - lastScrollTs)) * 1000;
+        lastScrollTop = top;
+        lastScrollTs = now;
+        scheduleDockSync();
+      }, { passive: true });
+
+      window.addEventListener("resize", () => {
+        if (phase === "s1") {
+          measureSlot();
+          applyRestGeometry();
+        }
+        scheduleDockSync();
+      }, { passive: true });
+
+      // The search overlay owns the topbar while open; hand the track back cleanly on close.
+      let overlayWasOpen = overlayOpen();
+      new MutationObserver(() => {
+        const open = overlayOpen();
+        if (open === overlayWasOpen) return;
+        overlayWasOpen = open;
+        if (open) {
+          dockSpring.stop();
+          dropCarrier();
+          document.body.classList.remove("s1-catch");
+          searchTrackEl.style.removeProperty("opacity");
+          searchTrackEl.style.removeProperty("--dock-lift");
+          searchTrackEl.style.removeProperty("--plate-skew");
+          return;
+        }
+        searchTrackEl.style.removeProperty("opacity");
+        restoreDockState();
+      }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+      vaToggleMode?.addEventListener("click", () => {
+        queueMicrotask(() => {
+          if (phase === "s1") {
+            measureSlot();
+            applyRestGeometry();
+          }
+          topbar.style.setProperty("--dock-merge", phase === "s1" && isModeD() ? "1" : "0");
+        });
+      });
+
+      restoreDockState();
+      ctx.syncLookupLayout = () => {
+        if (document.body.classList.contains("is-portal-view")) return;
+        syncView();
+        syncExpandButtonsUI();
+        restoreDockState();
+      };
+    } else {
+      ctx.syncLookupLayout = () => {
+        if (document.body.classList.contains("is-portal-view")) return;
+        syncView();
+        syncExpandButtonsUI();
+      };
     }
     vaToggleMode?.addEventListener("click", event => {
       const isModeC = document.body.classList.toggle("va-mode-c");
+      document.body.classList.toggle("va-mode-d", !isModeC);
       event.currentTarget.textContent = isModeC
         ? "滚动顶栏：C 无框（点击切换 D）"
         : "滚动顶栏：D 融合（点击切换 C）";
@@ -637,9 +955,16 @@ async function startVehicleIndex() {
   if (!ctx.tableViewAllowed.matches && ctx.state.view === "table") ctx.state.view = "cards";
   ctx.overlays.updateSortButtonUI();
   if (restoredVehicleId && ctx.desktopWorkbench.matches) ctx.drawer.setDesktopInspectorClosedFlag(false);
+  const hashView = (location.hash || "").replace(/^#/, "");
+  const validSub = hashView === "brands" || hashView === "prototypes" || hashView === "modshops";
+  const initialView = (restoredVehicleId || location.search || hashView === "lookup")
+    ? "lookup"
+    : (validSub ? hashView : "home");
+  ctx.home?.init({ initialView });
   bindEvents();
   ctx.drawer.syncInspectorMode();
   renderMain();
+  if (initialView === "lookup") ctx.syncLookupLayout?.();
   ctx.compare.syncComparison();
   ctx.runtime.syncFavoriteCount();
   if (restoredVehicleId && !ctx.desktopWorkbench.matches) {

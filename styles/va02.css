@@ -10,7 +10,7 @@
   --paper: #faf7f1;
   --cream: #fff1dc;
   --ink: #191923;
-  --muted: #616174;
+  --muted: #524f61;
   --rose: #b45b94;
   --nav: #3b3943;
 
@@ -24,7 +24,7 @@
   --text-primary: var(--ink);
   --text-secondary: var(--muted);
   --text-muted: var(--muted);
-  --text-subtle: #77717d;
+  --text-subtle: #5c586b;
   --border-subtle: #d9d2d1;
   --border-strong: #bdb4b7;
 
@@ -60,7 +60,7 @@
 
   --nav-base: var(--nav);
   --nav-ink: var(--cream);
-  --nav-note: #616174;
+  --nav-note: #524f61;
   --nav-search: var(--cream);
   --nav-panel: var(--paper);
   --nav-panel-tint: var(--paper);
@@ -159,24 +159,24 @@ body {
 .topbar .top-action {
   isolation: isolate;
   color: var(--ink);
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 40px;
   position: relative;
 }
 
 .topbar .top-action::before {
   content: "";
   position: absolute;
-  inset: 6px 3px;
+  inset: 4px 2px;
   z-index: -1;
   background: var(--cream);
   transform: skew(-11deg);
-  box-shadow: 3px 3px var(--rose);
+  box-shadow: calc(3px * (1 - min(1, var(--dock-merge, 0) * 2.2))) calc(3px * (1 - min(1, var(--dock-merge, 0) * 2.2))) var(--rose);
 }
 
 .topbar .top-action svg {
-  width: 23px;
-  height: 23px;
+  width: 22px;
+  height: 22px;
 }
 
 .topbar #personalTrigger svg {
@@ -200,7 +200,7 @@ body {
   opacity: 0;
   pointer-events: none;
   background: transparent;
-  transition: opacity var(--dur-ui, 180ms) var(--ease-out, cubic-bezier(.16, 1, .3, 1));
+  transition: none;
 }
 
 .topbar .search-content {
@@ -209,17 +209,35 @@ body {
   background: transparent;
 }
 
-body.va-scrolled .topbar .search-track,
 body.search-overlay-open .topbar .search-track,
-body:has(.topbar input:focus) .topbar .search-track {
+body:has(.topbar input:focus) .topbar .search-track,
+body.s1-docked:not(.search-overlay-open) .topbar .search-track,
+body.s1-catch .topbar .search-track {
   opacity: 1;
+}
+
+body.va-scrolled .topbar .search-track {
   pointer-events: auto;
 }
 
-body.va-scrolled .topbar .search-content,
+body.s1-docked:not(.search-overlay-open) .topbar .search-content,
 body.search-overlay-open .topbar .search-content,
 body:has(.topbar input:focus) .topbar .search-content {
   pointer-events: auto;
+}
+
+body.s1-catch .topbar .search-content {
+  pointer-events: none;
+}
+
+/* The bar falls into the slot from 9px below while it fades/skews in */
+body.s1-catch .topbar .search-track {
+  transform: translate3d(0, var(--dock-lift, 0px), 0);
+}
+@media (max-width: 1099px) {
+  body.s1-catch .topbar .search-track {
+    transform: translate3d(0, calc(-50% + var(--dock-lift, 0px)), 0);
+  }
 }
 
 .topbar .search-input {
@@ -239,65 +257,126 @@ body:has(.topbar input:focus) .topbar .search-content {
   color: var(--ink);
 }
 
-/* D plan (default): search + utility actions merge into one continuous skewed cream bar */
-body.va-scrolled:not(.search-overlay-open) .topbar-inner::after {
-  content: "";
+/* Cream support plate shared by the docked S1 bar and the S2 expansion.
+   Its box is set from JS (--plate-l/--plate-r against the track), the inner layer
+   carries the skew/shadow so the content above stays unskewed. */
+.search-plate {
   position: absolute;
-  top: 14px;
-  bottom: 15px;
-  left: calc(var(--nav-pad-x, 20px) + 54px);
-  right: calc(var(--nav-pad-x, 20px) + 2px);
-  background: var(--cream);
-  transform: skew(-11deg);
-  box-shadow: 3px 3px var(--rose);
-  z-index: 1;
+  top: 4px;
+  bottom: 4px;
+  left: var(--plate-l, -4px);
+  right: var(--plate-r, -4px);
+  z-index: 0;
+  transform-origin: 0 0;
   pointer-events: none;
 }
-
-body.va-scrolled:not(.search-overlay-open) .topbar .top-action::before {
-  display: none;
+.search-plate::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--cream);
+  transform: skew(var(--plate-skew, -11deg));
+  box-shadow: 3px 3px var(--rose);
+  opacity: var(--plate-op, 0);
 }
 
-body.va-scrolled:not(.search-overlay-open) .topbar .top-action::after {
+/* Desktop: a focused topbar search needs the same cream plate as S1 */
+body:not(.search-overlay-open):has(.topbar input:focus) .search-plate::before {
+  opacity: 1;
+}
+
+/* D · merged bar (Plan B): the plate runs under VS/menu, their own plates fade out and
+   thin skewed hairlines split search / VS / menu without touching top or bottom edges. */
+body.va-mode-d .topbar .top-action::before {
+  opacity: calc(1 - var(--dock-merge, 0));
+}
+
+body.va-mode-d .topbar .top-action::after {
   content: "";
   position: absolute;
   left: -4px;
-  top: 11px;
-  bottom: 11px;
+  top: 10px;
+  bottom: 10px;
   width: 1px;
-  background: #c7b9be;
-  transform: skew(-11deg);
+  background: rgba(25, 25, 37, .18);
+  transform: skewX(-11deg);
+  opacity: var(--dock-merge, 0);
+  pointer-events: none;
 }
 
-body.search-overlay-open .topbar .search-content,
-body:has(.topbar input:focus):not(.va-scrolled) .topbar .search-content {
-  background: var(--cream);
+/* Isolate hover/press highlight per compartment inside the skewed bar */
+body.va-mode-d .topbar .top-action:hover,
+body.va-mode-d .topbar .top-action:active {
+  background: transparent;
+  color: #8e4776;
 }
 
-/* C plan (comparison option in Personal Drawer) */
-body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar-inner::after {
-  display: none;
+@media (hover: hover) {
+  body.va-mode-d.s1-docked:not(.search-overlay-open) .topbar .top-action:hover,
+  body.va-mode-d .topbar .top-action:active {
+    background: rgba(180, 91, 148, .12);
+    clip-path: polygon(5px 4px, 44px 4px, 38px 36px, -1px 36px);
+  }
 }
 
-body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .top-action::before {
-  display: block;
+/* S2 cancel button enclosed at the right tip of the same cream bar */
+.topbar .cancel-slot {
+  right: calc(var(--nav-pad-x, var(--space-5)) + 2px);
+  height: 40px;
+  display: flex;
+  align-items: center;
+  color: var(--ink);
 }
 
-body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .top-action::after {
-  display: none;
+.topbar .cancel-slot::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 1px;
+  background: rgba(25, 25, 37, .18);
+  transform: skewX(-11deg);
+  pointer-events: none;
 }
 
-body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .search-content {
-  color: var(--cream);
-  background: linear-gradient(var(--rose), var(--rose)) left bottom / 100% 1px no-repeat;
+body.va-mode-c .topbar .cancel-slot::before {
+  transform: none;
 }
 
-body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .search-input::placeholder {
-  color: #ded4de;
+.topbar .cancel-btn {
+  min-width: 48px;
+  min-height: 40px;
+  height: 40px;
+  padding: 0 10px 0 12px;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: .01em;
 }
 
-body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .search-clear {
-  color: var(--cream);
+.topbar .cancel-btn:hover,
+.topbar .cancel-btn:active {
+  color: #8e4776;
+  background: rgba(180, 91, 148, .12);
+  clip-path: polygon(6px 4px, 100% 4px, calc(100% - 6px) 36px, 0px 36px);
+}
+
+body.va-mode-c .topbar .cancel-btn:hover,
+body.va-mode-c .topbar .cancel-btn:active {
+  clip-path: inset(4px 0);
+}
+
+/* C plan: straight light strip + 2px rose underline (kept through S2 for a same-origin expansion) */
+body.va-mode-c .search-plate::before {
+  transform: skew(0deg);
+  border-bottom: 2px solid var(--rose);
+}
+
+@media (max-width: 1099px) {
+  /* iOS Safari zooms the viewport when a focused input is under 16px */
+  .topbar .search-input { font-size: 16px; }
+  .topbar .search-input::placeholder { font-size: 13px; }
 }
 
 /* ==========================================================================
@@ -382,13 +461,13 @@ body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .search-clear {
   color: #8e4776;
   background: transparent;
   box-shadow: none;
-  padding-inline: 2px;
-  min-height: 36px;
+  padding-inline: 6px;
+  min-height: 40px;
 }
 
 #brandBrowser .brand-mode {
   justify-content: flex-start;
-  gap: 26px;
+  gap: 24px;
   background: transparent;
 }
 
@@ -401,9 +480,11 @@ body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .search-clear {
 }
 
 #brandBrowser [data-brand-mode] {
+  position: relative;
   flex: none;
   min-width: 0;
-  padding: 5px 0 9px;
+  min-height: 40px;
+  padding: 6px 2px 10px;
   color: var(--muted);
   font-weight: 500;
   font-size: 15px;
@@ -415,9 +496,14 @@ body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .search-clear {
 }
 
 #brandBrowser [data-brand-mode]::after {
-  inset: auto 0 0;
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
   height: 2px;
   background: transparent;
+  transition: background-color 140ms var(--ease-out);
 }
 
 #brandBrowser [data-brand-mode][aria-pressed="true"]::after {
@@ -457,18 +543,25 @@ body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .search-clear {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
+#brandBrowser .brand-rail .emblem.g-bravado {
+  --art-w: 46%;
+  --art-h: 74%;
+}
+
 #brandBrowser .brand-track {
-  margin-top: 5px;
+  margin-top: 6px;
+  width: 64px;
 }
 
 #brandBrowser .brand-track button {
   background: transparent;
-  color: #d9d2d1;
-  min-height: 17px;
+  color: #bdb4b7;
+  min-height: 22px;
+  flex: 1 1 0;
 }
 
 #brandBrowser .brand-track button::before {
-  height: 2px;
+  height: 3px;
   border-radius: 0;
 }
 
@@ -478,9 +571,9 @@ body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .search-clear {
 
 #brandBrowser .brand-track::after {
   background: var(--rose);
-  height: 2px;
+  height: 3px;
   border-radius: 0;
-  margin-top: -1px;
+  margin-top: -1.5px;
 }
 
 #appMain .filter-row-title {
@@ -533,7 +626,7 @@ body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .search-clear {
 
 #appMain .expand-switch {
   order: -2;
-  gap: 8px;
+  gap: 6px;
   margin-right: auto;
 }
 
@@ -542,14 +635,19 @@ body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .search-clear {
 }
 
 #appMain .expand-switch .stat-toggle {
-  background: transparent;
+  background: #f0e9e6;
   border: 0;
   color: var(--ink);
-  padding: 0 5px;
+  min-height: 38px;
+  padding: 0 11px;
+  font-weight: 500;
+  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
 }
 
 #appMain .expand-switch .stat-toggle[aria-pressed="true"] {
+  background: #e9dfe6;
   color: #8e4776;
+  font-weight: 650;
   box-shadow: inset 0 -2px var(--rose);
 }
 
@@ -559,6 +657,12 @@ body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .search-clear {
 #appMain .filter-option,
 #appMain .view-btn {
   color: var(--ink);
+  min-height: 38px;
+}
+
+#appMain .mobile-filter-trigger,
+#appMain .mobile-sort-trigger {
+  padding-inline: 8px;
 }
 
 #appMain .filter-option[aria-pressed="true"],
@@ -644,6 +748,14 @@ body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .search-clear {
 #appMain .prototype-line,
 #appMain .card-photo-empty {
   color: var(--muted);
+}
+
+#appMain .card-facts .prototype-line {
+  gap: 8px;
+}
+
+#appMain .card-facts .prototype-line > .emblem.r-ford {
+  transform: translateY(-0.5px);
 }
 
 #appMain .card-performance {
@@ -893,9 +1005,13 @@ body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .search-clear {
 #personalDrawer,
 #filterDrawer,
 #sortDrawer,
-.modal-box,
-#searchOverlay {
+.modal-box {
   background: var(--paper);
+  color: var(--ink);
+}
+
+#searchOverlay {
+  background: transparent;
   color: var(--ink);
 }
 
@@ -913,29 +1029,195 @@ body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .search-clear {
   --so-fg: var(--ink);
   --so-fg-dim: var(--ink);
   --so-fg-muted: var(--muted);
-  --so-chip: #eee8e3;
+  --so-chip: #efe7e3;
   --so-chip-active: #e9dfe6;
   --so-card: var(--paper);
   --so-thumb-fade: transparent;
 }
 
-#searchOverlay::before,
 #searchOverlay::after {
-  background: var(--paper);
+  background: radial-gradient(ellipse 700px 550px at 100% 0, #f4dce8 0, transparent 74%), var(--paper);
 }
 
-#searchOverlay .result-card-main,
-#searchOverlay .lookup-card {
-  background: transparent;
+#searchOverlay .search-scroll {
+  padding-top: calc(var(--nav-inset) + var(--vv-offset-top, 0px) + 18px);
+}
+
+#searchOverlay .region-block {
+  margin-bottom: 24px;
+}
+
+#searchOverlay .block-head {
+  margin-bottom: 10px;
+}
+
+#searchOverlay .block-head h3 {
+  font-family: var(--font-outfit);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+#searchOverlay .text-action {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+  padding: 4px 6px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #searchOverlay .text-action:hover {
+    color: var(--ink);
+  }
+}
+
+/* Flat editorial chips consistent with the main page controls */
+#searchOverlay .chips-row {
+  gap: 8px;
+}
+
+#searchOverlay .history-chip {
+  min-height: 34px;
+  padding: 6px 14px;
+  font-family: var(--font-outfit);
+  font-size: 13.5px;
+  font-weight: 500;
+  background: var(--bg-surface-2);
+  color: var(--ink);
+  border: 0;
   box-shadow: none;
+  transition: background-color 140ms var(--ease-out);
 }
 
-#searchOverlay .card-visual {
+@media (hover: hover) and (pointer: fine) {
+  #searchOverlay .history-chip:hover {
+    background: var(--bg-surface-3);
+  }
+}
+
+#searchOverlay .history-chip:active {
+  background: #dfd3db;
+}
+
+/* Open editorial vehicle list (matches main page card & table rhythm) */
+.search-row-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.search-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 14px;
+  border: 0;
+  border-top: 1px solid #e6dedd;
+  padding: 11px 6px;
+  min-height: 82px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 140ms var(--ease-out);
+}
+
+.search-row:last-child {
+  border-bottom: 1px solid #e6dedd;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .search-row:hover {
+    background: var(--bg-surface-2);
+  }
+}
+
+.search-row:active {
+  background: var(--bg-surface-3);
+}
+
+.search-row:focus-visible {
+  outline: 2px solid var(--rose);
+  outline-offset: -2px;
+  background: var(--bg-surface-2);
+}
+
+.search-row-thumb {
+  width: 108px;
+  height: 60px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
   background: #e9e5e5;
 }
 
-#searchOverlay .card-visual img {
+.search-row-thumb img {
+  width: 100%;
+  height: 100%;
   object-fit: contain;
+  display: block;
+}
+
+.search-row-empty {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.search-row-copy {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.search-row-title {
+  display: block;
+  font-family: var(--font-outfit);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -.015em;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.search-row-title .vehicle-model-year {
+  font-family: var(--font-outfit);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.search-row-proto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+.search-row-proto .prototype-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.search-row-proto .prototype-line > span:last-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.search-row-proto .emblem {
+  width: 26px;
+  height: 14px;
+  flex: none;
 }
 
 .va-note {
@@ -986,6 +1268,21 @@ body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .search-clear {
   border-bottom: 1px solid #d9d2d1;
 }
 
+#compareModalBackdrop .modal-title {
+  display: inline-flex;
+  align-items: baseline;
+}
+
+#compareModalBackdrop .modal-title::before {
+  content: "";
+  align-self: center;
+  width: 3px;
+  height: .95em;
+  margin-right: 9px;
+  background: var(--rose);
+  flex: none;
+}
+
 #compareModalBackdrop #compareCount {
   color: var(--muted);
 }
@@ -994,6 +1291,23 @@ body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .search-clear {
 #compareModalBackdrop .baseline-button {
   color: var(--ink);
   background: transparent;
+}
+
+#compareModalBackdrop #btnToggleComparePicker:not([hidden]) + #btnClearCompare:not([hidden]) {
+  position: relative;
+  margin-left: 4px;
+  padding-left: 12px;
+}
+
+#compareModalBackdrop #btnToggleComparePicker:not([hidden]) + #btnClearCompare:not([hidden])::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 1px;
+  height: 14px;
+  transform: translateY(-50%);
+  background: #d9d2d1;
 }
 
 #compareModalBackdrop .compare-head-actions .btn:active,
@@ -1007,122 +1321,307 @@ body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .search-clear {
   box-shadow: inset 0 -2px var(--rose);
 }
 
+#compareModalBackdrop .compare-controls {
+  margin: 8px var(--compare-inset) 0;
+  gap: 18px;
+  border-bottom: 1px solid #ece6e4;
+}
+
 #compareModalBackdrop .compare-switch {
-  background: #f0e9e6;
-  color: var(--ink);
-  border: 1px solid #d9d2d1;
+  position: relative;
+  min-height: 36px;
+  padding: 6px 0 8px;
+  border: 0;
+  background: transparent;
+  color: #85808d;
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: color .2s ease, transform .12s ease;
+}
+
+#compareModalBackdrop .compare-switch::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--rose);
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0;
+  transition: transform .24s cubic-bezier(.22, 1, .36, 1), opacity .18s ease;
+}
+
+#compareModalBackdrop .compare-switch:active {
+  transform: scale(.96);
 }
 
 #compareModalBackdrop .compare-switch[aria-pressed="true"],
 #compareModalBackdrop .compare-switch[aria-pressed="true"]:active {
-  background: #e9dfe6;
-  color: #8e4776;
-  border-color: var(--rose);
-  box-shadow: inset 0 -2px var(--rose);
+  background: transparent;
+  color: var(--ink);
+  font-weight: 700;
+  border: 0;
+  box-shadow: none;
+}
+
+#compareModalBackdrop .compare-switch[aria-pressed="true"]::after {
+  transform: scaleX(1);
+  opacity: 1;
 }
 
 #compareModalBackdrop .compare-table {
+  --compare-axis-width: clamp(68px, 10vw, 88px);
+  --compare-vehicle-width: 170px;
+  border: 0;
   background: var(--paper);
   --gain: #1d6f42;
   --gain-bg: #dcefe3;
   --loss: #a13654;
   --loss-bg: #f6e0e6;
-  --base-ink: #8e4776;
-  --bar-track: #e6dde0;
+  --base-ink: #9e3f7c;
+  --bar-track: #e8e1df;
+}
+
+#compareModalBackdrop #comparisonTable .compare-table {
+  border-radius: 0;
 }
 
 #compareModalBackdrop .compare-header {
-  background: #f0e9e6;
+  background: var(--paper);
+  border-bottom: 1px solid #ebe4e2;
 }
 
 #compareModalBackdrop .compare-table thead th {
-  background: #f0e9e6;
+  background: var(--paper);
   color: var(--ink);
+  border: 0;
+  box-shadow: none;
+  vertical-align: stretch;
 }
 
 #compareModalBackdrop .compare-table .axis-heading {
-  background: #f0e9e6;
-  color: var(--muted);
+  background: var(--paper);
+  color: #9a95a3;
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 10px 6px 10px 2px;
+  vertical-align: middle;
+  box-shadow: inset -1px 0 #f0eae8;
 }
 
-#compareModalBackdrop .compare-table thead th:has([aria-pressed="true"]) {
-  background: #e9dfe6;
+#compareModalBackdrop .compare-table .vehicle-heading {
+  position: relative;
+  padding: 0;
+  background: var(--paper);
+  box-shadow: none;
 }
 
 #compareModalBackdrop .vehicle-heading:has([aria-pressed="true"]) {
-  box-shadow: inset 0 2px var(--rose), inset 0 -2px var(--rose);
+  background: var(--paper);
+  box-shadow: inset 0 -2px var(--rose);
+  z-index: 1;
+}
+
+#compareModalBackdrop .vehicle-heading .baseline-button {
+  width: 100%;
+  height: 100%;
+  min-height: 58px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 10px 28px 10px 11px;
+}
+
+#compareModalBackdrop .compare-head-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+}
+
+#compareModalBackdrop .compare-head-card .emblem {
+  --logo-height: 25px;
+  background: transparent;
+  flex: none;
+}
+
+#compareModalBackdrop .compare-head-card .emblem.has-art {
+  width: calc(var(--logo-height) * var(--art-inline-ratio, 1.6));
+}
+
+#compareModalBackdrop .compare-head-card .emblem.has-art::after {
+  width: 100%;
+  height: var(--art-inline-h, var(--art-current-h));
+}
+
+#compareModalBackdrop .compare-head-card .emblem:not(.has-art) {
+  width: auto;
+  min-width: 22px;
+  padding-inline: 3px;
+}
+
+#compareModalBackdrop .compare-head-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
 }
 
 #compareModalBackdrop .baseline-button strong {
+  min-width: 0;
   color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -.015em;
+  overflow-wrap: anywhere;
 }
 
 #compareModalBackdrop .baseline-button .baseline-label {
-  color: var(--muted);
+  color: #a09ba8;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 #compareModalBackdrop .baseline-button[aria-pressed="true"] .baseline-label {
-  color: #8e4776;
+  color: #9e3f7c;
   font-weight: 700;
 }
 
+#compareModalBackdrop .baseline-button[aria-pressed="true"] .baseline-label::before {
+  content: none;
+}
+
 #compareModalBackdrop .vehicle-heading .compare-remove {
-  color: var(--muted);
+  top: 2px;
+  right: 0;
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  min-height: 30px;
+  font-size: 16px;
+  color: #9e98a6;
+}
+
+#compareModalBackdrop .compare-table td,
+#compareModalBackdrop .compare-table tbody th[scope="row"] {
+  border-inline-end: 0;
+  border-bottom: 0;
 }
 
 #compareModalBackdrop .compare-group th {
-  background: #eae3de;
+  background: var(--paper);
   color: var(--ink);
+  padding: 18px 0 7px;
+  border-inline-end: 0;
+  border-bottom: 1px solid #d5cdd0;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+#compareModalBackdrop #comparisonTable tbody:first-of-type .compare-group th {
+  padding-top: 10px;
+}
+
+#compareModalBackdrop .compare-group th > span {
+  left: 0;
 }
 
 #compareModalBackdrop .compare-group small {
   color: var(--muted);
+  font-weight: 500;
 }
 
 #compareModalBackdrop .compare-table tbody th[scope="row"] {
-  background: #f5f0eb;
-  color: var(--ink);
+  background: var(--paper);
+  color: #8c8794;
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1.35;
+  padding: 8px 6px 8px 2px;
+  box-shadow: inset -1px 0 #f0eae8;
 }
 
 #compareModalBackdrop .compare-table td {
   background: var(--paper);
   color: var(--ink);
+  padding: 8px 11px;
 }
 
-#compareModalBackdrop .compare-table td.is-baseline {
-  background: #f4edf2;
+#compareModalBackdrop .compare-table tr.compare-group + tr > :is(th, td) {
+  padding-top: 11px;
 }
 
+#compareModalBackdrop .compare-table td.is-baseline,
 #compareModalBackdrop .compare-table td.is-best {
-  background: #f6e7f0;
+  background: var(--paper);
 }
 
 #compareModalBackdrop .metric-number {
+  position: relative;
+  display: inline-block;
   color: var(--ink);
+  font-weight: 700;
 }
 
 #compareModalBackdrop .compare-table td.is-best .metric-number {
-  color: #8e4776;
+  color: var(--ink);
+}
+
+#compareModalBackdrop .compare-table td.is-best .metric-number::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 14px;
+  height: 1.5px;
+  background: var(--rose);
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform .22s cubic-bezier(.22, 1, .36, 1), opacity .18s ease;
+}
+
+#compareModalBackdrop #comparisonTable[data-highlight-best="true"] .compare-table td.is-best .metric-number::after {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+#compareModalBackdrop .metric-delta {
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 600;
 }
 
 #compareModalBackdrop .delta-neutral {
   color: #4a4654;
-  background: #e6dfe3;
+  background: #ebe6e4;
 }
 
-#compareModalBackdrop .compare-meter > span {
-  background: #3b3943;
+#compareModalBackdrop .compare-meter {
+  height: 4px;
+  margin: 7px 0 1px;
 }
 
-#compareModalBackdrop .compare-table td.is-baseline .compare-meter > span {
-  background: #706a78;
-}
-
-#compareModalBackdrop .compare-table td.is-best .compare-meter > span {
-  background: var(--rose);
+#compareModalBackdrop .compare-meter > span,
+#compareModalBackdrop .compare-table td:is(.is-baseline, .is-best) .compare-meter > span {
+  background: var(--ink);
 }
 
 #compareModalBackdrop .baseline-marker {
+  top: -2px;
+  width: 2px;
+  height: 8px;
   border-radius: 0;
   background: var(--ink);
   box-shadow: 0 0 0 1px var(--paper);
@@ -1159,11 +1658,63 @@ body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .search-clear {
   opacity: 1;
 }
 
+#compareModalBackdrop .compare-head-actions {
+  gap: 8px;
+}
+
+#compareModalBackdrop #btnClearCompare.is-confirming {
+  background: #f6e0e6;
+  color: #a13654;
+  font-weight: 700;
+  box-shadow: inset 0 -2px var(--rose);
+}
+
+#compareModalBackdrop .compare-list {
+  padding-bottom: 10px;
+}
+
+#compareModalBackdrop .compare-picker-foot {
+  position: relative;
+  z-index: 2;
+  background: var(--paper);
+  padding-top: 8px;
+}
+
 #compareSelected :is(.picked-car, .compare-empty-slot) {
   border-radius: 0;
   background: #f0e9e6;
   color: var(--ink);
   border: 1px solid #d9d2d1;
+}
+
+#compareSelected .picked-car {
+  min-height: 58px;
+  padding: 5px 4px 5px 6px;
+}
+
+#compareSelected .picked-name {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+#compareSelected .picked-name .emblem {
+  flex: none;
+  --logo-height: 15px;
+}
+
+#compareSelected .picked-name b {
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 #compareSelected .compare-empty-slot {
@@ -1452,22 +2003,18 @@ body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .search-clear {
    8. Responsive Rules · Desktop (>=1100px) & Mobile (<=720px) (Section 四, 八)
    ========================================================================== */
 @media (min-width: 1100px) {
+  /* S1/S2 search fills the slot between the brand and the absolute utility badges */
+  .topbar .search-track {
+    flex: 1 1 auto;
+    max-width: none;
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+
   #vaIntro {
     max-width: none;
     padding: 26px 20px 18px;
     grid-template-columns: 1fr minmax(280px, 42%);
-  }
-
-  .va-scrolled .topbar .search-track {
-    flex: 1 1 auto;
-    max-width: none;
-    margin-left: 0;
-    margin-right: 0;
-  }
-
-  .va-scrolled .topbar-inner::after {
-    left: 74px;
-    right: 22px;
   }
 
   #detailDrawer::before {
@@ -1582,10 +2129,43 @@ body.va-mode-c.va-scrolled:not(.search-overlay-open) .topbar .search-clear {
   #appMain .card-copy .result-card-name {
     font-size: 13px;
   }
+
+  #compareModalBackdrop .compare-table {
+    --compare-axis-width: clamp(58px, 16.5vw, 66px);
+    --compare-vehicle-width: clamp(142px, 38vw, 158px);
+  }
+
+  #compareModalBackdrop .compare-table td,
+  #compareModalBackdrop .compare-table tbody th[scope="row"] {
+    padding-block: 8px;
+  }
+
+  #compareModalBackdrop .compare-table td {
+    padding-inline: 10px;
+  }
+
+  #compareModalBackdrop .vehicle-heading .baseline-button {
+    padding: 9px 26px 9px 9px;
+  }
+
+  #compareModalBackdrop .compare-head-card {
+    gap: 7px;
+  }
+
+  #compareModalBackdrop .compare-head-card .emblem {
+    --logo-height: 22px;
+  }
+
+  #compareModalBackdrop .baseline-button strong {
+    font-size: 13px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .topbar .search-track {
+  .topbar .search-track,
+  #compareModalBackdrop .compare-switch,
+  #compareModalBackdrop .compare-switch::after,
+  #compareModalBackdrop .compare-table td.is-best .metric-number::after {
     transition: none;
   }
 }

@@ -822,14 +822,39 @@
     };
   }
 
+  // Closed-form damped-spring trajectory (same curve as the E01 A03.2 prototype):
+  // evaluated from elapsed wall time, so the curve never stretches on low-frame-rate devices.
+  function evalSpring(from, v0, to, omega, zeta, elapsedSec) {
+    const t = Math.max(0, elapsedSec);
+    const x0 = from - to;
+    if (zeta >= 1 - 1e-6) {
+      const decay = Math.exp(-omega * t);
+      const B = v0 + omega * x0;
+      return {
+        p: to + (x0 + B * t) * decay,
+        v: (v0 - omega * B * t) * decay
+      };
+    }
+    const wd = omega * Math.sqrt(1 - zeta * zeta);
+    const B = (v0 + zeta * omega * x0) / wd;
+    const decay = Math.exp(-zeta * omega * t);
+    const cos = Math.cos(wd * t);
+    const sin = Math.sin(wd * t);
+    return {
+      p: to + decay * (x0 * cos + B * sin),
+      v: decay * ((B * wd - zeta * omega * x0) * cos - (x0 * wd + zeta * omega * B) * sin)
+    };
+  }
+
   function createContinuousSpring({ stiffness = 420, damping = 41, mass = 1, onUpdate, onRest } = {}) {
     let value = 0;
     let velocity = 0;
     let target = 0;
     let raf = 0;
-    let lastTs = 0;
+    let run = null;
 
     function stop() {
+      run = null;
       if (raf) {
         cancelAnimationFrame(raf);
         raf = 0;
@@ -845,29 +870,36 @@
       onRest?.(value);
     }
 
+    function arm() {
+      if (!raf && run) raf = requestAnimationFrame(tick);
+    }
+
     function tick(now) {
-      const dt = Math.min((now - lastTs) / 1000, 0.032);
-      lastTs = now;
-      const steps = 2;
-      const subDt = dt / steps;
-      for (let i = 0; i < steps; i++) {
-        const force = -stiffness * (value - target);
-        const damper = -damping * velocity;
-        const accel = (force + damper) / mass;
-        velocity += accel * subDt;
-        value += velocity * subDt;
-      }
-      const settled = Math.abs(target - value) < 0.0015 && Math.abs(velocity) < 0.002;
+      raf = 0;
+      if (!run) return;
+      const runAt = run;
+      const elapsed = Math.max(0, (now - runAt.at) / 1000);
+      const state = evalSpring(runAt.from, runAt.v0, runAt.to, runAt.omega, runAt.zeta, elapsed);
+      value = state.p;
+      velocity = state.v;
+      const settled = Math.abs(runAt.to - value) < 0.0005 && Math.abs(velocity) < 0.005;
       if (settled) {
-        value = target;
+        value = runAt.to;
         velocity = 0;
-        raf = 0;
+        if (run === runAt) run = null;
         onUpdate?.(value, 0);
         onRest?.(value);
       } else {
         onUpdate?.(value, velocity);
-        raf = requestAnimationFrame(tick);
+        arm();
       }
+    }
+
+    function startRun() {
+      const omega = Math.sqrt(Math.max(1e-6, stiffness / mass));
+      const zeta = damping / (2 * Math.sqrt(Math.max(1e-6, stiffness * mass)));
+      run = { from: value, v0: velocity, to: target, omega, zeta, at: performance.now() };
+      arm();
     }
 
     function setTarget(nextTarget) {
@@ -876,10 +908,19 @@
         snap(nextTarget);
         return;
       }
-      if (!raf) {
-        lastTs = performance.now();
-        raf = requestAnimationFrame(tick);
-      }
+      startRun();
+    }
+
+    function setParams(nextStiffness, nextDamping) {
+      if (Number.isFinite(nextStiffness)) stiffness = nextStiffness;
+      if (Number.isFinite(nextDamping)) damping = nextDamping;
+      if (run) startRun();
+    }
+
+    function setMotion(nextValue, nextVelocity = 0) {
+      value = Number.isFinite(nextValue) ? nextValue : value;
+      velocity = Number.isFinite(nextVelocity) ? nextVelocity : 0;
+      if (run) startRun();
     }
 
     reduced.addEventListener("change", () => {
@@ -888,6 +929,8 @@
 
     return {
       setTarget,
+      setParams,
+      setMotion,
       snap,
       stop,
       get value() { return value; },

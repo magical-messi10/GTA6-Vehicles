@@ -427,6 +427,10 @@
         scroller.scrollTo({ top: 0, behavior: ctx.reducedMotion.matches || !event.detail ? "auto" : "smooth" });
       }
       document.getElementById("brandHome").addEventListener("click", event => {
+        if (ctx.home?.isLookupActive?.()) {
+          ctx.home.morphLookupToHome();
+          return;
+        }
         ctx.drawer.clearRequest();
         if (ctx.state.favoritesOnly) {
           ctx.state.favoritesOnly = false;

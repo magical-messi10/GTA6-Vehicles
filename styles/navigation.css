@@ -107,8 +107,10 @@ body.search-overlay-open .app-scroll {
 .cancel-btn {
   display: inline-flex;
   align-items: center;
-  height: 40px;
-  padding: 0 4px;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 6px;
   border: 0;
   background: transparent;
   color: inherit;
@@ -124,7 +126,7 @@ body.search-overlay-open .app-scroll {
   position: absolute;
   top: 50%;
   left: var(--space-5);
-  right: calc(var(--space-5) + 52px);
+  right: var(--space-5);
   height: 40px;
   transform: translateY(-50%);
   z-index: 3;
@@ -326,7 +328,7 @@ body.search-overlay-open .app-scroll {
 @media (max-width: 720px) {
   :root { --nav-height: 60px; --nav-pad-x: clamp(8px, 4vw, 18px); }
   .topbar-inner { padding-inline: var(--nav-pad-x); }
-  .search-track { left: var(--nav-pad-x); right: calc(var(--nav-pad-x) + 52px); }
+  .search-track { left: var(--nav-pad-x); right: var(--nav-pad-x); }
   .cancel-slot { right: var(--nav-pad-x); }
   .search-input { padding-inline-start: 32px; }
   .search-icon { inset-inline-start: 7px; }
@@ -364,8 +366,54 @@ body.search-overlay-open .topbar {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: #faf7f1;
+  background: radial-gradient(ellipse at 100% 0, #f4dce8 0, transparent 36%), #faf7f1;
   opacity: var(--tint-alpha);
+}
+
+/* E01 hero → full-screen search visual carrier */
+.e01-flight { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
+.e01-flight-bg { position: absolute; transform-origin: 0 0; will-change: transform; }
+.e01-flight-paper,
+.e01-flight-cream { position: absolute; inset: 0; box-sizing: border-box; }
+.e01-flight-paper { background: #fff; border: 1.5px solid var(--ink); box-shadow: 4px 4px var(--rose); }
+.e01-flight-cream { background: var(--cream); box-shadow: 3px 3px var(--rose); opacity: 0; transform: skew(-11deg); }
+.e01-flight-cream.is-c { transform: none; }
+.e01-flight-fg { position: fixed; pointer-events: none; will-change: transform; }
+.e01-flight-icon { position: absolute; left: 0; top: 50%; transform: translateY(-50%); }
+.e01-flight-big { position: absolute; top: 50%; transform: translateY(-50%); white-space: nowrap; }
+.e01-flight-small { position: absolute; top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: 13px; line-height: 1.2; color: #616174; opacity: 0; }
+@media (min-width: 1100px) { .e01-flight-small { font-size: 12px; } }
+
+#vaHeroSearch.is-pressing { transform: scale(.985); transition: transform 60ms var(--ease-out); }
+@media (prefers-reduced-motion: reduce) {
+  #vaHeroSearch.is-pressing { transform: none; }
+}
+
+/* E01 dock carrier: the page search box landing in the topbar slot (S0 ⇄ S1).
+   Sits under the topbar so the bar's own chrome (logo, badges) is never covered. */
+.e01-dock { position: fixed; inset: 0; z-index: 39; pointer-events: none; }
+.e01-dock-box { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.e01-dock-paper {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1.5px solid var(--ink);
+  box-shadow: 4px 4px var(--rose);
+}
+.e01-dock-plate {
+  position: absolute;
+  inset: 0;
+  background: var(--cream);
+  transform: skew(var(--dock-skew, 0deg));
+  box-shadow: 3px 3px var(--rose);
+}
+.e01-dock-plate.is-c { border-bottom: 2px solid var(--rose); }
+.e01-dock-icon { position: absolute; left: 0; top: 0; color: #616174; }
+.e01-dock-big { position: absolute; white-space: nowrap; transform: translateY(-50%); color: #616174; }
+.e01-dock-small { position: absolute; white-space: nowrap; transform: translateY(-50%); font-size: 13px; line-height: 1.2; color: #616174; }
+@media (min-width: 1100px) {
+  .e01-dock-small { font-size: 12px; }
 }
 .search-scroll {
   position: relative;
@@ -445,13 +493,16 @@ html:not([data-kb]) .topbar .search-input:focus-visible { outline: none; }
 @media (max-width: 1099px) {
   .search-track, .search-content { contain: layout style; }
   .search-content {
-    transform: translateX(var(--search-left, 0px));
-    clip-path: inset(0 var(--search-right, 0px) 0 0);
+    transform: translateX(var(--content-shift, 0px));
+    clip-path: inset(0 var(--content-right, 0px) 0 0);
+  }
+  .topbar .search-input {
+    padding-inline-end: calc(12px + var(--content-right, 0px));
   }
   .topbar .search-clear {
-    transform: translateX(calc(-1 * var(--search-right, 0px)));
+    transform: translateX(calc(-1 * var(--content-right, 0px)));
   }
   .search-wrap:has(.search-clear.show) .search-input {
-    padding-inline-end: calc(44px + var(--search-right, 0px));
+    padding-inline-end: calc(44px + var(--content-right, 0px));
   }
 }
