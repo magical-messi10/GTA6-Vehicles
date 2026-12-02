@@ -1,4 +1,4 @@
-/* GTA 6 Vehicle Index · VA02 Editorial Graphic Style
+/* VICE INDEX · VA02 Editorial Graphic Style
    Preserves motion.css keyframes/transitions, searchOverlay spring layout,
    and detailDrawer DOM/structure. */
 
@@ -7,25 +7,26 @@
    ========================================================================== */
 :root {
   color-scheme: light;
+  --night-canvas: #0c0d1b;
+  --night-elevated: #111222;
+  --night-surface: #18182d;
   --paper-canvas: #faf7f1;
   --paper-cream: #fff1dc;
   --surface-wash: #e9dfe6;
   --surface-chip: #f3eaf0;
   --surface-inset: #eee8e3;
-  --surface-neutral-tint: #ebe6e4;
-  --photo-fallback: #e9e5e5;
-  --surface-hover: #f4edf2;
-  --surface-dark: #3b3943;
+  --surface-dark: var(--night-surface);
   --ink-primary: #191923;
   --ink-muted: #524f61;
-  --ink-subtle: #5c586b;
   --ink-disabled: #706b7c;
+  --mist-ink: #c4c2e6;
   --line-hairline: #e2dad6;
   --line-structural: #d9d2d1;
-  --line-muted: #bdb4b7;
   --line-control: #8c858d;
   --vice-rose: #b45b94;
   --vice-rose-ink: #8e4776;
+  --vice-rose-bright: #cb7fb0;
+  --rose-corner-light: color-mix(in srgb, var(--vice-rose) 11%, transparent);
   --line-chip: color-mix(in srgb, var(--vice-rose) 22%, transparent);
   --compare-scrim: #19192355;
   --surface-float: color-mix(in srgb, var(--paper-canvas) 90%, transparent);
@@ -46,20 +47,20 @@
   --bg-surface: var(--paper);
   --bg-surface-2: var(--paper-canvas);
   --bg-surface-3: var(--surface-wash);
-  --fill-quaternary: var(--surface-hover);
-  --fill-hover: var(--surface-hover);
+  --fill-quaternary: var(--surface-chip);
+  --fill-hover: var(--surface-chip);
 
   --text-primary: var(--ink);
   --text-secondary: var(--muted);
   --text-muted: var(--muted);
-  --text-subtle: var(--ink-subtle);
+  --text-subtle: var(--ink-muted);
   --border-subtle: var(--line-structural);
-  --border-strong: var(--line-muted);
+  --border-strong: var(--line-structural);
 
   --accent: var(--rose);
   --accent-hover: var(--vice-rose-ink);
   --accent-soft: var(--surface-wash);
-  --on-accent: #ffffff;
+  --on-accent: var(--paper-cream);
   --selected-border: var(--rose);
 
   --vc-fg: var(--ink);
@@ -86,10 +87,7 @@
   --bookmark-ink: var(--rose);
   --card-edge-highlight: var(--rose);
 
-  --nav-base: var(--nav);
-  --nav-ink: var(--cream);
   --nav-note: var(--ink-muted);
-  --nav-search: var(--cream);
   --nav-panel: var(--paper);
   --nav-panel-tint: var(--paper);
   --nav-highlight: var(--cream);
@@ -103,19 +101,15 @@
 
   --hud-bg: var(--surface-dark);
   --hud-text: var(--paper-cream);
-  --hud-muted: #e6dce3;
-  --hud-track: #706a78;
-  --hud-accent: #dca9c9;
+  --hud-muted: var(--mist-ink);
+  --hud-track: var(--ink-disabled);
+  --hud-accent: var(--vice-rose-bright);
 
-  --tracker-none: #24744a;
-  --tracker-normal: #365f96;
-  --tracker-high: #944e10;
-  --tracker-mil: #aa234a;
 }
 
 html,
 body {
-  background: radial-gradient(460px 300px at 90% 6%, rgba(180, 91, 148, .12), transparent 68%), var(--paper);
+  background: radial-gradient(460px 300px at 90% 6%, var(--rose-corner-light), transparent 68%), var(--paper);
 }
 
 /* Right-Angle Editorial Geometry (migrated from legacy sunset base) */
@@ -151,7 +145,7 @@ body {
 
 .app-scroll {
   overflow-anchor: none;
-  background: radial-gradient(ellipse 700px 550px at 100% 0, #f2e0e3 0, transparent 100%) no-repeat local, var(--paper);
+  background: radial-gradient(ellipse 700px 550px at 100% 0, var(--rose-corner-light) 0, transparent 100%) no-repeat local, var(--paper);
 }
 
 .card-panels.e04-clip {
@@ -168,10 +162,11 @@ body {
    2. Topbar · Initial & Scrolled States (Section 二, D default + C toggle)
    ========================================================================== */
 .topbar::before {
-  inset: 0;
-  -webkit-mask-image: none;
-  mask-image: none;
-  background: var(--nav);
+  inset: 0 0 -16px;
+  background: var(--nav-paper-glass);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  mask-image: var(--nav-feather-bottom);
 }
 
 .topbar-inner {
@@ -179,32 +174,9 @@ body {
   max-width: none;
 }
 
-.topbar .brand-logo {
-  width: 44px;
-  min-width: 44px;
-}
-
 .topbar .brand-badge {
   width: 42px;
   height: 32px;
-}
-
-.topbar .top-action {
-  isolation: isolate;
-  color: var(--ink);
-  width: 44px;
-  height: 44px;
-  position: relative;
-}
-
-.topbar .top-action::before {
-  content: "";
-  position: absolute;
-  inset: 6px 2px;
-  z-index: -1;
-  background: var(--cream);
-  transform: skew(-11deg);
-  box-shadow: calc(3px * (1 - min(1, var(--dock-merge, 0) * 2.2))) calc(3px * (1 - min(1, var(--dock-merge, 0) * 2.2))) var(--rose);
 }
 
 .topbar .top-action svg {
@@ -212,65 +184,32 @@ body {
   height: 22px;
 }
 
-.topbar #personalTrigger svg {
-  width: 22px;
-  height: 22px;
-}
-
-#resultCompareCount {
-  color: var(--ink);
-}
-
-.topbar-utilities {
-  gap: 8px;
-}
-
-.topbar-utilities::before {
-  display: none;
-}
+.topbar-utilities { gap: 8px; }
 
 .topbar .search-track {
   opacity: 0;
   pointer-events: none;
   background: transparent;
-  transition: none;
 }
 
 .topbar .search-content {
   pointer-events: none;
-  color: var(--ink);
-  background: transparent;
+  color: var(--ink-muted);
 }
 
 body.search-overlay-open .topbar .search-track,
 body:has(.topbar input:focus) .topbar .search-track,
-body.s1-docked:not(.search-overlay-open) .topbar .search-track,
+body.s1-docked .topbar .search-track,
 body.s1-catch .topbar .search-track {
   opacity: 1;
 }
 
-body.va-scrolled .topbar .search-track {
+:is(body.s1-docked, body.search-overlay-open, body:has(.topbar input:focus)) .topbar .search-content {
   pointer-events: auto;
 }
 
-body.s1-docked:not(.search-overlay-open) .topbar .search-content,
-body.search-overlay-open .topbar .search-content,
-body:has(.topbar input:focus) .topbar .search-content {
-  pointer-events: auto;
-}
-
-body.s1-catch .topbar .search-content {
+body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   pointer-events: none;
-}
-
-/* The bar falls into the slot from 9px below while it fades/skews in */
-body.s1-catch .topbar .search-track {
-  transform: translate3d(0, var(--dock-lift, 0px), 0);
-}
-@media (max-width: 1099px) {
-  body.s1-catch .topbar .search-track {
-    transform: translate3d(0, calc(-50% + var(--dock-lift, 0px)), 0);
-  }
 }
 
 .topbar .search-input {
@@ -279,148 +218,30 @@ body.s1-catch .topbar .search-track {
 
 .topbar .search-input::placeholder {
   font-size: 12px;
-  color: var(--ink-subtle);
+  color: var(--ink-muted);
 }
 
-.topbar .search-kbd {
-  display: none;
+.topbar .search-content:is(:hover, :focus-within),
+.topbar .search-content:is(:hover, :focus-within) .search-input::placeholder {
+  color: var(--ink-primary);
 }
 
-.topbar .search-clear {
-  color: var(--ink);
-}
+.topbar .search-kbd { display: none; }
 
-/* Cream support plate shared by the docked S1 bar and the S2 expansion.
-   Its box is set from JS (--plate-l/--plate-r against the track), the inner layer
-   carries the skew/shadow so the content above stays unskewed. */
-.search-plate {
-  position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: var(--plate-l, -4px);
-  right: var(--plate-r, -4px);
-  z-index: 0;
-  transform-origin: 0 0;
-  pointer-events: none;
-}
-.search-plate::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--cream);
-  transform: skew(var(--plate-skew, -11deg));
-  box-shadow: 3px 3px var(--rose);
-  opacity: var(--plate-op, 0);
-}
-
-/* Desktop: a focused topbar search needs the same cream plate as S1 */
-body:not(.search-overlay-open):has(.topbar input:focus) .search-plate::before {
-  opacity: 1;
-}
-
-/* D · merged bar (Plan B): the plate runs under VS/menu, their own plates fade out and
-   thin skewed hairlines split search / VS / menu without touching top or bottom edges. */
-body.va-mode-d .topbar .top-action::before {
-  opacity: calc(1 - var(--dock-merge, 0));
-}
-
-body.va-mode-d .topbar .top-action::after {
-  content: "";
-  position: absolute;
-  left: -4px;
-  top: 10px;
-  bottom: 10px;
-  width: 1px;
-  background: rgba(25, 25, 37, .18);
-  transform: skewX(-11deg);
-  opacity: var(--dock-merge, 0);
-  pointer-events: none;
-}
-
-body.va-mode-d .topbar .top-action:focus-visible {
-  outline: none;
-}
-
-body.va-mode-d .topbar .top-action:focus-visible::after {
-  inset: 4px 1px;
-  width: auto;
-  background: transparent;
-  outline: 2px solid var(--paper-cream);
-  outline-offset: 2px;
-  opacity: 1;
-}
-
-body.va-mode-d.s1-docked .topbar .top-action:focus-visible::after {
-  outline-color: var(--vice-rose-ink);
-}
-
-/* Isolate hover/press highlight per compartment inside the skewed bar */
-body.va-mode-d .topbar .top-action:hover,
-body.va-mode-d .topbar .top-action:active {
-  background: transparent;
-  color: var(--vice-rose-ink);
-}
-
-@media (hover: hover) {
-  body.va-mode-d.s1-docked:not(.search-overlay-open) .topbar .top-action:hover,
-  body.va-mode-d .topbar .top-action:active {
-    background: rgba(180, 91, 148, .12);
-    clip-path: polygon(5px 6px, 44px 6px, 38px 38px, -1px 38px);
-  }
-}
-
-/* S2 cancel button enclosed at the right tip of the same cream bar */
 .topbar .cancel-slot {
   right: calc(var(--nav-pad-x, var(--space-5)) + 2px);
-  height: 40px;
-  display: flex;
-  align-items: center;
-  color: var(--ink);
-}
-
-.topbar .cancel-slot::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 10px;
-  bottom: 10px;
-  width: 1px;
-  background: rgba(25, 25, 37, .18);
-  transform: skewX(-11deg);
-  pointer-events: none;
-}
-
-body.va-mode-c .topbar .cancel-slot::before {
-  transform: none;
+  color: var(--nav-ink);
 }
 
 .topbar .cancel-btn {
   min-width: 48px;
-  min-height: 40px;
-  height: 40px;
-  padding: 0 10px 0 12px;
-  color: var(--ink);
-  font-size: 13px;
+  padding-inline: 8px;
   font-weight: 650;
-  letter-spacing: .01em;
 }
 
-.topbar .cancel-btn:hover,
-.topbar .cancel-btn:active {
+.topbar .cancel-btn:is(:hover, :active),
+.topbar .top-action:hover {
   color: var(--vice-rose-ink);
-  background: rgba(180, 91, 148, .12);
-  clip-path: polygon(6px 4px, 100% 4px, calc(100% - 6px) 36px, 0px 36px);
-}
-
-body.va-mode-c .topbar .cancel-btn:hover,
-body.va-mode-c .topbar .cancel-btn:active {
-  clip-path: inset(4px 0);
-}
-
-/* C plan: straight light strip + 2px rose underline (kept through S2 for a same-origin expansion) */
-body.va-mode-c .search-plate::before {
-  transform: skew(0deg);
-  border-bottom: 2px solid var(--rose);
 }
 
 @media (max-width: 1099px) {
@@ -437,15 +258,15 @@ body.va-mode-c .search-plate::before {
   margin: 0 auto;
   padding: 23px 16px 15px;
   display: grid;
-  gap: 13px;
+  gap: 18px;
   align-items: end;
 }
 
 #vaIntro .kicker {
-  font-size: 11px;
-  font-weight: 750;
-  letter-spacing: .16em;
-  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .14em;
+  color: var(--ink-muted);
 }
 
 #vaIntro h1 {
@@ -464,17 +285,19 @@ body.va-mode-c .search-plate::before {
   gap: 12px;
   text-align: left;
   background: #ffffff;
-  border: 1.5px solid var(--ink);
-  box-shadow: 4px 4px var(--rose);
-  height: 43px;
+  border: 1px solid var(--nav-search-line);
+  min-height: 44px;
   padding: 0 12px;
   color: var(--muted);
-  width: calc(100% - 4px);
+  width: 100%;
   font: inherit;
   cursor: pointer;
 }
 
+#vaHeroSearch:hover { border-color: var(--vice-rose); }
+
 #vaHeroSearch svg {
+  color: var(--vice-rose-ink);
   width: 20px;
   height: 20px;
   flex: none;
@@ -606,7 +429,7 @@ body.va-mode-c .search-plate::before {
 
 #brandBrowser .brand-track button {
   background: transparent;
-  color: var(--line-muted);
+  color: var(--line-structural);
   min-height: 22px;
   flex: 1 1 0;
 }
@@ -796,7 +619,7 @@ body.va-mode-c .search-plate::before {
 }
 
 #appMain .card-visual {
-  background: var(--photo-top, var(--photo-fallback));
+  background: var(--photo-top, var(--surface-inset));
   overflow: hidden;
   transition: box-shadow 180ms var(--ease-out);
 }
@@ -978,7 +801,7 @@ body.va-mode-c .search-plate::before {
 #personalDrawer .personal-panel::-webkit-scrollbar-thumb,
 #compareModalBody::-webkit-scrollbar-thumb,
 #compareModalBackdrop .compare-list::-webkit-scrollbar-thumb {
-  background: var(--line-muted);
+  background: var(--line-structural);
 }
 
 #detailDrawer .drawer-body::-webkit-scrollbar-track,
@@ -1020,7 +843,7 @@ body.va-mode-c .search-plate::before {
 }
 
 #detailDrawer .vehicle-photo {
-  background: var(--photo-top, var(--photo-fallback));
+  background: var(--photo-top, var(--surface-inset));
   max-height: 200px;
 }
 
@@ -1112,12 +935,27 @@ body.va-mode-c .search-plate::before {
 
 #detailDrawer #vehiclePager {
   padding-top: 8px;
-  background: var(--paper);
-  border-color: var(--line-structural);
 }
 
-#detailDrawer #vehiclePager::after {
-  display: none;
+#detailDrawer #vehiclePager,
+:is(#filterDrawer, #sortDrawer) .filter-drawer-foot {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+  border-top: 0;
+}
+
+#detailDrawer #vehiclePager::after,
+:is(#filterDrawer, #sortDrawer) .filter-drawer-foot::after {
+  content: "";
+  position: absolute;
+  inset: -14px 0 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--nav-paper-glass);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  mask-image: var(--nav-feather-top);
 }
 
 #detailDrawer #vehiclePager button,
@@ -1126,7 +964,7 @@ body.va-mode-c .search-plate::before {
 }
 
 #drawerBackdrop {
-  background: #241c2f;
+  background: var(--night-surface);
   /* The drawer engine owns this backdrop's opacity; a CSS replay after hand-off flashes it. */
   transition: none;
 }
@@ -1136,7 +974,7 @@ body.va-mode-c .search-plate::before {
 }
 
 #detailDrawer .sheet-grabber::after {
-  background: var(--line-muted);
+  background: var(--line-structural);
 }
 
 :is(#detailDrawer, #filterDrawer, #sortDrawer):not(.open):not(.spring-moving) {
@@ -1175,6 +1013,10 @@ body.va-mode-c .search-plate::before {
   color: var(--ink);
 }
 
+#personalDrawer .personal-count {
+  color: var(--vice-rose-ink);
+}
+
 #searchOverlay:not(.is-visible) {
   background: transparent;
   visibility: hidden;
@@ -1192,7 +1034,7 @@ body.va-mode-c .search-plate::before {
 }
 
 #searchOverlay::after {
-  background: radial-gradient(ellipse 700px 550px at 100% 0, #f4dce8 0, transparent 74%), var(--paper);
+  background: radial-gradient(ellipse 700px 550px at 100% 0, var(--rose-corner-light) 0, transparent 74%), var(--paper);
 }
 
 #searchOverlay .search-scroll {
@@ -1255,7 +1097,7 @@ body.va-mode-c .search-plate::before {
 
 @media (hover: hover) and (pointer: fine) {
   .search-row:hover {
-    background: var(--surface-hover);
+    background: var(--surface-chip);
   }
 }
 
@@ -1266,7 +1108,7 @@ body.va-mode-c .search-plate::before {
 .search-row:focus-visible {
   outline: 2px solid var(--rose);
   outline-offset: -2px;
-  background: var(--surface-hover);
+  background: var(--surface-chip);
 }
 
 .search-row-thumb {
@@ -1276,7 +1118,7 @@ body.va-mode-c .search-plate::before {
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: var(--photo-fallback);
+  background: var(--surface-inset);
 }
 
 .search-row-thumb img {
@@ -1382,7 +1224,7 @@ body.va-mode-c .search-plate::before {
 }
 
 .personal-atlas-btn:hover {
-  background: var(--surface-hover);
+  background: var(--surface-chip);
   border-color: var(--vice-rose);
   color: var(--vice-rose-ink);
 }
@@ -1472,7 +1314,7 @@ body.va-mode-c .search-plate::before {
 }
 
 #compareModalBackdrop :is(#btnToggleComparePicker, .baseline-button):active {
-  background: var(--surface-hover);
+  background: var(--surface-chip);
 }
 
 #compareModalBackdrop #btnToggleComparePicker[aria-expanded="true"] {
@@ -1494,7 +1336,7 @@ body.va-mode-c .search-plate::before {
   padding: 6px 0 8px;
   border: 0;
   background: transparent;
-  color: var(--ink-subtle);
+  color: var(--ink-muted);
   font-size: 13.5px;
   font-weight: 500;
   transition: color .2s ease, transform .12s ease;
@@ -1542,7 +1384,7 @@ body.va-mode-c .search-plate::before {
   --loss: var(--loss-ink);
   --loss-bg: var(--loss-wash);
   --base-ink: var(--vice-rose-ink);
-  --bar-track: var(--line-hairline);
+  --bar-track: var(--line-structural);
 }
 
 #compareModalBackdrop #comparisonTable .compare-table {
@@ -1564,7 +1406,7 @@ body.va-mode-c .search-plate::before {
 
 #compareModalBackdrop .compare-table .axis-heading {
   background: var(--paper);
-  color: var(--ink-subtle);
+  color: var(--ink-muted);
   font-size: 11.5px;
   font-weight: 500;
   padding: 10px 6px 10px 2px;
@@ -1651,7 +1493,7 @@ body.va-mode-c .search-plate::before {
 }
 
 #compareModalBackdrop .baseline-button .baseline-label {
-  color: var(--ink-subtle);
+  color: var(--ink-muted);
   font-size: 11px;
   font-weight: 500;
   line-height: 1.2;
@@ -1676,7 +1518,7 @@ body.va-mode-c .search-plate::before {
   min-width: 34px;
   min-height: 34px;
   font-size: 16px;
-  color: var(--ink-subtle);
+  color: var(--ink-muted);
 }
 
 #compareModalBackdrop .vehicle-heading .compare-remove::before {
@@ -1717,7 +1559,7 @@ body.va-mode-c .search-plate::before {
 
 #compareModalBackdrop .compare-table tbody th[scope="row"] {
   background: var(--paper);
-  color: var(--ink-subtle);
+  color: var(--ink-muted);
   font-size: 11.5px;
   font-weight: 400;
   line-height: 1.35;
@@ -1789,7 +1631,7 @@ body.va-mode-c .search-plate::before {
 
 #compareModalBackdrop .delta-neutral {
   color: var(--ink-muted);
-  background: var(--surface-neutral-tint);
+  background: var(--surface-inset);
 }
 
 #compareModalBackdrop .compare-meter {
@@ -1799,7 +1641,7 @@ body.va-mode-c .search-plate::before {
 
 #compareModalBackdrop .compare-meter > span,
 #compareModalBackdrop .compare-table td:is(.is-baseline, .is-best) .compare-meter > span {
-  background: var(--ink);
+  background: var(--night-surface);
 }
 
 #compareModalBackdrop .baseline-marker {
@@ -1929,7 +1771,7 @@ body.va-mode-c .search-plate::before {
 
 @media (hover: hover) and (pointer: fine) {
   #compareCandidates button:not([aria-pressed="true"]):hover {
-    background: var(--surface-hover);
+    background: var(--surface-chip);
   }
 }
 
@@ -1951,7 +1793,7 @@ body.va-mode-c .search-plate::before {
 }
 
 .compare-notice button {
-  color: #f6a9d8;
+  color: var(--vice-rose-bright);
 }
 
 /* ==========================================================================
@@ -1964,7 +1806,7 @@ body.va-mode-c .search-plate::before {
 
 .mobile-filter-count {
   background: var(--vice-rose-ink);
-  color: #ffffff;
+  color: var(--paper-cream);
 }
 
 #filterBackdrop,
@@ -1979,7 +1821,7 @@ body.va-mode-c .search-plate::before {
 }
 
 :is(#filterDrawer, #sortDrawer) .sheet-grabber::after {
-  background: var(--line-muted);
+  background: var(--line-structural);
 }
 
 :is(#filterDrawer, #sortDrawer) .filter-drawer-head {
@@ -1991,11 +1833,6 @@ body.va-mode-c .search-plate::before {
   background: transparent;
   border: 0;
   box-shadow: none;
-}
-
-:is(#filterDrawer, #sortDrawer) .filter-drawer-foot {
-  background: var(--paper);
-  border-top: 1px solid var(--line-structural);
 }
 
 :is(#filterDrawer, #sortDrawer) .filter-drawer-apply {
@@ -2134,8 +1971,8 @@ body.va-mode-c .search-plate::before {
 #resultToolbar #displayOptions .toolbar-controls {
   background: var(--paper);
   color: var(--ink);
-  border: 1.5px solid var(--ink);
-  box-shadow: 4px 4px var(--rose);
+  border: 1px solid var(--line-structural);
+  box-shadow: 2px 2px var(--vice-rose);
 }
 
 #displayOptions .toolbar-controls :is(select, button, .filter-label) {
@@ -2143,7 +1980,7 @@ body.va-mode-c .search-plate::before {
 }
 
 #displayOptions .toolbar-controls select {
-  background: #ffffff;
+  background: var(--paper-canvas);
   border: 1px solid var(--line-control);
 }
 
@@ -2187,18 +2024,18 @@ body.va-mode-c .search-plate::before {
 }
 
 .rank-table tbody tr:hover td {
-  background: var(--surface-hover);
+  background: var(--surface-chip);
 }
 
 .term-help {
-  text-decoration-color: #61617488;
+  text-decoration-color: color-mix(in srgb, var(--ink-muted) 54%, transparent);
 }
 
 .glossary-popover {
   background: var(--paper);
   color: var(--ink);
-  border: 1.5px solid var(--ink);
-  box-shadow: 4px 4px var(--rose);
+  border: 1px solid var(--line-structural);
+  box-shadow: 2px 2px var(--vice-rose);
 }
 
 .floating-expand {
@@ -2220,7 +2057,7 @@ body.va-mode-c .search-plate::before {
 }
 
 .floating-expand-btn:not([aria-pressed="true"]):active {
-  background: var(--surface-hover);
+  background: var(--surface-chip);
 }
 
 .floating-expand-btn:focus-visible {
@@ -2242,7 +2079,7 @@ body.va-mode-c .search-plate::before {
 @media (hover: hover) and (pointer: fine) {
   #brandDirectoryToggle:hover,
   #brandBrowser .brand-choice:not([aria-pressed="true"]):hover {
-    background: var(--surface-hover);
+    background: var(--surface-chip);
     color: var(--vice-rose-ink);
   }
 
@@ -2261,7 +2098,7 @@ body.va-mode-c .search-plate::before {
   .floating-expand-btn:not([aria-pressed="true"]):hover,
   #btnResetFilters:hover,
   #compareModalBackdrop #btnToggleComparePicker[aria-expanded="false"]:hover {
-    background: var(--surface-hover);
+    background: var(--surface-chip);
     color: var(--vice-rose-ink);
   }
 
@@ -2283,7 +2120,7 @@ body.va-mode-c .search-plate::before {
   }
 
   :is(#displayOptions .toolbar-controls select, .empty-state .btn:not(.btn-cyan)):hover {
-    background: var(--surface-hover);
+    background: var(--surface-chip);
     border-color: var(--vice-rose);
     color: var(--vice-rose-ink);
   }
@@ -2299,7 +2136,7 @@ body.va-mode-c .search-plate::before {
   }
 
   .rank-table tbody tr:hover {
-    background: var(--surface-hover);
+    background: var(--surface-chip);
   }
 
   .rank-table tbody tr:hover > :first-child {
@@ -2311,19 +2148,19 @@ body.va-mode-c .search-plate::before {
    8. Responsive Rules · Desktop (>=1100px) & Mobile (<=720px) (Section 四, 八)
    ========================================================================== */
 @media (min-width: 1100px) {
-  /* S1/S2 search fills the slot between the brand and the absolute utility badges */
   .topbar .search-track {
-    flex: 1 1 auto;
-    max-width: none;
-    margin-left: 16px;
-    margin-right: 16px;
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 160px;
+    transform: translate(-50%, -50%);
   }
 
   #vaIntro {
     max-width: none;
     padding: 26px 20px 18px;
-    grid-template-columns: 1fr minmax(280px, 42%);
   }
+
+  #vaHeroSearch { width: min(100%, 440px); }
 
   #detailDrawer::before {
     top: var(--nav-inset);

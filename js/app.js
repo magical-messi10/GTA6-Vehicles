@@ -617,7 +617,6 @@ async function startVehicleIndex() {
         return t * t * (3 - 2 * t);
       };
       const overlayOpen = () => document.body.classList.contains("search-overlay-open");
-      const isModeD = () => !document.body.classList.contains("va-mode-c");
 
       let phase = "s0";   // s0 | in | s1 | out
       let slot = null;
@@ -630,47 +629,38 @@ async function startVehicleIndex() {
       const heroRect = () => vaHero.getBoundingClientRect();
       const topbarLine = () => topbar.getBoundingClientRect().bottom;
 
-      // Docked geometry: plate spans logo→VS/menu seam (D) or logo→utilities (C);
-      // the merged D plate continues under the VS/menu badges up to their plate edge.
+      // Keep the docked input centered and clear of the logo and utility buttons.
       const measureSlot = () => {
         const track = searchTrackEl.getBoundingClientRect();
         const brand = brandEl.getBoundingClientRect();
         const actions = actionsEl.getBoundingClientRect();
-        const last = actionsEl.lastElementChild ? actionsEl.lastElementChild.getBoundingClientRect() : actions;
         const padLeft = parseFloat(getComputedStyle(searchInput).paddingInlineStart) || 0;
-        const iconEl = searchContentEl.querySelector(".search-icon");
-        const iconBox = iconEl ? iconEl.getBoundingClientRect() : { width: 20, height: 20 };
-        const plateLeft = Math.max(brand.right + 10, track.left - 4);
-        const seamRight = actions.left - 8;
-        const plateRight = isModeD() ? Math.max(seamRight, last.right - 2) : seamRight;
-        const contentShift = Math.max(0, plateLeft - track.left);
+        const icon = searchContentEl.querySelector(".search-icon");
+        const availableLeft = Math.max(track.left, brand.right + 4);
+        const availableRight = Math.min(track.right, actions.left - 4);
+        const width = Math.min(144, Math.max(1, availableRight - availableLeft));
+        const left = Math.max(availableLeft, Math.min(track.left + (track.width - width) / 2, availableRight - width));
+        const desktop = ctx.desktopWorkbench.matches;
         slot = {
-          left: plateLeft,
-          right: plateRight,
-          top: track.top + 4,
-          height: Math.max(1, track.height - 8),
-          trackLeft: track.left,
-          trackRight: track.right,
-          contentShift,
-          contentClip: Math.max(0, track.right + contentShift - seamRight),
-          plateInsetL: plateLeft - track.left,
-          seamInsetR: track.right - seamRight,
-          mergedInsetR: track.right - plateRight,
-          iconH: iconBox.height || 20,
-          textLeft: plateLeft + padLeft,
-          textCenterY: track.top + track.height / 2
+          left: desktop ? track.left : left,
+          top: track.top,
+          width: desktop ? track.width : width,
+          height: track.height,
+          contentShift: Math.max(0, left - track.left),
+          contentRight: Math.max(0, track.right - left - width),
+          iconLeft: parseFloat(getComputedStyle(icon).left) || 10,
+          iconH: icon.getBoundingClientRect().height || 20,
+          textPad: padLeft
         };
       };
 
       const applyRestGeometry = () => {
         if (!slot) return;
-        searchTrackEl.style.setProperty("--plate-l", `${(slot.left - slot.trackLeft).toFixed(2)}px`);
-        searchTrackEl.style.setProperty("--plate-r", `${(slot.trackRight - slot.right).toFixed(2)}px`);
         searchTrackEl.style.setProperty("--content-shift", `${slot.contentShift.toFixed(2)}px`);
-        searchTrackEl.style.setProperty("--content-right", `${slot.contentClip.toFixed(2)}px`);
+        searchTrackEl.style.setProperty("--content-right", `${slot.contentRight.toFixed(2)}px`);
       };
       const clearRestGeometry = () => {
-        ["--plate-l", "--plate-r", "--content-shift", "--content-right"].forEach(prop => searchTrackEl.style.removeProperty(prop));
+        ["--content-shift", "--content-right"].forEach(prop => searchTrackEl.style.removeProperty(prop));
       };
 
       // ---- Dock carrier: one search box riding hero ⇄ topbar slot ----
@@ -689,10 +679,7 @@ async function startVehicleIndex() {
         box.className = "e01-dock-box";
         const paper = document.createElement("div");
         paper.className = "e01-dock-paper";
-        const plate = document.createElement("div");
-        plate.className = "e01-dock-plate";
-        if (!isModeD()) plate.classList.add("is-c");
-        box.append(paper, plate);
+        box.appendChild(paper);
         const heroIcon = vaHero.querySelector("svg");
         const icon = heroIcon ? heroIcon.cloneNode(true) : document.createElement("span");
         icon.classList.add("e01-dock-icon");
@@ -721,7 +708,7 @@ async function startVehicleIndex() {
         small.textContent = searchInput.value || searchInput.placeholder || "车名/品牌/原型";
         el.append(box, icon, big, small);
         document.body.appendChild(el);
-        carrier = { el, box, paper, plate, icon, big, small };
+        carrier = { el, box, paper, icon, big, small };
         return carrier;
       };
 
@@ -732,7 +719,7 @@ async function startVehicleIndex() {
         const size = seg(0.12, 0.88, q);
         const pos = 1 - Math.pow(1 - q, 2.2);
         const x = lerp(hero.left, slot.left, size);
-        const w = Math.max(1, lerp(hero.width, slot.right - slot.left, size));
+        const w = Math.max(1, lerp(hero.width, slot.width, size));
         const y = lerp(hero.top, slot.top, pos);
         const h = Math.max(1, lerp(hero.height, slot.height, size));
 
@@ -740,62 +727,42 @@ async function startVehicleIndex() {
         carrier.box.style.width = w.toFixed(2) + "px";
         carrier.box.style.height = h.toFixed(2) + "px";
 
-        carrier.paper.style.opacity = (1 - seg(0.2, 0.62, q)).toFixed(3);
-        carrier.plate.style.opacity = seg(0.16, 0.56, q).toFixed(3);
-        carrier.plate.style.setProperty("--dock-skew", `${((isModeD() ? -11 : 0) * seg(0.38, 0.92, q)).toFixed(2)}deg`);
-        const shadow = lerp(4, 3, seg(0.3, 0.8, q));
-        carrier.plate.style.boxShadow = `${shadow.toFixed(2)}px ${shadow.toFixed(2)}px var(--rose)`;
+        carrier.paper.style.opacity = (1 - seg(0.06, 0.62, q)).toFixed(3);
 
-        carrier.icon.style.left = "11px";
+        const labelInset = lerp(12, slot.iconLeft, size);
+        carrier.icon.style.left = labelInset.toFixed(2) + "px";
         carrier.icon.style.top = ((h - slot.iconH) / 2).toFixed(2) + "px";
         carrier.big.style.left = "44px";
         carrier.big.style.top = (h / 2).toFixed(2) + "px";
-        carrier.big.style.opacity = (1 - seg(0.08, 0.4, q)).toFixed(3);
-        carrier.small.style.left = (slot.textLeft - x).toFixed(2) + "px";
-        carrier.small.style.top = (slot.textCenterY - y).toFixed(2) + "px";
-        carrier.small.style.opacity = seg(0.55, 0.82, q).toFixed(3);
-
-        // The topbar bar itself lands: fades in, rises 9px into the slot, skews to -11°,
-        // then its cream plate runs rightward under VS/menu as their own plates fade out.
-        const barOp = seg(0.12, 0.72, q);
-        searchTrackEl.style.opacity = barOp.toFixed(3);
-        searchTrackEl.style.setProperty("--plate-op", barOp.toFixed(3));
-        const merge = isModeD() ? seg(0.45, 0.92, q) : 0;
-        searchTrackEl.style.setProperty("--plate-l", `${slot.plateInsetL.toFixed(2)}px`);
-        searchTrackEl.style.setProperty("--plate-r", `${lerp(slot.seamInsetR, slot.mergedInsetR, merge).toFixed(2)}px`);
-        searchTrackEl.style.setProperty("--plate-skew", `${((isModeD() ? -11 : 0) * seg(0.18, 0.9, q)).toFixed(2)}deg`);
-        searchTrackEl.style.setProperty("--dock-lift", `${(9 * (1 - seg(0.08, 0.85, q))).toFixed(2)}px`);
-        topbar.style.setProperty("--dock-merge", merge.toFixed(3));
-        carrier.el.style.opacity = (1 - seg(0.84, 0.97, q)).toFixed(3);
+        carrier.big.style.opacity = (1 - seg(0.12, 0.55, q)).toFixed(3);
+        carrier.small.style.left = slot.textPad + "px";
+        carrier.small.style.top = (h / 2).toFixed(2) + "px";
+        carrier.small.style.opacity = seg(0.30, 0.74, q).toFixed(3);
+        carrier.el.style.opacity = (1 - seg(0.65, 0.95, q)).toFixed(3);
+        searchTrackEl.style.opacity = seg(0.65, 0.95, q).toFixed(3);
       };
 
       const settleDocked = () => {
         dockSpring.stop();
         phase = "s1";
+        searchInput.tabIndex = 0;
         dropCarrier();
         document.body.classList.remove("s1-catch");
         document.body.classList.add("s1-docked", "va-scrolled");
         searchTrackEl.style.removeProperty("opacity");
-        searchTrackEl.style.removeProperty("--dock-lift");
-        searchTrackEl.style.removeProperty("--plate-skew");
-        searchTrackEl.style.setProperty("--plate-op", "1");
         measureSlot();
         applyRestGeometry();
-        topbar.style.setProperty("--dock-merge", isModeD() ? "1" : "0");
         vaHero.style.visibility = "hidden";
       };
 
       const settleUndocked = () => {
         dockSpring.stop();
         phase = "s0";
+        searchInput.tabIndex = -1;
         dropCarrier();
         document.body.classList.remove("s1-catch", "s1-docked", "va-scrolled");
         searchTrackEl.style.removeProperty("opacity");
-        searchTrackEl.style.removeProperty("--plate-op");
-        searchTrackEl.style.removeProperty("--dock-lift");
-        searchTrackEl.style.removeProperty("--plate-skew");
         clearRestGeometry();
-        topbar.style.setProperty("--dock-merge", "0");
         vaHero.style.visibility = "";
       };
 
@@ -904,8 +871,6 @@ async function startVehicleIndex() {
           dropCarrier();
           document.body.classList.remove("s1-catch");
           searchTrackEl.style.removeProperty("opacity");
-          searchTrackEl.style.removeProperty("--dock-lift");
-          searchTrackEl.style.removeProperty("--plate-skew");
           return;
         }
         searchTrackEl.style.removeProperty("opacity");

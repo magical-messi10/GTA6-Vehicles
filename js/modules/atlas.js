@@ -3,7 +3,7 @@
 (function () {
   const GTA_APP = (window.GTA_APP = window.GTA_APP || {});
 
-  const PALETTE = ["--dusk", "--orchid", "--flamingo-poster", "--coral", "--tangerine", "--amber"];
+  const PALETTE = ["#4c5fca", "#813dbb", "#cc46a0", "#f76685", "#ff885f", "#ffa948"];
 
   const COUNTY_POSTCARDS = {
     "全部": { img: "assets/site/home/pc_mount_kalaga.webp", title: "MOUNT KALAGA · 全州索引", sub: "莱昂尼达全境 · 按郡查找改装工坊" },
@@ -45,15 +45,16 @@
       if (meta) meta.textContent = `共 ${list.length} 家游戏厂牌 · 按收录载具数排序`;
 
       grid.innerHTML = list.map((b, i) => {
-        const color = PALETTE[i % PALETTE.length];
-        const warmCls = (i % PALETTE.length) >= 3 ? " is-warm" : "";
+        const swatch = i % PALETTE.length;
+        const color = PALETTE[swatch];
+        const toneClass = swatch >= 3 ? " is-warm" : swatch === 2 ? " is-flamingo" : "";
         const mark = ctx.runtime.emblem("game", b.key);
         const hasArt = mark.includes("has-art");
         const enLabel = U.escHtml(b.en.toUpperCase());
         const hasTranslation = b.zh.trim().toUpperCase() !== b.en.trim().toUpperCase();
         const name = hasTranslation ? b.zh + " · " + b.en : b.en;
         return `<div class="marque-swatch" style="--si:${i}">
-          <button type="button" class="marque-chip${warmCls}" style="--chip-color:var(${color})" data-bval="${U.escHtml(b.key)}" aria-label="在速查中筛选 ${U.escHtml(name)}，${b.count} 辆">
+          <button type="button" class="marque-chip${toneClass}" style="--chip-color:${color}" data-bval="${U.escHtml(b.key)}" aria-label="在速查中筛选 ${U.escHtml(name)}，${b.count} 辆">
             <div class="marque-chip-center">${hasArt ? mark : `<strong class="marque-chip-mono">${enLabel}</strong>`}</div>
             <div class="marque-chip-foot">${hasArt ? `<span>${enLabel}</span>` : ""}<small>${b.count} 辆</small></div>
           </button>

@@ -1,32 +1,26 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-02T16:15:00+08:00",
-  "title": "Design System: GTA 6 Vehicle Index (GTA6 车辆速查)",
+  "generatedAt": "2026-12-02T19:12:00+08:00",
+  "title": "Design System: VICE INDEX (GTA6 车辆速查)",
   "extensions": {
     "colorMeta": {
-      "vice-rose": {
-        "role": "primary",
-        "displayName": "Vice Rose",
-        "canonical": "#b45b94",
-        "tonalRamp": ["#2d1223", "#4c1f3c", "#6c2e56", "#8e4776", "#b45b94", "#cb7fb0", "#e2b3d1", "#f6e7f0"]
+      "night-canvas": {
+        "role": "neutral",
+        "displayName": "Night Canvas",
+        "canonical": "#0c0d1b",
+        "tonalRamp": ["#0c0d1b", "#111222", "#18182d", "#2b2e56", "#414678", "#666b9e", "#9b9fc7", "#dadaed"]
       },
-      "vice-rose-ink": {
-        "role": "primary",
-        "displayName": "Vice Rose Ink",
-        "canonical": "#8e4776",
-        "tonalRamp": ["#240f1d", "#3d1a31", "#572646", "#72365d", "#8e4776", "#aa6592", "#caa0bc", "#efe0ea"]
+      "night-elevated": {
+        "role": "neutral",
+        "displayName": "Night Elevated (Unified Site Topbars)",
+        "canonical": "#111222",
+        "tonalRamp": ["#0c0d1b", "#111222", "#18182d", "#2b2e56", "#414678", "#666b9e", "#9b9fc7", "#dadaed"]
       },
-      "vice-coral": {
-        "role": "primary",
-        "displayName": "Vice Coral",
-        "canonical": "#f76685",
-        "tonalRamp": ["#3b0d17", "#611727", "#892339", "#b3344f", "#f76685", "#fa8da4", "#fcb7c5", "#ffe5eb"]
-      },
-      "surface-dark": {
+      "night-surface": {
         "role": "secondary",
-        "displayName": "Surface Dark",
-        "canonical": "#3b3943",
-        "tonalRamp": ["#111015", "#1f1e25", "#2d2b34", "#3b3943", "#54515e", "#747080", "#a6a2b0", "#e3e0e8"]
+        "displayName": "Night Surface (Workbench Solid Buttons & Meters)",
+        "canonical": "#18182d",
+        "tonalRamp": ["#0c0d1b", "#111222", "#18182d", "#2b2e56", "#414678", "#666b9e", "#9b9fc7", "#dadaed"]
       },
       "paper-canvas": {
         "role": "neutral",
@@ -36,52 +30,64 @@
       },
       "paper-cream": {
         "role": "neutral",
-        "displayName": "Paper Cream",
+        "displayName": "Paper Cream (Universal Cream Ink & Plates)",
         "canonical": "#fff1dc",
         "tonalRamp": ["#382e21", "#5c4c37", "#826b4e", "#a98c67", "#cfac80", "#eecfa7", "#fff1dc", "#fffaf4"]
       },
-      "surface-wash": {
-        "role": "neutral",
-        "displayName": "Surface Wash",
-        "canonical": "#e9dfe6",
-        "tonalRamp": ["#2b2228", "#483a44", "#675461", "#887181", "#aa93a3", "#cbbac6", "#e9dfe6", "#f7f3f6"]
-      },
-      "surface-chip": {
-        "role": "neutral",
-        "displayName": "Surface Chip",
-        "canonical": "#f3eaf0",
-        "tonalRamp": ["#2e212a", "#4c3746", "#6c4f63", "#8d6b82", "#af8da4", "#ceb5c6", "#f3eaf0", "#faf6f9"]
-      },
       "surface-inset": {
         "role": "neutral",
-        "displayName": "Surface Inset",
+        "displayName": "Surface Inset (Telemetry Tray, Neutral Delta, Placeholder)",
         "canonical": "#eee8e3",
         "tonalRamp": ["#2d2926", "#4a443f", "#6a625b", "#8c8279", "#aea49b", "#cec6be", "#eee8e3", "#f7f4f1"]
       },
-      "night-canvas": {
+      "surface-chip": {
         "role": "neutral",
-        "displayName": "Night Canvas",
-        "canonical": "#0c0d1b",
-        "tonalRamp": ["#0c0d1b", "#111222", "#18182d", "#2b2e56", "#414678", "#666b9e", "#9b9fc7", "#dadaed"]
+        "displayName": "Surface Chip (Unified Hover & Stamped Tag Wash)",
+        "canonical": "#f3eaf0",
+        "tonalRamp": ["#2e212a", "#4c3746", "#6c4f63", "#8d6b82", "#af8da4", "#ceb5c6", "#f3eaf0", "#faf6f9"]
+      },
+      "surface-wash": {
+        "role": "neutral",
+        "displayName": "Surface Wash (Active Selection)",
+        "canonical": "#e9dfe6",
+        "tonalRamp": ["#2b2228", "#483a44", "#675461", "#887181", "#aa93a3", "#cbbac6", "#e9dfe6", "#f7f3f6"]
       },
       "ink-primary": {
         "role": "neutral",
         "displayName": "Ink Primary",
         "canonical": "#191923",
         "tonalRamp": ["#191923", "#2b2b3b", "#404056", "#595974", "#777794", "#9c9cb4", "#c5c5d6", "#ececf3"]
+      },
+      "vice-rose-ink": {
+        "role": "primary",
+        "displayName": "Vice Rose Ink (Step 700 · Light-Paper Text)",
+        "canonical": "#8e4776",
+        "tonalRamp": ["#2d1223", "#4c1f3c", "#6c2e56", "#8e4776", "#b45b94", "#cb7fb0", "#e2b3d1", "#f6e7f0"]
+      },
+      "vice-rose": {
+        "role": "primary",
+        "displayName": "Vice Rose (Step 500 · Universal Shadow & Rule)",
+        "canonical": "#b45b94",
+        "tonalRamp": ["#2d1223", "#4c1f3c", "#6c2e56", "#8e4776", "#b45b94", "#cb7fb0", "#e2b3d1", "#f6e7f0"]
+      },
+      "vice-rose-bright": {
+        "role": "primary",
+        "displayName": "Vice Rose Bright (Step 300 · Dark-Surface Accent & Hero VICE)",
+        "canonical": "#cb7fb0",
+        "tonalRamp": ["#2d1223", "#4c1f3c", "#6c2e56", "#8e4776", "#b45b94", "#cb7fb0", "#e2b3d1", "#f6e7f0"]
       }
     },
     "typographyMeta": {
-      "display": { "displayName": "Display", "purpose": "Portal hero titles, subpage titles, and workbench hero headings (solid cream or charcoal ink)." },
+      "display": { "displayName": "Display", "purpose": "VICE INDEX lockup, subpage display titles, and workbench hero title." },
       "headline": { "displayName": "Headline", "purpose": "Brand group headers, section headings, and modal titles." },
       "title": { "displayName": "Title", "purpose": "Vehicle card titles, mod-shop headings, and search result titles." },
       "body": { "displayName": "Body", "purpose": "Prototype cross-references, notes, mod-shop copy, and glossary descriptions." },
       "label": { "displayName": "Label", "purpose": "Uppercase kickers (>= 11px), filter tabs, toolbar actions, and table axis labels." }
     },
     "shadows": [
-      { "name": "editorial-hard-sm", "value": "3px 3px #b45b94", "purpose": "Workbench compare search, dismissible popovers, and toast notices." },
-      { "name": "editorial-hard-md", "value": "4px 4px #b45b94", "purpose": "Workbench hero search bar and focal light-surface triggers." },
-      { "name": "portal-cta-coral", "value": "3px 3px #f76685", "purpose": "Portal primary skewed cream CTAs at rest on both Desktop and Mobile." },
+      { "name": "editorial-hard-sm", "value": "2px 2px #b45b94", "purpose": "Optional lightweight offset accent for #vaHeroSearch and refined popovers (.toolbar-controls, .glossary-popover)." },
+      { "name": "editorial-hard-md", "value": "3px 3px #b45b94", "purpose": "Legacy transient notices and compare search popovers (removed from Portal topbar CTA and Hero entry)." },
+      { "name": "editorial-hard-hover-dark", "value": "none", "purpose": "Deprecated on topbar CTAs — Hero and topbar entry prompts use crisp color/translate typographic feedback instead of cream bricks." },
       { "name": "utility-float-soft", "value": "0 4px 14px rgba(25, 25, 35, 0.10)", "purpose": "Quiet translucent persistent utility dock floating over vehicle cards." },
       { "name": "portal-frame-deep", "value": "0 24px 60px -20px rgba(4, 5, 14, 0.85)", "purpose": "Portal showcase frames (peel comparator and postcards) with zero colored halo glow." },
       { "name": "modal-elevation", "value": "0 20px 52px rgba(25, 25, 35, 0.18)", "purpose": "Centered comparison modal elevation over scrim." },
@@ -106,25 +112,33 @@
       "name": "Primary Solid Action (Workbench)",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Archetype 1: Solid dark charcoal CTA for primary Workbench commit/apply actions.",
+      "description": "Archetype 1: Solid midnight CTA (#18182d) for primary Workbench commit/apply actions.",
       "html": "<button class=\"ds-btn-primary\" type=\"button\">完成 · 开始对比 (3 / 4)</button>",
-      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 18px; background: #3b3943; color: #fff1dc; border: 0; border-radius: 0; font: 600 13px/1.2 Outfit, sans-serif; cursor: pointer; transition: background-color 160ms ease, transform 90ms ease; } .ds-btn-primary:hover { background: #2c2a33; } .ds-btn-primary:active { transform: scale(0.985); } .ds-btn-primary:focus-visible { outline: 2px solid #b45b94; outline-offset: 2px; }"
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 18px; background: #18182d; color: #fff1dc; border: 0; border-radius: 0; font: 600 13px/1.2 Outfit, sans-serif; cursor: pointer; transition: background-color 160ms ease, transform 90ms ease; } .ds-btn-primary:hover { background: #111222; } .ds-btn-primary:active { transform: scale(0.985); } .ds-btn-primary:focus-visible { outline: 2px solid #b45b94; outline-offset: 2px; }"
     },
     {
-      "name": "Portal Skewed Brick CTA",
+      "name": "Portal Hero Typographic Prompt",
+      "kind": "button",
+      "refersTo": "portal-hero-prompt",
+      "description": "Archetype 10A: Background-less typographic entry cue ('按 F 进入 →') shared verbatim across Desktop and Mobile over the dark hero radial scrim, pairing #fff1dc label text with condensed #cb7fb0 'F' highlight and subtle F/arrow motion affordance.",
+      "html": "<button class=\"ds-hero-prompt\" type=\"button\"><span>按</span><kbd>F</kbd><span>进入</span><span class=\"ds-hero-arrow\" aria-hidden=\"true\">→</span></button>",
+      "css": ".ds-hero-prompt { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 4px; background: transparent; border: 0; color: #fff1dc; font: 600 14px/1 Outfit, \"Noto Sans SC\", sans-serif; letter-spacing: 0.14em; cursor: pointer; } .ds-hero-prompt kbd { background: transparent; border: 0; padding: 0 2px; color: #cb7fb0; font: 800 21px/0.95 \"Barlow Condensed\", sans-serif; transform: translateY(-1px); transition: transform 160ms ease, color 160ms ease; } .ds-hero-arrow { display: inline-block; transition: transform 180ms ease, color 160ms ease; } .ds-hero-prompt:hover kbd { transform: translateY(-1px) scale(1.12); color: #fff1dc; } .ds-hero-prompt:hover .ds-hero-arrow { transform: translateX(6px); color: #cb7fb0; } .ds-hero-prompt:active kbd { transform: translateY(-1px) scale(0.94); } .ds-hero-prompt:focus-visible { outline: 2px solid #cb7fb0; outline-offset: 4px; }"
+    },
+    {
+      "name": "Portal Scrolled Topbar Entry CTA",
       "kind": "button",
       "refersTo": "portal-cta-skewed",
-      "description": "Archetype 10: Solid Paper Cream -11deg skewed CTA with coral offset shadow at rest across Desktop and Mobile, never a hollow wireframe or blurred halo.",
-      "html": "<button class=\"ds-portal-cta\" type=\"button\"><span>进入车辆速查 →</span></button>",
-      "css": ".ds-portal-cta { position: relative; display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 26px; background: #fff1dc; color: #191923; border: 0; border-radius: 0; font: 800 15px/1.2 Outfit, sans-serif; letter-spacing: 0.06em; transform: skew(-11deg); box-shadow: 4px 4px 0 #f76685; cursor: pointer; transition: transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease; } .ds-portal-cta > span { display: inline-block; transform: skew(11deg); } .ds-portal-cta:hover { background: #ffffff; transform: skew(-11deg) translate(-2px, -2px); box-shadow: 5px 5px 0 #ffa948; } .ds-portal-cta:active { transform: skew(-11deg) scale(0.96); } .ds-portal-cta:focus-visible { outline: 2px solid #fff1dc; outline-offset: 4px; }"
+      "description": "Archetype 10B: Background-less typographic shortcut ('F · 速查 →' desktop / '速查 →' mobile) in .home-nav-right, inheriting dark or adaptive paper topbar ink without a skewed cream brick.",
+      "html": "<button class=\"ds-topbar-entry\" type=\"button\"><span class=\"ds-key\">F</span><span class=\"ds-sep\" aria-hidden=\"true\">·</span><span>速查</span><span class=\"ds-arrow\" aria-hidden=\"true\">→</span></button>",
+      "css": ".ds-topbar-entry { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px; background: transparent; color: #fff1dc; border: 0; font: 700 13px/1.2 Outfit, \"Noto Sans SC\", sans-serif; letter-spacing: 0.06em; cursor: pointer; } .ds-topbar-entry .ds-key { color: #cb7fb0; font: 800 16px/1 \"Barlow Condensed\", sans-serif; } .ds-topbar-entry .ds-arrow { transition: transform 160ms ease, color 160ms ease; } .ds-topbar-entry:hover .ds-arrow { transform: translateX(4px); color: #cb7fb0; } .ds-topbar-entry:focus-visible { outline: 2px solid #cb7fb0; outline-offset: 2px; }"
     },
     {
       "name": "Portal Navigation Tab Strip",
       "kind": "nav",
       "refersTo": "button-inline",
-      "description": "Archetype 6 + 11: Dark topbar tabs using single-color 2px underline and never mimicking the skewed cream CTA brick or rainbow gradients.",
+      "description": "Archetype 6 + 11: Unified #111222 midnight topbar tabs using single-hue Vice Rose Bright (#cb7fb0) 2px underline.",
       "html": "<nav class=\"ds-portal-tabs\"><button class=\"ds-portal-tab is-active\" type=\"button\">封面</button><button class=\"ds-portal-tab\" type=\"button\">原型</button><button class=\"ds-portal-tab\" type=\"button\">厂牌</button><button class=\"ds-portal-tab\" type=\"button\">改装点</button></nav>",
-      "css": ".ds-portal-tabs { display: flex; align-items: center; gap: 6px; padding: 6px 12px; background: rgba(12, 13, 27, 0.94); border-bottom: 1px solid rgba(255, 241, 220, 0.14); } .ds-portal-tab { position: relative; min-height: 38px; padding: 0 10px; background: transparent; color: rgba(255, 241, 220, 0.68); border: 0; font: 700 13.5px/1.2 Outfit, sans-serif; cursor: pointer; } .ds-portal-tab:hover { color: #fff1dc; } .ds-portal-tab.is-active { color: #fff1dc; } .ds-portal-tab.is-active::after { content: \"\"; position: absolute; left: 10px; right: 10px; bottom: 0; height: 2px; background: #f76685; }"
+      "css": ".ds-portal-tabs { display: flex; align-items: center; gap: 6px; padding: 6px 12px; background: #111222; border-bottom: 1px solid rgba(255, 241, 220, 0.14); } .ds-portal-tab { position: relative; min-height: 38px; padding: 0 10px; background: transparent; color: rgba(255, 241, 220, 0.68); border: 0; font: 700 13.5px/1.2 Outfit, sans-serif; cursor: pointer; } .ds-portal-tab:hover { color: #fff1dc; } .ds-portal-tab.is-active { color: #fff1dc; } .ds-portal-tab.is-active::after { content: \"\"; position: absolute; left: 10px; right: 10px; bottom: 0; height: 2px; background: #cb7fb0; }"
     },
     {
       "name": "Inline Borderless Action & Toggle",
@@ -132,7 +146,7 @@
       "refersTo": "button-inline",
       "description": "Archetype 2: Borderless resting toggle/trigger activating with Surface Wash and Vice Rose underline.",
       "html": "<div class=\"ds-inline-row\"><button class=\"ds-inline-btn\" type=\"button\" aria-pressed=\"false\">价值</button><button class=\"ds-inline-btn\" type=\"button\" aria-pressed=\"true\">性能</button></div>",
-      "css": ".ds-inline-row { display: inline-flex; gap: 6px; } .ds-inline-btn { min-height: 38px; padding: 0 10px; background: transparent; color: #191923; border: 0; border-radius: 0; font: 500 13px/1.2 Outfit, sans-serif; cursor: pointer; transition: background-color 140ms ease, color 140ms ease; } .ds-inline-btn:hover { background: #f4edf2; color: #8e4776; } .ds-inline-btn[aria-pressed=\"true\"] { background: #e9dfe6; color: #8e4776; font-weight: 650; box-shadow: inset 0 -2px #b45b94; } .ds-inline-btn:focus-visible { outline: 2px solid #b45b94; outline-offset: 2px; }"
+      "css": ".ds-inline-row { display: inline-flex; gap: 6px; } .ds-inline-btn { min-height: 38px; padding: 0 10px; background: transparent; color: #191923; border: 0; border-radius: 0; font: 500 13px/1.2 Outfit, sans-serif; cursor: pointer; transition: background-color 140ms ease, color 140ms ease; } .ds-inline-btn:hover { background: #f3eaf0; color: #8e4776; } .ds-inline-btn[aria-pressed=\"true\"] { background: #e9dfe6; color: #8e4776; font-weight: 650; box-shadow: inset 0 -2px #b45b94; } .ds-inline-btn:focus-visible { outline: 2px solid #b45b94; outline-offset: 2px; }"
     },
     {
       "name": "Quiet Floating Utility Dock",
@@ -140,7 +154,7 @@
       "refersTo": "button-inline",
       "description": "Archetype 9 + 2: Compact icon-only translucent warm-paper dock with soft elevation and 44x44px buttons.",
       "html": "<div class=\"ds-float-dock\" role=\"group\" aria-label=\"悬浮切换\"><button class=\"ds-float-btn\" type=\"button\" aria-pressed=\"false\" aria-label=\"展开价值\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M3 5a2 2 0 0 1 2-2h7l8.6 8.6a2 2 0 0 1 0 2.8l-6.2 6.2a2 2 0 0 1-2.8 0L3 12Z\"/></svg></button><button class=\"ds-float-btn\" type=\"button\" aria-pressed=\"true\" aria-label=\"展开性能\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M5 19a9 9 0 1 1 14 0M12 15l4-5\"/></svg></button></div>",
-      "css": ".ds-float-dock { display: inline-flex; background: rgba(250, 247, 241, 0.90); backdrop-filter: blur(8px); border: 1px solid #d9d2d1; box-shadow: 0 4px 14px rgba(25, 25, 35, 0.10); border-radius: 0; } .ds-float-btn { display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0; background: transparent; color: #191923; border: 0; border-radius: 0; cursor: pointer; transition: background-color 140ms ease, color 140ms ease; } .ds-float-btn + .ds-float-btn { border-left: 1px solid #d9d2d1; } .ds-float-btn:hover { background: #f4edf2; color: #8e4776; } .ds-float-btn[aria-pressed=\"true\"] { background: #e9dfe6; color: #8e4776; box-shadow: inset 0 -2px #b45b94; } .ds-float-btn:focus-visible { outline: 2px solid #b45b94; outline-offset: -3px; }"
+      "css": ".ds-float-dock { display: inline-flex; background: rgba(250, 247, 241, 0.90); backdrop-filter: blur(8px); border: 1px solid #d9d2d1; box-shadow: 0 4px 14px rgba(25, 25, 35, 0.10); border-radius: 0; } .ds-float-btn { display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0; background: transparent; color: #191923; border: 0; border-radius: 0; cursor: pointer; transition: background-color 140ms ease, color 140ms ease; } .ds-float-btn + .ds-float-btn { border-left: 1px solid #d9d2d1; } .ds-float-btn:hover { background: #f3eaf0; color: #8e4776; } .ds-float-btn[aria-pressed=\"true\"] { background: #e9dfe6; color: #8e4776; box-shadow: inset 0 -2px #b45b94; } .ds-float-btn:focus-visible { outline: 2px solid #b45b94; outline-offset: -3px; }"
     },
     {
       "name": "Destructive Clear Action",
@@ -164,23 +178,23 @@
       "refersTo": "list-row-open",
       "description": "Archetype 7: Hairline-separated candidate/search row without 4-sided wireframe cages.",
       "html": "<div class=\"ds-list\"><button class=\"ds-row\" type=\"button\" aria-pressed=\"false\">绝品 瑞巴GTS</button><button class=\"ds-row\" type=\"button\" aria-pressed=\"true\">旋风 雷电</button></div>",
-      "css": ".ds-list { display: flex; flex-direction: column; width: 280px; } .ds-row { width: 100%; text-align: left; padding: 10px 8px; background: transparent; color: #191923; border: 0; border-top: 1px solid #e2dad6; border-radius: 0; font: 600 13.5px/1.3 Outfit, sans-serif; cursor: pointer; transition: background-color 140ms ease; } .ds-row:last-child { border-bottom: 1px solid #e2dad6; } .ds-row:hover { background: #f4edf2; } .ds-row[aria-pressed=\"true\"] { background: #e9dfe6; box-shadow: inset 3px 0 #b45b94; } .ds-row:focus-visible { outline: 2px solid #b45b94; outline-offset: -2px; }"
+      "css": ".ds-list { display: flex; flex-direction: column; width: 280px; } .ds-row { width: 100%; text-align: left; padding: 10px 8px; background: transparent; color: #191923; border: 0; border-top: 1px solid #e2dad6; border-radius: 0; font: 600 13.5px/1.3 Outfit, sans-serif; cursor: pointer; transition: background-color 140ms ease; } .ds-row:last-child { border-bottom: 1px solid #e2dad6; } .ds-row:hover { background: #f3eaf0; } .ds-row[aria-pressed=\"true\"] { background: #e9dfe6; box-shadow: inset 3px 0 #b45b94; } .ds-row:focus-visible { outline: 2px solid #b45b94; outline-offset: -2px; }"
     },
     {
       "name": "Detail Sheet Telemetry Tray",
       "kind": "card",
       "refersTo": "panel-telemetry-inset",
-      "description": "Archetype 8 sub-variant: Warm-sand recessed telemetry block separating core performance bars inside the detail sheet.",
+      "description": "Archetype 8 sub-variant: Warm-sand recessed telemetry block (#eee8e3) with #18182d meter bars.",
       "html": "<div class=\"ds-telemetry\"><div class=\"ds-meter\"><div><span>速度</span><b>3.2</b></div><span><i style=\"width:64%\"></i></span></div></div>",
-      "css": ".ds-telemetry { width: 280px; padding: 11px 12px 10px; background: #eee8e3; color: #191923; border-radius: 0; font: 500 13px/1.3 Outfit, sans-serif; } .ds-meter > div { display: flex; justify-content: space-between; margin-bottom: 4px; } .ds-meter > span { display: block; height: 6px; background: #d9d2d1; } .ds-meter i { position: relative; display: block; height: 100%; background: #3b3943; } .ds-meter i::after { content: \"\"; position: absolute; right: 0; top: -2px; width: 2px; height: 10px; background: #3b3943; box-shadow: 0 0 0 1px #eee8e3; }"
+      "css": ".ds-telemetry { width: 280px; padding: 11px 12px 10px; background: #eee8e3; color: #191923; border-radius: 0; font: 500 13px/1.3 Outfit, sans-serif; } .ds-meter > div { display: flex; justify-content: space-between; margin-bottom: 4px; } .ds-meter > span { display: block; height: 6px; background: #d9d2d1; } .ds-meter i { position: relative; display: block; height: 100%; background: #18182d; } .ds-meter i::after { content: \"\"; position: absolute; right: 0; top: -2px; width: 2px; height: 10px; background: #18182d; box-shadow: 0 0 0 1px #eee8e3; }"
     },
     {
       "name": "Hero Search Input Trigger",
       "kind": "input",
       "refersTo": "input-search",
-      "description": "Archetype 9: Crisp white search box anchored by 1.5px ink border and 4px Vice Rose offset shadow.",
+      "description": "Archetype 9: Lightweight crisp white search box on warm paper with 1px structural border, subtle 2px Vice Rose (#b45b94) accent, and zero heavy dark cage.",
       "html": "<button class=\"ds-search-box\" type=\"button\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M20 20l-3.5-3.5\"/></svg><span>搜索车辆、品牌或现实原型</span></button>",
-      "css": ".ds-search-box { display: flex; align-items: center; gap: 12px; width: 100%; height: 43px; padding: 0 12px; background: #ffffff; color: #524f61; border: 1.5px solid #191923; border-radius: 0; box-shadow: 4px 4px #b45b94; font: 400 14px/1.2 Outfit, sans-serif; text-align: left; cursor: pointer; transition: border-color 140ms ease; } .ds-search-box:hover { border-color: #8e4776; color: #191923; } .ds-search-box:focus-visible { outline: 2px solid #b45b94; outline-offset: 4px; }"
+      "css": ".ds-search-box { display: flex; align-items: center; gap: 12px; width: 100%; height: 43px; padding: 0 12px; background: #ffffff; color: #524f61; border: 1px solid #d9d2d1; border-radius: 0; box-shadow: 2px 2px #b45b94; font: 400 14px/1.2 Outfit, sans-serif; text-align: left; cursor: pointer; transition: border-color 140ms ease; } .ds-search-box svg { color: #8e4776; } .ds-search-box:hover { border-color: #b45b94; color: #191923; } .ds-search-box:focus-visible { outline: 2px solid #b45b94; outline-offset: 4px; }"
     },
     {
       "name": "Editorial Vehicle Card",
@@ -193,38 +207,35 @@
   ],
   "narrative": {
     "northStar": "The Vice City Automotive Dossier",
-    "overview": "GTA 6 Vehicle Index unites two complementary visual worlds under one disciplined editorial grammar: a **Vice City Night Portal** for high-impact discovery (clean five-panel cover collages, marque poster walls, prototype split-comparators, mod-shop directories) and a **Warm-Paper Automotive Archive** for high-frequency utility (vehicle search, multi-axis filtering, telemetry inspection, and baseline-anchored comparison).\n\nRather than decorating chrome with synthetic multi-color gradient borders or inventing per-screen card styles, every element across both worlds derives from a single set of **surface tiers**, **crisp single-hue accents**, **contrast polarity rules**, and **component archetypes**. Resting surfaces stay breathable and editorial—deep midnight obsidian (`#0c0d1b` / `#111222`) in the Night Portal and warm archival paper (`#faf7f1`) in the Archive—while multi-stop sunset tones belong strictly to curated marque swatches and hero artwork, never to navigation lines, outlines, glowing shadows, or typographic wordmarks.",
+    "overview": "VICE INDEX unites a Midnight Exhibition Portal (`#0c0d1b` / `#111222` / `#18182d`) and a Warm-Paper Automotive Archive (`#faf7f1`) under **one streamlined 15-token core palette** centered on a **3-step Vice Rose (`322°`) tonal scale** (`#8e4776` / `#b45b94` / `#cb7fb0`) paired with `#fff1dc` Paper Cream plates and `#191923` ink. Multi-color marque swatches (`#4c5fca`–`#ffa948`) stay strictly quarantined inside brand-poster exhibition walls, and tracker tiers reuse existing neutral/rose/loss tokens with zero stray iOS `rgba` pill colors.",
     "keyCharacteristics": [
-      "Dual-World Continuity: The Night Portal (`#0c0d1b` / `#111222`) and Warm-Paper Archive (`#faf7f1`) share condensed display typography (`Barlow Condensed`), solid cream identity marks (`#fff1dc`), charcoal ink (`#191923`), and crisp rose/coral single-hue accents.",
-      "Crisp Ink Over Synth Chrome: Zero rainbow gradient hairlines, zero multi-stop text fills, and zero blurred neon halo glows on frames, buttons, or dividers.",
-      "Role-Driven Surfaces: Every surface, tint, and border maps to a semantic state—never generic gray fills on resting controls or white SaaS wireframe boxes on catalog rows.",
-      "Archetype Consistency: All buttons, toggles, tags, tiles, lists, and cards belong to one of thirteen explicit component archetypes across Portal and Workbench.",
-      "Compositor-First Motion: Hardware-composited transforms, opacity, and clip-paths govern all transitions, paired with native physics-baked mobile sheets and full reduced-motion visibility."
+      "Unified Rose & Cream Signature: Both Portal and Workbench share `#fff1dc` cream plates, `#111222`/`#0c0d1b` midnight headers, `#18182d` solid dark anchors, and the 3-step Vice Rose tonal ramp.",
+      "Strict Separation of UI Accent vs. Exhibition Palette: `#4c5fca`..`#ffa948` stay exclusively on Marque Poster cards—zero coral/flamingo/amber chrome leakage.",
+      "Zero Stray Data Rainbows: Table tracker badges map cleanly onto `#d9d2d1` / `#eee8e3` / `#e9dfe6` / `#f6e0e6`.",
+      "Crisp Geometric Craft: Unified monolithic `VI` SVG geometry shared from topbars straight into the `VICE / INDEX` hero lockup.",
+      "Compositor-First Motion: Hardware-composited transforms, opacity, and clip-paths across all transitions and cross-view morphs."
     ],
     "rules": [
-      { "name": "The Solid-Emblem & Single-Hue Chrome Rule", "section": "colors", "body": "Never paint structural lines (`border-image`), navigation underlines, drag dividers, footer accent bars, or typographic `VI` emblems (`.hero-vi-numeral`, `.morph-vi-clone`) with multi-stop `--sunset-*` rainbow gradients. Use subtle cream hairlines on dark topbars, single-color `2px` active underlines (`#f76685` / `#fff1dc`), and solid `#fff1dc` (`--cream`) / `#fffaf4` for all `VI` and `VEHICLE INDEX` identity marks." },
-      { "name": "The Ink-First Rose Rule", "section": "colors", "body": "Reserve `#b45b94` strictly for strokes, rules, shadows, and focus rings; use `#8e4776` whenever magenta carries readable text." },
-      { "name": "The Meaningful-Surface Rule", "section": "colors", "body": "Every background tint carries one unambiguous state: `#faf7f1` at rest, `#f4edf2` on hover, `#f3eaf0` for stamped tags, `#e9dfe6` for active selection, `#eee8e3` exclusively for the detail-sheet telemetry tray, and `#3b3943` for high-priority dark anchors. Never paint resting controls, note pads, or directory subpages with generic `#ffffff` SaaS boxes or neutral gray fills (`#f0e9e6`, `#f5f0eb`)." },
-      { "name": "The Portal Polarity & Artwork Separation Rule", "section": "colors", "body": "Coral and warm swatches (`#f76685`, `#ff885f`, `#ffa948`) strictly pair with dark `#191923` ink (never white text on `#f76685`, `2.81:1`). Cool swatches (`#4c5fca`, `#813dbb`, `#cc46a0`) pair with `#fffaf4` ink and resolve dark-ink marks to `--art-dark`. Prevent same-hue emblem disappearance (crimson on coral, cyan on indigo)." },
-      { "name": "The Unified Condensed Display & Zero-Overlap Lockup Rule", "section": "typography", "body": "Every display headline across Portal and Workbench uses `Barlow Condensed` with solid cream or charcoal ink. Keep hero `VI` and `VEHICLE INDEX` vertically clear without baseline collision, enforce `>= 11px` kickers, and prevent duplicate brand text repetition across poster/prototype cards." },
-      { "name": "The Non-Occluding Floating Bar & Non-Clipped Drawer Rule", "section": "layout", "body": "Floating utility controls never overlap active card text or columns; animated topbar CTAs enter strictly via `opacity` + `transform` (never `max-width` + `overflow: hidden` clipping `-11deg` corners), sticky dark topbars use `>= 0.94` opacity when scrolled past Hero, and mobile multi-tab filters (`.sub-utabs`) wrap cleanly inside `390px` viewports." },
-      { "name": "The Contextual Shadow & Zero-Glow Rule", "section": "elevation", "body": "Inline catalog items, filter tiles, navigation tabs, and table cells remain shadowless; search bars, active/dismissible popovers, and primary Portal skewed CTAs carry hard offset shadows; and neither Portal buttons, prototype frames (`#peelStage`), nor drag blades emit fuzzy colored bloom glows." }
+      { "name": "The Single-Hue Brand Accent & Tonal Polarity Rule", "section": "colors", "body": "All UI chrome accents outside marque swatches and gain/loss deltas use ONLY the 3-step Vice Rose tonal ramp: `#8e4776` for readable paper text, paper-nav active underlines, and borderless `VS` compare superscript, `#b45b94` for paper borders and lightweight popovers (`#vaHeroSearch` optional `2px`, `.toolbar-controls`, `.glossary-popover`), and `#cb7fb0` for dark-ground `VICE` hero lettering, Hero `F` prompt & topbar `F · 速查 →` key highlights, `2px` dark active tab underlines, and hover lifts. Eliminate `#f76685` / `#cc46a0` / `#ffa948` chrome leakage and stray tracker `rgba` blue/green/orange pills." },
+      { "name": "The Dual-World Topbar & Surface Consolidation Rule", "section": "colors", "body": "All warm-paper headers (`#appTopbar`, `.view-paper .va-topbar` on `#view-prototypes`, and `#homeNav.is-paper-nav` over `#section-marques`) share a high-density warm-paper frosted bar (`rgba(250, 247, 241, 0.96)` + `blur(8px)`) with a `14–16px` feathered bottom fade-out, `#191923` `--nav-ink` text/`VI`/icons (preventing white-on-paper cancel/focus text), `#8e4776` active indicator/borderless superscript `VS ⁴`, and zero `-11deg` skewed cream bricks or E01 flight boxes. Dark portal sections use translucent midnight glass (`rgba(17, 18, 34, 0.90)` + `blur(10px)` scrolled, subtle dark wash on hero) with `#fff1dc` `VI`. `#18182d` serves Workbench primary solid buttons and meter bars (retiring `#3b3943`); `#f3eaf0` serves both paper hover and chips (retiring `#f4edf2`); `#eee8e3` serves telemetry trays, neutral deltas, `普通` tracker tags, and media placeholders (retiring `#ebe6e4`/`#e9e5e5`); `#fff1dc` covers all cream roles (retiring `#fffaf4`/`#fffdf9`); `#524f61` + `#d9d2d1` absorb `#5c586b`, `#bdb4b7`, and `#706a78`." },
+      { "name": "The Exhibition Swatch Polarity & Artwork Separation Rule", "section": "colors", "body": "On Marque Swatch tiles only, `#f76685`, `#ff885f`, and `#ffa948` strictly pair with `#191923` ink; `#4c5fca`, `#813dbb`, `#cc46a0` pair with `#fff1dc` ink; resolve same-hue SVG collisions via high-contrast `--art-dark` / cream variants." },
+      { "name": "The Shared Monogram & Flush-Right Lockup Rule", "section": "typography", "body": "Render Hero `VICE / INDEX` using an enlarged version of the exact topbar `VI` SVG path (`#cb7fb0` upper `VICE` tier + `#fff1dc` lower ~34% `I` stem and `NDEX`), strictly flush-right aligned between `E` and `X` without horizontally stretching `NDEX`, backed by a dark radial vignette and mood-coherent dark car photography. Hero `#heroEntryTrigger` keeps identical copy (`按 F 进入 →`) across Desktop and Mobile without a background plate; topbar entry unifies as background-less `F · 速查 →` (desktop) / `速查 →` (mobile); `.va-tabs` align to `速查 | 原型 | 厂牌 | 改装点`; all three `.editorial-link` section links carry `→`; and `#vaIntro` isolates `雷奥奈达公路志` strictly to the Lookup Workbench." },
+      { "name": "The Title-Anchored Handoff & Non-Clipped CTA Rule", "section": "layout", "body": "Cross-view navigation (`morphHomeToLookup` / `morphLookupToHome`) replaces the legacy `searchGroup` box-morph with a Title-Anchored Handoff: `按 F 进入 →` fades out cleanly (`0-130ms`), the `#111222 -> #faf7f1` backdrop curtain transitions alongside shared `VICE INDEX` title flight into `#vaIntro h1`, and `雷奥奈达公路志` + lightweight `#vaHeroSearch` float cleanly in (`120-380ms`). E01 `.e01-dock` / `.e01-flight` carriers drop `--dock-skew: -11deg` and heavy cream bricks. Mobile county filters wrap cleanly (`<= 760px`); floating docks avoid overlapping card titles." },
+      { "name": "The Contextual Shadow & Zero-Glow Rule", "section": "elevation", "body": "Hero `#heroEntryTrigger`, topbar `F · 速查 →` CTA, and inline tabs remain shadowless; lightweight `#vaHeroSearch` and popovers (`.toolbar-controls`, `.glossary-popover`) keep light `1px` borders + restrained `#b45b94` offset accents; navigation tabs, catalog cards, `#peelStage`, and `.peel-blade` emit zero colored bloom glows." }
     ],
     "dos": [
-      "Do assign every interactive control across Portal and Workbench cleanly to one of the thirteen Component Archetypes rather than styling elements case-by-case.",
-      "Do keep `#heroEntryTrigger` and scrolled topbar `[进入速查]` unified on the solid cream-and-coral skewed brick archetype at rest on both Desktop and Mobile.",
-      "Do enforce dark `#191923` ink on `#f76685`, `#ff885f`, and `#ffa948` marque swatches and maintain `>= 3:1` graphical contrast on every brand SVG.",
-      "Do route all colors, borders, telemetry trays, and legacy CSS aliases through `:root` semantic tokens across `base.css`, `navigation.css`, `home.css`, and `va02.css`.",
-      "Do animate transitions with compositor properties (`transform`, `opacity`, `clip-path`) and honor `@media (prefers-reduced-motion: reduce)`.",
-      "Do preserve `>= 44×44px` mobile hit areas, wrap multi-item mobile filter rows inside `390px`, and match focus indicator geometry with its host."
+      "Do route every UI accent across Portal and Workbench through the 3-step Vice Rose tonal ramp (`#8e4776` / `#b45b94` / `#cb7fb0`) and streamlined 15-token palette.",
+      "Do switch ALL warm-paper headers (`#appTopbar`, `.view-paper .va-topbar` on `#view-prototypes`, `#homeNav.is-paper-nav` over `厂牌.`) to translucent warm-paper frosted feathered chrome (`rgba(250, 247, 241, 0.96)` + `14–16px` bottom fade, `--nav-ink: #191923`, borderless `#8e4776` `VS` compare superscript), keeping dark sections on translucent midnight frost (`rgba(17, 18, 34, 0.90)`).",
+      "Do render background-less typographic entry CTAs across Hero (`按 F 进入 →` both Desktop/Mobile + `KeyF`) and scrolled topbar (`F · 速查 →` desktop / `速查 →` mobile), unify `速查 | 原型 | 厂牌 | 改装点` + `→` on all `.editorial-link` section links, and strip `-11deg` skewed cream plates from `e01-dock` / `e01-flight` carriers.",
+      "Do compose the Hero `VICE / INDEX` lockup from the topbar `VI` SVG path with `#cb7fb0` upper tier, `#fff1dc` lower tier, flush-right `E`/`X`, and dark nocturnal cover imagery.",
+      "Do map `.tracker-chip` tiers onto existing neutral/rose/loss tokens (`#d9d2d1` / `#eee8e3` / `#e9dfe6` / `#f6e0e6`) and enforce `#191923` ink on `#f76685`/`#ff885f`/`#ffa948` marque tiles plus `>= 44×44px` hit areas on mobile."
     ],
     "donts": [
-      "Don't apply multi-stop `--sunset-x` / `--sunset-v` rainbow gradients to thin borders, active tab underlines, footer accent bars, drag blades, or hero/morph `VI` typography.",
-      "Don't rest Portal primary CTAs as hollow dark wireframes with blurred halos or clip skewed corners via `max-width` + `overflow: hidden`.",
-      "Don't give active Portal navigation tabs the same solid cream-and-coral brick silhouette as the primary `[进入速查]` CTA.",
-      "Don't duplicate brand names across cards (`Name | Name` fallback rows or triple monogram echoes) or stack redundant corner watermarks behind poster logos.",
-      "Don't paint resting controls or stacked directories with `#8c858d` 4-sided borders, `#ffffff` SaaS card borders, or legacy neutral grays (`#f0e9e6`, `#f5f0eb`).",
-      "Don't use `#b45b94` (4.04:1) for readable text on `#faf7f1`, allow `< 11px` kickers, or mutate layout properties inside per-frame `rAF` loops."
+      "Don't leave opaque dark `#111222` headers over `#view-prototypes` / `厂牌.`, keep `-11deg` skewed cream bricks in `.home-nav-right` / `.e01-dock` / `.e01-flight`, or leave `--nav-ink` set to light `#fff1dc` on `#appTopbar`.",
+      "Don't wrap `#resultCompareCount` in a solid `#b45b94` pill/square box, change `<title>` / Portal cover to `雷奥奈达公路志`, or run the legacy `searchGroup` white-box morph from background-less `#heroEntryTrigger`.",
+      "Don't leak Marque Spectrum hues (`#f76685`, `#cc46a0`, `#ffa948`) onto buttons, active underlines, hard shadows, links, or mod-shop highlights, or keep stray iOS `rgba` tracker colors.",
+      "Don't keep retired drift hexes (`#3b3943`, `#dca9c9`, `#f4edf2`, `#ebe6e4`, `#e9e5e5`, `#fffaf4`, `#fffdf9`, `#5c586b`, `#bdb4b7`, `#706a78`, `#f2e0e3`, `#f4dce8`).",
+      "Don't distort `NDEX` horizontally inside the `VICE / INDEX` SVG or allow bright red/gray photo hotspots under `#cb7fb0` typography."
     ]
   }
 }

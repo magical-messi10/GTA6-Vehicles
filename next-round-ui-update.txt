@@ -1,0 +1,95 @@
+VICE INDEX · 下一轮 UI 简约重构与细节收口指令（全站统一顶栏 / 纯排版入口 / 标题锚定转场 / 替身动效与色阶收口）
+====================================================================================================================
+
+说明与背景：
+门户封面（`VICE / INDEX`）与全站大色系已基本成型，本轮聚焦全站交互与视觉语言的彻底统一：
+1. **门户首屏 & 滚动顶栏入口去砖块化**：封面入口改为全端统一纯排版 **`按 F 进入 →`**，顶栏右上按钮改为 **`F · 速查 →`（移动端 `速查 →`）**，告别旧 `-11deg` 斜切奶油砖与硬阴影；
+2. **全站所有“亮暖纸”顶栏统一羽化轻磨砂**：包含速查工作台 `#appTopbar`、二级原型页 `#view-prototypes .va-topbar`（`.view-paper`）、以及首页滚动进暖纸区 `#section-marques`（`厂牌.`）时的自适应 `#homeNav.is-paper-nav`，消除黑栏硬砍白底标题的压顶感；暗夜顶栏同步改为轻透深夜磨砂；
+3. **跨页与搜索框零突闪转场**：删除引发第 0 帧白框闪跳的 `searchGroup` 盒形形变，升级为 **标题锚定转场（Title-Anchored Handoff）**，并同步改造 `app.js` / `search-overlay.js` / `navigation.css` 的 E01 吸顶/飞行替身，防止滑动或搜索时旧奶油斜切砖重现；
+4. **严格隔离中文标语 + 收口残留权重**：仅在速查页加上 **`雷奥奈达公路志`** 眉标（不动门户与 `<title>`），保留 `VS ⁴` 无框上标，补全首页三处跳转 `→` 与词汇统一，完成抽屉羽化、`我的` 侧栏提色及 `.tracker-chip`/弹窗减重收尾。
+
+请严格遵循项目根目录已更新的 `DESIGN.md` 与 `.impeccable/design.json`。
+
+----------------------------------------------------------------
+一、涉及修改的文件
+----------------------------------------------------------------
+- `index.html`（Hero `#heroEntryTrigger`、顶栏右上快捷入口 `.home-nav-entry`、三处 `.editorial-link` 箭头统一、`.va-tabs` 词汇统一、`#vaIntro .kicker` 改为 `雷奥奈达公路志`、`theme-color`、封面 `VICE / INDEX` 可选微调；**`<title>` 保持 `GTA 6 车辆速查`，门户封面不加中文标题**）
+- `styles/home.css`（`#heroEntryTrigger` 无背景纯排版与动效、`.home-nav` 深夜磨砂与 `.is-paper-nav` 暖纸羽化自适应、`.home-nav-right` 无砖排版 CTA、`#view-prototypes` `.view-paper .va-topbar` 暖纸羽化顶栏）
+- `js/modules/home.js`（标题锚定转场 `morphHomeToLookup` / `morphLookupToHome` 删除 `searchGroup`、Hero `F` 键监听、滚动侦测 `#section-marques` 时联动 `#homeNav.is-paper-nav`）
+- `styles/va02.css`（速查页暖纸轻磨砂羽化顶栏、无底色 `#191923` 图标、无框吸顶搜索、轻量 `#vaHeroSearch`、排序弹窗与术语气泡减重、`个人侧栏` 轻提色、`#vehiclePager` 向上羽化）
+- `styles/navigation.css`（将 `--nav-ink` 改回 `#191923` 防白底白字、`VS` 对比数字保持无框透明上标仅改 `--vice-rose-ink`、更新 `.e01-dock`/`.e01-flight` 替身为无斜切轻框、抽屉底部羽化层）
+- `js/app.js` & `js/modules/search-overlay.js`（配合移除 `.e01-dock-plate` / `.e01-flight-cream` 的 `-11deg` 奶油斜切砖与 `4px 4px` 重影逻辑）
+- `styles/base.css`（`.tracker-chip` 去 iOS 杂色、`#3b3943` 并入 `#18182d` 等色阶合并）
+
+----------------------------------------------------------------
+二、逐项修改清单
+----------------------------------------------------------------
+
+### 【模块 1】门户首屏入口改版：`按 F 进入 →` 无背景高亮排版 + `F` 键联动微动效
+（修改 `index.html` `#heroEntryTrigger`、`styles/home.css`、`js/modules/home.js`）：
+1. **全端统一结构与文案**：
+   - 将 `#heroEntryTrigger` 从 `.skew-btn` 奶白斜切砖改为**彻底无背景、无边框、无阴影的纯排版触发器**，**桌面端 `1440×900` 与移动端 `390×844` 文案完全一致：`按 F 进入 →`**（移动端不改字、不加砖框）。
+   - 直接落在 `.hero-sculptural-title::before` 既有的深色暗角压暗区下方（`inset: -65% -17% -60%`），可点热区保证 `min-height: 44px`。
+2. **字号、字重与颜色层次**：
+   - `按`、`进入`、`→`：上方同款奶白 **`color: var(--cream, #fff1dc)`**，`font-size: 14px`、`font-weight: 600`、`letter-spacing: 0.14em`。
+   - 高亮键 **`F`**：深底高对比玫粉色 **`color: #cb7fb0`**（`--vice-rose-bright`）、`Barlow Condensed 800`、`20px–22px`、`line-height: 0.95`（配合 `translateY(-1px)` 光学居中）。
+3. **微动效暗示 + 真实 `F` 键唤醒**：
+   - 静息态仅对 `→` 加极其轻柔缓慢的水平呼吸位移（`0 -> 4px -> 0`，周期 ~`2.6s`，仅改 `transform`），`prefers-reduced-motion: reduce` 下停用；hover/active 或按键触发时 `F` 轻微放大回弹（`1.12 -> 0.94`）、`→` 右滑 `6px` 变 `#cb7fb0`。
+   - `js/modules/home.js` 监听 `KeyF`：门户首屏激活、非输入焦点、无修饰键时按下 `F` 触发视觉反馈并进入速查页过渡。
+
+---
+
+### 【模块 2】门户顶栏 & 入口/链接全面同构：去掉右上奶油斜切砖 + 自适应暖纸羽化 + 短词统一
+（修改 `index.html`、`styles/home.css`、`js/modules/home.js`）：
+1. **右上角按钮 `.home-nav-right` 去奶油斜切砖（消除移动端右偏重与两代割裂感）**：
+   - 去掉旧版 `-11deg` `.skew-btn` 奶油砖、`3px 3px #b45b94` 阴影及“进入速查”文案，改为与封面同源的**无底色纯排版快捷入口（`min-height: 44px`，无背景无斜切）**：
+     - 桌面端（`>= 761px`）：**`F · 速查 →`**（`F` 用 `#cb7fb0` 凝缩粗体，浅色顶栏下自动切为 `#8e4776`，其余字随顶栏主墨色，悬停 `→` 右滑 `4px`）；
+     - 移动端（`<= 760px`）：精简为 **`速查 →`**，彻底释放 `390px` 顶栏宽度，让中间 `封面 原型 厂牌 改装点` 均衡呼吸。
+2. **首页顶栏 `.home-nav` 与亮纸二级页 `.view-paper .va-topbar` 羽化统一**：
+   - **首页 `.home-nav`（暗夜章节 + 自适应暖纸段）**：
+     - 首屏未滚下时：去掉生硬边框线，保持轻量通透夜色衬底融入封面暗夜图；
+     - 向下滚动至深色章节（`原型.` / `改装点.`）：切换为高浓度深蓝黑微磨砂 `rgba(17, 18, 34, 0.90)` + `backdrop-filter: blur(10px)` + 柔边；
+     - 滚进亮纸章节 **`#section-marques`（`厂牌.`）** 时，由 `home.js` 联动挂载 `.is-paper-nav`：顶栏平滑切为**与速查页同款的暖纸轻磨砂 + 底部 `14px` 羽化（`rgba(250, 247, 241, 0.96)` + `blur(8px)` + `mask-image`，字与 `VI` 变 `#191923`，激活下划线 `#8e4776`）**，消除黑栏硬砍 `厂牌.` 标题上沿的压抑感。
+   - **二级专题页 `#view-prototypes`（`.view-paper .va-topbar`，`styles/home.css:1559`）**：同步切为上述**暖纸轻磨砂 + 底部 `14px` 羽化 + `#191923` 墨黑文字/`VI` + `#8e4776` 激活线**，不再让 `56px` 黑顶栏压在白纸列表页上方（`#view-brands` / `#view-modshops` 保持深夜微磨砂）。
+3. **门户链接箭头 & 导航词汇统一（`index.html`）**：
+   - 补齐首页三处章节跳转链 `.editorial-link`（`index.html:87, 122, 132`），全部统一加上同款 **`→`** 并悬停右滑 `4px`：**`全部现实原型 →`**、**`全部厂牌档案 →`**、**`全部 14 家工坊 →`**。
+   - 统一二级页 `.va-tabs`（`index.html:157-160`）短词为 **`速查 | 原型 | 厂牌 | 改装点`**，与首页顶栏 `封面 | 原型 | 厂牌 | 改装点` 及右上 `F · 速查 →` 对齐。
+
+---
+
+### 【模块 3】跨页转场改版：Title-Anchored Handoff + 修复 E01 吸顶/搜索替身
+1. **`js/modules/home.js` 跨页转场（`morphHomeToLookup` / `morphLookupToHome`）**：
+   - **删除旧 `searchGroup`（`F.btn` → `L.search`）盒形形变**：防止零背景 `按 F 进入 →` 第 0 帧突然闪现白框。
+   - **改为标题锚定转场**：
+     - `0–130ms`：`按 F 进入 →` 干脆确认反馈后快速右移淡出；
+     - `0–340ms`：`#111222 → #faf7f1` 幕布配合共享 `VICE INDEX` 标题缩放/位移/墨色接力进入 `#vaIntro h1`；
+     - `120–380ms`：**`雷奥奈达公路志`** 眉标与轻量化 **`#vaHeroSearch`** 错峰优雅浮现（`translateY(10px -> 0)` + `opacity: 0 -> 1`）。返回 `morphLookupToHome()` 对称反向执行。
+2. **必须同步改造速查页 E01 吸顶 & 全屏搜索替身（`js/app.js:683-755`、`js/modules/search-overlay.js:289-328`、`styles/navigation.css:374-417`）**：
+   - 删除 `app.js:745-747` 对 `.e01-dock-plate` 注入 `--dock-skew: -11deg` 与 `3–4px var(--rose)` 阴影的逻辑，以及 `search-overlay.js` / `navigation.css` 中 `.e01-dock-paper/.e01-dock-plate/.e01-flight-paper/.e01-flight-cream` 的 `-11deg` 奶油斜切砖与 `1.5px #191923 + 4px rose` 框，改为与轻量白框/无框吸顶文字匹配的干净平移淡化，彻底杜绝一滚动或点搜索就飞出旧黑/奶油方砖。
+
+---
+
+### 【模块 4】速查页 `雷奥奈达公路志`、暖纸羽化顶栏、轻量搜索框与残留权重清理
+1. **中文标语范围严格限定在速查页**（`index.html`、`styles/va02.css`）：
+   - **不动 `<title>`（保持 `GTA 6 车辆速查`），不在门户封面加中文**；仅将 `index.html:310` `<div class="kicker">THE VEHICLES OF VICE CITY</div>` 改为 **`雷奥奈达公路志`**（`12px`, `font-weight: 600`, `letter-spacing: 0.14em`, `var(--ink-muted) #524f61`）。
+2. **速查页 `#appTopbar` 暖纸高浓度轻磨砂 + `16px` 羽化 + 无框 `VS` 上标**（`styles/va02.css`、`styles/navigation.css`、`index.html`）：
+   - `.topbar::before` 改为 **`rgba(250, 247, 241, 0.96)` + `blur(8px)`**，底部向下延伸 **`14px–16px`** 并加 `mask-image: linear-gradient(to bottom, #000 0%, #000 76%, transparent 100%)`；`lookup` 视图 `<meta name="theme-color">` 改为 `#faf7f1`。
+   - **重要防穿帮**：将 `navigation.css:4` `--nav-ink` 从 `var(--paper-cream)` 改回 **`var(--ink-primary) #191923`**，确保移动端全屏搜索取消按钮 `#searchCancelBtn` 与所有顶栏文字在亮暖纸下高对比可见；同步清理 `va02.css:325-353` 的倾斜分割线与白色 focus 框（焦点环改为 `var(--vice-rose-ink)` `#8e4776` / `#b45b94`）。
+   - 左上角 `VI` 与右侧 `[VS]` / `[=]` **去掉奶油斜切底砖与玫瑰阴影**，做纯无底色 `#191923` 墨黑图标（`44×44px`）；**`#resultCompareCount` 保留 `background: transparent` 紧贴上标布局（不要方框或胶囊角标）**，仅将数字设为 `color: var(--vice-rose-ink) #8e4776; font-weight: 700;`。
+   - **吸顶搜索（`s1-docked`）**：取消 `.search-plate` `-11deg` 与硬阴影且不吞并 `[VS]`/`[=]`；顶部静止时顶栏中间留白；滚入 `s1-docked` 时正中平滑淡入无外框纯文字触发器 `🔍 车名/品牌/原型`（`#524f61`，悬停 `#191923`）。
+3. **`#vaHeroSearch` 与浮层弹窗同步减重**（`styles/va02.css`）：
+   - `#vaHeroSearch` 收轻为 `1px solid rgba(25, 25, 35, 0.22)`（或 `#d9d2d1`）+ 极轻 `2px 2px var(--vice-rose)`（或仅聚焦亮 `#b45b94` + 放大镜 `#8e4776`），与 `VICE INDEX.` 间距 **`16px–20px`**。
+   - 同步将 `va02.css:2132-2200` 排序弹窗 `#resultToolbar #displayOptions .toolbar-controls` 与 `.glossary-popover` 从 `1.5px solid #191923 + 4px 4px rose` 同步收轻为 `1px solid #d9d2d1`（或 `rgba(25,25,35,0.22)`）+ `2px 2px var(--rose)`，避免反客为主成为页面最重块。
+4. **抽屉羽化、`我的` 侧栏轻提色、`.tracker-chip` & 历史冗余色收尾**：
+   - `#vehiclePager` 与 `.filter-drawer-foot` 启用 `rgba(250, 247, 241, 0.96)` + `blur(8px)` + 顶缘向上延伸 `14px` 羽化遮罩；其余常规卡片与表格禁用毛玻璃；
+   - `#personalDrawer` 收藏/对比计数或左缘加克制的 `#8e4776` / `#b45b94` 玫瑰点缀（可适当调轻 `#personalDrawer` 左侧重阴影）；
+   - `.tracker-chip` 删除 `--tracker-*` 与 iOS `rgba` 杂色，统一映射 `#d9d2d1` / `#eee8e3` / `#e9dfe6` / `#f6e0e6`；
+   - `va02.css` 残留 `#3b3943` 并入 `#18182d`，`#f4edf2` → `#f3eaf0`，`#ebe6e4`/`#e9e5e5` → `#eee8e3`；可选微调 `VICE / INDEX` SVG 让 `CE` 顶边微抬 `1–2px` 齐平 `VI`、`NDEX` 左贴 `1–2px`。
+
+----------------------------------------------------------------
+三、强验收标准（桌面 `1440×900` + 移动 `390×844` 实拍与交互核验）
+----------------------------------------------------------------
+1. **门户首屏与自适应顶栏**：封面底部全端均为无背景 **`按 F 进入 →`**（静止微弱箭头位移，按 `F` 可触发）；往下滑进深色段顶栏为深夜微磨砂、滚过 **`厂牌.`** 时平滑切为暖纸羽化不硬砍标题；顶栏右上为无砖 **`F · 速查 →`（移动 `速查 →`）**；三处跳转链均有 `→`；`#view-prototypes` 亮纸专题页不再顶着黑横梁。
+2. **转场与 E01 零旧砖闪现**：封面进入/返回速查（Title-Anchored Handoff）与速查页滚动吸顶（`.e01-dock`）/ 全屏搜索展开（`.e01-flight`）全程**无任何 `-11deg` 奶油砖或 Frame-0 突闪白框**。
+3. **速查页静止/滚动与移动端检索**：`<title>` 与门户纯净无中文；`#appTopbar` 暖纸羽化不穿字，`--nav-ink` 与移动端 `取消` 清晰可见，`VS ⁴` 为无框 `#8e4776` 上标；`12px` `雷奥奈达公路志` → `VICE INDEX.` → 轻量化搜索框秩序清晰；`s1-docked` 正中无框触发不吞图标。
+4. **抽屉与表格**：`#vehiclePager` / `.filter-drawer-foot` 上沿柔和羽化，弹窗权重收轻，表格视图 `.tracker-chip` 无蓝/绿/橙 iOS 杂色。

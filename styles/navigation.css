@@ -1,19 +1,25 @@
 :root {
   --nav-height: 58px;
   --nav-inset: calc(var(--nav-height) + env(safe-area-inset-top, 0px));
-  --nav-ink: #fff1dc;
-  --nav-note: #616174;
-  --nav-base: #3b3943;
-  --nav-edge: rgba(25, 25, 35, .14);
-  --nav-glint: #d9d2d1;
-  --nav-search: #fff1dc;
-  --nav-hover: rgba(180, 91, 148, .12);
-  --nav-highlight: #fff1dc;
-  --nav-highlight-ink: #191923;
-  --nav-focus: #b45b94;
-  --nav-panel: #faf7f1;
-  --nav-panel-tint: #faf7f1;
-  --nav-scrim: #19192355;
+  --nav-ink: var(--ink-primary);
+  --nav-note: var(--ink-muted);
+  --nav-paper-glass: rgb(250 247 241 / .96);
+  --nav-night-glass: rgb(17 18 34 / .90);
+  --nav-hero-glass: rgb(17 18 34 / .45);
+  --nav-feather-bottom: linear-gradient(to bottom, #000 0%, #000 76%, transparent 100%);
+  --nav-search-line: rgb(25 25 35 / .22);
+  --nav-feather-top: linear-gradient(to bottom, transparent, #000 14px);
+  --nav-base: var(--nav-paper-glass);
+  --nav-edge: color-mix(in srgb, var(--paper-cream) 14%, transparent);
+  --nav-glint: var(--line-structural);
+  --nav-search: var(--paper-cream);
+  --nav-hover: color-mix(in srgb, var(--vice-rose) 12%, transparent);
+  --nav-highlight: var(--paper-cream);
+  --nav-highlight-ink: var(--ink-primary);
+  --nav-focus: var(--vice-rose);
+  --nav-panel: var(--paper-canvas);
+  --nav-panel-tint: var(--paper-canvas);
+  --nav-scrim: var(--compare-scrim);
   --nav-radius: 0px;
 }
 
@@ -21,6 +27,7 @@ body { height: var(--app-visible-height, 100%); }
 
 .topbar {
   position: absolute;
+  isolation: isolate;
   inset: var(--vv-offset-top, 0px) 0 auto;
   z-index: 40;
   color: var(--nav-ink);
@@ -127,7 +134,7 @@ body.search-overlay-open .app-scroll {
   top: 50%;
   left: var(--space-5);
   right: var(--space-5);
-  height: 40px;
+  height: 44px;
   transform: translateY(-50%);
   z-index: 3;
   pointer-events: none;
@@ -200,7 +207,7 @@ body.search-overlay-open .app-scroll {
   flex: 1 1 0%;
   width: 100%;
   min-width: 0;
-  height: 40px;
+  height: 44px;
   padding: 0 10px 0 37px;
   border: 0;
   border-radius: var(--nav-radius);
@@ -229,7 +236,7 @@ body.search-overlay-open .app-scroll {
 #resultCompareCount {
   position: absolute; inset: 7px 3px auto auto; min-width: 12px; height: 14px; padding-inline: 1px;
   display: grid; place-items: center; overflow: clip;
-  background: transparent; color: var(--ink, #191923); font: 600 11px/1 var(--font-outfit);
+  background: transparent; color: var(--vice-rose-ink); font: 700 11px/1 var(--font-outfit);
   font-variant-numeric: tabular-nums;
 }
 #btnCompareResults:has(#resultCompareCount:not([hidden])) svg { transform: translateX(-4px); }
@@ -252,7 +259,7 @@ body.search-overlay-open .app-scroll {
   border-radius: var(--nav-radius) 0 0 var(--nav-radius);
   background: var(--nav-panel);
   color: var(--nav-ink);
-  box-shadow: -18px 0 46px -21px #160f208c;
+  box-shadow: -12px 0 30px -20px rgb(25 25 35 / .32);
 }
 
 #personalDrawer::backdrop { background: var(--nav-scrim); }
@@ -351,12 +358,12 @@ body.search-overlay-open .topbar {
   z-index: 38;
   pointer-events: none;
   --tint-alpha: 0;
-  --so-fg: #191923;
-  --so-fg-dim: #191923;
-  --so-fg-muted: #616174;
-  --so-chip: #eee8e3;
-  --so-chip-active: #e9dfe6;
-  --so-card: #faf7f1;
+  --so-fg: var(--ink-primary);
+  --so-fg-dim: var(--ink-primary);
+  --so-fg-muted: var(--ink-muted);
+  --so-chip: var(--surface-chip);
+  --so-chip-active: var(--surface-wash);
+  --so-card: var(--paper-canvas);
   --so-thumb-fade: transparent;
   --so-radius: 0px;
 }
@@ -366,22 +373,23 @@ body.search-overlay-open .topbar {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse at 100% 0, #f4dce8 0, transparent 36%), #faf7f1;
+  background: radial-gradient(ellipse at 100% 0, var(--rose-corner-light) 0, transparent 36%), var(--paper-canvas);
   opacity: var(--tint-alpha);
 }
 
 /* E01 hero → full-screen search visual carrier */
 .e01-flight { position: fixed; inset: 0; z-index: 50; pointer-events: none; }
-.e01-flight-bg { position: absolute; transform-origin: 0 0; will-change: transform; }
-.e01-flight-paper,
-.e01-flight-cream { position: absolute; inset: 0; box-sizing: border-box; }
-.e01-flight-paper { background: #fff; border: 1.5px solid var(--ink); box-shadow: 4px 4px var(--rose); }
-.e01-flight-cream { background: var(--cream); box-shadow: 3px 3px var(--rose); opacity: 0; transform: skew(-11deg); }
-.e01-flight-cream.is-c { transform: none; }
+.e01-flight-paper {
+  position: absolute;
+  transform-origin: 0 0;
+  background: #fff;
+  border: 1px solid var(--nav-search-line);
+  will-change: transform, opacity;
+}
 .e01-flight-fg { position: fixed; pointer-events: none; will-change: transform; }
 .e01-flight-icon { position: absolute; left: 0; top: 50%; transform: translateY(-50%); }
 .e01-flight-big { position: absolute; top: 50%; transform: translateY(-50%); white-space: nowrap; }
-.e01-flight-small { position: absolute; top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: 13px; line-height: 1.2; color: #616174; opacity: 0; }
+.e01-flight-small { position: absolute; top: 50%; transform: translateY(-50%); white-space: nowrap; font-size: 13px; line-height: 1.2; color: var(--ink-muted); opacity: 0; }
 @media (min-width: 1100px) { .e01-flight-small { font-size: 12px; } }
 
 #vaHeroSearch.is-pressing { transform: scale(.985); transition: transform 60ms var(--ease-out); }
@@ -389,29 +397,19 @@ body.search-overlay-open .topbar {
   #vaHeroSearch.is-pressing { transform: none; }
 }
 
-/* E01 dock carrier: the page search box landing in the topbar slot (S0 ⇄ S1).
-   Sits under the topbar so the bar's own chrome (logo, badges) is never covered. */
-.e01-dock { position: fixed; inset: 0; z-index: 39; pointer-events: none; }
+/* E01 dock carrier keeps the light paper outline only at the hero end. */
+.e01-dock { position: fixed; inset: 0; z-index: 41; pointer-events: none; }
+body.is-portal-view .e01-dock { display: none; }
 .e01-dock-box { position: absolute; left: 0; top: 0; width: 0; height: 0; }
 .e01-dock-paper {
   position: absolute;
   inset: 0;
-  box-sizing: border-box;
   background: #fff;
-  border: 1.5px solid var(--ink);
-  box-shadow: 4px 4px var(--rose);
+  border: 1px solid var(--nav-search-line);
 }
-.e01-dock-plate {
-  position: absolute;
-  inset: 0;
-  background: var(--cream);
-  transform: skew(var(--dock-skew, 0deg));
-  box-shadow: 3px 3px var(--rose);
-}
-.e01-dock-plate.is-c { border-bottom: 2px solid var(--rose); }
-.e01-dock-icon { position: absolute; left: 0; top: 0; color: #616174; }
-.e01-dock-big { position: absolute; white-space: nowrap; transform: translateY(-50%); color: #616174; }
-.e01-dock-small { position: absolute; white-space: nowrap; transform: translateY(-50%); font-size: 13px; line-height: 1.2; color: #616174; }
+.e01-dock-icon { position: absolute; left: 0; top: 0; color: var(--ink-muted); }
+.e01-dock-big { position: absolute; white-space: nowrap; transform: translateY(-50%); color: var(--ink-muted); }
+.e01-dock-small { position: absolute; white-space: nowrap; transform: translateY(-50%); font-size: 13px; line-height: 1.2; color: var(--ink-muted); }
 @media (min-width: 1100px) {
   .e01-dock-small { font-size: 12px; }
 }
@@ -493,16 +491,7 @@ html:not([data-kb]) .topbar .search-input:focus-visible { outline: none; }
 @media (max-width: 1099px) {
   .search-track, .search-content { contain: layout style; }
   .search-content {
-    transform: translateX(var(--content-shift, 0px));
-    clip-path: inset(0 var(--content-right, 0px) 0 0);
-  }
-  .topbar .search-input {
-    padding-inline-end: calc(12px + var(--content-right, 0px));
-  }
-  .topbar .search-clear {
-    transform: translateX(calc(-1 * var(--content-right, 0px)));
-  }
-  .search-wrap:has(.search-clear.show) .search-input {
-    padding-inline-end: calc(44px + var(--content-right, 0px));
+    left: var(--content-shift, 0px);
+    right: var(--content-right, 0px);
   }
 }

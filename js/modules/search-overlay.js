@@ -290,14 +290,8 @@
       const el = document.createElement("div");
       el.className = "e01-flight";
       el.setAttribute("aria-hidden", "true");
-      const bg = document.createElement("div");
-      bg.className = "e01-flight-bg";
       const paper = document.createElement("div");
       paper.className = "e01-flight-paper";
-      const cream = document.createElement("div");
-      cream.className = "e01-flight-cream";
-      if (document.body.classList.contains("va-mode-c")) cream.classList.add("is-c");
-      bg.append(paper, cream);
       const fg = document.createElement("div");
       fg.className = "e01-flight-fg";
 
@@ -324,13 +318,13 @@
       small.className = "e01-flight-small";
       small.textContent = searchInput.value || searchInput.placeholder || "车名/品牌/原型";
       fg.append(icon, big, small);
-      el.append(bg, fg);
+      el.append(paper, fg);
       document.body.appendChild(el);
 
-      bg.style.left = fromRect.left + "px";
-      bg.style.top = fromRect.top + "px";
-      bg.style.width = fromRect.width + "px";
-      bg.style.height = fromRect.height + "px";
+      paper.style.left = fromRect.left + "px";
+      paper.style.top = fromRect.top + "px";
+      paper.style.width = fromRect.width + "px";
+      paper.style.height = fromRect.height + "px";
 
       const iconRect = heroIcon
         ? heroIcon.getBoundingClientRect()
@@ -342,7 +336,7 @@
       big.style.left = (iconRect.width + gap) + "px";
 
       flight = {
-        el, bg, paper, cream, fg, big, small,
+        el, paper, fg, big, small,
         from: fromRect,
         iconFrom: { left: iconRect.left, top: iconRect.top },
         to: null,
@@ -352,7 +346,7 @@
 
     const aimFlight = () => {
       if (!flight) return;
-      const trackRect = searchTrack.getBoundingClientRect();
+      const trackRect = searchContent.getBoundingClientRect();
       const iconEl = searchContent.querySelector(".search-icon");
       const iconRect = iconEl ? iconEl.getBoundingClientRect() : trackRect;
       const inputRect = searchInput.getBoundingClientRect();
@@ -393,11 +387,8 @@
       const { from, to, iconFrom, iconTo } = flight;
       const sx = to.width / from.width;
       const sy = to.height / from.height;
-      flight.bg.style.transform = `translate3d(${((to.left - from.left) * k).toFixed(2)}px,${((to.top - from.top) * k).toFixed(2)}px,0) scale(${(1 + (sx - 1) * k).toFixed(4)},${(1 + (sy - 1) * k).toFixed(4)})`;
-      // A03.2 direct-search fill blend: paper → cream over the first stretch of the flight.
-      const creamA = smooth01(range01(k, 0.04, 0.45));
-      flight.paper.style.opacity = (1 - creamA).toFixed(3);
-      flight.cream.style.opacity = creamA.toFixed(3);
+      flight.paper.style.transform = `translate3d(${((to.left - from.left) * k).toFixed(2)}px,${((to.top - from.top) * k).toFixed(2)}px,0) scale(${(1 + (sx - 1) * k).toFixed(4)},${(1 + (sy - 1) * k).toFixed(4)})`;
+      flight.paper.style.opacity = (1 - smooth01(range01(k, 0.05, 0.65))).toFixed(3);
       flight.fg.style.transform = `translate3d(${((iconTo.left - iconFrom.left) * k).toFixed(2)}px,${((iconTo.top - iconFrom.top) * k).toFixed(2)}px,0)`;
       flight.big.style.opacity = (1 - smooth01(range01(k, 0.05, 0.32))).toFixed(3);
       flight.small.style.opacity = smooth01(range01(k, 0.30, 0.62)).toFixed(3);
@@ -408,51 +399,35 @@
         searchTrack.style.opacity = handoff.toFixed(3);
       } else {
         searchContent.style.opacity = handoff.toFixed(3);
-        searchTrack.style.setProperty("--plate-op", handoff.toFixed(3));
       }
       vaHero.style.opacity = "0";
     };
 
-    // S1 rest geometry is owned by app.js (--plate-l/--plate-r/--content-shift/--content-right).
-    // The S2 state is the full track box with no content inset, so the plate only
-    // travels from the docked box to the track edges (skew is kept in D).
+    // The borderless dock expands to the full search width, reserving room for cancel.
     const getCancelReserve = () => {
       const w = cancelSlot.getBoundingClientRect().width || cancelSlot.offsetWidth;
       return Math.max(54, Math.ceil(w > 0 ? w + 8 : 60));
     };
-    let restPlate = null;
-    const measurePlateGeom = () => {
-      restPlate = {
-        l: parseFloat(searchTrack.style.getPropertyValue("--plate-l")) || 0,
-        r: parseFloat(searchTrack.style.getPropertyValue("--plate-r")) || 0,
+    let restContent = null;
+    const measureContentGeometry = () => {
+      restContent = {
         shift: parseFloat(searchTrack.style.getPropertyValue("--content-shift")) || 0,
-        clip: parseFloat(searchTrack.style.getPropertyValue("--content-right")) || 0,
+        right: parseFloat(searchTrack.style.getPropertyValue("--content-right")) || 0,
         cancelReserve: getCancelReserve()
       };
     };
-    const setPlateProgress = (rawP) => {
-      if (!restPlate) measurePlateGeom();
+    const setContentProgress = (rawP) => {
+      if (!restContent) measureContentGeometry();
       const k = clamp01(rawP);
-      searchTrack.style.setProperty("--plate-l", lerp(restPlate.l, 0, k).toFixed(2) + "px");
-      searchTrack.style.setProperty("--plate-r", lerp(restPlate.r, 0, k).toFixed(2) + "px");
-      searchTrack.style.setProperty("--content-shift", lerp(restPlate.shift, 0, k).toFixed(2) + "px");
-      searchTrack.style.setProperty("--content-right", lerp(restPlate.clip, restPlate.cancelReserve, k).toFixed(2) + "px");
-      searchTrack.style.setProperty("--plate-op", "1");
-    };
-    const setPlateFull = () => {
-      searchTrack.style.setProperty("--plate-l", "0px");
-      searchTrack.style.setProperty("--plate-r", "0px");
-      searchTrack.style.setProperty("--plate-op", "1");
-    };
-    const clearPlate = () => {
-      ["--plate-op", "--plate-l", "--plate-r", "--content-shift", "--content-right"].forEach(prop => searchTrack.style.removeProperty(prop));
-      restPlate = null;
+      searchTrack.style.setProperty("--content-shift", lerp(restContent.shift, 0, k).toFixed(2) + "px");
+      searchTrack.style.setProperty("--content-right", lerp(restContent.right, restContent.cancelReserve, k).toFixed(2) + "px");
     };
     const setContentOpen = () => {
       searchTrack.style.setProperty("--content-shift", "0px");
       searchTrack.style.setProperty("--content-right", `${getCancelReserve()}px`);
     };
     const setContentRest = () => {
+      restContent = null;
       searchTrack.style.removeProperty("--content-shift");
       searchTrack.style.removeProperty("--content-right");
     };
@@ -534,7 +509,7 @@
       cancelSlot.style.pointerEvents = cancelReady ? "auto" : "none";
       cancelSlot.inert = !cancelReady;
 
-      setPlateProgress(reduced ? 1 : p);
+      setContentProgress(reduced ? 1 : p);
       paintHeroCanvas(p);
       if (!reduced && appScrollEl) {
         const vh = Math.max(1, window.innerHeight);
@@ -547,18 +522,16 @@
     const startTopbarExpand = () => {
       searchMode = "topbar";
       applyTransitionFrame(0);
-      measurePlateGeom();
+      measureContentGeometry();
       paintTopbarFlow(0);
     };
 
     const startHeroFlight = (rect) => {
       searchMode = "hero";
       applyTransitionFrame(0);
-      measurePlateGeom();
+      measureContentGeometry();
       setContentOpen();
-      setPlateFull();
       if (isReduced()) {
-        searchTrack.style.setProperty("--plate-op", "1");
         searchContent.style.opacity = "1";
         paintHeroFlow(1);
         return;
@@ -567,7 +540,6 @@
       aimFlight();
       vaHero.style.opacity = "0";
       vaHero.style.pointerEvents = "none";
-      searchTrack.style.setProperty("--plate-op", "0");
       paintHeroFlow(0);
     };
 
@@ -591,9 +563,10 @@
         onRest: () => {
           desktopFlightSpring = null;
           removeFlight();
-          // Desktop focus state owns the search: keep the page hero out until the input blurs.
-          vaHero.style.opacity = "0";
-          vaHero.style.pointerEvents = "none";
+          if (document.activeElement === searchInput) {
+            vaHero.style.opacity = "0";
+            vaHero.style.pointerEvents = "none";
+          }
         }
       });
       desktopFlightSpring = spring;
@@ -604,6 +577,11 @@
     searchInput.addEventListener("focusout", () => {
       if (!ctx.desktopWorkbench.matches || overlayVisible) return;
       if (document.activeElement === searchInput) return;
+      if (desktopFlightSpring) {
+        desktopFlightSpring.stop();
+        desktopFlightSpring = null;
+        removeFlight();
+      }
       vaHero?.style.removeProperty("opacity");
       vaHero?.style.removeProperty("pointer-events");
     });
@@ -612,7 +590,6 @@
       if (!overlayVisible) return;
       overlayVisible = false;
       resetHeroArtifacts();
-      clearPlate();
       setContentRest();
       searchMode = null;
       paintOverlay(0);
@@ -731,7 +708,6 @@
       }
       searchSpring.stop();
       resetHeroArtifacts();
-      clearPlate();
       setContentRest();
       searchMode = null;
       isSearchOpen = false;

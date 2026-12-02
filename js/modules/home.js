@@ -6,7 +6,7 @@
   const VICE_MARQUES = [
     { key: "grotti", en: "Grotti", zh: "古罗帝", real: "Ferrari", color: "#4c5fca", logo: "assets/logos/game/grotti.webp?v=20261127h" },
     { key: "vapid", en: "Vapid", zh: "威皮", real: "Ford", color: "#813dbb", logo: "assets/logos/game/vapid.webp?v=20261127h" },
-    { key: "declasse", en: "Declasse", zh: "绝致", real: "Chevrolet", color: "var(--flamingo-poster)", logo: "assets/logos/game/declasse.webp?v=20261127h" },
+    { key: "declasse", en: "Declasse", zh: "绝致", real: "Chevrolet", color: "#cc46a0", logo: "assets/logos/game/declasse.webp?v=20261127h" },
     { key: "bravado", en: "Bravado", zh: "冒险家", real: "Dodge", color: "#f76685", warm: true, logo: "assets/logos/game/bravado.webp?v=20261127h" },
     { key: "pfister", en: "Pfister", zh: "菲斯特", real: "Porsche", color: "#ff885f", warm: true, logo: "assets/logos/game/pfister.webp?v=20261127h" },
     { key: "ubermacht", en: "Übermacht", zh: "绝品", real: "BMW", color: "#ffa948", warm: true, logo: "assets/logos/game/ubermacht.webp?v=20261127h" }
@@ -29,11 +29,21 @@
 
     let currentView = document.body.classList.contains("is-home-view") ? "home" : "lookup";
     let isMorphing = false;
+    const themeColor = document.querySelector('meta[name="theme-color"]');
 
-    function syncThemeMeta(view) {
-      const meta = document.querySelector('meta[name="theme-color"]');
-      if (!meta) return;
-      meta.setAttribute("content", view === "home" || view === "brands" || view === "modshops" ? "#0c0d1b" : "#3b3943");
+    function measureHeroLockup() {
+      const svg = document.querySelector("#heroTitlePiece .hero-lockup");
+      const upper = svg?.querySelector("[data-hero-monogram]");
+      const lower = svg?.querySelector("[data-hero-index]");
+      if (!upper || !lower) return null;
+      const index = lower.getBoundingClientRect();
+      return {
+        svg,
+        bounds: svg.getBoundingClientRect(),
+        top: upper.getBoundingClientRect().top,
+        index,
+        indexFont: Math.max(16, index.height / 0.72)
+      };
     }
 
     function focusAfterViewChange(view, opts = {}) {
@@ -59,6 +69,7 @@
       currentView = next;
       const isHome = next === "home";
       const isPortal = next !== "lookup";
+      if (themeColor) themeColor.content = isPortal && next !== "prototypes" ? "#111222" : "#faf7f1";
       document.body.classList.toggle("is-home-view", isHome);
       document.body.classList.toggle("is-portal-view", isPortal);
       viewEl.hidden = !isHome;
@@ -69,7 +80,6 @@
         sub.hidden = !active;
         sub.classList.toggle("is-active", active);
       });
-      syncThemeMeta(next);
       if (pushHash) {
         try {
           const nextHash = "#" + next;
@@ -137,7 +147,7 @@
 
     let activeCurtainStage = null;
 
-    async function runCurtainTransition(targetView, onSwitch, gradient) {
+    async function runCurtainTransition(targetView, onSwitch) {
       if (isMorphing) return;
       isMorphing = true;
       if (activeCurtainStage) {
@@ -150,7 +160,7 @@
       activeCurtainStage = stage;
       const curtain = document.createElement("div");
       curtain.className = "morph-curtain";
-      curtain.style.background = gradient;
+      curtain.style.background = "var(--night-elevated)";
       stage.appendChild(curtain);
       const dur = ctx.reducedMotion.matches ? 20 : 340;
       const easing = "cubic-bezier(0.19, 1, 0.22, 1)";
@@ -201,311 +211,195 @@
           }
           renderTargetView(next, opts);
           focusAfterViewChange(next, opts);
-        },
-        "var(--night-1)"
+        }
       );
+    }
+
+    const handoffEase = "cubic-bezier(0.22, 1, 0.36, 1)";
+    const handoffOptions = (duration, delay = 0) => ({ duration, delay, easing: handoffEase, fill: "both" });
+
+    function createHandoffStage(background) {
+      const stage = document.createElement("div");
+      stage.className = "morph-stage";
+      stage.setAttribute("aria-hidden", "true");
+      stage.inert = true;
+      const curtain = document.createElement("div");
+      curtain.className = "morph-curtain";
+      curtain.style.background = background;
+      stage.appendChild(curtain);
+      document.body.appendChild(stage);
+      return { stage, curtain };
+    }
+
+    function flyTitle(stage, lockup, title, duration, direction = "normal") {
+      const { bounds, top, index, indexFont } = lockup;
+      const lockupClone = document.createElement("div");
+      lockupClone.className = "morph-lockup-clone";
+      lockupClone.style.width = bounds.width + "px";
+      lockupClone.appendChild(lockup.svg.cloneNode(true));
+
+      const titleClone = document.createElement("div");
+      titleClone.className = "morph-title-clone";
+      titleClone.textContent = title.text;
+      titleClone.style.fontSize = indexFont + "px";
+      titleClone.style.letterSpacing = title.spacing;
+      stage.append(lockupClone, titleClone);
+
+      const options = { ...handoffOptions(duration), direction };
+      return [
+        lockupClone.animate([
+          { transform: `translate3d(${bounds.left}px, ${bounds.top}px, 0)`, opacity: 1 },
+          { opacity: 0, offset: 0.68 },
+          { transform: `translate3d(${bounds.left}px, ${bounds.top - (index.top - top) * 0.24}px, 0) scale(0.94)`, opacity: 0 }
+        ], options),
+        titleClone.animate([
+          { transform: `translate3d(${index.left}px, ${index.top}px, 0)`, color: "var(--cream)", opacity: 0 },
+          { color: "var(--cream)", opacity: 0, offset: 0.20 },
+          { color: "var(--ink-primary)", opacity: 0.58, offset: 0.47 },
+          { color: "var(--ink-primary)", opacity: 1, offset: 0.72 },
+          { transform: `translate3d(${title.rect.left}px, ${title.rect.top}px, 0) scale(${title.font / indexFont})`, color: "var(--ink-primary)", opacity: 1 }
+        ], options)
+      ];
+    }
+
+    function measureLookupTitle(el) {
+      const style = getComputedStyle(el);
+      return { rect: el.getBoundingClientRect(), font: parseFloat(style.fontSize), spacing: style.letterSpacing, text: el.textContent };
     }
 
     async function morphHomeToLookup(opts = {}) {
       if (isMorphing || currentView !== "home") return;
       const scroller = document.getElementById("appScroll");
+      const enterLookup = () => {
+        if (scroller) scroller.scrollTop = 0;
+        applyViewDOM("lookup", { pushHash: true });
+        renderTargetView("lookup", opts);
+      };
       if (ctx.reducedMotion.matches || window.scrollY > window.innerHeight * 0.45) {
-        await runCurtainTransition(
-          "lookup",
-          () => {
-            applyViewDOM("lookup", { pushHash: true });
-            applyLookupTargetOptions(opts);
-            if (scroller) scroller.scrollTop = 0;
-          },
-          "var(--night-1)"
-        );
+        await runCurtainTransition("lookup", () => {
+          enterLookup();
+          focusAfterViewChange("lookup", opts);
+        });
+        return;
+      }
+
+      const lockup = measureHeroLockup();
+      const entry = document.getElementById("heroEntryTrigger");
+      const heading = document.querySelector("#vaIntro h1");
+      const kicker = document.querySelector("#vaIntro .kicker");
+      const search = document.getElementById("vaHeroSearch");
+      const main = document.getElementById("appMain");
+      if (!lockup || !entry || !heading || !kicker || !search || !main) {
+        enterLookup();
+        focusAfterViewChange("lookup", opts);
         return;
       }
 
       isMorphing = true;
-      const srcWordmark = document.querySelector("#heroTitlePiece .hero-wordmark");
-      const srcVi = document.querySelector("#heroTitlePiece .hero-vi-numeral");
-      const srcBtnWrap = document.getElementById("heroEntryTrigger");
-      if (!srcWordmark || !srcBtnWrap) {
-        applyViewDOM("lookup", { pushHash: true });
-        applyLookupTargetOptions(opts);
-        isMorphing = false;
-        return;
-      }
+      const entryRect = entry.getBoundingClientRect();
+      const { stage, curtain } = createHandoffStage("var(--night-elevated)");
+      const prompt = entry.cloneNode(true);
+      prompt.removeAttribute("id");
+      prompt.classList.add("morph-entry-clone");
+      prompt.style.left = entryRect.left + "px";
+      prompt.style.top = entryRect.top + "px";
+      stage.appendChild(prompt);
 
-      const F = {
-        wordmark: srcWordmark.getBoundingClientRect(),
-        wordmarkFont: parseFloat(getComputedStyle(srcWordmark).fontSize) || 56,
-        vi: srcVi ? srcVi.getBoundingClientRect() : null,
-        viFont: srcVi ? (parseFloat(getComputedStyle(srcVi).fontSize) || 96) : 96,
-        btn: srcBtnWrap.getBoundingClientRect()
-      };
+      enterLookup();
+      const title = measureLookupTitle(heading);
+      heading.classList.add("morph-hidden-target");
+      const fly = flyTitle(stage, lockup, title, 340);
+      const anims = [
+        ...fly,
+        curtain.animate([{ opacity: 1 }, { opacity: 0 }], handoffOptions(340)),
+        prompt.animate([
+          { opacity: 1, transform: "translateX(0)" },
+          { opacity: 0, transform: "translateX(12px)" }
+        ], handoffOptions(130)),
+        kicker.animate([
+          { opacity: 0, transform: "translateY(10px)" },
+          { opacity: 1, transform: "translateY(0)" }
+        ], handoffOptions(230, 120)),
+        search.animate([
+          { opacity: 0, transform: "translateY(10px)" },
+          { opacity: 1, transform: "translateY(0)" }
+        ], handoffOptions(220, 160)),
+        main.animate([{ opacity: 0 }, { opacity: 1 }], handoffOptions(200, 180))
+      ];
 
-      const stage = document.createElement("div");
-      stage.className = "morph-stage";
-      document.body.appendChild(stage);
-      const bgFade = document.createElement("div");
-      bgFade.className = "morph-curtain";
-      bgFade.style.background = "#111222";
-      stage.appendChild(bgFade);
-
-      const dstStage = document.getElementById("workspaceStage");
-      if (dstStage) dstStage.style.opacity = "0";
-      applyViewDOM("lookup", { pushHash: true });
-      applyLookupTargetOptions(opts);
-      if (scroller) scroller.scrollTop = 0;
-
-      const dstTitleH1 = document.querySelector("#vaIntro h1");
-      const dstKicker = document.querySelector("#vaIntro .kicker");
-      const dstSearch = document.getElementById("vaHeroSearch");
-      const dstMain = document.getElementById("appMain");
-
-      if (!dstTitleH1 || !dstSearch) {
-        if (dstStage) dstStage.style.opacity = "";
-        stage.remove();
-        isMorphing = false;
-        return;
-      }
-
-      const L = {
-        titleH1: dstTitleH1.getBoundingClientRect(),
-        titleFont: parseFloat(getComputedStyle(dstTitleH1).fontSize) || 48,
-        search: dstSearch.getBoundingClientRect()
-      };
-
-      const hiddenTargets = [dstTitleH1, dstSearch];
-      hiddenTargets.forEach(el => el.classList.add("morph-hidden-target"));
-      if (dstKicker) dstKicker.style.opacity = "0";
-      if (dstMain) dstMain.style.opacity = "0";
-      if (dstStage) dstStage.style.opacity = "";
-
-      const dur = 390;
-      const easing = "cubic-bezier(0.22, 1, 0.36, 1)";
-      const easeOut = "cubic-bezier(0.16, 1, 0.3, 1)";
-      const anims = [];
-
-      anims.push(bgFade.animate([{ opacity: 1 }, { opacity: 0 }], { duration: Math.round(dur * 0.48), easing: easeOut, fill: "forwards" }));
-
-      if (F.vi && F.vi.width > 0) {
-        const viClone = document.createElement("div");
-        viClone.className = "morph-vi-clone";
-        viClone.textContent = "VI";
-        viClone.style.fontSize = F.viFont + "px";
-        stage.appendChild(viClone);
-        anims.push(
-          viClone.animate(
-            [
-              { transform: `translate3d(${F.vi.left}px, ${F.vi.top}px, 0) scale(1)`, opacity: 0.96 },
-              { transform: `translate3d(${F.vi.left}px, ${F.vi.top - 22}px, 0) scale(0.84)`, opacity: 0 }
-            ],
-            { duration: Math.round(dur * 0.56), easing: easeOut, fill: "forwards" }
-          )
-        );
-      }
-
-      const titleClone = document.createElement("div");
-      titleClone.className = "morph-title-clone";
-      titleClone.textContent = "VEHICLE INDEX.";
-      titleClone.style.fontSize = F.wordmarkFont + "px";
-      titleClone.style.letterSpacing = "0.04em";
-      stage.appendChild(titleClone);
-      const titleScale = L.titleFont / Math.max(1, F.wordmarkFont);
-      anims.push(
-        titleClone.animate(
-          [
-            { transform: `translate3d(${F.wordmark.left}px, ${F.wordmark.top}px, 0) scale(1)`, color: "#fff1dc" },
-            { color: "#191923", offset: 0.45 },
-            { transform: `translate3d(${L.titleH1.left}px, ${L.titleH1.top}px, 0) scale(${titleScale.toFixed(4)})`, color: "#191923" }
-          ],
-          { duration: Math.round(dur * 0.72), easing, fill: "forwards" }
-        )
-      );
-
-      const sx = F.btn.width / Math.max(1, L.search.width);
-      const sy = F.btn.height / Math.max(1, L.search.height);
-      const searchGroup = document.createElement("div");
-      searchGroup.style.cssText = `position:fixed;left:0;top:0;width:${L.search.width}px;height:${L.search.height}px;transform-origin:top left;z-index:26;pointer-events:none;will-change:transform;`;
-      searchGroup.innerHTML = `<div style="position:absolute;inset:0;transform:translate(4px,4px);background:var(--rose);"></div><div style="position:absolute;inset:0;background:#ffffff;box-shadow:inset 0 0 0 1.5px #191923;"></div>`;
-      stage.appendChild(searchGroup);
-      const btnDelay = 35;
-      anims.push(
-        searchGroup.animate(
-          [
-            { transform: `translate3d(${F.btn.left}px, ${F.btn.top}px, 0) skew(-11deg) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})` },
-            { transform: `translate3d(${L.search.left}px, ${L.search.top}px, 0) skew(0deg) scale(1, 1)` }
-          ],
-          { duration: Math.round(dur * 0.78), delay: btnDelay, easing, fill: "both" }
-        )
-      );
-
-      const searchLabel = document.createElement("div");
-      searchLabel.className = "morph-search-label";
-      searchLabel.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg><span>搜索车辆、品牌或现实原型</span>`;
-      stage.appendChild(searchLabel);
-      anims.push(
-        searchLabel.animate(
-          [
-            { transform: `translate3d(${F.btn.left + 18}px, ${F.btn.top + (F.btn.height - 20) / 2}px, 0)`, opacity: 0.9 },
-            { transform: `translate3d(${L.search.left + 16}px, ${L.search.top + (L.search.height - 20) / 2}px, 0)`, opacity: 1 }
-          ],
-          { duration: Math.round(dur * 0.78), delay: btnDelay, easing, fill: "both" }
-        )
-      );
-
-      const revealDelay = Math.round(dur * 0.54);
-      const revealDur = Math.round(dur * 0.46);
-      if (dstKicker) {
-        anims.push(
-          dstKicker.animate(
-            [{ opacity: 0, transform: "translate3d(0, 8px, 0)" }, { opacity: 1, transform: "translate3d(0, 0, 0)" }],
-            { duration: revealDur, delay: revealDelay, easing: easeOut, fill: "forwards" }
-          )
-        );
-      }
-      if (dstMain) {
-        anims.push(
-          dstMain.animate(
-            [{ opacity: 0, transform: "translate3d(0, 10px, 0)" }, { opacity: 1, transform: "translate3d(0, 0, 0)" }],
-            { duration: revealDur, delay: revealDelay, easing: easeOut, fill: "forwards" }
-          )
-        );
-      }
-
-      await Promise.all(anims.map(a => a.finished.catch(() => {})));
-      hiddenTargets.forEach(el => el.classList.remove("morph-hidden-target"));
-      [dstKicker, dstMain].filter(Boolean).forEach(el => {
-        el.getAnimations().forEach(a => a.cancel());
-        el.style.opacity = "";
-      });
+      await Promise.all(anims.map(animation => animation.finished.catch(() => {})));
+      heading.classList.remove("morph-hidden-target");
+      anims.forEach(animation => animation.cancel());
       stage.remove();
       isMorphing = false;
-      focusAfterViewChange("lookup", opts);
+      if (currentView === "lookup") focusAfterViewChange("lookup", opts);
     }
 
     async function morphLookupToHome() {
       if (isMorphing || currentView !== "lookup") return;
       ctx.drawer?.clearRequest?.();
       const scroller = document.getElementById("appScroll");
-      const scrollTop = scroller ? scroller.scrollTop : 0;
-
-      if (ctx.reducedMotion.matches || scrollTop > 180) {
-        await runCurtainTransition(
-          "home",
-          () => {
-            applyViewDOM("home", { pushHash: true });
-            window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-            resetHomeHeroState();
-          },
-          "var(--night-1)"
-        );
+      const enterHome = () => {
+        applyViewDOM("home", { pushHash: true });
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+        resetHomeHeroState();
+      };
+      if (ctx.reducedMotion.matches || scroller?.scrollTop > 180) {
+        await runCurtainTransition("home", () => {
+          enterHome();
+          focusAfterViewChange("home");
+        });
         return;
       }
 
-      const srcTitleH1 = document.querySelector("#vaIntro h1");
-      const srcSearch = document.getElementById("vaHeroSearch");
-      if (!srcTitleH1 || !srcSearch) {
-        applyViewDOM("home", { pushHash: true });
+      const heading = document.querySelector("#vaIntro h1");
+      const entry = document.getElementById("heroEntryTrigger");
+      const lookupItems = [...document.querySelectorAll("#vaIntro .kicker, #vaHeroSearch")];
+      if (!heading || !entry) {
+        enterHome();
+        focusAfterViewChange("home");
         return;
       }
 
       isMorphing = true;
-      const fTitle = srcTitleH1.getBoundingClientRect();
-      const fTitleFont = parseFloat(getComputedStyle(srcTitleH1).fontSize) || 48;
-      const fSearch = srcSearch.getBoundingClientRect();
-
-      const stage = document.createElement("div");
-      stage.className = "morph-stage";
-      document.body.appendChild(stage);
-      const bgFade = document.createElement("div");
-      bgFade.className = "morph-curtain";
-      bgFade.style.top = "54px";
-      bgFade.style.background = "#faf7f1";
-      stage.appendChild(bgFade);
-
-      applyViewDOM("home", { pushHash: true });
-      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-      resetHomeHeroState();
-
-      const dstWordmark = document.querySelector("#heroTitlePiece .hero-wordmark");
-      const dstVi = document.querySelector("#heroTitlePiece .hero-vi-numeral");
-      const dstBtnWrap = document.getElementById("heroEntryTrigger");
-      const dstShards = [...document.querySelectorAll("#heroCollage .geo-shard")];
-      if (!dstWordmark || !dstBtnWrap) {
-        stage.remove();
+      const exits = lookupItems.map((el, index) => el.animate([
+        { opacity: getComputedStyle(el).opacity, transform: "translateY(0)" },
+        { opacity: 0, transform: "translateY(10px)" }
+      ], handoffOptions(90, index === 0 ? 10 : 0)));
+      await Promise.all(exits.map(animation => animation.finished.catch(() => {})));
+      if (currentView !== "lookup") {
+        exits.forEach(animation => animation.cancel());
         isMorphing = false;
         return;
       }
 
-      const hiddenTargets = [dstWordmark, dstBtnWrap];
-      hiddenTargets.forEach(el => el.classList.add("morph-hidden-target"));
-      dstShards.forEach(el => { el.style.opacity = "0"; });
-      if (dstVi) dstVi.style.opacity = "0";
+      const title = measureLookupTitle(heading);
+      const { stage, curtain } = createHandoffStage("var(--paper-canvas)");
+      enterHome();
+      exits.forEach(animation => animation.cancel());
+      const lockup = measureHeroLockup();
+      if (!lockup) {
+        stage.remove();
+        isMorphing = false;
+        focusAfterViewChange("home");
+        return;
+      }
 
-      const lrWordmark = dstWordmark.getBoundingClientRect();
-      const lrWordmarkFont = parseFloat(getComputedStyle(dstWordmark).fontSize) || 56;
-      const lrBtn = dstBtnWrap.getBoundingClientRect();
-
-      const dur = 380;
-      const easing = "cubic-bezier(0.22, 1, 0.36, 1)";
-      const easeOut = "cubic-bezier(0.16, 1, 0.3, 1)";
-      const anims = [];
-
-      anims.push(bgFade.animate([{ opacity: 1 }, { opacity: 0 }], { duration: Math.round(dur * 0.48), easing: easeOut, fill: "forwards" }));
-
-      const titleClone = document.createElement("div");
-      titleClone.className = "morph-title-clone";
-      titleClone.textContent = "VEHICLE INDEX";
-      titleClone.style.fontSize = fTitleFont + "px";
-      titleClone.style.letterSpacing = "0.04em";
-      stage.appendChild(titleClone);
-      const revScale = lrWordmarkFont / Math.max(1, fTitleFont);
-      anims.push(
-        titleClone.animate(
-          [
-            { transform: `translate3d(${fTitle.left}px, ${fTitle.top}px, 0) scale(1)`, color: "#191923" },
-            { color: "#fff1dc", offset: 0.45 },
-            { transform: `translate3d(${lrWordmark.left}px, ${lrWordmark.top}px, 0) scale(${revScale.toFixed(4)})`, color: "#fff1dc" }
-          ],
-          { duration: Math.round(dur * 0.8), easing, fill: "forwards" }
-        )
-      );
-
-      const sx = lrBtn.width / Math.max(1, fSearch.width);
-      const sy = lrBtn.height / Math.max(1, fSearch.height);
-      const searchGroup = document.createElement("div");
-      searchGroup.style.cssText = `position:fixed;left:0;top:0;width:${fSearch.width}px;height:${fSearch.height}px;transform-origin:top left;z-index:26;pointer-events:none;will-change:transform;`;
-      searchGroup.innerHTML = `<div style="position:absolute;inset:0;transform:translate(4px,4px);background:var(--rose);"></div><div style="position:absolute;inset:0;background:#ffffff;box-shadow:inset 0 0 0 1.5px #191923;"></div>`;
-      stage.appendChild(searchGroup);
-      anims.push(
-        searchGroup.animate(
-          [
-            { transform: `translate3d(${fSearch.left}px, ${fSearch.top}px, 0) skew(0deg) scale(1, 1)` },
-            { transform: `translate3d(${lrBtn.left}px, ${lrBtn.top}px, 0) skew(-11deg) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})` }
-          ],
-          { duration: Math.round(dur * 0.8), easing, fill: "forwards" }
-        )
-      );
-
-      const revealDelay = Math.round(dur * 0.5);
-      const revealDur = Math.round(dur * 0.5);
-      [...dstShards, ...(dstVi ? [dstVi] : [])].forEach(el => {
-        anims.push(
-          el.animate(
-            [{ opacity: 0, transform: "scale(0.98)" }, { opacity: 1, transform: "scale(1)" }],
-            { duration: revealDur, delay: revealDelay, easing: easeOut, fill: "forwards" }
-          )
-        );
-      });
-
-      await Promise.all(anims.map(a => a.finished.catch(() => {})));
-      hiddenTargets.forEach(el => el.classList.remove("morph-hidden-target"));
-      [...dstShards, ...(dstVi ? [dstVi] : [])].forEach(el => {
-        el.getAnimations().forEach(a => a.cancel());
-        el.style.opacity = "";
-      });
+      lockup.svg.classList.add("morph-hidden-target");
+      const anims = [
+        ...flyTitle(stage, lockup, title, 280, "reverse"),
+        curtain.animate([{ opacity: 1 }, { opacity: 0 }], handoffOptions(280)),
+        entry.animate([
+          { opacity: 0, transform: "translateX(12px)" },
+          { opacity: 1, transform: "translateX(0)" }
+        ], handoffOptions(130, 150))
+      ];
+      await Promise.all(anims.map(animation => animation.finished.catch(() => {})));
+      lockup.svg.classList.remove("morph-hidden-target");
+      anims.forEach(animation => animation.cancel());
       stage.remove();
       isMorphing = false;
-      focusAfterViewChange("home");
+      if (currentView === "home") focusAfterViewChange("home");
     }
 
     function resetHomeHeroState() {
@@ -515,7 +409,7 @@
         heroStage.style.setProperty("--e", "0");
         heroStage.classList.remove("is-scrolled");
       }
-      if (homeNav) homeNav.classList.remove("is-past-hero");
+      if (homeNav) homeNav.classList.remove("is-past-hero", "is-paper-nav");
       document.getElementById("homeNavCtaWrap").inert = true;
       document.querySelectorAll("#homeNavLinks .home-nav-link").forEach(a => {
         const on = a.dataset.navSec === "heroStage";
@@ -601,7 +495,14 @@
           const entryBtn = document.getElementById("heroEntryTrigger");
           const entryBot = entryBtn ? entryBtn.getBoundingClientRect().bottom : (vh * 0.52 - y);
           const pastHero = entryBtn ? entryBot < 64 : y > vh * 0.52;
-          if (homeNav) homeNav.classList.toggle("is-past-hero", pastHero);
+          if (homeNav) {
+            const navBottom = homeNav.getBoundingClientRect().bottom;
+            const paper = document.getElementById("section-marques")?.getBoundingClientRect();
+            const overPaper = Boolean(paper && paper.top <= navBottom && paper.bottom > navBottom);
+            homeNav.classList.toggle("is-past-hero", pastHero);
+            homeNav.classList.toggle("is-paper-nav", overPaper);
+            if (themeColor) themeColor.content = overPaper ? "#faf7f1" : "#111222";
+          }
           document.getElementById("homeNavCtaWrap").inert = !pastHero;
 
           const secIds = ["heroStage", "section-prototypes", "section-marques", "section-modshops"];
@@ -737,9 +638,9 @@
       if (!wrap) return;
       wrap.innerHTML = VICE_MARQUES.map(m => {
         const longCls = m.en.length >= 8 ? " is-long" : "";
-        const warmCls = m.warm ? " is-warm" : "";
+        const toneClass = m.warm ? " is-warm" : m.color === "#cc46a0" ? " is-flamingo" : "";
         return `<div class="marque-swatch">
-          <button type="button" class="marque-chip${warmCls}" style="--chip-color:${m.color}" data-jump-brand="${m.key}" aria-label="在速查中筛选 ${m.zh}（${m.en}）">
+          <button type="button" class="marque-chip${toneClass}" style="--chip-color:${m.color}" data-jump-brand="${m.key}" aria-label="在速查中筛选 ${m.zh}（${m.en}）">
             <span class="marque-chip-wordmark${longCls}">${m.en.toUpperCase()}</span>
             <span class="marque-chip-crest"><img class="marque-emblem-hero" src="${m.logo}" alt="${m.zh}" loading="lazy" decoding="async"></span>
           </button>
@@ -868,6 +769,17 @@
 
       const trigger = document.getElementById("heroEntryTrigger");
       trigger?.addEventListener("click", () => morphHomeToLookup());
+      document.addEventListener("keydown", event => {
+        if (event.code !== "KeyF" || event.defaultPrevented || event.repeat || event.isComposing ||
+            event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+            currentView !== "home" || isMorphing) return;
+        if (event.target.closest?.("input, textarea, select, [role='textbox']") || event.target.isContentEditable) return;
+        const entryBottom = trigger?.getBoundingClientRect().bottom ?? 0;
+        const navBottom = document.getElementById("homeNav")?.getBoundingClientRect().bottom ?? 0;
+        if (entryBottom <= navBottom) return;
+        event.preventDefault();
+        trigger.click();
+      });
 
       document.querySelectorAll("#view-home [data-home-jump]").forEach(btn => {
         btn.addEventListener("click", () => {

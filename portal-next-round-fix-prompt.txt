@@ -1,161 +1,92 @@
-GTA 6 Vehicle Index · 下一轮视觉与组件重构指令（面向执行 AI）
-================================================================
+VICE INDEX (GTA 6 车辆速查) · 下一轮全站色彩大统一与 Hero 重塑指令
+========================================================================
 
-说明与上下文：
-本任务聚焦 Portal 门户与三大图鉴子页面（`#view-home`、`#view-brands`、`#view-prototypes`、`#view-modshops`），以及少量可与 `va02.css` 对齐的基础项。
-请严格遵循项目根目录已更新的设计规范：`DESIGN.md` 与 `.impeccable/design.json`。
-禁止做“局部补丁式修补”（例如只加几条 !important 覆盖或隐藏问题），必须从样式源头与渲染结构统一整改，并在完成后于桌面端（1440×900）和移动端（390×844）实际浏览器截图中验收。
+说明与目标：
+本轮任务是在不破坏既有布局的前提下，完成全站真正的“色彩体系瘦身大统一”与“Hero 品牌重塑”：
+1. **全局色系彻底收口（15 核心 UI 色 + 6 厂牌海报色 + 4 涨跌语义色）**：
+   - 消灭门户（珊瑚红 `--coral` `#f76685` / 洋红 `--flamingo` `#cc46a0` / 琥珀 `--amber` `#ffa948`）与速查工作台（复古玫瑰粉 `--vice-rose` `#b45b94`）的颜色割裂；
+   - **全站 UI 交互一律统一归口到 Vice Rose (`322°`) 精准三阶**：
+     - `--vice-rose-ink: #8e4776`（浅纸底小字可读玫瑰墨，`5.93:1`）
+     - `--vice-rose: #b45b94`（浅纸边框 + 全站所有硬 offset 阴影、`#fff1dc` 斜切块底影）
+     - `--vice-rose-bright: #cb7fb0`（暗夜高明度玫瑰粉：`6.61:1` on `#0c0d1b`，用于 Hero `VICE`、Portal 激活下划线、改装点区域标签与悬停高光、暗底 CTA 悬停投影）
+   - **彻底合并冗余黑、白、灰与追踪器杂色**（见任务 1 详细对照表）。
+2. **品牌更名 & 全新 `VICE / INDEX` Hero 几何锁定稿**：
+   - 全站英文名由 `VEHICLE INDEX` 正式更名为 **`VICE INDEX`**。
+   - 首屏正中用**左上角现成几何 `VI` SVG 路径的放大版**作为左侧骨架，向右扩展出双层共用 `I` 柱的 **`VICE / INDEX` 一体化 SVG 锁定稿**（上粉 `#cb7fb0` + 下奶油 `#fff1dc` + 严格右齐平），并同步更换/调整背后中心受干扰的车图以保证主体文字通透。
 
-核心目标：
-1. 清除全站所有廉价的“霓虹彩虹渐变线条/文本/光晕”，收口为干脆、高对比的“实心奶油白 `--cream` (`#fff1dc`) + 珊瑚红 `--coral` (`#f76685`) + 深夜黑 (`#0c0d1b`/`#111222`)”。
-2. 统一桌面端与移动端主 CTA（首屏按钮与吸顶进入速查按钮）以及顶栏导航的主次层级，彻底消除移动端按钮裁切和视觉退化。
-3. 修复图鉴子页面的对比度失效、Logo 隐身、文案双/三倍复读、移动端横向筛选项越界裁切及空白死角。
-
-----------------------------------------------------------------
-一、必改文件清单
-----------------------------------------------------------------
-- `styles/home.css`（主要视觉与响应式规范修改）
-- `index.html`（Hero CTA 与页脚底栏如涉结构调整）
-- `js/modules/home.js`（首页 `VICE_MARQUES` 极性标记）
-- `js/modules/atlas.js`（`#view-brands` 极性标记、防复读排版；`#view-prototypes` 无图品牌降级排版与筛选/快速定位）
-- `styles/va02.css`（文末附带 2 处极小对齐项，如速查页同事未改可顺手一起修）
+请严格遵照项目根目录已定稿的 `DESIGN.md` 与 `.impeccable/design.json` 执行，改完后必须通过无头浏览器在 `1440×900` 与 `390×844` 真图验收。
 
 ----------------------------------------------------------------
-二、逐模块精确修改规范（按优先级与代码位置）
+一、涉及修改的文件范围
 ----------------------------------------------------------------
-
-### 【模块 1】消灭全站“彩虹渐变线 / 彩虹块”（`--sunset-x` / `--sunset-v` 滥用）
-当前问题：多色渐变条被当成细边、激活下划线、拖拽线、页脚横条、字体填充到处乱贴，破坏高级感。
-涉及位置与改法：
-1. `styles/home.css`（约 L1745–L1916）：
-   - `.va-topbar`（L1757–1758）：删除 `border-bottom: 2px solid transparent; border-image: var(--sunset-x) 1;`；改为干净单色细边 `border-bottom: 1px solid rgba(255, 241, 220, 0.14);`。
-   - `.va-tab.is-active::after`（L1821–1829）：删除 `background: var(--sunset-x);`；改为单色 `background: var(--coral);` 或 `var(--cream);`（`height: 2px;`）。
-   - `.sub-utab[aria-pressed="true"]::after`（L1900–1908）：删除 `background: var(--sunset-x);`；在暗色背景 `.sub-utabs--dark` 下改为单色 `background: var(--coral);`（或 `#fff1dc`），亮色背景下用 `#b45b94`，高度 `2px`。
-2. `styles/home.css`（约 L1567–1575，移动端 `<= 760px`）：
-   - `.home-nav-link.is-active::after`：删除 `background: var(--sunset-x);`；改为单色 `background: var(--coral);`（与激活文字 `#fff1dc` 配对）。
-3. `styles/home.css`（约 L1312–1325）及 `index.html`（页脚 `.finale-sunset-bar`）：
-   - 取消页面最底部 `VICE CITY · LEONIDA` 下方的 6 段拼接彩虹条 `.finale-sunset-bar`，改为极细单色分隔线（如 `width: 48px; height: 2px; background: var(--coral);`）或直接留白收尾，保留剧场级剪影呼吸感。
-
----
-
-### 【模块 2】统一顶栏导航、消除桌面端主次撞脸、修复移动端斜角裁切与透底
-当前问题：
-- 桌面端 `.home-nav-link.is-active`（L258–262）和右侧主按钮 `[进入速查]` 都用一模一样的“白底斜切 + 珊瑚红硬阴影”，同屏两个相同砖块不知谁是主按钮。
-- 移动端 `.home-nav.is-past-hero .home-nav-right` 用 `max-width: 0 -> 96px; overflow: hidden;`（L1576–1596）动画且把 `[进入速查]` 降级为半透明黑底 1px 细橙框，既弱又会在右端切掉 `-11deg` 斜角尖端。
-- `.home-nav` 透明度过高（`rgba(12,13,27,0.86)`），滚动时下方首屏边框/标题会在顶栏底缘透出穿帮。
-
-修改要求（`styles/home.css`）：
-1. **顶栏不透明底座**（`.home-nav` L201）：
-   - 当滚动进入 `.home-nav.is-past-hero` 时提高背景密度至 `rgba(12, 13, 27, 0.94)`（或实色 `#0c0d1b`），配合 `1px solid rgba(255, 241, 220, 0.14)` 底边，彻底杜绝内容从顶栏下方透出。
-2. **明确分离“导航 Tab”与“右侧主 CTA”层级（桌面 + 移动统一）**：
-   - `.home-nav-links` & `.home-nav-link.is-active`（桌面与移动 L232–276 & L1545–1575）：激活导航项**不再**使用 `--cream` 白底 + `--coral` 硬阴影斜切块。改为无边框清爽样式：桌面与移动端均用清晰高亮文字 `color: var(--cream);`（或 `#fffaf4`）配一条紧致单色底线 `2px solid var(--coral)`（或极克制微亮暗底 `rgba(255, 241, 220, 0.08)`），把“斜切奶油砖块”完全让位给主 CTA。
-3. **修复移动端吸顶 `[进入速查]` 按钮样式与裁切**：
-   - 删除 `#view-home .home-nav-right .skew-btn::before` 在 `<= 760px` 下退化为细橙框的规则（L1586–1596），使其在移动端与桌面端保持一致的**实心奶油白 `--cream` 底 + 深墨色 `--ink` 文字 + 清晰珊瑚红 `--coral` 硬阴影（如 `2.5px 2.5px 0 var(--coral)`）**。
-   - **彻底解决右上斜角被裁切**：删除 `.home-nav-right` 在 `<= 760px` 下的 `max-width: 0 -> 96px; overflow: hidden;` 动画写法（L1576–1585）；若首屏未滚动时要隐藏，使用安全的方式占位/显隐：保持 `.home-nav-right` `overflow: visible;` 与充足内边距，首屏状态下可通过 `opacity: 0; pointer-events: none; transform: translate3d(12px, 0, 0);` 控制显隐，或者在 390px 下收缩左侧 `.home-nav-links` 的横向内边距（如 `padding: 6px 6px; font-size: 12.5px; gap: 2px;`），确保 4 个导航文字与右侧实心倾斜按钮 `[进入速查]` 之间保留 `>= 12px` 安全间距且斜角完整不裁切。
-
----
-
-### 【模块 3】重构首屏 Hero：实心奶油白 `VI`、强力实体主按钮与拼贴修正
-当前问题：
-- 正中 `.hero-vi-numeral` 用紫→粉→橘渐变，上半截紫蓝陷进暗部车影发闷发脏，下半截亮橘与白字 `VEHICLE INDEX` 叠撞；与顶栏/页脚实心奶油白 `VI` 徽标割裂；转场副本 `.morph-vi-clone` 也写了 `--sunset-v`；`VEHICLE INDEX` 用纯白 `#ffffff` 未对齐 `--cream`。
-- 首屏主按钮 `#heroEntryTrigger` 默认态是半透明黑框 + `1.5px` 渐变细描边 + 一圈 `blur(10px)` 脏光晕，把高级的实心奶油砖样式藏在了仅桌面生效的 `:hover` 里（`home.css:667-685`）。
-- 拼贴左下绿色 `CANIS` 图底部 `WARNING` 字母被边框腰斩；右下灰冷阴天泥地拉力图与其他暖紫暗调格格不入；中心交叉斜缝背后缺乏稳重暗角护底。
-
-修改要求：
-1. **统一 `VI` 与 `VEHICLE INDEX` 视觉语言**（`styles/home.css` L549–598、L1472–1490、L1685–1702）：
-   - 将 `.hero-vi-numeral` 与转场克隆 `.morph-vi-clone` 的 `background: var(--sunset-v); -webkit-background-clip: text; color: transparent;` 全部移除，统一改为实心 **`color: var(--cream);`**（`#fff1dc`，与顶栏左上 `VI`、页脚完全一致）。保留克制暗投影 `filter: drop-shadow(0 12px 28px rgba(6, 7, 16, 0.88))`，扫光层 `.hero-vi-numeral::after` 如保留须基于浅色叠光微调避免出现透明挖空感。
-   - `.hero-wordmark` 改为 `color: var(--cream);`，调大上方与 `VI` 的安全垂直距离（将 `margin: -0.26em 0 0` 调整为不撞腿的紧凑间距，例如 `margin: -0.04em 0 0` 或 `margin-top: 6px`，视 `line-height` 微调确保两者轮廓完全可辨、互不咬字）。
-   - 增强 `.hero-sculptural-title::before`（桌面端与移动端共用）柔和中心暗角护底（径向黑底渐变 `rgba(12, 13, 27, 0.72)` 渐隐），确保中心文字稳重贴合而不被四格拼贴交叉斜缝干扰。
-2. **让首屏主 CTA 回归默认实体奶油砖**（`styles/home.css` L600–685 & L1704–1714）：
-   - 删除默认态下的半透明黑框与 `.hero-entry-face::before` 1.5px `--sunset-x` 渐隐描边；删除模糊发光的 `.hero-entry-rose` 光晕（不再使用 `filter: blur(10px); opacity: 0.34;`）。
-   - 默认静止态（桌面 + 移动）直接呈现系统标准实体主按钮：**`background: var(--cream); color: var(--ink); transform: skew(-11deg); box-shadow: 4px 4px 0 var(--coral);`**，箭头 `.hero-entry-arrow` 用 `color: var(--ink);`。
-   - 悬停态仅做 crisp 偏移强化：`background: #ffffff; transform: skew(-11deg) translate(-2px, -2px); box-shadow: 6px 6px 0 var(--amber);`。
-3. **Hero 五格拼贴图修整**（`styles/home.css` 或图片源微调）：
-   - 调整左下 `CANIS`（`.tile-stanier`）的 `object-position` / `scale` 或微调其剪裁边界，完全避开底部被腰斩的绿色 `WARNING` 字样；对右下阴天泥地拉力图（`.tile-pursuit`）适度叠加偏暖紫暗调微滤镜或统一氛围蒙版（如极淡的 `sepia/brightness/night` 暗角协调），消除五格拼贴中的冷灰色温割裂。
-
----
-
-### 【模块 4】`原型.` 对切对比区（`#peelStage`）：去光晕、保清晰
-当前问题（含视觉核查与静态规范验证）：
-- `.peel-stage` 外框带有蓝紫扩散阴影 `0 0 70px -24px rgba(96, 102, 196, 0.24)`（`home.css:733`）。
-- `.peel-blade`（`home.css:861-864`）同时使用了 `--sunset-v` 渐变成像线和强烈的珊瑚粉霓虹发光阴影 `box-shadow: 0 0 16px rgba(247, 102, 133, 0.55)`，抢走车身主体注意力。
-- 右下角实拍亮黄色法拉利方徽与左下黑白矢量 `GROTTI` 徽标风格不统一；移动端 `m-02` 标题 `原型.` 上方空黑过多。
-
-修改要求（`styles/home.css`）：
-1. `.peel-stage`（L733）：移除 `rgba(96, 102, 196, 0.24)` 蓝紫散光，只留深邃稳重的硬边中性暗投影（如 `0 28px 64px -20px rgba(4, 5, 14, 0.88)`）。
-2. `.peel-blade`（L861–864）：移除 `--sunset-v` 渐变与 `rgba(247, 102, 133, 0.55)` 霓虹散光；改为干净利落的 `2px` 实线（如 `background: var(--cream);` 或 `var(--coral)`，仅配极克制 `0 1px 6px rgba(4, 5, 14, 0.65)` 轮廓压底）。去掉 `.peel-grip` 多余光晕。
-3. 统一右下 `.peel-tag--right .peel-crest` 徽标质感与安全留白（保持适度暗底衬垫，避免亮黄方块紧贴右下边框；移动端收紧 `.band-prototypes` 顶部多余纯黑间距，增强 `全部现实原型 ->` 的可点击指示箭头）。
-
----
-
-### 【模块 5】`厂牌.` 与 `#view-brands` 全量厂牌墙：修正色差、隐身与三倍文案复读
-当前问题：
-1. **珊瑚粉 `#f76685` 文字对比度全线失效**：`#fffaf4` 配 `#f76685` 对比度仅 `2.81:1`（WCAG 不及格）。首页 `js/modules/home.js` 里 `Bravado` 未加 `warm: true`，子页 `js/modules/atlas.js:49` 中 `const warmCls = (i % PALETTE.length) >= 4 ? " is-warm" : "";` 漏掉了下标 `3`（`#f76685`），导致 `MAIBATSU`、`PRINCIPE`、`LCC`、`PEGASSI` 全用白字印在粉底上发糊。
-2. **Logo 隐身与样式冲突**：在 `#view-brands` 中，`MAIBATSU` 红纹 SVG 贴在 `#f76685` 粉底上几乎完全隐身；`DINKA` 亮蓝粗框贴在 `#4c5fca` 蓝紫底上发闷；`DECLASSE` 3D 高光银环与纯扁平矢量徽标并排违和。
-3. **水印冗余、大小失衡与三倍文本复读**：每张卡右上角都强行叠印一个放大裁边的水印，非常噪；有字标和无字标的 Logo 视觉占屏差异过大（`WESTERN`/`DINKA` 硕大，`ALBANY` 极细）；无 Logo 的纯文字厂牌（如 `MER-CAN`、`REYNOLDS`、`GRANFORMA`）在卡面正中、左下角、卡外右下角把名字连写三遍。
-
-修改要求：
-1. **强制三段暖色全部启用深墨文字**（`js/modules/home.js` & `js/modules/atlas.js`）：
-   - `atlas.js:49` 改为 `const warmCls = (i % PALETTE.length) >= 3 ? " is-warm" : "";`（使 `#f76685`、`#ff885f`、`#ffa948` 全部采用 `#191923` 深墨色）。
-   - `home.js` 的 `VICE_MARQUES` 中将 `bravado`（`#f76685`）同步标记 `warm: true`。
-2. **保护 SVG 与底色撞色、统一光学尺度**（`styles/home.css` & `js/modules/atlas.js`）：
-   - 针对底色与图形同色系冲突（如 `Maibatsu` 在 `#f76685`、`Dinka` 在 `#4c5fca`），在 `atlas.js` / `brand-logos.css` 中启用对应对比版本（`--art-dark` / 单色反白 / 深墨纯色映射）或微调特定品牌色板配对索引，保证图形边界对比度明显可见。
-   - 在 `styles/home.css`（L1991）同时限定 `.brands-poster-grid .marque-chip-center .emblem` 的 `max-width` 与 `max-height`（避免超宽徽标压迫文字、超窄竖标太细小）。
-3. **移除多余水印、消除复读文字**（`js/modules/atlas.js` L55–59 & `styles/home.css` L2005–2052）：
-   - 删除或显著移除 `.marque-watermark` 双重叠图，只保留居中的唯一高质量厂牌主视觉。
-   - 当 `!hasArt`（无图标品牌）时，卡片内部只保留一种居中主标题 + 右下角/底部精简计数，下面仅展示中文译名（如果中英文相同，禁止左下/右下再把相同英文重复排三遍）。
-4. **首页 `厂牌.` 移动端双列间距修复**（`styles/home.css` L1728–1736）：
-   - 缩小窄屏 `.marque-chip-wordmark` 的字体或内边距、解除过近的倾斜位移，确保 2 列并排时左侧倾斜大字（如 `ÜBERMACHT`、`DECLASSE`）不与右侧徽标贴撞，且黑白大斜切板块交界处与顶栏保持舒适间距。
-
----
-
-### 【模块 6】`#view-prototypes` 现实原型目录：告别“白底黑框后台风”与“铃木 | 铃木”复读卡片
-当前问题：
-- `view-paper` + `.real-archive-card`（`#fffdf9` + `1px solid rgba(25,25,35,0.12)`）让整页看起来像普通白底后台表单，和罪恶城编辑感脱节。
-- 最严重渲染缺陷（见 `atlas.js:119-121`）：无 SVG 图标的品牌在左栏 `<div class="real-archive-logo">` 强行输出纯文本 `<span class="real-archive-logo-text">${b.key}</span>`，与紧邻右侧 `.real-archive-name` 并排形成 **`铃木 | 铃木`、`NABI | NABI`、`MCI | MCI`、`GMC | GMC`、`施普夫 | 施普夫`** 复读卡片，且长名字如 **`克劳斯-玛 / 菲`** 在窄框里断字折行！
-- 移动端长达 11 屏以上（85+ 家），没有快捷筛选/搜索/分级分组入口，`DODGE` 图标微不可见，“代表载具”行在窄屏下大面积被 `...` 截断，且无参考价格行时卡片上下错位。
-
-修改要求（`js/modules/atlas.js` & `styles/home.css` L2082–2205）：
-1. **彻底干掉 `Name | Name` 复读列**：
-   - 修改 `atlas.js:118-120`：若 `!hasArt`，给 `.real-archive-card` 添加标记类（如 `is-no-logo`），**直接隐藏或省略 `.real-archive-logo` 左侧列**，让 `.real-archive-body` 通栏左对齐占据首列！绝不允许左右两边并排印两遍一模一样的字。
-2. **统一视觉气质与图标比例**：
-   - 去掉常规 SaaS 感 4 边细框盒，将 `.real-archive-card` 重构为符合 `DESIGN.md` 的**开放式编辑部网格账本**（比如 `view-paper` 暖纸底 + 上下 `1px solid rgba(25, 25, 35, 0.14)` 线条分隔、或统一的深色夜档卡片风格，去掉 `#fffdf9` 方框感），确保左栏徽标框统一限制横/纵最大尺寸，补足 `DODGE` 等极细横标最低可读宽度。
-   - 使用垂直流式对齐并让卡片内元素（品牌名 / 代表载具 / 现实参考区间）视觉重心稳定，即使缺少价格行也不显空缺歪斜；放宽代表载具在常规桌面与移动端的可读长度（如最多展示 2 辆代表车避免整屏全是 `...`）。
-3. **增加轻量索引（移动端痛点）**：
-   - 在 `#view-prototypes` 顶部（`.subpage-head`）加入快速筛选切换或搜索过滤（例如按“全部 / 有图标大厂 / 原型数量分级”或关键词即时过滤），避免移动端用户无止境下滑 11 屏。
-
----
-
-### 【模块 7】`改装点.` 首页明信片与 `#view-modshops`：修复移动端越界裁切与标签质感
-当前问题：
-- **移动端严重布局越界（实测越界 `x: 382..452`）**：`#view-modshops` 顶部的 6 个郡筛选按钮 `.sub-utabs` 设为单行 `overflow-x: auto`，在 390px 屏幕下第 6 个郡 **`鲁莫科斯郡` 直接被挤出右侧屏幕不可见**，没有任何换行、渐变或滚动引导。
-- 右侧车店列表下方的代表车型（`.modshop-car-link`）只是文字加了一条底端细线（`border-bottom: 1px solid rgba(...)`），换行时像散乱的老式超链接。
-- 桌面端 `.modshop-page-grid` 左栏只吸顶放了一张明信片，左下留下大片 ~600px 纯黑死角；此外 `home.css:2246` `.modshop-pc-card.is-tilting .official-pc-title::after` 仅写了 `right: 0;` 却漏了 `transform: skew(-30deg) scaleX(1);`，导致子页明信片悬停底线不展开。
-- 首页 `改装点.` 明信片窄灰边略显发闷，微弱倾角让对齐网格略显杂乱。
-
-修改要求：
-1. **修复 `#view-modshops` 移动端 6 郡筛选越界**（`styles/home.css` L1871–1916 & L2357）：
-   - 在 `<= 760px`（或全端自适应）将 `.sub-utabs` 改为 `flex-wrap: wrap; gap: 8px 14px; overflow: visible;`，或者改用紧凑药丸/标签排布，保证**6 个郡筛选项全部一眼可见、零裁切、可点按面积 >= 44px**。
-2. **升级车型 Tag 视觉质感**（`styles/home.css` L2327–2348）：
-   - 将 `.modshop-car-link` 从“纯底线文本”改为紧凑暗底标签芯片（如 `padding: 5px 10px; background: rgba(255, 241, 220, 0.08); border: 1px solid rgba(255, 241, 220, 0.16); border-radius: 2px;`，悬停切换为暖琥珀高亮）。
-3. **修复明信片悬停 Bug 与桌面左栏留白**：
-   - 修复 `styles/home.css:2246`：加上 `transform: skew(-30deg) scaleX(1);`。
-   - 为桌面端 `.modshop-pc-sticky` 下方增加精简辅助信息（如当前选中郡的工坊计数 / 快速提示），消除左下巨大空白；统一调整 `.official-pc-frame` 边框与提亮质感（去灰暗边，使奶油文字与暗夜画面更透气）。
+- `styles/base.css`（合并追踪器等级徽章颜色、去除 iOS `rgba` 杂色与多余灰阶别名）
+- `styles/va02.css`（统一色彩令牌、顶栏深夜底色 `#111222`、实心锚点 `#18182d`、合并洗底/沙槽/灰线、角落微光）
+- `styles/navigation.css`（对齐角落渐变光晕与复用 `--vice-rose`）
+- `styles/home.css`（统一 UI 交互色调到 Vice Rose 三阶、清理多余 `#fffaf4`/`#fffdf9`、Hero `VICE / INDEX` 样式、更重的中景压底暗角、拼贴图片氛围微调）
+- `index.html`（`VI` 新 Hero SVG 锁定稿、全站 `VEHICLE INDEX` → `VICE INDEX`、`theme-color` 对齐）
+- `js/modules/home.js`（转场动画文案与新 Hero 锁定稿 DOM 锚点兼容）
+- `assets/site/home/`（如替换 `hero_racer36.webp` / `hero_buggy.webp` 或调整图源）
 
 ----------------------------------------------------------------
-三、顺带可对齐的 2 处速查工作台基础参数（`styles/va02.css`）
+二、具体修改内容（按模块执行）
 ----------------------------------------------------------------
-（若本轮暂不动 `va02.css` 可跳过此段交由速查页负责人处理；若顺手修复，仅改以下 2 行数值即可）：
-1. `styles/va02.css:445`：`#vaIntro .kicker` 的 `font-size: 10px;` 提高至 `11px`（满足最小可读字号规范，不低于 11px 阈值）。
-2. `styles/va02.css:1113`（及详情底栏样式）：确保 `#vehiclePager` 顶部留白至少 `padding-top: 8px`，避免文字与上方的分隔线距离仅 2px 显得局促。
+
+### 【任务 1】全站色彩大瘦身与多端一致性统一（对照合并表直接清理）
+1. **统一 Vice Rose 三阶全局 Token**（`styles/va02.css` & `styles/home.css` `:root` 同步声明）：
+   - `--vice-rose-ink: #8e4776;`
+   - `--vice-rose: #b45b94;`
+   - `--vice-rose-bright: #cb7fb0;`
+   - **删除/不再用于 UI chrome**：`#dca9c9`（`--hud-accent` 统一由 `--vice-rose-bright` 或 `--cream` 替代）、`--coral`、`--flamingo`、`--amber`（这几个仅保留给厂牌贴纸）。
+2. **门户（`styles/home.css`）UI 交互色全部迁入 Vice Rose 三阶**：
+   - 所有 `.skew-btn::before`、`#heroEntryTrigger` 默认硬阴影，全部从 `var(--coral)` 改为 **`var(--vice-rose)`（`#b45b94`）**——与速查页 `#vaHeroSearch` 的 `4px 4px var(--rose)` 和 `#appTopbar` 斜切块的 `3px 3px var(--rose)` 实现 **100% 跨页一致**。
+   - 所有 `.skew-btn:hover` / `.hero-entry-wrap:hover` 悬停态：底板 `#ffffff`，阴影从 `var(--amber)` 改为 **`var(--vice-rose-bright)`（`#cb7fb0`）**（`5px 5px 0 var(--vice-rose-bright)`）。
+   - 所有门户激活下划线与悬停细线（`.home-nav-link.is-active::after`、`.va-tab.is-active::after`、`.sub-utab[aria-pressed="true"]::after`、`.official-pc-title::after`、`.editorial-link:hover`、`.editorial-link--ink:hover`）：全部统一为 **`var(--vice-rose-bright)`（`#cb7fb0`）**（浅底暗字悬停用 `var(--vice-rose-ink)` `#8e4776`）。
+   - `#view-modshops` 中的 `.modshop-ledger-row::before`、`.modshop-ult-tag` 阴影、`.modshop-car-link:hover`、`.modshop-pc-card.is-tilting .official-pc-title`、`.modshop-row-domain`：统一迁入 Vice Rose 三阶（右列郡分类字用 `var(--vice-rose-bright)` `#cb7fb0`，硬阴影用 `var(--vice-rose)` `#b45b94`）。
+   - **严格隔离罪城六色谱**：`#4c5fca`、`#813dbb`、`#cc46a0`、`#f76685`、`#ff885f`、`#ffa948` 仅留在 `home.js` `VICE_MARQUES` 与 `atlas.js` `PALETTE` 的**厂牌贴纸卡面**里（暖色块 `#f76685`/`#ff885f`/`#ffa948` 继续强制 `#191923` 深墨文字）。
+3. **合并冗余黑、白、灰、微光 Token（跨 `va02.css`、`home.css`、`navigation.css`）**：
+   - **黑夜统一（3 阶）**：`#0c0d1b`（门户最底层） / `#111222`（**全站所有顶栏 `.home-nav`、`.va-topbar`、`#appTopbar`** 统一底色 + 暗章节） / `#18182d`（浮起表面 + 接管浅纸页实心按钮与进度条填充）。**移除 `#3b3943`**（`--surface-dark` 并入 `#18182d`），同步更新 `index.html:21` `theme-color` 为 `#111222`/`#0c0d1b`。
+   - **纸、白、沙槽统一**：`#faf7f1`（浅底主画布）/ `#fff1dc`（`--cream` 全站唯一奶油白，**删除 `#fffaf4` 与 `#fffdf9`**）/ `#eee8e3`（`--surface-inset` 统一性能槽、对比平局底、图片缺图占位，**删除 `#ebe6e4` 与 `#e9e5e5`**）/ `#ffffff`（仅留给搜索输入框底与按钮亮白悬停）。
+   - **浅玫瑰洗底合并**：保留 `--surface-chip: #f3eaf0`（悬停与标签共底）与 `--surface-wash: #e9dfe6`（选中激活底），**删除 `#f4edf2`**。
+   - **文字与线条合并（3 + 3）**：文字留 `#191923` / `#524f61` / `#706b7c`（**合并 `#5c586b` 到 `#524f61`**）+ 暗底次级字 `#c4c2e6`；边框留 `#e2dad6` / `#d9d2d1` / `#8c858d`（**合并 `#bdb4b7` 与 `#706a78` 到 `#d9d2d1` / `#706b7c`**）。
+   - **角落微光统一**：`home.css:74`、`va02.css:154`、`va02.css:1195`、`navigation.css:369` 中的 `#f2e0e3`、`#f4dce8`、`rgba(247,102,133,0.12)` 全部替换为统一公式 `color-mix(in srgb, var(--vice-rose) 11%, transparent)`。
+4. **追踪器等级标签（`.tracker-chip`，`styles/base.css:1479-1482` & `styles/va02.css:110-113`）去杂色合并**：
+   - 删除 `--tracker-none/normal/high/mil` 四个多余杂色及 `rgba(52,199,89)` / `rgba(0,122,255)` / `rgba(255,149,0)` / `rgba(255,59,48)` iOS 半透明底色，全部映射复用现有中性/玫瑰/警报 Token：
+     - `.tracker-none`（无）：`background: transparent; border: 1px solid var(--line-structural); color: var(--ink-muted);`
+     - `.tracker-normal`（普通）：`background: var(--surface-inset); color: var(--ink-primary);`
+     - `.tracker-high`（高级）：`background: var(--surface-wash); color: var(--vice-rose-ink);`
+     - `.tracker-mil`（军用）：`background: var(--loss-wash); color: var(--loss-ink);`
 
 ----------------------------------------------------------------
-四、改完后的强验收清单（必须无头浏览器截图验证）
+### 【任务 2】设计并落地全新 `VICE / INDEX` Hero 几何锁定稿
+1. **核心构造（基于现有顶栏 `VI` 矢量放大改造，写入 `index.html` Hero `#heroTitlePiece`）**：
+   - **左侧 `VI` 主骨架**：直接复用并等比放大顶栏/底栏现有 `VI` 徽标精确矢量路径（`M3 3 H19.7 L24.4 13.4 L29.2 3 H61 V45 H45 V4.7 L24.4 45 Z`）：
+     - 保持零圆角、硬直角与右上 `V` 搭桥直连 `I` 的锐利特征；
+     - 在右半柱 `I`（原坐标 `x: 45..61`）底部约 **`34%` 高度位置（如 `y ≈ 30.8..45`）做水平双色分割**：
+       - **上部分**（`V` 全部 + `I` 柱上 `66%`）使用 **`#cb7fb0`（`var(--vice-rose-bright)`）**；
+       - **下部分**（`I` 柱底端 `34%`）使用 **`#fff1dc`（`var(--cream)`）**，成为下方 `INDEX` 的首字母 `I`。
+   - **右上 `C E` 字母与右下 `N D E X` 字母（一体化矢量或精准排版对齐）**：
+     - 在同一个 `<svg>` 内以一致几何规则精确绘制 `CE` 与 `NDEX` 路径（`CE` 与 `VI` 同款直角厚重几何特征，不用圆头软字，顶部严格平齐 `y = 3`）；
+     - 上排 **`C E`** 为 **`#cb7fb0`**，下排 **`N D E X`** 为 **`#fff1dc`**，上下两层中间留出清晰约 7%–8% 高度的负空间分隔缝；
+     - **`N D E X` 保持自然紧凑比例（切勿横向把字压扁变形！）**，通过调节字高（约占整体 `34%`）与均匀字距，让最右侧 **`E` 的右边线与 `X` 的右边线严格垂直右齐平**；`V` 最底端尖角与 `I N D E X` 底部严格坐齐在同一条基线上。
+2. **中景暗角与五格 Hero 背景图协调（“标题优先，图让路”）**：
+   - 将 Hero 正中央 `.hero-sculptural-title::before` 中心径向暗角护底再压深一档（如中心 `rgba(12, 13, 27, 0.88)` 平滑渐隐到透明），确保 `#cb7fb0` `VICE` 与 `#fff1dc` `INDEX` 轮廓锋利清晰。
+   - 优化 Hero 5 格车图中心视觉冲突：将目前直接垫在锁定稿背后右上/正中的高饱和正红赛车（`hero_racer36.webp`）及色调过冷的阴天灰泥地越野（`hero_buggy.webp`）**替换为暗夜冷紫/深调实拍车图，或给这两格加入明确的夜景压暗与冷调氛围融合**，彻底避免亮红车漆吃掉 `#cb7fb0` 玫瑰粉。
+
 ----------------------------------------------------------------
-请在修改完成后，用真实浏览器/无头截图验证 **桌面端 1440×900** 与 **移动端 390×844** 以下页面与状态，全部确认无误才算完成：
-1. **无任何多色彩虹线/彩虹字**：全站顶栏底边、所有 Tab 下划线、页脚、对切分割线、`VI` 与转场克隆均不再使用 `--sunset-x` / `--sunset-v` 渐变。
-2. **首屏与吸顶顶栏**：Hero `VI` 与 `VEHICLE INDEX` 均为实心奶油白且互不重叠；Hero CTA 与移动端吸顶 CTA 均为实心奶油白斜切块 + 珊瑚红硬阴影，且移动端吸顶按钮右上斜角无任何裁切，滚动时文字不透出顶栏底缘。
-3. **`原型.` 对切区**：外框无蓝紫扩散光、斜切分割线无粉红霓虹发光，拖动干脆清晰。
-4. **`#view-brands` 与 `厂牌.`**：`Bravado` / `Maibatsu` / `Karin` / `Übermacht` 等暖/粉卡全部使用 `#191923` 深墨文字；`Maibatsu` 图标清晰可见不再隐身；无水印双叠；无任何一卡写三遍名字的纯文卡。
-5. **`#view-prototypes`**：无图品牌无 `铃木 | 铃木` 双栏复读与 `克劳斯-玛 / 菲` 断字；页面风格与暗夜/暖纸编辑感协调且移动端支持快捷筛选/检索。
-6. **`#view-modshops`**：390px 移动端顶部 `全部` + 5 个郡（含 `鲁莫科斯郡`）完整显示无任何裁切；代表载具为规范紧凑 Tag 而非散乱下划线；桌面左栏结构饱满。
+### 【任务 3】全站品牌名更名为 `VICE INDEX` 及转场动效适配
+1. **文案全面更名**：
+   - `index.html:28`（门户顶栏）：`VEHICLE INDEX` → **`VICE INDEX`**
+   - `index.html:129`（门户页脚）：`VI · VEHICLE INDEX` → **`VI · VICE INDEX`**
+   - `index.html:298`（速查工作台主标题）：`<h1>VEHICLE INDEX.</h1>` → **`<h1>VICE INDEX.</h1>`**
+   - **保留**：`index.html:297` `<div class="kicker">THE VEHICLES OF VICE CITY</div>`（字号 `>= 11px`），保留清晰载具语境。
+2. **修复 `js/modules/home.js` 转场动画（FLIP Morph）目标锚点**：
+   - 将 `home.js:308` 与 `L457` 的 `titleClone.textContent` 从 `"VEHICLE INDEX."` / `"VEHICLE INDEX"` 改为 **`"VICE INDEX."`** / **`"VICE INDEX"`**。
+   - 新 Hero 标题改为了 SVG 锁定稿后，请为 SVG 内的 **`VI` 组** 与 **`INDEX` 组** 保留明确的测量包裹元素或 SVG `<g>` 锚点，确保从封面点击 `[进入车辆速查 ->]` 飞入速查页、以及从速查页返回首页时，`VI` 淡出与 `VICE INDEX` 飞字变形流畅对齐、不错位。
+
+----------------------------------------------------------------
+三、强验收清单（桌面 `1440×900` + 移动 `390×844` 实拍检查）
+----------------------------------------------------------------
+1. **色彩大瘦身与一致度**：全站仅保留 15 核心色 + 6 厂牌海报色 + 4 涨跌语义色；首屏 `VICE`、所有硬阴影（`#b45b94`）、激活下划线（`#cb7fb0`）同属玫瑰粉家族，零 `--coral` / `--flamingo` / `--amber` 交互杂色；三个固定顶栏统一为 `#111222`/`#0c0d1b` 深夜黑（跨页切换顶栏底色不跳灰）；表格视图 `.tracker-chip` 无蓝/橙红绿 iOS 杂色。
+2. **`VICE / INDEX` 锁定稿**：左侧 `VI` 与顶栏同源锐利；`NDEX` 不扁、`E` 与 `X` 右边缘严格齐平、`I` 下半截 `--cream` 切分干脆；放在调优后的暗调背景车图上对比度犀利。
+3. **转场与更名**：顶栏、页脚、速查页均已更新为 `VICE INDEX`（速查页保留 `THE VEHICLES OF VICE CITY`）；双向转场流畅无跳闪。
+4. **其余既有回归不退化**：零彩虹渐变线、移动端吸顶按钮不切角、#brands 暖卡黑字与 `Maibatsu` 可见、#prototypes 无 `Name | Name` 复读、#modshops 6 郡完整不越界。

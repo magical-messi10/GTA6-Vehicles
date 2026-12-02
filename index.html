@@ -3,29 +3,30 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#0c0d1b">
+<meta name="theme-color" content="#111222">
 <title>GTA 6 车辆速查</title>
 
-<link rel="stylesheet" href="styles/base.css?v=20261129a">
+<link rel="stylesheet" href="styles/base.css?v=20261202a">
 <link rel="stylesheet" href="styles/motion.css?v=20261201c">
 <link rel="stylesheet" href="styles/brand-logos.css?v=20261202a">
-<link rel="stylesheet" href="styles/navigation.css?v=20261201i">
-<link rel="stylesheet" href="styles/va02.css?v=20261202e">
-<link rel="stylesheet" href="styles/home.css?v=20261202i">
+<link rel="stylesheet" href="styles/navigation.css?v=20261202p">
+<link rel="stylesheet" href="styles/va02.css?v=20261202p">
+<link rel="stylesheet" href="styles/home.css?v=20261202p">
+<link rel="preload" href="assets/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/noto-sans-sc-400-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="data/vehicles.json?v=20261127d" as="fetch" crossorigin>
 <link rel="preload" href="data/vehicle-media.json?v=20261127p" as="fetch" crossorigin>
 <link rel="preload" href="data/brands.json?v=20261127h" as="fetch" crossorigin>
 </head>
 <body class="va-mode-d is-home-view is-portal-view">
-<script>(function(){var h=(location.hash||"").replace(/^#/,""),s=location.search,b=document.body,m=document.querySelector('meta[name="theme-color"]');if(s||h==="lookup"){b.classList.remove("is-home-view","is-portal-view");if(m)m.setAttribute("content","#3b3943");}else if(h==="brands"||h==="prototypes"||h==="modshops"){b.classList.remove("is-home-view");if(m)m.setAttribute("content",h==="prototypes"?"#3b3943":"#0c0d1b");}})();</script>
+<script>(function(){var h=location.hash.slice(1),b=document.body;if(location.search||h==="lookup"||h==="prototypes"){document.querySelector('meta[name="theme-color"]').content="#faf7f1";}if(location.search||h==="lookup"){b.classList.remove("is-home-view","is-portal-view");}else if(h==="brands"||h==="prototypes"||h==="modshops"){b.classList.remove("is-home-view");}})();</script>
 
 <!-- 罪城封面主页（第一期接入，与下方速查视图共存） -->
 <div id="view-home">
   <nav class="home-nav" id="homeNav" aria-label="主导航">
     <button type="button" class="home-nav-brand" id="homeLogoTop" title="回到顶部">
       <svg viewBox="0 0 64 48" aria-hidden="true"><path d="M3 3 H19.7 L24.4 13.4 L29.2 3 H61 V45 H45 V4.7 L24.4 45 Z" fill="currentColor"/></svg>
-      <span>VEHICLE INDEX</span>
+      <span>VICE INDEX</span>
     </button>
     <div class="home-nav-links" id="homeNavLinks">
       <button type="button" class="home-nav-link is-active" aria-current="page" data-nav-sec="heroStage" data-scroll-to="heroStage"><span>封面</span></button>
@@ -34,7 +35,7 @@
       <button type="button" class="home-nav-link" data-nav-sec="section-modshops" data-scroll-to="section-modshops"><span>改装点</span></button>
     </div>
     <div class="home-nav-right" id="homeNavCtaWrap" inert>
-      <button type="button" class="skew-btn" data-action="enter-lookup">进入速查</button>
+      <button type="button" class="home-nav-entry" data-action="enter-lookup" aria-label="进入车辆速查"><span class="home-nav-shortcut" aria-hidden="true"><kbd class="entry-key">F</kbd> ·</span> 速查 <svg class="entry-arrow" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
     </div>
   </nav>
 
@@ -50,19 +51,28 @@
             <div class="geo-shard tile-pursuit is-entering"><div class="geo-shard-cut"><img src="assets/site/home/hero_buggy.webp" alt="’67 威皮 公路霸者巴吉版" decoding="async"></div><span class="hero-spot-pill">’67 威皮 公路霸者巴吉版</span></div>
           </div>
 
-          <div class="hero-floating-center" id="heroFloatingCenter">
-            <div class="hero-sculptural-title" id="heroTitlePiece">
-              <div class="hero-vi-numeral" aria-hidden="true">VI</div>
-              <h1 class="hero-wordmark">VEHICLE INDEX</h1>
-            </div>
-            <button type="button" class="hero-entry-wrap" id="heroEntryTrigger">
-              <span class="hero-entry-face">
-                <span>进入车辆速查</span>
-                <svg class="hero-entry-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-              </span>
-            </button>
-          </div>
         </div>
+      </div>
+      <div class="hero-floating-center" id="heroFloatingCenter">
+        <h1 class="hero-sculptural-title" id="heroTitlePiece" aria-label="VICE INDEX">
+          <svg class="hero-lockup" viewBox="0 0 100 48" width="100" height="48" aria-hidden="true" focusable="false">
+            <g class="hero-lockup-vice" data-hero-monogram>
+              <svg width="53.04" height="48" overflow="hidden">
+                <path d="M3 3 H19.7 L24.4 13.4 L29.2 3 H61 V45 H45 V4.7 L24.4 45 Z" transform="translate(.3) scale(.9 1)"/>
+              </svg>
+              <text y="28.15" font-size="35" transform="translate(55.69) scale(1.06 1)">CE</text>
+            </g>
+            <g class="hero-lockup-index" data-hero-index>
+              <svg width="53.04" height="48" overflow="hidden">
+                <path d="M45 31H61V45H45Z" transform="translate(.3) scale(.9 1)"/>
+              </svg>
+              <text y="45" font-size="20" x="56.19">NDEX</text>
+            </g>
+          </svg>
+        </h1>
+        <button type="button" class="hero-entry-wrap" id="heroEntryTrigger" aria-label="进入车辆速查" aria-keyshortcuts="F">
+          按 <kbd class="entry-key">F</kbd> 进入 <svg class="entry-arrow" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+        </button>
       </div>
     </div>
   </section>
@@ -71,7 +81,7 @@
     <div class="band-inner">
       <div class="band-head">
         <h2 class="band-display">原型.</h2>
-        <button type="button" class="editorial-link" data-home-jump="real-brands">全部现实原型 <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+        <button type="button" class="editorial-link" data-home-jump="real-brands">全部现实原型 <svg class="entry-arrow" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
       </div>
       <div class="peel-stage" id="peelStage" tabindex="0" role="slider" aria-label="左右滑动对比游戏猎豹与现实法拉利 Testarossa" aria-valuemin="14" aria-valuemax="86" aria-valuenow="50">
         <div class="peel-layer peel-real">
@@ -106,7 +116,7 @@
     <div class="band-inner">
       <div class="band-head">
         <h2 class="band-display">厂牌.</h2>
-        <button type="button" class="editorial-link editorial-link--ink" data-home-jump="game-brands">全部厂牌档案</button>
+        <button type="button" class="editorial-link editorial-link--ink" data-home-jump="game-brands">全部厂牌档案 <svg class="entry-arrow" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
       </div>
       <div class="marque-swatches" id="homeMarqueSwatches"></div>
     </div>
@@ -116,7 +126,7 @@
     <div class="band-inner">
       <div class="band-head">
         <h2 class="band-display">改装点.</h2>
-        <button type="button" class="editorial-link" data-home-jump="modshops">全部 14 家工坊</button>
+        <button type="button" class="editorial-link" data-home-jump="modshops">全部 14 家工坊 <svg class="entry-arrow" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
       </div>
       <div class="official-postcards-grid" id="officialPostcardsGrid"></div>
     </div>
@@ -126,7 +136,7 @@
     <img class="cinema-finale-bg" id="img-finale-bg" src="assets/site/home/art_rooftop.webp" alt="" loading="lazy" decoding="async">
     <div class="cinema-finale-body">
       <h2 class="finale-title">VICE CITY · LEONIDA</h2>
-      <p class="finale-sub">VI · VEHICLE INDEX</p>
+      <p class="finale-sub">VI · VICE INDEX</p>
     </div>
 
   </footer>
@@ -141,9 +151,9 @@
       </button>
     </div>
     <nav class="va-tabs" aria-label="视图切换">
-      <button type="button" class="va-tab" data-switch-view="lookup">速查工作台</button>
+      <button type="button" class="va-tab" data-switch-view="lookup">速查</button>
+      <button type="button" class="va-tab" data-switch-view="prototypes">原型</button>
       <button type="button" class="va-tab is-active" aria-current="page" data-switch-view="brands">厂牌</button>
-      <button type="button" class="va-tab" data-switch-view="prototypes">现实原型</button>
       <button type="button" class="va-tab" data-switch-view="modshops">改装点</button>
     </nav>
   </header>
@@ -166,9 +176,9 @@
       </button>
     </div>
     <nav class="va-tabs" aria-label="视图切换">
-      <button type="button" class="va-tab" data-switch-view="lookup">速查工作台</button>
+      <button type="button" class="va-tab" data-switch-view="lookup">速查</button>
+      <button type="button" class="va-tab is-active" aria-current="page" data-switch-view="prototypes">原型</button>
       <button type="button" class="va-tab" data-switch-view="brands">厂牌</button>
-      <button type="button" class="va-tab is-active" aria-current="page" data-switch-view="prototypes">现实原型</button>
       <button type="button" class="va-tab" data-switch-view="modshops">改装点</button>
     </nav>
   </header>
@@ -196,9 +206,9 @@
       </button>
     </div>
     <nav class="va-tabs" aria-label="视图切换">
-      <button type="button" class="va-tab" data-switch-view="lookup">速查工作台</button>
+      <button type="button" class="va-tab" data-switch-view="lookup">速查</button>
+      <button type="button" class="va-tab" data-switch-view="prototypes">原型</button>
       <button type="button" class="va-tab" data-switch-view="brands">厂牌</button>
-      <button type="button" class="va-tab" data-switch-view="prototypes">现实原型</button>
       <button type="button" class="va-tab is-active" aria-current="page" data-switch-view="modshops">改装点</button>
     </nav>
   </header>
@@ -222,10 +232,9 @@
     <button type="button" class="brand-logo" id="brandHome" aria-label="返回品牌索引" title="返回品牌索引"><svg class="brand-badge" viewBox="0 0 64 48" aria-hidden="true" focusable="false"><path d="M3 3 H19.7 L24.4 13.4 L29.2 3 H61 V45 H45 V4.7 L24.4 45 Z" fill="currentColor"/></svg></button>
 
     <div class="search-track" id="searchTrack">
-      <div class="search-plate" aria-hidden="true"></div>
       <div class="search-wrap search-content" id="searchContent">
         <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.75" cy="10.75" r="6.75"/><path d="m16 16 4 4"/></svg>
-        <input type="search" id="searchInput" class="search-input" aria-label="搜索游戏车名、品牌或现实原型" placeholder="车名/品牌/原型" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+        <input type="search" id="searchInput" class="search-input" tabindex="-1" aria-label="搜索游戏车名、品牌或现实原型" placeholder="车名/品牌/原型" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
         <kbd class="search-kbd" id="searchKbdHint" aria-hidden="true">Ctrl K</kbd>
         <button type="button" id="searchClear" class="search-clear" aria-label="清空搜索" hidden>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>
@@ -294,8 +303,8 @@
 <div class="app-scroll" id="appScroll">
 <section id="vaIntro">
   <div>
-    <div class="kicker">THE VEHICLES OF VICE CITY</div>
-    <h1>VEHICLE INDEX.</h1>
+    <div class="kicker">雷奥奈达公路志</div>
+    <h1>VICE INDEX.</h1>
   </div>
   <button type="button" id="vaHeroSearch" aria-label="搜索车辆、品牌或现实原型">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg>
@@ -564,10 +573,10 @@
 <script src="js/modules/catalog.js?v=20261128a"></script>
 <script src="js/modules/compare.js?v=20261201c"></script>
 <script src="js/modules/detail-drawer.js?v=20261202a"></script>
-<script src="js/modules/search-overlay.js?v=20261201n"></script>
+<script src="js/modules/search-overlay.js?v=20261202p"></script>
 <script src="js/modules/overlays.js?v=20261128a"></script>
-<script src="js/modules/atlas.js?v=20261202a"></script>
-<script src="js/modules/home.js?v=20261202d"></script>
-<script src="js/app.js?v=20261202a"></script>
+<script src="js/modules/atlas.js?v=20261202b"></script>
+<script src="js/modules/home.js?v=20261202p"></script>
+<script src="js/app.js?v=20261202p"></script>
 </body>
 </html>
