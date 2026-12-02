@@ -1,0 +1,173 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T11:45:00+08:00",
+  "title": "Design System: GTA 6 Vehicle Index (GTA6 车辆速查)",
+  "extensions": {
+    "colorMeta": {
+      "vice-rose": {
+        "role": "primary",
+        "displayName": "Vice Rose",
+        "canonical": "#b45b94",
+        "tonalRamp": ["#2d1223", "#4c1f3c", "#6c2e56", "#8e4776", "#b45b94", "#cb7fb0", "#e2b3d1", "#f6e7f0"]
+      },
+      "vice-rose-ink": {
+        "role": "primary",
+        "displayName": "Vice Rose Ink",
+        "canonical": "#8e4776",
+        "tonalRamp": ["#240f1d", "#3d1a31", "#572646", "#72365d", "#8e4776", "#aa6592", "#caa0bc", "#efe0ea"]
+      },
+      "vice-coral": {
+        "role": "primary",
+        "displayName": "Vice Coral",
+        "canonical": "#f76685",
+        "tonalRamp": ["#3b0d17", "#611727", "#892339", "#b3344f", "#f76685", "#fa8da4", "#fcb7c5", "#ffe5eb"]
+      },
+      "surface-dark": {
+        "role": "secondary",
+        "displayName": "Surface Dark / Charcoal Nav",
+        "canonical": "#3b3943",
+        "tonalRamp": ["#111015", "#1f1e25", "#2d2b34", "#3b3943", "#54515e", "#747080", "#a6a2b0", "#e3e0e8"]
+      },
+      "paper-canvas": {
+        "role": "neutral",
+        "displayName": "Paper Canvas",
+        "canonical": "#faf7f1",
+        "tonalRamp": ["#2e2b26", "#4d4840", "#6e685d", "#91897c", "#b4ac9f", "#d5cfc4", "#ece7de", "#faf7f1"]
+      },
+      "surface-wash": {
+        "role": "neutral",
+        "displayName": "Surface Wash",
+        "canonical": "#e9dfe6",
+        "tonalRamp": ["#2b2228", "#483a44", "#675461", "#887181", "#aa93a3", "#cbbac6", "#e9dfe6", "#f7f3f6"]
+      },
+      "night-canvas": {
+        "role": "neutral",
+        "displayName": "Night Canvas",
+        "canonical": "#0c0d1b",
+        "tonalRamp": ["#0c0d1b", "#14152a", "#1d1f3c", "#2b2e56", "#414678", "#666b9e", "#9b9fc7", "#dadaed"]
+      },
+      "ink-primary": {
+        "role": "neutral",
+        "displayName": "Ink Primary",
+        "canonical": "#191923",
+        "tonalRamp": ["#191923", "#2b2b3b", "#404056", "#595974", "#777794", "#9c9cb4", "#c5c5d6", "#ececf3"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Portal hero titles, subpage headers, and #vaIntro h1." },
+      "headline": { "displayName": "Headline", "purpose": "Section titles, brand gallery headers, and modal titles." },
+      "title": { "displayName": "Title", "purpose": "Vehicle card titles and search row headings." },
+      "body": { "displayName": "Body", "purpose": "Descriptions, prototype lines, notes, and popovers." },
+      "label": { "displayName": "Label", "purpose": "Kickers, filter pills, toolbar actions, and table axis labels." }
+    },
+    "shadows": [
+      { "name": "editorial-hard-sm", "value": "3px 3px #b45b94", "purpose": "Skewed topbar plates, floating expand dock, and toast." },
+      { "name": "editorial-hard-md", "value": "4px 4px #b45b94", "purpose": "Hero search bar, sort popover, and glossary popover." },
+      { "name": "modal-elevation", "value": "0 20px 52px rgba(25, 25, 35, 0.18)", "purpose": "Centered comparison modal elevation over scrim." },
+      { "name": "sheet-lift", "value": "0 -10px 28px rgba(32, 22, 42, 0.13)", "purpose": "Mobile bottom sheet separation during open/drag." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Default deceleration for UI state & drawer entrances." },
+      { "name": "ease-snap", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Snappy underline and segmented marker transitions." },
+      { "name": "ease-back", "value": "cubic-bezier(0.34, 1.56, 0.64, 1)", "purpose": "Delta badge pulse feedback on baseline change." },
+      { "name": "dur-press", "value": "90ms", "purpose": "Active tap compression feedback." },
+      { "name": "dur-ui", "value": "280ms", "purpose": "Standard micro-interaction duration." },
+      { "name": "dur-panel", "value": "380ms", "purpose": "Drawer, modal, and telemetry bar transitions." }
+    ],
+    "breakpoints": [
+      { "name": "mobile", "value": "720px" },
+      { "name": "desktop-workbench", "value": "1100px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Action Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "High-contrast solid charcoal CTA used for primary confirmation and starting vehicle comparison.",
+      "html": "<button class=\"ds-btn-primary\" type=\"button\">完成 · 开始对比 (3 / 4)</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 18px; background: #3b3943; color: #fff1dc; border: 0; border-radius: 0; font: 600 13px/1.2 Outfit, sans-serif; cursor: pointer; transition: background-color 160ms ease, transform 90ms ease; } .ds-btn-primary:hover { background: #2c2a33; } .ds-btn-primary:active { transform: scale(0.985); } .ds-btn-primary:focus-visible { outline: 2px solid #b45b94; outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Outline Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Transparent secondary button with >=3:1 boundary stroke for non-primary actions.",
+      "html": "<button class=\"ds-btn-secondary\" type=\"button\">编辑选车</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 14px; background: transparent; color: #191923; border: 1px solid #8c858d; border-radius: 0; font: 600 13px/1.2 Outfit, sans-serif; cursor: pointer; transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease; } .ds-btn-secondary:hover { background: #f4edf2; border-color: #b45b94; color: #8e4776; } .ds-btn-secondary:focus-visible { outline: 2px solid #b45b94; outline-offset: 2px; }"
+    },
+    {
+      "name": "Danger / Clear Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Semantic destructive action button separating clear/reset from neutral ghost triggers.",
+      "html": "<button class=\"ds-btn-danger\" type=\"button\">确认清空</button>",
+      "css": ".ds-btn-danger { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 14px; background: #f6e0e6; color: #a13654; border: 1px solid #a13654; border-radius: 0; font: 650 13px/1.2 Outfit, sans-serif; cursor: pointer; transition: background-color 140ms ease; } .ds-btn-danger:hover { background: #efd0d9; } .ds-btn-danger:focus-visible { outline: 2px solid #a13654; outline-offset: 2px; }"
+    },
+    {
+      "name": "Independent Stat Toggle",
+      "kind": "button",
+      "refersTo": "toggle-active",
+      "description": "Stateful toolbar toggle for expanding card value or performance rows.",
+      "html": "<div class=\"ds-toggle-row\"><button class=\"ds-toggle\" type=\"button\" aria-pressed=\"false\">价值</button><button class=\"ds-toggle\" type=\"button\" aria-pressed=\"true\">性能</button></div>",
+      "css": ".ds-toggle-row { display: inline-flex; gap: 6px; } .ds-toggle { min-height: 38px; padding: 0 11px; background: transparent; color: #191923; border: 1px solid #8c858d; border-radius: 0; font: 500 13px/1.2 Outfit, sans-serif; cursor: pointer; transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease; } .ds-toggle:hover { background: #f4edf2; border-color: #b45b94; } .ds-toggle[aria-pressed=\"true\"] { background: #e9dfe6; color: #8e4776; border-color: #b45b94; font-weight: 650; box-shadow: inset 0 -2px #b45b94; } .ds-toggle:focus-visible { outline: 2px solid #b45b94; outline-offset: 2px; }"
+    },
+    {
+      "name": "Active Filter Chip",
+      "kind": "chip",
+      "refersTo": "chip-filter",
+      "description": "Compact sharp-cornered filter token with expanded non-overlapping mobile tap target.",
+      "html": "<button class=\"ds-chip\" type=\"button\">肌肉车 <span aria-hidden=\"true\">×</span></button>",
+      "css": ".ds-chip { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 4px 10px; background: #faf7f1; color: #191923; border: 1px solid #8c858d; border-radius: 0; font: 600 12.5px/1.2 Outfit, sans-serif; cursor: pointer; } .ds-chip::after { content: \"\"; position: absolute; inset: -6px 0; } .ds-chip:hover { background: #f4edf2; border-color: #b45b94; color: #8e4776; } .ds-chip:focus-visible { outline: 2px solid #b45b94; outline-offset: 2px; }"
+    },
+    {
+      "name": "Hero Search Input Trigger",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "Crisp white search box anchored by 1.5px ink border and 4px Vice Rose offset shadow.",
+      "html": "<button class=\"ds-search-box\" type=\"button\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M20 20l-3.5-3.5\"/></svg><span>搜索车辆、品牌或现实原型</span></button>",
+      "css": ".ds-search-box { display: flex; align-items: center; gap: 12px; width: 100%; height: 43px; padding: 0 12px; background: #ffffff; color: #524f61; border: 1.5px solid #191923; border-radius: 0; box-shadow: 4px 4px #b45b94; font: 400 14px/1.2 Outfit, sans-serif; text-align: left; cursor: pointer; transition: border-color 140ms ease; } .ds-search-box:hover { border-color: #8e4776; color: #191923; } .ds-search-box:focus-visible { outline: 2px solid #b45b94; outline-offset: 4px; }"
+    },
+    {
+      "name": "Vehicle Catalog Card",
+      "kind": "card",
+      "refersTo": "card-vehicle",
+      "description": "Flat warm-paper vehicle card with 16:9 studio media, rose focus/hover border, and hairline spec reveal.",
+      "html": "<article class=\"ds-card\"><div class=\"ds-card-media\"></div><div class=\"ds-card-copy\"><strong>威皮 赫斯勒 ('32)</strong><small>'32 Vapid Hustler</small></div></article>",
+      "css": ".ds-card { width: 220px; background: transparent; border-radius: 0; cursor: pointer; } .ds-card-media { aspect-ratio: 16 / 9; background: linear-gradient(180deg, #dcdbe6, #c9c7d8); transition: box-shadow 180ms ease; } .ds-card-copy { display: grid; gap: 2px; padding: 7px 0 10px; color: #191923; border-bottom: 1px solid #e2dad6; } .ds-card-copy strong { font: 700 15px/1.25 Outfit, sans-serif; transition: color 140ms ease; } .ds-card-copy small { font: 400 12.5px/1.3 Outfit, sans-serif; color: #524f61; } .ds-card:hover .ds-card-media { box-shadow: inset 0 0 0 1.5px rgba(180, 91, 148, 0.56); } .ds-card:hover .ds-card-copy strong { color: #8e4776; } .ds-card:active { transform: scale(0.988); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Vice City Automotive Dossier",
+    "overview": "GTA 6 Vehicle Index pairs two complementary visual worlds into a single editorial product: a twilight-neon Vice City exhibition portal (for discovery, brand walls, prototype sliders, and mod-shop guides) and a crisp warm-paper automotive archive (for rapid vehicle lookup, filtering, telemetry inspection, and side-by-side comparison). Rather than mimicking generic SaaS dashboards or glossy iOS-rounded templates, the system behaves like a collector-grade print catalog crossed with an automotive tuner's spec sheet.\n\nEvery design token serves information clarity and tactile discipline. In the lookup workbench, surfaces remain flat warm paper (`#faf7f1`) with sharp right angles (`0px`), reserving colored wash fills (`#e9dfe6`) strictly for active selection and confining hard offset shadows strictly to floating layers. In the exhibition portal, deep Vice City night (`#0c0d1b`) frames high-energy diagonal cuts (`-11deg`) and sunset gradients without letting decorative chrome bleed into daily lookup efficiency.",
+    "keyCharacteristics": [
+      "Dual-World Continuity: Night exhibition portal (`#view-home`, `#view-brands`, `#view-modshops`) transitions seamlessly into the warm-paper archive (`#workspaceStage`, `#view-prototypes`) through shared condensed typography, ink tokens, and rose/coral accents.",
+      "Restrained Paper Surface: Zero gray-mud containers (`#f0e9e6`, `#eee8e3`) on resting controls or expanded card panels; structure comes from hairline rules and typography, never nested gray boxes.",
+      "Optical Emblem Discipline: Over 100 fictional GTA manufacturers and real-world automotive marques are normalized inside a calibrated visual box so wide badges and tall crests share balanced weight.",
+      "Compositor-First Motion: Native WAAPI physics for mobile drawers, `scaleX` telemetry bars, and hardware-composited transitions with full `prefers-reduced-motion` visibility guarantees."
+    ],
+    "rules": [
+      { "name": "The Ink-First Rose Rule", "section": "colors", "body": "Never render normal-size body or label text in Vice Rose (`#b45b94`, 4.04:1 on `#faf7f1`); reserve `#b45b94` for lines, indicators, and shadows, and use Vice Rose Ink (`#8e4776`) for all accented text." },
+      { "name": "The Wash-Only-When-Active Rule", "section": "colors", "body": "Surface Wash (`#e9dfe6`) signals an active or selected state only. Resting toggles, secondary buttons, and expanded spec panels remain transparent on `#faf7f1`—never fill resting controls with `#f0e9e6` or `#eee8e3`." },
+      { "name": "The High-Contrast Boundary Rule", "section": "colors", "body": "Transparent-background interactive controls (Secondary buttons, Filter chips, Inputs) must use a `>= 3:1` stroke (`#8c858d` or `#191923`), never `#d9d2d1` (1.39:1). Reserve `#e2dad6` and `#d9d2d1` strictly for non-interactive dividers and hairlines." },
+      { "name": "The Portal Warm-Swatches Rule", "section": "colors", "body": "Warm sunset swatches (`#ff885f` Tangerine and `#ffa948` Amber) must pair with dark `#191923` ink (`.is-warm`), never cream white (`#fffaf4`, ~1.9–2.3:1), and dark marque poster cards (`#4c5fca`, `#813dbb`) must resolve dark-ink brand marks to `--art-dark`." },
+      { "name": "The Unified Condensed Display Rule", "section": "typography", "body": "Every display headline across both Portal and Lookup Workbench—including `#vaIntro h1` and `.morph-title-clone`—uses `Barlow Condensed`, never `Impact`, ensuring zero typeface or width snapping during cross-view morph transitions." },
+      { "name": "The Non-Occluding Floating Bar Rule", "section": "layout", "body": "Floating utility controls (such as `.floating-expand`) must never float over active card columns; on desktop split-pane views, dock them beneath the left rail or inline inside the toolbar." },
+      { "name": "The Floating-Only Hard Shadow Rule", "section": "elevation", "body": "Cards, sidebar tiles, table cells, and inline chips remain completely shadowless (`box-shadow: none`); reserve `3px/4px` hard Vice Rose shadows for floating surfaces and the hero search bar so visual hierarchy stays unmistakable." }
+    ],
+    "dos": [
+      "Do route every color, line, wash, and HUD value through semantic tokens in `:root` and map legacy `--bg-surface-*` / `--fill-*` aliases to them so `base.css`, `navigation.css`, and `va02.css` share one truth.",
+      "Do keep `价值`/`性能` card expansions, `peelStage` drags, and comparison meters strictly on compositor properties (`transform`, `opacity`, `clip-path`)—never mutate `height`/`width`/`left`/`max-width` alongside `getBoundingClientRect()` inside per-frame `rAF` loops.",
+      "Do ensure `@media (prefers-reduced-motion: reduce)` forces all scroll-revealed elements (`.unveil-title`, `.unveil-link`, `.reveal-el`, `.official-pc`) to `opacity: 1; transform: none; clip-path: none`.",
+      "Do maintain `>= 44×44px` hit areas on mobile controls (`compare-remove`, `picked-car`, `brand-track`, `history-chip`) via padding or non-colliding pseudo-elements.",
+      "Do keep `#resultCountWrap` (`role=\"status\"`) in the rendered accessibility tree (never `display: none` on `.result-meta`)."
+    ],
+    "donts": [
+      "Don't paint resting toggles, card panels, note pads, or unhighlighted buttons with `#f0e9e6`, `#eee8e3`, or `#f5f0eb` gray fills.",
+      "Don't mix `999px`, `50%`, or `12px` rounded corners inside the `#workspaceStage` lookup workbench or its modals/drawers (`0px` only).",
+      "Don't use `#b45b94` (`4.04:1`) or `#9a95a3`/`#a09ba8`/`#85808d` (`< 3.5:1`) for small UI text on `#faf7f1`; use `#8e4776`, `#5c586b`, `#524f61`, or `#191923`.",
+      "Don't use `#d9d2d1` (`1.39:1`) as the sole border on a transparent-background button or input; reserve it for hairlines and use `#8c858d` or `#191923` for interactive boundaries.",
+      "Don't leave developer debug switches (e.g., `#vaToggleMode`) or unclosed overlay states on browser `popstate` in production navigation."
+    ]
+  }
+}

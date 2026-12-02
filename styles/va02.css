@@ -7,37 +7,56 @@
    ========================================================================== */
 :root {
   color-scheme: light;
-  --paper: #faf7f1;
-  --cream: #fff1dc;
-  --ink: #191923;
-  --muted: #524f61;
-  --rose: #b45b94;
-  --nav: #3b3943;
+  --paper-canvas: #faf7f1;
+  --paper-cream: #fff1dc;
+  --surface-wash: #e9dfe6;
+  --surface-hover: #f4edf2;
+  --surface-dark: #3b3943;
+  --ink-primary: #191923;
+  --ink-muted: #524f61;
+  --ink-subtle: #5c586b;
+  --line-hairline: #e2dad6;
+  --line-structural: #d9d2d1;
+  --line-control: #8c858d;
+  --vice-rose: #b45b94;
+  --vice-rose-ink: #8e4776;
+  --compare-scrim: #19192355;
+  --gain-ink: #1d6f42;
+  --gain-wash: #dcefe3;
+  --loss-ink: #a13654;
+  --loss-wash: #f6e0e6;
+
+  --paper: var(--paper-canvas);
+  --cream: var(--paper-cream);
+  --ink: var(--ink-primary);
+  --muted: var(--ink-muted);
+  --rose: var(--vice-rose);
+  --nav: var(--surface-dark);
 
   --bg-page: var(--paper);
   --bg-surface: var(--paper);
-  --bg-surface-2: #f0e9e6;
-  --bg-surface-3: #e9dfe6;
-  --fill-quaternary: #f0e9e6;
-  --fill-hover: #e9dfe6;
+  --bg-surface-2: var(--paper-canvas);
+  --bg-surface-3: var(--surface-wash);
+  --fill-quaternary: var(--surface-hover);
+  --fill-hover: var(--surface-hover);
 
   --text-primary: var(--ink);
   --text-secondary: var(--muted);
   --text-muted: var(--muted);
-  --text-subtle: #5c586b;
-  --border-subtle: #d9d2d1;
+  --text-subtle: var(--ink-subtle);
+  --border-subtle: var(--line-structural);
   --border-strong: #bdb4b7;
 
   --accent: var(--rose);
-  --accent-hover: #8e4776;
-  --accent-soft: #e9dfe6;
+  --accent-hover: var(--vice-rose-ink);
+  --accent-soft: var(--surface-wash);
   --on-accent: #ffffff;
   --selected-border: var(--rose);
 
   --vc-fg: var(--ink);
   --vc-fg-dim: var(--muted);
   --vc-pink: var(--rose);
-  --vc-line: #d9d2d1;
+  --vc-line: var(--line-structural);
 
   --rail: var(--paper);
   --rail-fg: var(--ink);
@@ -48,19 +67,19 @@
   --card-glass-edge: none;
   --surface-acrylic-drawer: var(--paper);
   --surface-acrylic-modal: var(--paper);
-  --surface-pill: #e9dfe6;
+  --surface-pill: var(--surface-wash);
   --ink-pill: var(--ink);
   --seg-track: transparent;
   --seg-thumb: transparent;
   --seg-selected-ink: var(--ink);
-  --rule-fade: #d9d2d1;
-  --rule-fade-center: #d9d2d1;
+  --rule-fade: var(--line-structural);
+  --rule-fade-center: var(--line-structural);
   --bookmark-ink: var(--rose);
   --card-edge-highlight: var(--rose);
 
   --nav-base: var(--nav);
   --nav-ink: var(--cream);
-  --nav-note: #524f61;
+  --nav-note: var(--ink-muted);
   --nav-search: var(--cream);
   --nav-panel: var(--paper);
   --nav-panel-tint: var(--paper);
@@ -73,8 +92,8 @@
   --radius-lg: 0px;
   --nav-height: 58px;
 
-  --hud-bg: #3b3943;
-  --hud-text: #fff1dc;
+  --hud-bg: var(--surface-dark);
+  --hud-text: var(--paper-cream);
   --hud-muted: #e6dce3;
   --hud-track: #706a78;
   --hud-accent: #dca9c9;
@@ -313,7 +332,7 @@ body.va-mode-d .topbar .top-action::after {
 body.va-mode-d .topbar .top-action:hover,
 body.va-mode-d .topbar .top-action:active {
   background: transparent;
-  color: #8e4776;
+  color: var(--vice-rose-ink);
 }
 
 @media (hover: hover) {
@@ -362,7 +381,7 @@ body.va-mode-c .topbar .cancel-slot::before {
 
 .topbar .cancel-btn:hover,
 .topbar .cancel-btn:active {
-  color: #8e4776;
+  color: var(--vice-rose-ink);
   background: rgba(180, 91, 148, .12);
   clip-path: polygon(6px 4px, 100% 4px, calc(100% - 6px) 36px, 0px 36px);
 }
@@ -463,7 +482,7 @@ body.va-mode-c .search-plate::before {
 }
 
 #brandDirectoryToggle {
-  color: #8e4776;
+  color: var(--vice-rose-ink);
   background: transparent;
   box-shadow: none;
   padding-inline: 6px;
@@ -523,11 +542,11 @@ body.va-mode-c .search-plate::before {
 }
 
 #brandBrowser .brand-choice::before {
-  background: #e9dfe6;
+  background: var(--surface-wash);
 }
 
 #brandBrowser .brand-choice[aria-pressed="true"] {
-  background: #e9dfe6;
+  background: var(--surface-wash);
   box-shadow: inset 0 -2px var(--rose);
 }
 
@@ -648,20 +667,25 @@ body.va-mode-c .search-plate::before {
 }
 
 #appMain .expand-switch .stat-toggle {
-  background: #f0e9e6;
-  border: 0;
-  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line-control);
+  color: var(--ink-primary);
   min-height: 38px;
   padding: 0 11px;
   font-weight: 500;
-  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out), border-color 140ms var(--ease-out);
 }
 
 #appMain .expand-switch .stat-toggle[aria-pressed="true"] {
-  background: #e9dfe6;
-  color: #8e4776;
+  border-color: var(--vice-rose);
+}
+
+#appMain .expand-switch .stat-toggle[aria-pressed="true"],
+.floating-expand-btn[aria-pressed="true"] {
+  background: var(--surface-wash);
+  color: var(--vice-rose-ink);
   font-weight: 650;
-  box-shadow: inset 0 -2px var(--rose);
+  box-shadow: inset 0 -2px var(--vice-rose);
 }
 
 #appMain .mobile-filter-trigger,
@@ -740,7 +764,7 @@ body.va-mode-c .search-plate::before {
     box-shadow: inset 0 0 0 1.5px rgba(180, 91, 148, 0.56);
   }
   #appMain .lookup-card:hover .result-card-name {
-    color: #8e4776;
+    color: var(--vice-rose-ink);
   }
   #appMain .lookup-card:hover .card-visual > img {
     transform: scale(1.022);
@@ -766,13 +790,14 @@ body.va-mode-c .search-plate::before {
 }
 
 #appMain .card-copy {
+  border-bottom: 0;
   background: transparent;
   padding: 7px 0 10px;
   color: var(--ink);
 }
 
 #appMain .card-copy::before {
-  background: #e9dfe6;
+  background: var(--surface-wash);
 }
 
 #appMain .card-en,
@@ -794,7 +819,7 @@ body.va-mode-c .search-plate::before {
   background: transparent;
   color: var(--ink);
   border: 0;
-  border-top: 1px solid #e2dad6;
+  border-top: 1px solid var(--line-hairline);
   box-shadow: none;
   margin: 0;
   padding: 10px 0 8px;
@@ -809,7 +834,7 @@ body.va-mode-c .search-plate::before {
 
 #appMain .card-performance .ratings > span {
   background: transparent;
-  border: 1px solid #e2dad6;
+  border: 1px solid var(--line-hairline);
   box-shadow: none;
   padding: 5px 8px;
 }
@@ -820,12 +845,12 @@ body.va-mode-c .search-plate::before {
 }
 
 #appMain .card-performance .meter-track {
-  background: #dfd7d5;
+  background: var(--line-hairline);
 }
 
 #appMain .card-performance .meter-track i,
 #appMain .card-performance .meter-track i::after {
-  background: #3b3943;
+  background: var(--surface-dark);
 }
 
 #appMain .card-performance .meter-track i::after {
@@ -835,7 +860,7 @@ body.va-mode-c .search-plate::before {
 #appMain .card-value {
   background: transparent;
   color: var(--ink);
-  border-top: 1px solid #e2dad6;
+  border-top: 1px solid var(--line-hairline);
   margin: 0;
   padding: 10px 0 6px;
   min-height: 92px;
@@ -852,18 +877,18 @@ body.va-mode-c .search-plate::before {
 }
 
 #appMain .card-value div:last-child dd {
-  color: #8e4776;
+  color: var(--vice-rose-ink);
 }
 
 .garage-badge {
-  background: #e9dfe6;
-  color: #8e4776;
+  background: var(--surface-wash);
+  color: var(--vice-rose-ink);
   border: 1px solid var(--rose);
 }
 
 .card-photo-reference {
   background: rgba(250, 247, 241, .9);
-  border: 1px solid #d9d2d1;
+  border: 1px solid var(--line-structural);
   color: var(--ink);
 }
 
@@ -887,7 +912,7 @@ body.va-mode-c .search-plate::before {
   --text-muted: var(--muted);
   --rail-fg: var(--ink);
   --bg-surface: var(--paper);
-  --border-subtle: #d9d2d1;
+  --border-subtle: var(--line-structural);
   color: var(--ink);
 }
 
@@ -961,7 +986,7 @@ body.va-mode-c .search-plate::before {
 
 #detailDrawer .drawer-actions button[aria-pressed="true"],
 #detailDrawer #vehiclePager button[aria-pressed="true"] {
-  color: #8e4776;
+  color: var(--vice-rose-ink);
 }
 
 #detailDrawer .vehicle-photo {
@@ -984,7 +1009,8 @@ body.va-mode-c .search-plate::before {
 }
 
 #detailDrawer .spec-performance {
-  background: #eee8e3;
+  background: transparent;
+  border-top: 1px solid var(--line-hairline);
   color: var(--ink);
   box-shadow: none;
   --hud-text: var(--ink);
@@ -992,26 +1018,26 @@ body.va-mode-c .search-plate::before {
 }
 
 #detailDrawer .spec-meter > span {
-  background: #d6cdd0;
+  background: var(--line-structural);
 }
 
 #detailDrawer .spec-meter i,
 #detailDrawer .spec-meter i::after {
-  background: #3b3943;
+  background: var(--surface-dark);
 }
 
 #detailDrawer .spec-meter i::after {
-  box-shadow: 0 0 0 1px #eee8e3;
+  box-shadow: 0 0 0 1px var(--paper-canvas);
 }
 
 #detailDrawer .spec-rating {
   background: transparent;
-  border-color: #d9d2d1;
+  border-color: var(--line-structural);
 }
 
 #detailDrawer .spec-facts {
   background: transparent;
-  border-top: 1px solid #d9d2d1;
+  border-top: 1px solid var(--line-hairline);
   gap: 10px 14px;
   padding: 10px 0 4px;
   margin-bottom: 4px;
@@ -1048,13 +1074,13 @@ body.va-mode-c .search-plate::before {
 }
 
 #detailDrawer .note-pad {
-  background: #f0e9e6;
+  background: transparent;
   box-shadow: none;
 }
 
 #detailDrawer #vehiclePager {
   background: var(--paper);
-  border-color: #d9d2d1;
+  border-color: var(--line-structural);
 }
 
 #detailDrawer #vehiclePager::after {
@@ -1126,8 +1152,8 @@ body.va-mode-c .search-plate::before {
   --so-fg: var(--ink);
   --so-fg-dim: var(--ink);
   --so-fg-muted: var(--muted);
-  --so-chip: #efe7e3;
-  --so-chip-active: #e9dfe6;
+  --so-chip: var(--paper-canvas);
+  --so-chip-active: var(--surface-wash);
   --so-card: var(--paper);
   --so-thumb-fade: transparent;
 }
@@ -1188,12 +1214,14 @@ body.va-mode-c .search-plate::before {
 
 @media (hover: hover) and (pointer: fine) {
   #searchOverlay .history-chip:hover {
-    background: var(--bg-surface-3);
+    background: var(--surface-hover);
+    color: var(--vice-rose-ink);
   }
 }
 
 #searchOverlay .history-chip:active {
-  background: #dfd3db;
+  background: var(--surface-wash);
+  color: var(--vice-rose-ink);
 }
 
 /* Open editorial vehicle list (matches main page card & table rhythm) */
@@ -1209,7 +1237,7 @@ body.va-mode-c .search-plate::before {
   text-align: left;
   gap: 14px;
   border: 0;
-  border-top: 1px solid #e6dedd;
+  border-top: 1px solid var(--line-hairline);
   padding: 11px 6px;
   min-height: 82px;
   background: transparent;
@@ -1219,7 +1247,7 @@ body.va-mode-c .search-plate::before {
 }
 
 .search-row:last-child {
-  border-bottom: 1px solid #e6dedd;
+  border-bottom: 1px solid var(--line-hairline);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1321,7 +1349,7 @@ body.va-mode-c .search-plate::before {
   display: grid;
   gap: 8px;
   padding: 12px 0 8px;
-  border-top: 1px solid #d9d2d1;
+  border-top: 1px solid var(--line-structural);
 }
 
 .personal-atlas-title {
@@ -1338,10 +1366,10 @@ body.va-mode-c .search-plate::before {
 }
 
 .personal-atlas-btn {
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 8px;
-  border: 1px solid #d9d2d1;
-  background: #f5f0eb;
+  border: 1px solid var(--line-control);
+  background: transparent;
   color: var(--ink);
   font: inherit;
   font-size: 13px;
@@ -1351,14 +1379,14 @@ body.va-mode-c .search-plate::before {
 }
 
 .personal-atlas-btn:hover {
-  background: #e9dfe6;
+  background: var(--surface-hover);
   border-color: var(--rose);
 }
 
 .personal-shortcuts-hint {
   margin-top: 10px;
   padding-top: 10px;
-  border-top: 1px dashed #d9d2d1;
+  border-top: 1px dashed var(--line-structural);
   font-size: 12px;
   color: var(--muted);
 }
@@ -1367,8 +1395,8 @@ body.va-mode-c .search-plate::before {
   display: inline-block;
   padding: 1px 5px;
   margin-inline: 2px;
-  background: #f0e9e6;
-  border: 1px solid #d9d2d1;
+  background: var(--paper-canvas);
+  border: 1px solid var(--line-structural);
   font: 600 11px var(--font-outfit);
   color: var(--ink);
 }
@@ -1376,26 +1404,20 @@ body.va-mode-c .search-plate::before {
 /* ==========================================================================
    7B. Compare Modal, Table, Picker & Notice
    ========================================================================== */
-.modal-backdrop {
-  --compare-scrim: #19192355;
-}
-
 #compareModalBackdrop .modal-box {
   --bg-surface: var(--paper);
-  --bg-surface-2: #f0e9e6;
-  --bg-surface-3: #e9dfe6;
   --text-primary: var(--ink);
   --text-secondary: var(--muted);
   --text-muted: var(--muted);
-  --border-subtle: #d9d2d1;
-  border: 1px solid #d9d2d1;
+  --border-subtle: var(--line-structural);
+  border: 1px solid var(--line-structural);
   border-top: 2px solid var(--rose);
   box-shadow: 0 20px 52px rgba(25, 25, 35, .18);
 }
 
 #compareModalBackdrop .modal-head {
   background: transparent;
-  border-bottom: 1px solid #d9d2d1;
+  border-bottom: 1px solid var(--line-structural);
 }
 
 #compareModalBackdrop .modal-title {
@@ -1437,24 +1459,29 @@ body.va-mode-c .search-plate::before {
   width: 1px;
   height: 14px;
   transform: translateY(-50%);
-  background: #d9d2d1;
+  background: var(--line-structural);
 }
 
-#compareModalBackdrop .compare-head-actions .btn:active,
-#compareModalBackdrop .baseline-button:active {
-  background: #e9dfe6;
+#compareModalBackdrop #btnToggleComparePicker {
+  border: 1px solid var(--line-control);
+  min-height: 44px;
+}
+
+#compareModalBackdrop :is(#btnToggleComparePicker, .baseline-button):active {
+  background: var(--surface-hover);
 }
 
 #compareModalBackdrop #btnToggleComparePicker[aria-expanded="true"] {
-  background: #e9dfe6;
-  color: #8e4776;
+  border-color: var(--vice-rose);
+  background: var(--surface-wash);
+  color: var(--vice-rose-ink);
   box-shadow: inset 0 -2px var(--rose);
 }
 
 #compareModalBackdrop .compare-controls {
   margin: 8px var(--compare-inset) 0;
   gap: 18px;
-  border-bottom: 1px solid #ece6e4;
+  border-bottom: 1px solid var(--line-hairline);
 }
 
 #compareModalBackdrop .compare-switch {
@@ -1463,7 +1490,7 @@ body.va-mode-c .search-plate::before {
   padding: 6px 0 8px;
   border: 0;
   background: transparent;
-  color: #85808d;
+  color: var(--ink-subtle);
   font-size: 13.5px;
   font-weight: 500;
   transition: color .2s ease, transform .12s ease;
@@ -1506,12 +1533,12 @@ body.va-mode-c .search-plate::before {
   --compare-vehicle-width: 170px;
   border: 0;
   background: var(--paper);
-  --gain: #1d6f42;
-  --gain-bg: #dcefe3;
-  --loss: #a13654;
-  --loss-bg: #f6e0e6;
-  --base-ink: #9e3f7c;
-  --bar-track: #e8e1df;
+  --gain: var(--gain-ink);
+  --gain-bg: var(--gain-wash);
+  --loss: var(--loss-ink);
+  --loss-bg: var(--loss-wash);
+  --base-ink: var(--vice-rose-ink);
+  --bar-track: var(--line-hairline);
 }
 
 #compareModalBackdrop #comparisonTable .compare-table {
@@ -1520,7 +1547,7 @@ body.va-mode-c .search-plate::before {
 
 #compareModalBackdrop .compare-header {
   background: var(--paper);
-  border-bottom: 1px solid #ebe4e2;
+  border-bottom: 1px solid var(--line-hairline);
 }
 
 #compareModalBackdrop .compare-table thead th {
@@ -1533,7 +1560,7 @@ body.va-mode-c .search-plate::before {
 
 #compareModalBackdrop .compare-table .axis-heading {
   background: var(--paper);
-  color: #9a95a3;
+  color: var(--ink-subtle);
   font-size: 11.5px;
   font-weight: 500;
   padding: 10px 6px 10px 2px;
@@ -1620,7 +1647,7 @@ body.va-mode-c .search-plate::before {
 }
 
 #compareModalBackdrop .baseline-button .baseline-label {
-  color: #686374;
+  color: var(--ink-subtle);
   font-size: 11px;
   font-weight: 500;
   line-height: 1.2;
@@ -1628,7 +1655,7 @@ body.va-mode-c .search-plate::before {
 }
 
 #compareModalBackdrop .baseline-button[aria-pressed="true"] .baseline-label {
-  color: #9e3f7c;
+  color: var(--vice-rose-ink);
   font-weight: 700;
 }
 
@@ -1645,13 +1672,13 @@ body.va-mode-c .search-plate::before {
   min-width: 34px;
   min-height: 34px;
   font-size: 16px;
-  color: #686374;
+  color: var(--ink-subtle);
 }
 
 #compareModalBackdrop .vehicle-heading .compare-remove::before {
   content: "";
   position: absolute;
-  inset: -5px;
+  inset: 0 0 -10px -10px;
 }
 
 #compareModalBackdrop .compare-table td,
@@ -1665,7 +1692,7 @@ body.va-mode-c .search-plate::before {
   color: var(--ink);
   padding: 18px 0 7px;
   border-inline-end: 0;
-  border-bottom: 1px solid #d5cdd0;
+  border-bottom: 1px solid var(--line-structural);
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0;
@@ -1686,7 +1713,7 @@ body.va-mode-c .search-plate::before {
 
 #compareModalBackdrop .compare-table tbody th[scope="row"] {
   background: var(--paper);
-  color: #5f5a6b;
+  color: var(--ink-subtle);
   font-size: 11.5px;
   font-weight: 400;
   line-height: 1.35;
@@ -1781,9 +1808,9 @@ body.va-mode-c .search-plate::before {
 }
 
 #compareModalBackdrop .compare-scroll-hint {
-  background: #f0e9e6;
+  background: var(--paper-canvas);
   color: var(--ink);
-  border-top: 1px solid #d9d2d1;
+  border-top: 1px solid var(--line-structural);
 }
 
 #compareModalBackdrop .compare-scroll-hint button {
@@ -1811,11 +1838,19 @@ body.va-mode-c .search-plate::before {
   gap: 8px;
 }
 
+#compareModalBackdrop #btnClearCompare {
+  color: var(--loss-ink);
+  border: 1px solid transparent;
+}
+
+#compareModalBackdrop #btnClearCompare:focus-visible {
+  outline: 2px solid var(--loss-ink);
+}
+
 #compareModalBackdrop #btnClearCompare.is-confirming {
-  background: #f6e0e6;
-  color: #a13654;
+  background: var(--loss-wash);
+  border-color: var(--loss-ink);
   font-weight: 700;
-  box-shadow: inset 0 -2px var(--rose);
 }
 
 #compareModalBackdrop .compare-list {
@@ -1831,9 +1866,9 @@ body.va-mode-c .search-plate::before {
 
 #compareSelected :is(.picked-car, .compare-empty-slot) {
   border-radius: 0;
-  background: #f0e9e6;
+  background: var(--paper-canvas);
   color: var(--ink);
-  border: 1px solid #d9d2d1;
+  border: 1px solid var(--line-structural);
 }
 
 #compareSelected .picked-car {
@@ -1875,15 +1910,17 @@ body.va-mode-c .search-plate::before {
   border-radius: 0;
   background: transparent;
   color: var(--ink);
-  border: 1px solid #e6dedd;
+  border: 1px solid var(--line-control);
 }
 
 #compareCandidates button:hover {
-  background: #f0e9e6;
+  background: var(--surface-hover);
+  border-color: var(--vice-rose);
 }
 
 #compareCandidates button[aria-pressed="true"] {
-  background: #e9dfe6;
+  background: var(--surface-wash);
+  border-color: var(--vice-rose);
   box-shadow: inset 3px 0 var(--rose);
 }
 
@@ -1908,17 +1945,17 @@ body.va-mode-c .search-plate::before {
    ========================================================================== */
 #appMain #filterShell,
 .filter-choice-row + .filter-choice-row {
-  border-top-color: #d9d2d1;
+  border-top-color: var(--line-structural);
 }
 
 .mobile-filter-count {
-  background: var(--rose);
+  background: var(--vice-rose-ink);
   color: #ffffff;
 }
 
 #filterBackdrop,
 #sortBackdrop {
-  background: #19192355;
+  background: var(--compare-scrim);
 }
 
 #filterDrawer,
@@ -1932,7 +1969,7 @@ body.va-mode-c .search-plate::before {
 }
 
 :is(#filterDrawer, #sortDrawer) .filter-drawer-head {
-  border-bottom: 1px solid #d9d2d1;
+  border-bottom: 1px solid var(--line-structural);
 }
 
 :is(#filterDrawer, #sortDrawer) .filter-drawer-head button {
@@ -1944,7 +1981,7 @@ body.va-mode-c .search-plate::before {
 
 :is(#filterDrawer, #sortDrawer) .filter-drawer-foot {
   background: var(--paper);
-  border-top: 1px solid #d9d2d1;
+  border-top: 1px solid var(--line-structural);
 }
 
 :is(#filterDrawer, #sortDrawer) .filter-drawer-apply {
@@ -1963,8 +2000,8 @@ body.va-mode-c .search-plate::before {
 }
 
 #filterDrawer .filter-option[aria-pressed="true"] {
-  background: #e9dfe6;
-  color: #8e4776;
+  background: var(--surface-wash);
+  color: var(--vice-rose-ink);
   box-shadow: inset 0 -2px var(--rose);
 }
 
@@ -1979,30 +2016,58 @@ body.va-mode-c .search-plate::before {
 }
 
 :is(#appMain, #filterDrawer) .filter-row-status:not(:disabled) {
-  color: #8e4776;
+  color: var(--vice-rose-ink);
 }
 
 #sortDrawer .sort-choices span {
-  background: #f0e9e6;
+  background: transparent;
   color: var(--ink);
 }
 
 #sortDrawer .sort-choices input:checked + span {
-  background: #e9dfe6;
-  color: #8e4776;
+  background: var(--surface-wash);
+  color: var(--vice-rose-ink);
   box-shadow: inset 0 -2px var(--rose);
 }
 
-#activeFilterChips button,
+#activeFilterChips {
+  min-width: 0;
+  row-gap: 12px;
+  padding-block: 6px;
+}
+
+#activeFilterChips button {
+  position: relative;
+  min-width: 44px;
+  min-height: 32px;
+  height: 32px;
+  padding: 4px 10px;
+  background: var(--paper-canvas);
+  color: var(--ink-primary);
+  border: 1px solid var(--line-control);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+#activeFilterChips button::after {
+  content: "";
+  position: absolute;
+  /* The absolute containing block starts inside the 1px border. */
+  inset: -7px 0;
+}
+
 #btnResetFilters {
-  background: #f0e9e6;
-  color: var(--ink);
-  border: 1px solid #d9d2d1;
+  background: transparent;
+  color: var(--ink-muted);
+  border: 0;
+  box-shadow: none;
+  min-height: 44px;
+  font-weight: 400;
 }
 
 #appMain .display-options[open] > summary {
-  background: #e9dfe6;
-  color: #8e4776;
+  background: var(--surface-wash);
+  color: var(--vice-rose-ink);
   box-shadow: inset 0 -2px var(--rose);
 }
 
@@ -2019,13 +2084,13 @@ body.va-mode-c .search-plate::before {
 
 #displayOptions .toolbar-controls :is(select, button) {
   background: #ffffff;
-  border: 1px solid #d9d2d1;
+  border: 1px solid var(--line-control);
 }
 
 .table-wrap,
 .empty-state {
   background: var(--paper);
-  border: 1px solid #d9d2d1;
+  border: 1px solid var(--line-structural);
   color: var(--ink);
 }
 
@@ -2034,9 +2099,9 @@ body.va-mode-c .search-plate::before {
 }
 
 .empty-state .btn {
-  background: #f0e9e6;
+  background: transparent;
   color: var(--ink);
-  border: 1px solid #d9d2d1;
+  border: 1px solid var(--line-control);
 }
 
 .empty-state .btn-cyan {
@@ -2046,18 +2111,18 @@ body.va-mode-c .search-plate::before {
 }
 
 .rank-table th {
-  background: #f0e9e6;
-  border-bottom: 1px solid #d9d2d1;
-  color: #8e4776;
+  background: transparent;
+  border-bottom: 1px solid var(--line-structural);
+  color: var(--vice-rose-ink);
 }
 
 .rank-table td {
-  border-bottom-color: #e6dedd;
+  border-bottom-color: var(--line-hairline);
   color: var(--ink);
 }
 
 .rank-table tbody tr:hover td {
-  background: #f4edf2;
+  background: var(--surface-hover);
 }
 
 .term-help {
@@ -2085,21 +2150,11 @@ body.va-mode-c .search-plate::before {
 }
 
 .floating-expand-btn + .floating-expand-btn {
-  border-left: 1px solid #d9d2d1;
+  border-left: 1px solid var(--line-structural);
 }
 
-.floating-expand-btn[aria-pressed="true"] {
-  background: var(--nav);
-  color: var(--cream);
-  box-shadow: inset 0 -2px var(--rose);
-}
-
-.floating-expand-btn:active {
-  background: #e9dfe6;
-}
-
-.floating-expand-btn[aria-pressed="true"]:active {
-  background: #2f2d36;
+.floating-expand-btn:not([aria-pressed="true"]):active {
+  background: var(--surface-hover);
 }
 
 .floating-expand-btn:focus-visible {
@@ -2121,7 +2176,8 @@ body.va-mode-c .search-plate::before {
 @media (hover: hover) and (pointer: fine) {
   #brandDirectoryToggle:hover,
   #brandBrowser .brand-choice:not([aria-pressed="true"]):hover {
-    background: #f0e9e6;
+    background: var(--surface-hover);
+    color: var(--vice-rose-ink);
   }
 
   #brandBrowser [data-brand-mode]:not([aria-pressed="true"]):hover {
@@ -2129,18 +2185,28 @@ body.va-mode-c .search-plate::before {
     color: var(--ink);
   }
 
-  .results :is(.stat-toggle:not([aria-pressed="true"]), .display-options:not([open]) > summary):hover,
-  .floating-expand-btn:not([aria-pressed="true"]):hover {
-    background: #f0e9e6;
+  #appMain .expand-switch .stat-toggle:not([aria-pressed="true"]):hover,
+  #appMain .display-options:not([open]) > summary:hover,
+  .floating-expand-btn:not([aria-pressed="true"]):hover,
+  #activeFilterChips button:hover,
+  #compareModalBackdrop #btnToggleComparePicker[aria-expanded="false"]:hover {
+    background: var(--surface-hover);
+    border-color: var(--vice-rose);
+    color: var(--vice-rose-ink);
   }
 
   #btnResetFilters:hover {
-    background: #e9dfe6;
-    color: var(--ink);
+    background: transparent;
+    color: var(--ink-primary);
+    text-decoration: underline;
+  }
+
+  #compareModalBackdrop #btnClearCompare:hover {
+    background: var(--loss-wash);
   }
 
   .rank-table tbody tr:hover {
-    background: #f4edf2;
+    background: var(--surface-hover);
   }
 
   .rank-table tbody tr:hover > :first-child {
@@ -2171,11 +2237,11 @@ body.va-mode-c .search-plate::before {
   }
 
   #detailDrawer {
-    border-left: 1px solid #d9d2d1;
+    border-left: 1px solid var(--line-structural);
   }
 
   #appMain .lookup-sidebar {
-    border-right: 1px solid #d9d2d1;
+    border-right: 1px solid var(--line-structural);
     padding-right: 12px;
     max-height: calc(100dvh - var(--nav-inset, 58px) - 92px);
     padding-bottom: 10px;
@@ -2225,6 +2291,11 @@ body.va-mode-c .search-plate::before {
 
   #appMain .expand-switch {
     gap: 4px;
+  }
+
+  #appMain .expand-switch .stat-toggle,
+  #appMain :is(.mobile-filter-trigger, .mobile-sort-trigger) {
+    min-height: 44px;
   }
 
   #appMain .brand-browser-top {
@@ -2280,8 +2351,14 @@ body.va-mode-c .search-plate::before {
     font-size: 12px;
   }
 
-  #appMain .brand-track {
+  #brandBrowser .brand-track {
     margin-top: 2px;
+    width: 93px;
+  }
+
+  #brandBrowser .brand-track button {
+    min-height: 44px;
+    min-width: 44px;
   }
 
   #appMain .card-copy .result-card-name {
@@ -2303,7 +2380,17 @@ body.va-mode-c .search-plate::before {
   }
 
   #compareModalBackdrop .vehicle-heading .baseline-button {
-    padding: 9px 26px 9px 9px;
+    padding: 9px 44px 9px 9px;
+  }
+
+  #compareModalBackdrop .compare-switch,
+  #searchOverlay .history-chip {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  #compareSelected .picked-car {
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
   }
 
   #compareModalBackdrop .compare-head-card {
@@ -2321,6 +2408,8 @@ body.va-mode-c .search-plate::before {
 
 @media (prefers-reduced-motion: reduce) {
   .topbar .search-track,
+  #appMain .expand-switch .stat-toggle,
+  .floating-expand-btn,
   #compareModalBackdrop .compare-switch,
   #compareModalBackdrop .compare-switch::after,
   #compareModalBackdrop .compare-table td.is-best .metric-number::after {
