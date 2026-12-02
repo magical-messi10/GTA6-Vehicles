@@ -11,10 +11,11 @@
   --night-elevated: #111222;
   --night-surface: #18182d;
   --paper-ground: #f4f1ec;
+  --lookup-ground: var(--paper-canvas);
   --paper-canvas: #faf7f1;
   --paper-cream: #fff1dc;
-  --surface-wash: #f6e5e9;
-  --surface-chip: #f7ebee;
+  --surface-wash: #e8e6ef;
+  --surface-chip: #f1eff6;
   --surface-inset: #eae6e0;
   --surface-dark: var(--night-surface);
   --ink-primary: #191923;
@@ -24,10 +25,10 @@
   --line-hairline: #dedad3;
   --line-structural: #d1ccc4;
   --line-control: #8c858d;
-  --vice-rose: #d44b7c;
-  --vice-rose-ink: #b83765;
-  --vice-rose-bright: #ffb2c6;
-  --line-chip: color-mix(in srgb, var(--vice-rose) 22%, transparent);
+  --lookup-accent: #5a5589;
+  --lookup-accent-ink: #4e4a7b;
+  --lookup-accent-light: #f1eaff;
+  --line-chip: color-mix(in srgb, var(--lookup-accent) 22%, transparent);
   --compare-scrim: #19192355;
   --surface-float: color-mix(in srgb, var(--paper-canvas) 92%, transparent);
   --shadow-float: 0 4px 14px color-mix(in srgb, var(--ink-primary) 10%, transparent);
@@ -40,7 +41,6 @@
   --cream: var(--paper-cream);
   --ink: var(--ink-primary);
   --muted: var(--ink-muted);
-  --rose: var(--vice-rose);
   --nav: var(--surface-dark);
 
   --bg-surface: var(--paper);
@@ -56,15 +56,15 @@
   --border-subtle: var(--line-structural);
   --border-strong: var(--line-structural);
 
-  --accent: var(--rose);
-  --accent-hover: var(--vice-rose-ink);
+  --accent: var(--lookup-accent);
+  --accent-hover: var(--lookup-accent-ink);
   --accent-soft: var(--surface-wash);
   --on-accent: var(--paper-cream);
-  --selected-border: var(--rose);
+  --selected-border: var(--lookup-accent);
 
   --vc-fg: var(--ink);
   --vc-fg-dim: var(--muted);
-  --vc-pink: var(--rose);
+  --vc-pink: var(--lookup-accent);
   --vc-line: var(--line-structural);
 
   --rail: var(--paper);
@@ -83,15 +83,15 @@
   --seg-selected-ink: var(--ink);
   --rule-fade: var(--line-structural);
   --rule-fade-center: var(--line-structural);
-  --bookmark-ink: var(--rose);
-  --card-edge-highlight: var(--rose);
+  --bookmark-ink: var(--lookup-accent);
+  --card-edge-highlight: var(--lookup-accent);
 
   --nav-note: var(--ink-muted);
   --nav-panel: var(--paper);
   --nav-panel-tint: var(--paper);
   --nav-highlight: var(--cream);
   --nav-highlight-ink: var(--ink);
-  --nav-focus: var(--rose);
+  --nav-focus: var(--lookup-accent);
 
   --radius-sm: 0px;
   --radius: 0px;
@@ -101,7 +101,7 @@
   --hud-text: var(--paper-cream);
   --hud-muted: var(--mist-ink);
   --hud-track: var(--ink-disabled);
-  --hud-accent: var(--vice-rose-bright);
+  --hud-accent: var(--lookup-accent-light);
 
 }
 
@@ -141,6 +141,10 @@ body {
   clip-path: none;
 }
 
+body:not(.is-portal-view) {
+  --paper-ground: var(--lookup-ground);
+}
+
 .app-scroll {
   overflow-anchor: none;
   background: var(--paper-ground);
@@ -161,9 +165,20 @@ body {
    ========================================================================== */
 .topbar::before {
   inset: 0 0 -16px;
+  background: transparent;
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   mask-image: var(--nav-feather-bottom);
+}
+
+body:is(.s1-catch, .va-scrolled) .topbar::before {
+  background: rgb(250 247 241 / .76);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .topbar::before { transition: background-color 160ms ease; }
 }
 
 .topbar-inner {
@@ -206,11 +221,20 @@ body {
 }
 
 .topbar .search-content:is(:hover, :focus-within)::before {
-  border-color: var(--vice-rose);
+  border-color: var(--lookup-accent);
+}
+
+body:is(.s1-catch, .s1-docked) .topbar .search-content::before {
+  background: rgb(232 228 220 / .85);
+  border: 0;
+}
+
+body:is(.s1-catch, .s1-docked) .topbar .search-content:focus-within::before {
+  background: #e8e4dc;
 }
 
 .topbar .search-icon {
-  color: var(--vice-rose-ink);
+  color: var(--lookup-accent-ink);
 }
 
 body.search-overlay-open .topbar .search-track,
@@ -252,7 +276,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 
 .topbar .cancel-btn:is(:hover, :active),
 .topbar .top-action:hover {
-  color: var(--vice-rose-ink);
+  color: var(--lookup-accent-ink);
 }
 
 @media (max-width: 1099px) {
@@ -273,10 +297,21 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   align-items: end;
 }
 
+/* Noto Sans SC 600, seven-glyph subset from Google Fonts. License: assets/fonts/OFL-Noto-Sans-SC.txt. */
+@font-face {
+  font-family: "Noto Sans SC Lookup";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/noto-sans-sc-lookup-600.woff2") format("woff2");
+  unicode-range: U+516C, U+5965, U+5948, U+5FD7, U+8DEF, U+8FBE, U+96F7;
+}
+
 #vaIntro .kicker {
+  font-family: "Noto Sans SC Lookup", var(--system);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: .14em;
+  letter-spacing: .10em;
   color: var(--ink-muted);
 }
 
@@ -305,17 +340,17 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   cursor: pointer;
 }
 
-#vaHeroSearch:is(:hover, :focus-visible) { border-color: var(--vice-rose); }
+#vaHeroSearch:is(:hover, :focus-visible) { border-color: var(--lookup-accent); }
 
 #vaHeroSearch svg {
-  color: var(--vice-rose-ink);
+  color: var(--lookup-accent-ink);
   width: 20px;
   height: 20px;
   flex: none;
 }
 
 #vaHeroSearch:focus-visible {
-  outline: 2px solid var(--rose);
+  outline: 2px solid var(--lookup-accent);
   outline-offset: 4px;
 }
 
@@ -342,7 +377,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 #brandDirectoryToggle {
-  color: var(--vice-rose-ink);
+  color: var(--lookup-accent-ink);
   background: transparent;
   box-shadow: none;
   padding-inline: 6px;
@@ -391,24 +426,28 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 #brandBrowser [data-brand-mode][aria-pressed="true"]::after {
-  background: var(--rose);
+  background: var(--lookup-accent);
 }
 
 #brandBrowser .brand-choice {
   border: 0;
+  transition-property: transform;
   box-shadow: none;
   background: transparent;
   color: var(--ink);
 }
 
-#brandBrowser .brand-choice::before {
-  background: var(--surface-wash);
+#brandBrowser .brand-choice[aria-pressed="true"] {
+  background: var(--night-surface);
+  color: var(--paper-cream);
 }
 
-#brandBrowser .brand-choice[aria-pressed="true"] {
-  background: var(--surface-wash);
-  color: var(--vice-rose-ink);
-  box-shadow: inset 0 -2px var(--rose);
+#brandBrowser .brand-choice[aria-pressed="true"] :is(.brand-primary, .brand-secondary, .emblem i) {
+  color: inherit;
+}
+
+#brandBrowser .brand-choice[aria-pressed="true"]:focus-visible {
+  outline-color: var(--lookup-accent-light);
 }
 
 #brandBrowser .emblem i {
@@ -434,7 +473,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 #brandBrowser .brand-directory-toggle {
-  color: var(--vice-rose-ink);
+  color: var(--lookup-accent-ink);
 }
 
 #brandTrack {
@@ -467,7 +506,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 
 #brandTrack::after {
   margin-top: 0;
-  background: var(--vice-rose);
+  background: var(--lookup-accent);
   transform: translateX(calc(var(--brand-thumb-progress, 0) * (var(--brand-page-hit-width) + var(--brand-page-gap))));
 }
 
@@ -549,10 +588,10 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 
 #appMain .expand-switch .stat-toggle[aria-pressed="true"],
 .floating-expand-btn[aria-pressed="true"] {
-  background: var(--surface-wash);
-  color: var(--vice-rose-ink);
+  background: var(--night-surface);
+  color: var(--paper-cream);
   font-weight: 650;
-  box-shadow: inset 0 -2px var(--vice-rose);
+  box-shadow: none;
 }
 
 #appMain .mobile-filter-trigger,
@@ -572,9 +611,9 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 #appMain .filter-option[aria-pressed="true"],
 #filterDrawer .filter-option[aria-pressed="true"],
 #appMain .view-btn.active {
-  background: var(--surface-wash);
-  color: var(--vice-rose-ink);
-  box-shadow: inset 0 -2px var(--rose);
+  background: var(--night-surface);
+  color: var(--paper-cream);
+  box-shadow: none;
 }
 
 #appMain .brand-gallery-head {
@@ -608,7 +647,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 #appMain .lookup-card.is-inspected {
-  box-shadow: 0 0 0 2px var(--rose);
+  box-shadow: 0 0 0 2px var(--lookup-accent);
 }
 
 #appMain .lookup-card::after,
@@ -629,10 +668,10 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 
 @media (hover: hover) and (pointer: fine) {
   #appMain .lookup-card:hover .card-visual {
-    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--vice-rose) 56%, transparent);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--lookup-accent) 56%, transparent);
   }
   #appMain .lookup-card:hover .result-card-name {
-    color: var(--vice-rose-ink);
+    color: var(--lookup-accent-ink);
   }
   #appMain .lookup-card:hover .card-visual > img {
     transform: scale(1.022);
@@ -749,13 +788,13 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 #appMain .card-value div:last-child dd {
-  color: var(--vice-rose-ink);
+  color: var(--lookup-accent-ink);
 }
 
 .garage-badge {
   background: var(--surface-wash);
-  color: var(--vice-rose-ink);
-  border: 1px solid var(--rose);
+  color: var(--lookup-accent-ink);
+  border: 1px solid var(--lookup-accent);
 }
 
 .card-photo-reference {
@@ -795,7 +834,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   left: 0;
   right: 0;
   height: 2px;
-  background: var(--rose);
+  background: var(--lookup-accent);
   z-index: 18;
   pointer-events: none;
 }
@@ -858,9 +897,9 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 
 #detailDrawer .drawer-actions button[aria-pressed="true"],
 #detailDrawer #vehiclePager button[aria-pressed="true"] {
-  background: var(--surface-wash);
-  color: var(--vice-rose-ink);
-  box-shadow: inset 0 -2px var(--vice-rose);
+  background: var(--night-surface);
+  color: var(--paper-cream);
+  box-shadow: none;
 }
 
 #detailDrawer .vehicle-photo {
@@ -1035,7 +1074,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 #personalDrawer .personal-count {
-  color: var(--vice-rose-ink);
+  color: var(--lookup-accent-ink);
 }
 
 #searchOverlay:not(.is-visible) {
@@ -1123,7 +1162,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 .search-row:focus-visible {
-  outline: 2px solid var(--rose);
+  outline: 2px solid var(--lookup-accent);
   outline-offset: -2px;
   background: var(--surface-chip);
 }
@@ -1242,8 +1281,8 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 
 .personal-atlas-btn:hover {
   background: var(--surface-chip);
-  border-color: var(--vice-rose);
-  color: var(--vice-rose-ink);
+  border-color: var(--lookup-accent);
+  color: var(--lookup-accent-ink);
 }
 
 .personal-shortcuts-hint {
@@ -1274,7 +1313,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   --text-muted: var(--muted);
   --border-subtle: var(--line-structural);
   border: 1px solid var(--line-structural);
-  border-top: 2px solid var(--rose);
+  border-top: 2px solid var(--lookup-accent);
   box-shadow: 0 20px 52px rgba(25, 25, 35, .18);
 }
 
@@ -1294,7 +1333,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   width: 3px;
   height: .95em;
   margin-right: 9px;
-  background: var(--rose);
+  background: var(--lookup-accent);
   flex: none;
 }
 
@@ -1337,8 +1376,8 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 #compareModalBackdrop #btnToggleComparePicker[aria-expanded="true"] {
   font-weight: 650;
   background: var(--surface-wash);
-  color: var(--vice-rose-ink);
-  box-shadow: inset 0 -2px var(--rose);
+  color: var(--lookup-accent-ink);
+  box-shadow: inset 0 -2px var(--lookup-accent);
 }
 
 #compareModalBackdrop .compare-controls {
@@ -1366,7 +1405,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   right: 0;
   bottom: -1px;
   height: 2px;
-  background: var(--rose);
+  background: var(--lookup-accent);
   transform-origin: left center;
   transform: scaleX(0);
   opacity: 0;
@@ -1400,7 +1439,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   --gain-bg: var(--gain-wash);
   --loss: var(--loss-ink);
   --loss-bg: var(--loss-wash);
-  --base-ink: var(--vice-rose-ink);
+  --base-ink: var(--lookup-accent-ink);
   --bar-track: var(--line-structural);
 }
 
@@ -1440,7 +1479,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 
 #compareModalBackdrop .vehicle-heading:has([aria-pressed="true"]) {
   background: var(--paper);
-  box-shadow: inset 0 -2px var(--rose);
+  box-shadow: inset 0 -2px var(--lookup-accent);
   z-index: 1;
 }
 
@@ -1518,7 +1557,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 #compareModalBackdrop .baseline-button[aria-pressed="true"] .baseline-label {
-  color: var(--vice-rose-ink);
+  color: var(--lookup-accent-ink);
   font-weight: 700;
 }
 
@@ -1617,7 +1656,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   bottom: -2px;
   width: 14px;
   height: 1.5px;
-  background: var(--rose);
+  background: var(--lookup-accent);
   transform-origin: left center;
   transform: scaleX(0);
   opacity: 0;
@@ -1681,7 +1720,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 #compareModalBackdrop .compare-scroll-hint progress {
-  accent-color: var(--rose);
+  accent-color: var(--lookup-accent);
 }
 
 #compareSearch {
@@ -1691,7 +1730,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   border: 1px solid var(--line-structural);
 }
 
-#compareSearch:focus { border-color: var(--vice-rose); }
+#compareSearch:focus { border-color: var(--lookup-accent); }
 
 #compareSearch::placeholder {
   color: var(--muted);
@@ -1795,7 +1834,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 
 #compareCandidates button[aria-pressed="true"] {
   background: var(--surface-wash);
-  box-shadow: inset 3px 0 var(--rose);
+  box-shadow: inset 3px 0 var(--lookup-accent);
 }
 
 #compareModalBackdrop .compare-picker-foot .btn {
@@ -1806,12 +1845,12 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 .compare-notice {
   background: var(--nav);
   color: var(--cream);
-  border: 1px solid var(--rose);
-  box-shadow: 3px 3px var(--rose);
+  border: 1px solid var(--lookup-accent);
+  box-shadow: 3px 3px var(--lookup-accent);
 }
 
 .compare-notice button {
-  color: var(--vice-rose-bright);
+  color: var(--lookup-accent-light);
 }
 
 /* ==========================================================================
@@ -1823,7 +1862,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 .mobile-filter-count {
-  background: var(--vice-rose-ink);
+  background: var(--night-surface);
   color: var(--paper-cream);
 }
 
@@ -1834,7 +1873,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 
 #filterDrawer,
 #sortDrawer {
-  border-top: 2px solid var(--rose);
+  border-top: 2px solid var(--lookup-accent);
   box-shadow: 0 -10px 32px rgba(25, 25, 35, .14);
 }
 
@@ -1876,12 +1915,6 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   color: var(--ink-disabled);
 }
 
-#filterDrawer .filter-option[aria-pressed="true"] {
-  background: var(--surface-wash);
-  color: var(--vice-rose-ink);
-  box-shadow: inset 0 -2px var(--rose);
-}
-
 #filterDrawer .filter-row-title,
 #sortDrawer legend {
   color: var(--ink);
@@ -1892,8 +1925,13 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   color: var(--muted);
 }
 
+:is(#appMain, #filterDrawer) .filter-option[aria-pressed="true"] .filter-option-count,
+#activeFilterChips button [aria-hidden="true"] {
+  color: inherit;
+}
+
 :is(#appMain, #filterDrawer) .filter-row-status:not(:disabled) {
-  color: var(--vice-rose-ink);
+  color: var(--lookup-accent-ink);
 }
 
 #sortDrawer .sort-choices span {
@@ -1902,9 +1940,9 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 #sortDrawer .sort-choices input:checked + span {
-  background: var(--surface-wash);
-  color: var(--vice-rose-ink);
-  box-shadow: inset 0 -2px var(--rose);
+  background: var(--night-surface);
+  color: var(--paper-cream);
+  box-shadow: none;
 }
 
 #activeFilterChips,
@@ -1929,15 +1967,16 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   font-weight: 600;
 }
 
+#activeFilterChips button {
+  background: var(--night-surface);
+  color: var(--paper-cream);
+  border: 0;
+}
+
 #activeFilterChips button::after {
   content: "";
   position: absolute;
-  /* The absolute containing block starts inside the 1px border. */
-  inset: -7px 0;
-}
-
-#activeFilterChips button [aria-hidden="true"] {
-  color: var(--vice-rose-ink);
+  inset: -6px 0;
 }
 
 /* Keep the hit area on the history button itself so clipped labels remain tappable. */
@@ -1964,7 +2003,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 #searchOverlay .history-chip:active {
-  color: var(--vice-rose-ink);
+  color: var(--lookup-accent-ink);
 }
 
 #searchOverlay .history-chip:active::before {
@@ -1981,16 +2020,16 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 #appMain .display-options[open] > summary {
-  background: var(--surface-wash);
-  color: var(--vice-rose-ink);
-  box-shadow: inset 0 -2px var(--rose);
+  background: var(--night-surface);
+  color: var(--paper-cream);
+  box-shadow: none;
 }
 
 #resultToolbar #displayOptions .toolbar-controls {
   background: var(--paper);
   color: var(--ink);
   border: 1px solid var(--line-structural);
-  box-shadow: 2px 2px var(--vice-rose);
+  box-shadow: 2px 2px var(--lookup-accent);
 }
 
 #displayOptions .toolbar-controls :is(select, button, .filter-label) {
@@ -2033,7 +2072,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 .rank-table th {
   background: transparent;
   border-bottom: 1px solid var(--line-structural);
-  color: var(--vice-rose-ink);
+  color: var(--lookup-accent-ink);
 }
 
 .rank-table td {
@@ -2053,7 +2092,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   background: var(--paper);
   color: var(--ink);
   border: 1px solid var(--line-structural);
-  box-shadow: 2px 2px var(--vice-rose);
+  box-shadow: 2px 2px var(--lookup-accent);
 }
 
 .floating-expand {
@@ -2079,14 +2118,18 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 .floating-expand-btn:focus-visible {
-  outline: 2px solid var(--rose);
+  outline: 2px solid var(--lookup-accent);
   outline-offset: -3px;
+}
+
+.floating-expand-btn[aria-pressed="true"]:focus-visible {
+  outline-color: var(--lookup-accent-light);
 }
 
 .toast {
   background: var(--nav);
   color: var(--cream);
-  box-shadow: 3px 3px var(--rose);
+  box-shadow: 3px 3px var(--lookup-accent);
 }
 
 .toast-action {
@@ -2098,7 +2141,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   #brandDirectoryToggle:hover,
   #brandBrowser .brand-choice:not([aria-pressed="true"]):hover {
     background: var(--surface-chip);
-    color: var(--vice-rose-ink);
+    color: var(--lookup-accent-ink);
   }
 
   #brandBrowser [data-brand-mode]:not([aria-pressed="true"]):hover {
@@ -2117,16 +2160,15 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   #btnResetFilters:hover,
   #compareModalBackdrop #btnToggleComparePicker[aria-expanded="false"]:hover {
     background: var(--surface-chip);
-    color: var(--vice-rose-ink);
+    color: var(--lookup-accent-ink);
   }
 
   #activeFilterChips button:hover {
-    background: var(--surface-wash);
-    color: var(--vice-rose-ink);
+    background: var(--lookup-accent-ink);
   }
 
   #searchOverlay .history-chip:hover {
-    color: var(--vice-rose-ink);
+    color: var(--lookup-accent-ink);
   }
 
   #searchOverlay .history-chip:hover::before {
@@ -2139,8 +2181,8 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 
   :is(#displayOptions .toolbar-controls select, .empty-state .btn:not(.btn-cyan)):hover {
     background: var(--surface-chip);
-    border-color: var(--vice-rose);
-    color: var(--vice-rose-ink);
+    border-color: var(--lookup-accent);
+    color: var(--lookup-accent-ink);
   }
 
   :is(#filterDrawer, #sortDrawer) .filter-drawer-apply:hover,
@@ -2158,7 +2200,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   }
 
   .rank-table tbody tr:hover > :first-child {
-    box-shadow: inset 2px 0 var(--rose);
+    box-shadow: inset 2px 0 var(--lookup-accent);
   }
 }
 

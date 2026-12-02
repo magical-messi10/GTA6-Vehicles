@@ -6,7 +6,7 @@
 .emblem.g-karin{--art:url("../assets/logos/game/karin.webp?v=20261127h");--art-w:57.82%;--art-h:92.51%;--art-inline-ratio:0.8246;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/karin.webp?v=20261127h");--art-dark-h:92%}
 .emblem.g-albany{--art:url("../assets/logos/game/albany.webp?v=20261127h");--art-w:26.19%;--art-h:80.46%;--art-inline-ratio:0.4271;--art-inline-h:86%;--art-dark-filter:brightness(1.85)}
 .emblem.g-dinka{--art:url("../assets/logos/v45/game/dinka.webp?v=20261127h");--art-w:79.01%;--art-h:92.7%;--art-inline-ratio:1.1267;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/dinka.webp?v=20261127h")}
-.emblem.g-pegassi{--art:url("../assets/logos/game/pegassi.webp?v=20261127h");--art-w:37.74%;--art-h:76%;--art-inline-ratio:0.6514;--art-inline-h:86%}
+.emblem.g-pegassi{--art:url("../assets/logos/game/pegassi.webp?v=20261127h");--art-w:37.74%;--art-h:76%;--art-inline-ratio:0.6514;--art-inline-h:86%;--art-dark-filter:invert(1)}
 .emblem.g-western{--art:url("../assets/logos/v45/game/western.webp?v=20261127h");--art-w:79.01%;--art-h:92%;--art-inline-ratio:1.1267;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/western.webp?v=20261127h")}
 .emblem.g-ubermacht{--art:url("../assets/logos/game/ubermacht.webp?v=20261127h");--art-w:55.68%;--art-h:89.1%;--art-inline-ratio:0.82;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/ubermacht.webp?v=20261127h")}
 .emblem.g-benefactor{--art:url("../assets/logos/v45/light/game/benefactor.webp?v=20261127h");--art-w:72.87%;--art-h:92%;--art-inline-ratio:1.0392;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/benefactor.webp?v=20261127h")}
@@ -102,7 +102,7 @@
 .emblem.r-new-flyer{--art:url("../assets/logos/v45/real/new-flyer.svg?v=20261127h");--art-w:97.14%;--art-h:45.94%;--art-inline-ratio:1.65;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/real/new-flyer.svg?v=20261127h")}
 .emblem.r-peterbilt{--art:url("../assets/logos/real/peterbilt.svg?v=20261127h");--art-w:96%;--art-h:66.2%;--art-inline-ratio:1.65;--art-inline-h:86%}
 .emblem.r-pierce{--art:url("../assets/logos/real/pierce.webp?v=20261127h");--art-w:96%;--art-h:36.69%;--art-inline-ratio:1.65;--art-inline-h:86%}
-.emblem.r-plymouth{--art:url("../assets/logos/real/plymouth.webp?v=20261127h");--art-w:47.77%;--art-h:76%;--art-inline-ratio:0.8246;--art-inline-h:86%}
+.emblem.r-plymouth{--art:url("../assets/logos/real/plymouth.webp?v=20261127h");--art-w:47.77%;--art-h:76%;--art-inline-ratio:0.8246;--art-inline-h:86%;--art-dark-filter:invert(1)}
 .emblem.r-polaris{--art:url("../assets/logos/v45/real/polaris.webp?v=20261127h");--art-w:77.78%;--art-h:76%;--art-inline-ratio:1.3427;--art-inline-h:86%;--art-dark-filter:brightness(1.38)}
 .emblem.r-samsung-heavy-industries{--art:url("../assets/logos/real/samsung-heavy-industries.svg?v=20261127h");--art-w:96.5%;--art-h:13.07%;--art-inline-ratio:1.65;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/real/samsung-heavy-industries.svg?v=20261127h")}
 .emblem.r-shelby{--art:url("../assets/logos/v45/real/shelby.webp?v=20261127h");--art-w:47.5%;--art-h:76%;--art-inline-ratio:0.82;--art-inline-h:86%}

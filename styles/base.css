@@ -613,17 +613,11 @@
     --art-current-filter: var(--art-light-filter, none);
     background: transparent;
   }
-  :where(:root[data-theme="dark"]) .emblem.has-art {
+  :where(:root[data-theme="dark"], #brandBrowser .brand-choice[aria-pressed="true"]) .emblem.has-art {
     --art-current: var(--art-dark, var(--art));
     --art-current-w: var(--art-dark-w, var(--art-w));
     --art-current-h: var(--art-dark-h, var(--art-h));
     --art-current-filter: var(--art-dark-filter, none);
-  }
-  :where(.brand-choice[aria-pressed="true"]) .emblem.has-art {
-    --art-current: var(--art);
-    --art-current-w: var(--art-w);
-    --art-current-h: var(--art-h);
-    --art-current-filter: var(--art-light-filter, none);
   }
   .emblem.has-art::after {
     content: "";

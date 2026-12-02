@@ -2,6 +2,10 @@
    Scoped cleanly to #view-home, body.is-home-view, and .morph-stage without altering VA02 Lookup. */
 
 :root {
+  --vice-rose: #d44b7c;
+  --vice-rose-ink: #b83765;
+  --vice-rose-bright: #ffb2c6;
+  --portal-chip: #f7ebee;
   --night-grad: linear-gradient(189deg, var(--night-surface), var(--night-canvas));
   --portal-rule: var(--nav-edge);
   --portal-frame-shadow: 0 24px 60px -20px rgba(4, 5, 14, 0.85);
@@ -1928,7 +1932,7 @@ body:not(.is-home-view) #view-home {
 
 @media (hover: hover) and (pointer: fine) {
   .real-archive-card:hover {
-    background: var(--surface-chip);
+    background: var(--portal-chip);
     color: var(--vice-rose-ink);
   }
 }

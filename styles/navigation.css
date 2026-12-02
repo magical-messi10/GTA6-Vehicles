@@ -11,10 +11,10 @@
   --nav-feather-top: linear-gradient(to bottom, transparent, #000 14px);
   --nav-edge: color-mix(in srgb, var(--paper-cream) 14%, transparent);
   --nav-glint: var(--line-structural);
-  --nav-hover: color-mix(in srgb, var(--vice-rose) 12%, transparent);
+  --nav-hover: color-mix(in srgb, var(--lookup-accent) 12%, transparent);
   --nav-highlight: var(--paper-cream);
   --nav-highlight-ink: var(--ink-primary);
-  --nav-focus: var(--vice-rose);
+  --nav-focus: var(--lookup-accent);
   --nav-panel: var(--paper-canvas);
   --nav-panel-tint: var(--paper-canvas);
   --nav-scrim: var(--compare-scrim);
@@ -233,7 +233,7 @@ body.search-overlay-open .app-scroll {
 #resultCompareCount {
   position: absolute; inset: 7px 3px auto auto; min-width: 12px; height: 14px; padding-inline: 1px;
   display: grid; place-items: center; overflow: clip;
-  background: transparent; color: var(--vice-rose-ink); font: 700 11px/1 var(--font-outfit);
+  background: transparent; color: var(--lookup-accent-ink); font: 700 11px/1 var(--font-outfit);
   font-variant-numeric: tabular-nums;
 }
 #btnCompareResults:has(#resultCompareCount:not([hidden])) svg { transform: translateX(-4px); }
@@ -402,7 +402,7 @@ body.is-portal-view .e01-dock { display: none; }
   background: var(--paper-canvas);
   border: 1px solid var(--line-structural);
 }
-.e01-dock-icon { position: absolute; left: 0; top: 0; color: var(--vice-rose-ink); }
+.e01-dock-icon { position: absolute; left: 0; top: 0; color: var(--lookup-accent-ink); }
 .e01-dock-big { position: absolute; top: 0; left: 0; white-space: nowrap; color: var(--ink-muted); }
 .e01-dock-small { position: absolute; top: 0; left: 0; white-space: nowrap; font-size: 13px; line-height: 1.2; color: var(--ink-muted); }
 @media (min-width: 1100px) {

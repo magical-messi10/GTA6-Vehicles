@@ -69,7 +69,7 @@
       currentView = next;
       const isHome = next === "home";
       const isPortal = next !== "lookup";
-      if (themeColor) themeColor.content = isPortal && next !== "prototypes" ? "#111222" : "#f4f1ec";
+      if (themeColor) themeColor.content = !isPortal ? "#faf7f1" : next === "prototypes" ? "#f4f1ec" : "#111222";
       document.body.classList.toggle("is-home-view", isHome);
       document.body.classList.toggle("is-portal-view", isPortal);
       viewEl.hidden = !isHome;
@@ -238,9 +238,8 @@
       lockupClone.style.width = bounds.width + "px";
       lockupClone.appendChild(lockup.svg.cloneNode(true));
 
-      const titleClone = document.createElement("div");
-      titleClone.className = "morph-title-clone";
-      titleClone.textContent = title.text;
+      const titleClone = title.heading.cloneNode(true);
+      titleClone.classList.add("morph-title-clone");
       titleClone.style.fontSize = indexFont + "px";
       titleClone.style.letterSpacing = title.spacing;
       stage.append(lockupClone, titleClone);
@@ -264,7 +263,7 @@
 
     function measureLookupTitle(el) {
       const style = getComputedStyle(el);
-      return { rect: el.getBoundingClientRect(), font: parseFloat(style.fontSize), spacing: style.letterSpacing, text: el.textContent };
+      return { rect: el.getBoundingClientRect(), font: parseFloat(style.fontSize), spacing: style.letterSpacing, heading: el };
     }
 
     async function morphHomeToLookup(opts = {}) {
@@ -374,7 +373,7 @@
       }
 
       const title = measureLookupTitle(heading);
-      const { stage, curtain } = createHandoffStage("var(--paper-ground)");
+      const { stage, curtain } = createHandoffStage("var(--lookup-ground)");
       enterHome();
       exits.forEach(animation => animation.cancel());
       const lockup = measureHeroLockup();
