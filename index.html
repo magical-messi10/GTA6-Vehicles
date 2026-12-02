@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="styles/motion.css?v=20261201c">
 <link rel="stylesheet" href="styles/brand-logos.css?v=20261203i">
 <link rel="stylesheet" href="styles/navigation.css?v=20261203j">
-<link rel="stylesheet" href="styles/va02.css?v=20261203m">
+<link rel="stylesheet" href="styles/va02.css?v=20261203t">
 <link rel="stylesheet" href="styles/home.css?v=20261203j">
 <link rel="preload" href="assets/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/noto-sans-sc-400-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -309,12 +309,30 @@
       <summary>配色试调</summary>
       <div class="lookup-palette-panel">
         <div class="lookup-palette-control">
+          <label for="paletteSelectionTone">选中态色调</label>
+          <select id="paletteSelectionTone" name="tone">
+            <option value="#403b57" selected>灰靛紫 · #403B57</option>
+            <optgroup label="暮夜梅紫炭">
+              <option value="#473049">暮夜梅紫炭 · #473049</option>
+              <option value="#3d2a42">深暮夜梅紫炭 · #3D2A42</option>
+            </optgroup>
+            <optgroup label="烟熏玫瑰炭">
+              <option value="#473342">烟熏玫瑰炭 · #473342</option>
+              <option value="#3f2e3c">深烟熏玫瑰炭 · #3F2E3C</option>
+            </optgroup>
+            <optgroup label="黑曜玫瑰墨">
+              <option value="#46323c">黑曜玫瑰墨 · #46323C</option>
+              <option value="#3d2b35">深黑曜玫瑰墨 · #3D2B35</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="lookup-palette-control">
           <label for="paletteSelection">选中态明度</label><output for="paletteSelection">48%</output>
           <input id="paletteSelection" name="selection" type="range" min="0" max="100" value="48">
         </div>
         <div class="lookup-palette-control">
-          <label for="paletteWarmth">纸底暖度</label><output for="paletteWarmth">0%</output>
-          <input id="paletteWarmth" name="warmth" type="range" min="0" max="100" value="0">
+          <label for="paletteWarmth">纸底暖度</label><output for="paletteWarmth">50%</output>
+          <input id="paletteWarmth" name="warmth" type="range" min="0" max="100" value="50">
         </div>
         <div class="lookup-palette-control">
           <label for="paletteLightness">纸底明度</label><output for="paletteLightness">95.5%</output>
@@ -595,7 +613,7 @@
 <script src="js/modules/overlays.js?v=20261128a"></script>
 <script src="js/modules/atlas.js?v=20261202b"></script>
 <script src="js/modules/home.js?v=20261203m"></script>
-<script src="js/modules/lookup-palette.js?v=20261203m"></script>
-<script src="js/app.js?v=20261202q"></script>
+<script src="js/modules/lookup-palette.js?v=20261203q"></script>
+<script src="js/app.js?v=20261203q"></script>
 </body>
 </html>

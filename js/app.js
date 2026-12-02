@@ -608,6 +608,7 @@ async function startVehicleIndex() {
       const searchContentEl = document.getElementById("searchContent");
       const brandEl = document.getElementById("brandHome");
       const actionsEl = document.getElementById("actionsSlot");
+      const lookupTitle = document.querySelector("#vaIntro h1");
       const ENTER_EDGE = 6;   // hero bottom within 6px of the topbar line -> dock
       const EXIT_EDGE = 18;   // hero bottom 18px below the line -> release (12px hysteresis)
       const clamp01 = v => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -629,7 +630,13 @@ async function startVehicleIndex() {
       const heroRect = () => vaHero.getBoundingClientRect();
       const topbarLine = () => topbar.getBoundingClientRect().bottom;
 
-      // Keep the docked input centered and clear of the logo and utility buttons.
+      const syncBrandVisibility = line => {
+        if (!lookupTitle) return;
+        const revealEdge = topbar.classList.contains("has-passed-title") ? 12 : 4;
+        topbar.classList.toggle("has-passed-title", lookupTitle.getBoundingClientRect().bottom <= line + revealEdge);
+      };
+
+      // Keep the search against the logo, with space reserved for the utility buttons.
       const measureSlot = () => {
         const track = searchTrackEl.getBoundingClientRect();
         const brand = brandEl.getBoundingClientRect();
@@ -639,7 +646,7 @@ async function startVehicleIndex() {
         const availableLeft = Math.max(track.left, brand.right + 4);
         const availableRight = Math.min(track.right, actions.left - 4);
         const width = Math.min(144, Math.max(1, availableRight - availableLeft));
-        const left = Math.max(availableLeft, Math.min(track.left + (track.width - width) / 2, availableRight - width));
+        const left = availableLeft;
         const desktop = ctx.desktopWorkbench.matches;
         slot = {
           left: desktop ? track.left : left,
@@ -686,6 +693,7 @@ async function startVehicleIndex() {
         paper.style.height = sourceHeight + "px";
         box.appendChild(paper);
         const heroIcon = vaHero.querySelector("svg");
+        const iconOffset = heroIcon ? heroIcon.getBoundingClientRect().left - source.left : 0;
         const icon = heroIcon ? heroIcon.cloneNode(true) : document.createElement("span");
         icon.classList.add("e01-dock-icon");
         if (heroIcon) {
@@ -694,6 +702,7 @@ async function startVehicleIndex() {
           icon.style.height = ics.height;
         }
         const heroSpan = vaHero.querySelector("span");
+        const textOffset = heroSpan ? heroSpan.getBoundingClientRect().left - source.left : 32;
         const big = document.createElement("span");
         big.className = "e01-dock-big";
         big.textContent = heroSpan ? heroSpan.textContent : "搜索车辆、品牌或现实原型";
@@ -713,7 +722,7 @@ async function startVehicleIndex() {
         small.textContent = searchInput.value || searchInput.placeholder || "车名/品牌/原型";
         el.append(box, icon, big, small);
         document.body.appendChild(el);
-        carrier = { el, box, paper, icon, big, small, sourceWidth, sourceHeight };
+        carrier = { el, box, paper, icon, big, small, sourceWidth, sourceHeight, iconOffset, textOffset };
         return carrier;
       };
 
@@ -733,11 +742,11 @@ async function startVehicleIndex() {
 
         carrier.paper.style.opacity = (1 - seg(0.06, 0.62, q)).toFixed(3);
 
-        const labelInset = lerp(12, slot.iconLeft, size);
+        const labelInset = lerp(carrier.iconOffset, slot.iconLeft, size);
         const centerY = h / 2;
         carrier.icon.style.transform = `translate3d(${labelInset.toFixed(2)}px, ${(centerY - slot.iconH / 2).toFixed(2)}px, 0)`;
         carrier.icon.style.opacity = (1 - seg(0.30, 0.65, q)).toFixed(3);
-        carrier.big.style.transform = `translate3d(44px, ${centerY.toFixed(2)}px, 0) translateY(-50%)`;
+        carrier.big.style.transform = `translate3d(${carrier.textOffset}px, ${centerY.toFixed(2)}px, 0) translateY(-50%)`;
         carrier.big.style.opacity = (1 - seg(0.12, 0.55, q)).toFixed(3);
         carrier.small.style.transform = `translate3d(${slot.textPad}px, ${centerY.toFixed(2)}px, 0) translateY(-50%)`;
         carrier.small.style.opacity = seg(0.58, 0.83, q).toFixed(3);
@@ -817,6 +826,7 @@ async function startVehicleIndex() {
         if (document.body.classList.contains("is-portal-view") || overlayOpen()) return;
         const hero = heroRect();
         const line = topbarLine();
+        syncBrandVisibility(line);
         if (phase === "s0") {
           if (hero.bottom <= line + ENTER_EDGE) enterDock();
         } else if (phase === "s1") {
@@ -840,6 +850,7 @@ async function startVehicleIndex() {
 
       const restoreDockState = () => {
         if (document.body.classList.contains("is-portal-view") || overlayOpen()) return;
+        syncBrandVisibility(topbarLine());
         measureSlot();
         if (heroRect().bottom <= topbarLine() + ENTER_EDGE) settleDocked();
         else settleUndocked();
