@@ -395,7 +395,7 @@
       }
       const domain = U.vehicleDomain(v);
       if (domain && domain !== "无" && !modShopByDomain.size) {
-        modShopRequest ||= U.loadData("./data/references.json").then(({ modShops = [] }) => {
+        modShopRequest ||= U.loadData("./data/references.json?v=20261127d").then(({ modShops = [] }) => {
           modShopByDomain = new Map(modShops.filter(shop => shop.domain && shop.name).map(shop => [shop.domain, shop]));
         }).catch(() => { modShopRequest = undefined; });
         const domainField = body.querySelector("#drawerDomain");

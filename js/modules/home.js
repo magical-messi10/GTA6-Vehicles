@@ -8,8 +8,8 @@
     { key: "vapid", en: "Vapid", zh: "威皮", real: "Ford", color: "#813dbb", logo: "assets/logos/game/vapid.webp?v=20261127h" },
     { key: "declasse", en: "Declasse", zh: "绝致", real: "Chevrolet", color: "#cc46a0", logo: "assets/logos/game/declasse.webp?v=20261127h" },
     { key: "bravado", en: "Bravado", zh: "冒险家", real: "Dodge", color: "#f76685", logo: "assets/logos/game/bravado.webp?v=20261127h" },
-    { key: "pfister", en: "Pfister", zh: "菲斯特", real: "Porsche", color: "#ff885f", logo: "assets/logos/game/pfister.webp?v=20261127h" },
-    { key: "ubermacht", en: "Übermacht", zh: "绝品", real: "BMW", color: "#ffa948", logo: "assets/logos/game/ubermacht.webp?v=20261127h" }
+    { key: "pfister", en: "Pfister", zh: "菲斯特", real: "Porsche", color: "#ff885f", warm: true, logo: "assets/logos/game/pfister.webp?v=20261127h" },
+    { key: "ubermacht", en: "Übermacht", zh: "绝品", real: "BMW", color: "#ffa948", warm: true, logo: "assets/logos/game/ubermacht.webp?v=20261127h" }
   ];
 
   const COUNTY_POSTCARDS = [
@@ -36,6 +36,24 @@
       meta.setAttribute("content", view === "home" || view === "brands" || view === "modshops" ? "#0c0d1b" : "#3b3943");
     }
 
+    function focusAfterViewChange(view, opts = {}) {
+      if (view === "lookup") {
+        if (opts.openCarId) return;
+        const target = document.getElementById("vaHeroSearch") || document.getElementById("resultToolbar");
+        target?.focus?.({ preventScroll: true });
+        return;
+      }
+      if (view === "home") {
+        document.getElementById("homeLogoTop")?.focus?.({ preventScroll: true });
+        return;
+      }
+      const subTitle = document.querySelector(`#view-${view} .subpage-title`);
+      if (subTitle) {
+        if (!subTitle.hasAttribute("tabindex")) subTitle.setAttribute("tabindex", "-1");
+        subTitle.focus({ preventScroll: true });
+      }
+    }
+
     function applyViewDOM(view, { pushHash = false } = {}) {
       const next = VALID_VIEWS.has(view) ? view : "home";
       currentView = next;
@@ -55,8 +73,9 @@
       if (pushHash) {
         try {
           const nextHash = "#" + next;
-          if (location.hash !== nextHash) {
-            history.pushState({ view: next }, "", location.pathname + location.search + nextHash);
+          const nextSearch = next === "home" ? "" : location.search;
+          if (location.hash !== nextHash || location.search !== nextSearch) {
+            history.pushState({ view: next }, "", location.pathname + nextSearch + nextHash);
           }
         } catch {}
       }
@@ -181,6 +200,7 @@
             if (next === "home") resetHomeHeroState();
           }
           renderTargetView(next, opts);
+          focusAfterViewChange(next, opts);
         },
         "linear-gradient(125deg, #111222 0%, #2a0a42 60%, #b45b94 100%)"
       );
@@ -204,6 +224,7 @@
 
       isMorphing = true;
       const srcWordmark = document.querySelector("#heroTitlePiece .hero-wordmark");
+      const srcVi = document.querySelector("#heroTitlePiece .hero-vi-numeral");
       const srcBtnWrap = document.getElementById("heroEntryTrigger");
       if (!srcWordmark || !srcBtnWrap) {
         applyViewDOM("lookup", { pushHash: true });
@@ -215,6 +236,8 @@
       const F = {
         wordmark: srcWordmark.getBoundingClientRect(),
         wordmarkFont: parseFloat(getComputedStyle(srcWordmark).fontSize) || 56,
+        vi: srcVi ? srcVi.getBoundingClientRect() : null,
+        viFont: srcVi ? (parseFloat(getComputedStyle(srcVi).fontSize) || 96) : 96,
         btn: srcBtnWrap.getBoundingClientRect()
       };
 
@@ -223,7 +246,6 @@
       document.body.appendChild(stage);
       const bgFade = document.createElement("div");
       bgFade.className = "morph-curtain";
-      bgFade.style.top = "54px";
       bgFade.style.background = "#111222";
       stage.appendChild(bgFade);
 
@@ -263,6 +285,23 @@
       const anims = [];
 
       anims.push(bgFade.animate([{ opacity: 1 }, { opacity: 0 }], { duration: Math.round(dur * 0.48), easing: easeOut, fill: "forwards" }));
+
+      if (F.vi && F.vi.width > 0) {
+        const viClone = document.createElement("div");
+        viClone.className = "morph-vi-clone";
+        viClone.textContent = "VI";
+        viClone.style.fontSize = F.viFont + "px";
+        stage.appendChild(viClone);
+        anims.push(
+          viClone.animate(
+            [
+              { transform: `translate3d(${F.vi.left}px, ${F.vi.top}px, 0) scale(1)`, opacity: 0.96 },
+              { transform: `translate3d(${F.vi.left}px, ${F.vi.top - 22}px, 0) scale(0.84)`, opacity: 0 }
+            ],
+            { duration: Math.round(dur * 0.56), easing: easeOut, fill: "forwards" }
+          )
+        );
+      }
 
       const titleClone = document.createElement("div");
       titleClone.className = "morph-title-clone";
@@ -340,6 +379,7 @@
       });
       stage.remove();
       isMorphing = false;
+      focusAfterViewChange("lookup", opts);
     }
 
     async function morphLookupToHome() {
@@ -465,6 +505,7 @@
       });
       stage.remove();
       isMorphing = false;
+      focusAfterViewChange("home");
     }
 
     function resetHomeHeroState() {
@@ -475,7 +516,12 @@
         heroStage.classList.remove("is-scrolled");
       }
       if (homeNav) homeNav.classList.remove("is-past-hero");
-      document.querySelectorAll("#homeNavLinks .home-nav-link").forEach(a => a.classList.toggle("is-active", a.dataset.navSec === "heroStage"));
+      document.querySelectorAll("#homeNavLinks .home-nav-link").forEach(a => {
+        const on = a.dataset.navSec === "heroStage";
+        a.classList.toggle("is-active", on);
+        if (on) a.setAttribute("aria-current", "page");
+        else a.removeAttribute("aria-current");
+      });
     }
 
     function initHeroMotion() {
@@ -553,19 +599,32 @@
           }
 
           const homeNav = document.getElementById("homeNav");
-          if (homeNav) {
-            const entryBtn = document.getElementById("heroEntryTrigger");
-            const pastHero = entryBtn ? entryBtn.getBoundingClientRect().bottom < 64 : y > vh * 0.52;
-            homeNav.classList.toggle("is-past-hero", pastHero);
-          }
+          const entryBtn = document.getElementById("heroEntryTrigger");
+          const entryBot = entryBtn ? entryBtn.getBoundingClientRect().bottom : (vh * 0.52 - y);
+          const pastHero = entryBtn ? entryBot < 64 : y > vh * 0.52;
+          if (homeNav) homeNav.classList.toggle("is-past-hero", pastHero);
 
           const secIds = ["heroStage", "section-prototypes", "section-marques", "section-modshops"];
           let curSec = "heroStage";
-          for (const sid of secIds) {
-            const el = document.getElementById(sid);
-            if (el && el.getBoundingClientRect().top <= vh * 0.42) curSec = sid;
+          const heroStillProminent = entryBtn && entryBot > Math.min(130, vh * 0.18);
+          if (!heroStillProminent) {
+            const atBottom = y + vh >= document.documentElement.scrollHeight - 36;
+            if (atBottom) {
+              curSec = "section-modshops";
+            } else {
+              const focusY = Math.min(vh * 0.36, 280);
+              for (const sid of secIds) {
+                const el = document.getElementById(sid);
+                if (el && el.getBoundingClientRect().top <= focusY) curSec = sid;
+              }
+            }
           }
-          document.querySelectorAll("#homeNavLinks .home-nav-link").forEach(a => a.classList.toggle("is-active", a.dataset.navSec === curSec));
+          document.querySelectorAll("#homeNavLinks .home-nav-link").forEach(a => {
+            const on = a.dataset.navSec === curSec;
+            a.classList.toggle("is-active", on);
+            if (on) a.setAttribute("aria-current", "page");
+            else a.removeAttribute("aria-current");
+          });
         });
       }, { passive: true });
     }
@@ -662,9 +721,11 @@
           if (entries.some(e => e.isIntersecting)) {
             ioPeel.disconnect();
             if (hasInteracted || ctx.reducedMotion.matches) return;
-            hintTimers.push(setTimeout(() => { if (!hasInteracted) setTarget(41); }, 180));
-            hintTimers.push(setTimeout(() => { if (!hasInteracted) setTarget(56); }, 560));
+            stage.classList.add("is-nudge");
+            hintTimers.push(setTimeout(() => { if (!hasInteracted) setTarget(41); }, 160));
+            hintTimers.push(setTimeout(() => { if (!hasInteracted) setTarget(57); }, 540));
             hintTimers.push(setTimeout(() => { if (!hasInteracted) setTarget(50); }, 940));
+            hintTimers.push(setTimeout(() => stage.classList.remove("is-nudge"), 1350));
           }
         }, { threshold: 0.35 });
         ioPeel.observe(stage);
@@ -676,8 +737,9 @@
       if (!wrap) return;
       wrap.innerHTML = VICE_MARQUES.map(m => {
         const longCls = m.en.length >= 8 ? " is-long" : "";
+        const warmCls = m.warm ? " is-warm" : "";
         return `<div class="marque-swatch">
-          <button type="button" class="marque-chip" style="--chip-color:${m.color}" data-jump-brand="${m.key}" aria-label="在速查中筛选 ${m.zh}（${m.en}）">
+          <button type="button" class="marque-chip${warmCls}" style="--chip-color:${m.color}" data-jump-brand="${m.key}" aria-label="在速查中筛选 ${m.zh}（${m.en}）">
             <span class="marque-chip-wordmark${longCls}">${m.en.toUpperCase()}</span>
             <span class="marque-chip-crest"><img class="marque-emblem-hero" src="${m.logo}" alt="${m.zh}" loading="lazy" decoding="async"></span>
           </button>
@@ -784,7 +846,19 @@
 
       document.querySelectorAll("#view-home [data-scroll-to]").forEach(btn => {
         btn.addEventListener("click", () => {
-          document.getElementById(btn.dataset.scrollTo)?.scrollIntoView({ behavior: ctx.reducedMotion.matches ? "auto" : "smooth" });
+          const sid = btn.dataset.scrollTo;
+          const el = document.getElementById(sid);
+          if (!el) return;
+          const behavior = ctx.reducedMotion.matches ? "auto" : "smooth";
+          if (sid === "heroStage") {
+            window.scrollTo({ top: 0, behavior });
+            return;
+          }
+          const head = el.querySelector(".band-head");
+          const targetTop = head
+            ? Math.max(0, head.getBoundingClientRect().top + window.scrollY - 76)
+            : Math.max(0, el.getBoundingClientRect().top + window.scrollY - 54);
+          window.scrollTo({ top: targetTop, behavior });
         });
       });
 
@@ -829,7 +903,22 @@
         morphLookupToHome();
       });
 
+      document.querySelectorAll("[data-atlas-jump]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const panel = document.getElementById("personalDrawer");
+          if (panel?.open) panel.close();
+          document.getElementById("personalTrigger")?.setAttribute("aria-expanded", "false");
+          const target = btn.dataset.atlasJump;
+          transitionToView(target, { county: target === "modshops" ? "全部" : undefined });
+        });
+      });
+
       window.addEventListener("popstate", () => {
+        if (ctx.overlays?.getOpenLayer?.()) ctx.overlays.closeOverlay();
+        const panel = document.getElementById("personalDrawer");
+        if (panel?.open) panel.close();
+        document.getElementById("personalTrigger")?.setAttribute("aria-expanded", "false");
+        ctx.drawer?.clearRequest?.();
         const h = (location.hash || "").replace(/^#/, "");
         const next = VALID_VIEWS.has(h) ? h : location.search ? "lookup" : "home";
         applyViewDOM(next, { pushHash: false });

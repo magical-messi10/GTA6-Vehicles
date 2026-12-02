@@ -130,11 +130,14 @@
       }
 
       const badge = document.getElementById("mobileFilterCount");
-      const count = resultCount ?? getFilteredVehicles().length;
-      const active = hasActiveFilters() || ctx.state.favoritesOnly;
-      badge.hidden = !active;
-      badge.textContent = String(count);
-      document.getElementById("mobileFilterTrigger").setAttribute("aria-label", active ? `筛选，${count} 辆` : "筛选");
+      const activeBrandCount = ctx.state.brandFilters[ctx.state.brandMode] ? 1 : 0;
+      const searchCount = ctx.state.search.trim() ? 1 : 0;
+      const favCount = ctx.state.favoritesOnly ? 1 : 0;
+      const activeCount = advancedFilterCount() + activeBrandCount + searchCount + favCount;
+      const matched = resultCount ?? getFilteredVehicles().length;
+      badge.hidden = activeCount === 0;
+      badge.textContent = String(activeCount);
+      document.getElementById("mobileFilterTrigger").setAttribute("aria-label", activeCount ? `筛选，已启用 ${activeCount} 项条件，共 ${matched} 辆` : "筛选");
     }
 
     function syncFilterDrawerMode() {

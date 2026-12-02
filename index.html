@@ -8,10 +8,10 @@
 
 <link rel="stylesheet" href="styles/base.css?v=20261129a">
 <link rel="stylesheet" href="styles/motion.css?v=20261201c">
-<link rel="stylesheet" href="styles/brand-logos.css?v=20261127o">
+<link rel="stylesheet" href="styles/brand-logos.css?v=20261202a">
 <link rel="stylesheet" href="styles/navigation.css?v=20261201i">
-<link rel="stylesheet" href="styles/va02.css?v=20261201w">
-<link rel="stylesheet" href="styles/home.css?v=20261202d">
+<link rel="stylesheet" href="styles/va02.css?v=20261202b">
+<link rel="stylesheet" href="styles/home.css?v=20261202h">
 <link rel="preload" href="assets/fonts/noto-sans-sc-400-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="data/vehicles.json?v=20261127d" as="fetch" crossorigin>
 <link rel="preload" href="data/vehicle-media.json?v=20261127p" as="fetch" crossorigin>
@@ -28,7 +28,7 @@
       <span>VEHICLE INDEX</span>
     </button>
     <div class="home-nav-links" id="homeNavLinks">
-      <button type="button" class="home-nav-link is-active" data-nav-sec="heroStage" data-scroll-to="heroStage"><span>封面</span></button>
+      <button type="button" class="home-nav-link is-active" aria-current="page" data-nav-sec="heroStage" data-scroll-to="heroStage"><span>封面</span></button>
       <button type="button" class="home-nav-link" data-nav-sec="section-prototypes" data-scroll-to="section-prototypes"><span>原型</span></button>
       <button type="button" class="home-nav-link" data-nav-sec="section-marques" data-scroll-to="section-marques"><span>厂牌</span></button>
       <button type="button" class="home-nav-link" data-nav-sec="section-modshops" data-scroll-to="section-modshops"><span>改装点</span></button>
@@ -146,7 +146,7 @@
     </div>
     <nav class="va-tabs" aria-label="视图切换">
       <button type="button" class="va-tab" data-switch-view="lookup">速查工作台</button>
-      <button type="button" class="va-tab is-active" data-switch-view="brands">厂牌</button>
+      <button type="button" class="va-tab is-active" aria-current="page" data-switch-view="brands">厂牌</button>
       <button type="button" class="va-tab" data-switch-view="prototypes">现实原型</button>
       <button type="button" class="va-tab" data-switch-view="modshops">改装点</button>
     </nav>
@@ -172,7 +172,7 @@
     <nav class="va-tabs" aria-label="视图切换">
       <button type="button" class="va-tab" data-switch-view="lookup">速查工作台</button>
       <button type="button" class="va-tab" data-switch-view="brands">厂牌</button>
-      <button type="button" class="va-tab is-active" data-switch-view="prototypes">现实原型</button>
+      <button type="button" class="va-tab is-active" aria-current="page" data-switch-view="prototypes">现实原型</button>
       <button type="button" class="va-tab" data-switch-view="modshops">改装点</button>
     </nav>
   </header>
@@ -198,7 +198,7 @@
       <button type="button" class="va-tab" data-switch-view="lookup">速查工作台</button>
       <button type="button" class="va-tab" data-switch-view="brands">厂牌</button>
       <button type="button" class="va-tab" data-switch-view="prototypes">现实原型</button>
-      <button type="button" class="va-tab is-active" data-switch-view="modshops">改装点</button>
+      <button type="button" class="va-tab is-active" aria-current="page" data-switch-view="modshops">改装点</button>
     </nav>
   </header>
   <main class="subpage-shell">
@@ -267,6 +267,14 @@
         <svg class="personal-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
     </div>
+    <div class="personal-atlas-section">
+      <span class="personal-atlas-title">专题图鉴</span>
+      <div class="personal-atlas-links">
+        <button type="button" class="personal-atlas-btn" data-atlas-jump="brands">厂牌海报</button>
+        <button type="button" class="personal-atlas-btn" data-atlas-jump="prototypes">现实原型</button>
+        <button type="button" class="personal-atlas-btn" data-atlas-jump="modshops">改装点</button>
+      </div>
+    </div>
     <details class="personal-sources">
       <summary>资料与图片来源</summary>
       <div>
@@ -275,11 +283,9 @@
         <p>车图主要整理自 GTABase、Gameta 等公开资料，另有少量其他来源和玩家提供的图片。标有「参考图」的图片用于对照外观，可能来自其他 GTA 作品或社区资料。游戏、品牌标识和图片的权利归各自权利人所有。</p>
         <h3>车辆数据</h3>
         <p>车辆数据综合参考 GTABase、IGN、Gameta 等资料。现实原型和参考价供对照，游戏数值可能随版本变化。</p>
+        <p class="personal-shortcuts-hint">快捷操作：<kbd>/</kbd> 或 <kbd>Ctrl+K</kbd> 搜索 · 详情内 <kbd>←</kbd>/<kbd>→</kbd> 翻页 · <kbd>F</kbd> 收藏 · <kbd>C</kbd> 对比</p>
       </div>
     </details>
-    <div class="va-note">
-      <button type="button" id="vaToggleMode">滚动顶栏：D 融合（点击切换 C）</button>
-    </div>
   </div>
 </dialog>
 <!-- 主内容区 -->
@@ -553,14 +559,14 @@
 <script src="js/e04-card-motion.js?v=20261128b"></script>
 <script src="js/modules/utils.js?v=20261128a"></script>
 <script src="js/modules/brands.js?v=20261201a"></script>
-<script src="js/modules/filters.js?v=20261128a"></script>
+<script src="js/modules/filters.js?v=20261202a"></script>
 <script src="js/modules/catalog.js?v=20261128a"></script>
 <script src="js/modules/compare.js?v=20261201c"></script>
-<script src="js/modules/detail-drawer.js?v=20261130a"></script>
+<script src="js/modules/detail-drawer.js?v=20261202a"></script>
 <script src="js/modules/search-overlay.js?v=20261201n"></script>
 <script src="js/modules/overlays.js?v=20261128a"></script>
 <script src="js/modules/atlas.js?v=20261201a"></script>
-<script src="js/modules/home.js?v=20261202a"></script>
-<script src="js/app.js?v=20261201n"></script>
+<script src="js/modules/home.js?v=20261202c"></script>
+<script src="js/app.js?v=20261202a"></script>
 </body>
 </html>

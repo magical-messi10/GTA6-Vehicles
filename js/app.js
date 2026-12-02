@@ -66,9 +66,14 @@ async function startVehicleIndex() {
     try {
       const params = new URLSearchParams();
       if (ctx.state.search.trim()) params.set("search", ctx.state.search.trim());
-      if (ctx.state.brandMode === "real" && ctx.state.brandFilters.real) params.set("brandMode", "real");
-      if (ctx.state.brandFilters.game) params.set("gameBrand", ctx.state.brandFilters.game);
-      if (ctx.state.brandFilters.real) params.set("realBrand", ctx.state.brandFilters.real);
+      if (ctx.state.brandMode === "real") {
+        if (ctx.state.brandFilters.real) {
+          params.set("brandMode", "real");
+          params.set("realBrand", ctx.state.brandFilters.real);
+        }
+      } else if (ctx.state.brandFilters.game) {
+        params.set("gameBrand", ctx.state.brandFilters.game);
+      }
       if (ctx.state.types.size) params.set("types", [...ctx.state.types].join(","));
       if (ctx.state.trackers.size) params.set("trackers", [...ctx.state.trackers].join(","));
       if (ctx.state.domains.size) params.set("domains", [...ctx.state.domains].join(","));
@@ -449,7 +454,6 @@ async function startVehicleIndex() {
 
     const expandSwitch = document.getElementById("expandSwitch");
     const floatingExpandDock = document.getElementById("floatingExpandDock");
-    const updateExpandMarker = ctx.motion.syncMarker(expandSwitch, () => expandSwitch.querySelector("[aria-pressed=true]"));
     const expansionButtons = {
       value: document.getElementById("btnToggleCardValue"),
       stats: document.getElementById("btnToggleCardStats")
@@ -469,7 +473,6 @@ async function startVehicleIndex() {
           control?.setAttribute("aria-pressed", String(key === ctx.state.cardExpandMode));
         }
       }
-      updateExpandMarker();
     }
     function toggleCardExpandMode(mode) {
       ctx.state.cardExpandMode = ctx.state.cardExpandMode === mode ? "none" : mode;
@@ -508,7 +511,6 @@ async function startVehicleIndex() {
     }
 
     const viewSwitch = document.querySelector(".view-switch");
-    const updateViewMarker = ctx.motion.syncMarker(viewSwitch, () => viewSwitch.querySelector("[aria-pressed=true]"));
     const syncView = () => {
       for (const button of viewSwitch.querySelectorAll("button")) {
         const active = button.dataset.view === ctx.state.view;
@@ -517,8 +519,6 @@ async function startVehicleIndex() {
       }
       expandSwitch.hidden = ctx.state.view !== "cards";
       document.querySelector(".tool-sep").hidden = ctx.state.view !== "cards";
-      updateViewMarker();
-      updateExpandMarker();
       syncFloatingExpandDock();
     };
     syncView();
@@ -603,7 +603,6 @@ async function startVehicleIndex() {
     const appScrollEl = document.getElementById("appScroll");
     const topbar = document.getElementById("appTopbar");
     const vaHero = document.getElementById("vaHeroSearch");
-    const vaToggleMode = document.getElementById("vaToggleMode");
     if (appScrollEl && topbar && vaHero) {
       const searchTrackEl = document.getElementById("searchTrack");
       const searchContentEl = document.getElementById("searchContent");
@@ -913,16 +912,6 @@ async function startVehicleIndex() {
         restoreDockState();
       }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
 
-      vaToggleMode?.addEventListener("click", () => {
-        queueMicrotask(() => {
-          if (phase === "s1") {
-            measureSlot();
-            applyRestGeometry();
-          }
-          topbar.style.setProperty("--dock-merge", phase === "s1" && isModeD() ? "1" : "0");
-        });
-      });
-
       restoreDockState();
       ctx.syncLookupLayout = () => {
         if (document.body.classList.contains("is-portal-view")) return;
@@ -937,13 +926,6 @@ async function startVehicleIndex() {
         syncExpandButtonsUI();
       };
     }
-    vaToggleMode?.addEventListener("click", event => {
-      const isModeC = document.body.classList.toggle("va-mode-c");
-      document.body.classList.toggle("va-mode-d", !isModeC);
-      event.currentTarget.textContent = isModeC
-        ? "滚动顶栏：C 无框（点击切换 D）"
-        : "滚动顶栏：D 融合（点击切换 C）";
-    });
   }
 
   ctx.drawer.applySavedInspectorWidth();
