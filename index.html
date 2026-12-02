@@ -10,8 +10,8 @@
 <link rel="stylesheet" href="styles/motion.css?v=20261201c">
 <link rel="stylesheet" href="styles/brand-logos.css?v=20261202a">
 <link rel="stylesheet" href="styles/navigation.css?v=20261201i">
-<link rel="stylesheet" href="styles/va02.css?v=20261202c">
-<link rel="stylesheet" href="styles/home.css?v=20261202h">
+<link rel="stylesheet" href="styles/va02.css?v=20261202e">
+<link rel="stylesheet" href="styles/home.css?v=20261202i">
 <link rel="preload" href="assets/fonts/noto-sans-sc-400-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="data/vehicles.json?v=20261127d" as="fetch" crossorigin>
 <link rel="preload" href="data/vehicle-media.json?v=20261127p" as="fetch" crossorigin>
@@ -33,7 +33,7 @@
       <button type="button" class="home-nav-link" data-nav-sec="section-marques" data-scroll-to="section-marques"><span>厂牌</span></button>
       <button type="button" class="home-nav-link" data-nav-sec="section-modshops" data-scroll-to="section-modshops"><span>改装点</span></button>
     </div>
-    <div class="home-nav-right" id="homeNavCtaWrap">
+    <div class="home-nav-right" id="homeNavCtaWrap" inert>
       <button type="button" class="skew-btn" data-action="enter-lookup">进入速查</button>
     </div>
   </nav>
@@ -55,13 +55,12 @@
               <div class="hero-vi-numeral" aria-hidden="true">VI</div>
               <h1 class="hero-wordmark">VEHICLE INDEX</h1>
             </div>
-            <div class="hero-entry-wrap" id="heroEntryTrigger" role="button" tabindex="0" aria-label="进入车辆速查">
-              <div class="hero-entry-rose" aria-hidden="true"></div>
-              <div class="hero-entry-face">
+            <button type="button" class="hero-entry-wrap" id="heroEntryTrigger">
+              <span class="hero-entry-face">
                 <span>进入车辆速查</span>
                 <svg class="hero-entry-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-              </div>
-            </div>
+              </span>
+            </button>
           </div>
         </div>
       </div>
@@ -72,7 +71,7 @@
     <div class="band-inner">
       <div class="band-head">
         <h2 class="band-display">原型.</h2>
-        <button type="button" class="editorial-link" data-home-jump="real-brands">全部现实原型</button>
+        <button type="button" class="editorial-link" data-home-jump="real-brands">全部现实原型 <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
       </div>
       <div class="peel-stage" id="peelStage" tabindex="0" role="slider" aria-label="左右滑动对比游戏猎豹与现实法拉利 Testarossa" aria-valuemin="14" aria-valuemax="86" aria-valuenow="50">
         <div class="peel-layer peel-real">
@@ -129,10 +128,7 @@
       <h2 class="finale-title">VICE CITY · LEONIDA</h2>
       <p class="finale-sub">VI · VEHICLE INDEX</p>
     </div>
-    <div class="finale-sunset-bar" aria-hidden="true">
-      <i style="background:#4c5fca"></i><i style="background:#813dbb"></i><i style="background:#cc46a0"></i>
-      <i style="background:#f76685"></i><i style="background:#ff885f"></i><i style="background:#ffa948"></i>
-    </div>
+
   </footer>
 </div>
 
@@ -180,10 +176,15 @@
     <div class="subpage-head">
       <div>
         <h1 class="subpage-title">REAL PROTOTYPES</h1>
-        <p class="subpage-meta-count" id="protoMetaCount"></p>
+        <p class="subpage-meta-count" id="protoMetaCount" role="status"></p>
       </div>
+      <label class="real-archive-search">
+        <span>查找现实原型品牌</span>
+        <input type="search" id="protoBrandSearch" placeholder="例：丰田、Dodge" autocomplete="off" aria-controls="protoFullGrid">
+      </label>
     </div>
     <div class="real-archive-grid" id="protoFullGrid"></div>
+    <p class="real-archive-empty" id="protoSearchEmpty" hidden>没有匹配的原型品牌或代表载具。试试其他关键词。</p>
   </main>
 </section>
 
@@ -565,8 +566,8 @@
 <script src="js/modules/detail-drawer.js?v=20261202a"></script>
 <script src="js/modules/search-overlay.js?v=20261201n"></script>
 <script src="js/modules/overlays.js?v=20261128a"></script>
-<script src="js/modules/atlas.js?v=20261201a"></script>
-<script src="js/modules/home.js?v=20261202c"></script>
+<script src="js/modules/atlas.js?v=20261202a"></script>
+<script src="js/modules/home.js?v=20261202d"></script>
 <script src="js/app.js?v=20261202a"></script>
 </body>
 </html>

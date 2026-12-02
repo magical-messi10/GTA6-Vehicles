@@ -6,8 +6,8 @@
   const VICE_MARQUES = [
     { key: "grotti", en: "Grotti", zh: "古罗帝", real: "Ferrari", color: "#4c5fca", logo: "assets/logos/game/grotti.webp?v=20261127h" },
     { key: "vapid", en: "Vapid", zh: "威皮", real: "Ford", color: "#813dbb", logo: "assets/logos/game/vapid.webp?v=20261127h" },
-    { key: "declasse", en: "Declasse", zh: "绝致", real: "Chevrolet", color: "#cc46a0", logo: "assets/logos/game/declasse.webp?v=20261127h" },
-    { key: "bravado", en: "Bravado", zh: "冒险家", real: "Dodge", color: "#f76685", logo: "assets/logos/game/bravado.webp?v=20261127h" },
+    { key: "declasse", en: "Declasse", zh: "绝致", real: "Chevrolet", color: "var(--flamingo-poster)", logo: "assets/logos/game/declasse.webp?v=20261127h" },
+    { key: "bravado", en: "Bravado", zh: "冒险家", real: "Dodge", color: "#f76685", warm: true, logo: "assets/logos/game/bravado.webp?v=20261127h" },
     { key: "pfister", en: "Pfister", zh: "菲斯特", real: "Porsche", color: "#ff885f", warm: true, logo: "assets/logos/game/pfister.webp?v=20261127h" },
     { key: "ubermacht", en: "Übermacht", zh: "绝品", real: "BMW", color: "#ffa948", warm: true, logo: "assets/logos/game/ubermacht.webp?v=20261127h" }
   ];
@@ -202,7 +202,7 @@
           renderTargetView(next, opts);
           focusAfterViewChange(next, opts);
         },
-        "linear-gradient(125deg, #111222 0%, #2a0a42 60%, #b45b94 100%)"
+        "var(--night-1)"
       );
     }
 
@@ -217,7 +217,7 @@
             applyLookupTargetOptions(opts);
             if (scroller) scroller.scrollTop = 0;
           },
-          "linear-gradient(125deg, #111222 0%, #2a0a42 60%, #b45b94 100%)"
+          "var(--night-1)"
         );
         return;
       }
@@ -313,7 +313,7 @@
       anims.push(
         titleClone.animate(
           [
-            { transform: `translate3d(${F.wordmark.left}px, ${F.wordmark.top}px, 0) scale(1)`, color: "#ffffff" },
+            { transform: `translate3d(${F.wordmark.left}px, ${F.wordmark.top}px, 0) scale(1)`, color: "#fff1dc" },
             { color: "#191923", offset: 0.45 },
             { transform: `translate3d(${L.titleH1.left}px, ${L.titleH1.top}px, 0) scale(${titleScale.toFixed(4)})`, color: "#191923" }
           ],
@@ -396,7 +396,7 @@
             window.scrollTo({ top: 0, left: 0, behavior: "instant" });
             resetHomeHeroState();
           },
-          "linear-gradient(125deg, #111222 0%, #2a0a42 60%, #b45b94 100%)"
+          "var(--night-1)"
         );
         return;
       }
@@ -463,8 +463,8 @@
         titleClone.animate(
           [
             { transform: `translate3d(${fTitle.left}px, ${fTitle.top}px, 0) scale(1)`, color: "#191923" },
-            { color: "#ffffff", offset: 0.45 },
-            { transform: `translate3d(${lrWordmark.left}px, ${lrWordmark.top}px, 0) scale(${revScale.toFixed(4)})`, color: "#ffffff" }
+            { color: "#fff1dc", offset: 0.45 },
+            { transform: `translate3d(${lrWordmark.left}px, ${lrWordmark.top}px, 0) scale(${revScale.toFixed(4)})`, color: "#fff1dc" }
           ],
           { duration: Math.round(dur * 0.8), easing, fill: "forwards" }
         )
@@ -516,6 +516,7 @@
         heroStage.classList.remove("is-scrolled");
       }
       if (homeNav) homeNav.classList.remove("is-past-hero");
+      document.getElementById("homeNavCtaWrap").inert = true;
       document.querySelectorAll("#homeNavLinks .home-nav-link").forEach(a => {
         const on = a.dataset.navSec === "heroStage";
         a.classList.toggle("is-active", on);
@@ -539,8 +540,6 @@
         cy += (ty - cy) * 0.08;
         collage.style.setProperty("--rx", (cy * -3.4).toFixed(3) + "deg");
         collage.style.setProperty("--ry", (cx * 4.0).toFixed(3) + "deg");
-        stage.style.setProperty("--gx", cx.toFixed(3));
-        stage.style.setProperty("--gy", cy.toFixed(3));
         if (Math.abs(tx - cx) > 0.001 || Math.abs(ty - cy) > 0.001) raf = requestAnimationFrame(tick);
         else raf = 0;
       }
@@ -603,6 +602,7 @@
           const entryBot = entryBtn ? entryBtn.getBoundingClientRect().bottom : (vh * 0.52 - y);
           const pastHero = entryBtn ? entryBot < 64 : y > vh * 0.52;
           if (homeNav) homeNav.classList.toggle("is-past-hero", pastHero);
+          document.getElementById("homeNavCtaWrap").inert = !pastHero;
 
           const secIds = ["heroStage", "section-prototypes", "section-marques", "section-modshops"];
           let curSec = "heroStage";
@@ -868,12 +868,6 @@
 
       const trigger = document.getElementById("heroEntryTrigger");
       trigger?.addEventListener("click", () => morphHomeToLookup());
-      trigger?.addEventListener("keydown", e => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          morphHomeToLookup();
-        }
-      });
 
       document.querySelectorAll("#view-home [data-home-jump]").forEach(btn => {
         btn.addEventListener("click", () => {
