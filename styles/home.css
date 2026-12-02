@@ -61,7 +61,7 @@ body:not(.is-home-view) #view-home {
 }
 
 .app-subview.view-paper {
-  background: radial-gradient(ellipse 700px 520px at 98% 0%, var(--rose-corner-light), transparent 74%) no-repeat local, var(--paper-canvas);
+  background: var(--paper-ground);
   color: var(--ink);
 }
 
@@ -185,7 +185,7 @@ body:not(.is-home-view) #view-home {
 
 :is(.home-nav.is-paper-nav, .view-paper .va-topbar)::before {
   inset-block-end: -14px;
-  background: var(--nav-paper-glass);
+  background: var(--nav-ground-glass);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
@@ -619,7 +619,7 @@ body:not(.is-home-view) #view-home {
 }
 
 .hero-entry-wrap:focus-visible {
-  outline: 2px solid var(--cream);
+  outline: 2px solid var(--vice-rose-bright);
   outline-offset: 2px;
 }
 
@@ -867,7 +867,7 @@ body:not(.is-home-view) #view-home {
    5. Chapter 3: Warm Paper Day — 6 Vice City Marque Swatches (Aligned Paper Token)
    ========================================================================== */
 .band-marques {
-  background: var(--paper);
+  background: var(--paper-ground);
   color: var(--ink);
   clip-path: polygon(0 var(--slant), 100% 0, 100% calc(100% - var(--slant)), 0 100%);
   z-index: 3;
@@ -1885,7 +1885,7 @@ body:not(.is-home-view) #view-home {
   padding: 8px 12px;
   border: 1px solid var(--line-control);
   border-radius: 0;
-  background: transparent;
+  background: var(--paper-canvas);
   color: var(--ink-primary);
   font: 400 16px var(--font-outfit);
 }

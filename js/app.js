@@ -679,6 +679,11 @@ async function startVehicleIndex() {
         box.className = "e01-dock-box";
         const paper = document.createElement("div");
         paper.className = "e01-dock-paper";
+        const source = heroRect();
+        const sourceWidth = Math.max(1, source.width);
+        const sourceHeight = Math.max(1, source.height);
+        paper.style.width = sourceWidth + "px";
+        paper.style.height = sourceHeight + "px";
         box.appendChild(paper);
         const heroIcon = vaHero.querySelector("svg");
         const icon = heroIcon ? heroIcon.cloneNode(true) : document.createElement("span");
@@ -708,7 +713,7 @@ async function startVehicleIndex() {
         small.textContent = searchInput.value || searchInput.placeholder || "车名/品牌/原型";
         el.append(box, icon, big, small);
         document.body.appendChild(el);
-        carrier = { el, box, paper, icon, big, small };
+        carrier = { el, box, paper, icon, big, small, sourceWidth, sourceHeight };
         return carrier;
       };
 
@@ -724,20 +729,18 @@ async function startVehicleIndex() {
         const h = Math.max(1, lerp(hero.height, slot.height, size));
 
         carrier.box.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`;
-        carrier.box.style.width = w.toFixed(2) + "px";
-        carrier.box.style.height = h.toFixed(2) + "px";
+        carrier.paper.style.transform = `scale(${(w / carrier.sourceWidth).toFixed(4)}, ${(h / carrier.sourceHeight).toFixed(4)})`;
 
         carrier.paper.style.opacity = (1 - seg(0.06, 0.62, q)).toFixed(3);
 
         const labelInset = lerp(12, slot.iconLeft, size);
-        carrier.icon.style.left = labelInset.toFixed(2) + "px";
-        carrier.icon.style.top = ((h - slot.iconH) / 2).toFixed(2) + "px";
-        carrier.big.style.left = "44px";
-        carrier.big.style.top = (h / 2).toFixed(2) + "px";
+        const centerY = h / 2;
+        carrier.icon.style.transform = `translate3d(${labelInset.toFixed(2)}px, ${(centerY - slot.iconH / 2).toFixed(2)}px, 0)`;
+        carrier.icon.style.opacity = (1 - seg(0.30, 0.65, q)).toFixed(3);
+        carrier.big.style.transform = `translate3d(44px, ${centerY.toFixed(2)}px, 0) translateY(-50%)`;
         carrier.big.style.opacity = (1 - seg(0.12, 0.55, q)).toFixed(3);
-        carrier.small.style.left = slot.textPad + "px";
-        carrier.small.style.top = (h / 2).toFixed(2) + "px";
-        carrier.small.style.opacity = seg(0.30, 0.74, q).toFixed(3);
+        carrier.small.style.transform = `translate3d(${slot.textPad}px, ${centerY.toFixed(2)}px, 0) translateY(-50%)`;
+        carrier.small.style.opacity = seg(0.58, 0.83, q).toFixed(3);
         carrier.el.style.opacity = (1 - seg(0.65, 0.95, q)).toFixed(3);
         searchTrackEl.style.opacity = seg(0.65, 0.95, q).toFixed(3);
       };

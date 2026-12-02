@@ -336,7 +336,7 @@
       big.style.left = (iconRect.width + gap) + "px";
 
       flight = {
-        el, paper, fg, big, small,
+        el, paper, fg, icon, big, small,
         from: fromRect,
         iconFrom: { left: iconRect.left, top: iconRect.top },
         to: null,
@@ -391,8 +391,9 @@
       flight.paper.style.opacity = (1 - smooth01(range01(k, 0.05, 0.65))).toFixed(3);
       flight.fg.style.transform = `translate3d(${((iconTo.left - iconFrom.left) * k).toFixed(2)}px,${((iconTo.top - iconFrom.top) * k).toFixed(2)}px,0)`;
       flight.big.style.opacity = (1 - smooth01(range01(k, 0.05, 0.32))).toFixed(3);
-      flight.small.style.opacity = smooth01(range01(k, 0.30, 0.62)).toFixed(3);
-      const handoff = smooth01(range01(k, 0.86, 1));
+      flight.icon.style.opacity = (1 - smooth01(range01(k, 0.42, 0.72))).toFixed(3);
+      flight.small.style.opacity = smooth01(range01(k, 0.74, 0.90)).toFixed(3);
+      const handoff = smooth01(range01(k, 0.80, 1));
       flight.el.style.opacity = (1 - handoff).toFixed(3);
       flight.el.style.display = k >= 0.999 ? "none" : "block";
       if (desktop) {
@@ -403,7 +404,7 @@
       vaHero.style.opacity = "0";
     };
 
-    // The borderless dock expands to the full search width, reserving room for cancel.
+    // The dock expands to the full search width, reserving room for cancel.
     const getCancelReserve = () => {
       const w = cancelSlot.getBoundingClientRect().width || cancelSlot.offsetWidth;
       return Math.max(54, Math.ceil(w > 0 ? w + 8 : 60));

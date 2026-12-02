@@ -55,7 +55,7 @@
     --latin: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
 
     /* Surfaces & ink */
-    --bg-page: var(--paper-canvas);
+    --bg-page: var(--paper-ground);
     --bg-surface: var(--paper-canvas);
     --bg-surface-2: var(--paper-canvas);
     --bg-surface-3: var(--surface-wash);
@@ -1463,7 +1463,7 @@
     align-items: center;
     gap: 5px;
     padding: 2px 8px;
-    border-radius: 999px;
+    border-radius: 0;
     font-size: 12px;
     font-weight: 600;
     white-space: nowrap;

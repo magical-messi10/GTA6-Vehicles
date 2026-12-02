@@ -10,26 +10,26 @@
   --night-canvas: #0c0d1b;
   --night-elevated: #111222;
   --night-surface: #18182d;
+  --paper-ground: #f4f1ec;
   --paper-canvas: #faf7f1;
   --paper-cream: #fff1dc;
-  --surface-wash: #e9dfe6;
-  --surface-chip: #f3eaf0;
-  --surface-inset: #eee8e3;
+  --surface-wash: #f6e5e9;
+  --surface-chip: #f7ebee;
+  --surface-inset: #eae6e0;
   --surface-dark: var(--night-surface);
   --ink-primary: #191923;
   --ink-muted: #524f61;
   --ink-disabled: #706b7c;
   --mist-ink: #c4c2e6;
-  --line-hairline: #e2dad6;
-  --line-structural: #d9d2d1;
+  --line-hairline: #dedad3;
+  --line-structural: #d1ccc4;
   --line-control: #8c858d;
-  --vice-rose: #b45b94;
-  --vice-rose-ink: #8e4776;
-  --vice-rose-bright: #cb7fb0;
-  --rose-corner-light: color-mix(in srgb, var(--vice-rose) 11%, transparent);
+  --vice-rose: #d44b7c;
+  --vice-rose-ink: #b83765;
+  --vice-rose-bright: #ffb2c6;
   --line-chip: color-mix(in srgb, var(--vice-rose) 22%, transparent);
   --compare-scrim: #19192355;
-  --surface-float: color-mix(in srgb, var(--paper-canvas) 90%, transparent);
+  --surface-float: color-mix(in srgb, var(--paper-canvas) 92%, transparent);
   --shadow-float: 0 4px 14px color-mix(in srgb, var(--ink-primary) 10%, transparent);
   --gain-ink: #1d6f42;
   --gain-wash: #dcefe3;
@@ -43,7 +43,6 @@
   --rose: var(--vice-rose);
   --nav: var(--surface-dark);
 
-  --bg-page: var(--paper);
   --bg-surface: var(--paper);
   --bg-surface-2: var(--paper-canvas);
   --bg-surface-3: var(--surface-wash);
@@ -97,7 +96,6 @@
   --radius-sm: 0px;
   --radius: 0px;
   --radius-lg: 0px;
-  --nav-height: 58px;
 
   --hud-bg: var(--surface-dark);
   --hud-text: var(--paper-cream);
@@ -109,7 +107,7 @@
 
 html,
 body {
-  background: radial-gradient(460px 300px at 90% 6%, var(--rose-corner-light), transparent 68%), var(--paper);
+  background: var(--paper-ground);
 }
 
 /* Right-Angle Editorial Geometry (migrated from legacy sunset base) */
@@ -145,7 +143,7 @@ body {
 
 .app-scroll {
   overflow-anchor: none;
-  background: radial-gradient(ellipse 700px 550px at 100% 0, var(--rose-corner-light) 0, transparent 100%) no-repeat local, var(--paper);
+  background: var(--paper-ground);
 }
 
 .card-panels.e04-clip {
@@ -163,7 +161,6 @@ body {
    ========================================================================== */
 .topbar::before {
   inset: 0 0 -16px;
-  background: var(--nav-paper-glass);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   mask-image: var(--nav-feather-bottom);
@@ -175,8 +172,8 @@ body {
 }
 
 .topbar .brand-badge {
-  width: 42px;
-  height: 32px;
+  width: 30px;
+  height: 22px;
 }
 
 .topbar .top-action svg {
@@ -193,8 +190,27 @@ body {
 }
 
 .topbar .search-content {
+  isolation: isolate;
   pointer-events: none;
-  color: var(--ink-muted);
+  color: var(--nav-ink);
+}
+
+.topbar .search-content::before {
+  content: "";
+  position: absolute;
+  inset: 3px 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--paper-canvas);
+  border: 1px solid var(--line-structural);
+}
+
+.topbar .search-content:is(:hover, :focus-within)::before {
+  border-color: var(--vice-rose);
+}
+
+.topbar .search-icon {
+  color: var(--vice-rose-ink);
 }
 
 body.search-overlay-open .topbar .search-track,
@@ -218,12 +234,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 
 .topbar .search-input::placeholder {
   font-size: 12px;
-  color: var(--ink-muted);
-}
-
-.topbar .search-content:is(:hover, :focus-within),
-.topbar .search-content:is(:hover, :focus-within) .search-input::placeholder {
-  color: var(--ink-primary);
+  color: var(--nav-ink);
 }
 
 .topbar .search-kbd { display: none; }
@@ -284,8 +295,8 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   align-items: center;
   gap: 12px;
   text-align: left;
-  background: #ffffff;
-  border: 1px solid var(--nav-search-line);
+  background: var(--paper-canvas);
+  border: 1px solid var(--line-structural);
   min-height: 44px;
   padding: 0 12px;
   color: var(--muted);
@@ -294,7 +305,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   cursor: pointer;
 }
 
-#vaHeroSearch:hover { border-color: var(--vice-rose); }
+#vaHeroSearch:is(:hover, :focus-visible) { border-color: var(--vice-rose); }
 
 #vaHeroSearch svg {
   color: var(--vice-rose-ink);
@@ -422,32 +433,42 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   --art-h: 74%;
 }
 
-#brandBrowser .brand-track {
-  margin-top: 6px;
-  width: 64px;
+#brandBrowser .brand-directory-toggle {
+  color: var(--vice-rose-ink);
 }
 
-#brandBrowser .brand-track button {
+#brandTrack {
+  --brand-page-hit-width: 44px;
+  --brand-page-gap: 5px;
+  --brand-page-mark-width: 18px;
+  width: max-content;
+  gap: var(--brand-page-gap);
+  margin: 0 auto -10px;
+}
+
+#brandTrack button {
+  position: relative;
+  flex: 0 0 var(--brand-page-hit-width);
+  width: var(--brand-page-hit-width);
+  min-height: 44px;
   background: transparent;
   color: var(--line-structural);
-  min-height: 22px;
-  flex: 1 1 0;
 }
 
-#brandBrowser .brand-track button::before {
-  height: 3px;
+#brandTrack button::before,
+#brandTrack::after {
+  position: absolute;
+  left: calc((var(--brand-page-hit-width) - var(--brand-page-mark-width)) / 2);
+  top: 6px;
+  width: var(--brand-page-mark-width);
+  height: 2px;
   border-radius: 0;
 }
 
-#brandBrowser .brand-track button[aria-current] {
-  color: var(--rose);
-}
-
-#brandBrowser .brand-track::after {
-  background: var(--rose);
-  height: 3px;
-  border-radius: 0;
-  margin-top: -1.5px;
+#brandTrack::after {
+  margin-top: 0;
+  background: var(--vice-rose);
+  transform: translateX(calc(var(--brand-thumb-progress, 0) * (var(--brand-page-hit-width) + var(--brand-page-gap))));
 }
 
 #appMain .filter-row-title {
@@ -608,7 +629,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 
 @media (hover: hover) and (pointer: fine) {
   #appMain .lookup-card:hover .card-visual {
-    box-shadow: inset 0 0 0 1.5px rgba(180, 91, 148, 0.56);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--vice-rose) 56%, transparent);
   }
   #appMain .lookup-card:hover .result-card-name {
     color: var(--vice-rose-ink);
@@ -1031,10 +1052,6 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   --so-chip-active: var(--surface-wash);
   --so-card: var(--paper);
   --so-thumb-fade: transparent;
-}
-
-#searchOverlay::after {
-  background: radial-gradient(ellipse 700px 550px at 100% 0, var(--rose-corner-light) 0, transparent 74%), var(--paper);
 }
 
 #searchOverlay .search-scroll {
@@ -1669,11 +1686,12 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 
 #compareSearch {
   border-radius: 0;
-  background: #ffffff;
+  background: var(--paper-canvas);
   color: var(--ink);
-  border: 1.5px solid var(--ink);
-  box-shadow: 3px 3px var(--rose);
+  border: 1px solid var(--line-structural);
 }
+
+#compareSearch:focus { border-color: var(--vice-rose); }
 
 #compareSearch::placeholder {
   color: var(--muted);
@@ -1991,7 +2009,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 
 .table-wrap,
 .empty-state {
-  background: var(--paper);
+  background: var(--paper-ground);
   border: 1px solid var(--line-structural);
   color: var(--ink);
 }
@@ -2295,16 +2313,6 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 
   #appMain .brand-rail .brand-primary {
     font-size: 12px;
-  }
-
-  #brandBrowser .brand-track {
-    margin-top: 2px;
-    width: 93px;
-  }
-
-  #brandBrowser .brand-track button {
-    min-height: 44px;
-    min-width: 44px;
   }
 
   #appMain .card-copy .result-card-name {

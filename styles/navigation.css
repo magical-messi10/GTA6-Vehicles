@@ -1,18 +1,16 @@
 :root {
-  --nav-height: 58px;
+  --nav-height: 54px;
   --nav-inset: calc(var(--nav-height) + env(safe-area-inset-top, 0px));
   --nav-ink: var(--ink-primary);
   --nav-note: var(--ink-muted);
   --nav-paper-glass: rgb(250 247 241 / .96);
+  --nav-ground-glass: rgb(244 241 236 / .96);
   --nav-night-glass: rgb(17 18 34 / .90);
   --nav-hero-glass: rgb(17 18 34 / .45);
   --nav-feather-bottom: linear-gradient(to bottom, #000 0%, #000 76%, transparent 100%);
-  --nav-search-line: rgb(25 25 35 / .22);
   --nav-feather-top: linear-gradient(to bottom, transparent, #000 14px);
-  --nav-base: var(--nav-paper-glass);
   --nav-edge: color-mix(in srgb, var(--paper-cream) 14%, transparent);
   --nav-glint: var(--line-structural);
-  --nav-search: var(--paper-cream);
   --nav-hover: color-mix(in srgb, var(--vice-rose) 12%, transparent);
   --nav-highlight: var(--paper-cream);
   --nav-highlight-ink: var(--ink-primary);
@@ -39,7 +37,7 @@ body { height: var(--app-visible-height, 100%); }
   inset: 0;
   z-index: -1;
   content: "";
-  background: var(--nav-base);
+  background: var(--nav-ground-glass);
   pointer-events: none;
 }
 
@@ -175,7 +173,6 @@ body.search-overlay-open .app-scroll {
     margin-inline: auto auto;
     pointer-events: auto;
     border-radius: var(--nav-radius);
-    background: var(--nav-search);
   }
   .search-content {
     position: relative;
@@ -333,16 +330,12 @@ body.search-overlay-open .app-scroll {
 #personalDrawer.is-leaving { will-change: transform, opacity; }
 
 @media (max-width: 720px) {
-  :root { --nav-height: 60px; --nav-pad-x: clamp(8px, 4vw, 18px); }
+  :root { --nav-pad-x: clamp(8px, 4vw, 18px); }
   .topbar-inner { padding-inline: var(--nav-pad-x); }
   .search-track { left: var(--nav-pad-x); right: var(--nav-pad-x); }
   .cancel-slot { right: var(--nav-pad-x); }
   .search-input { padding-inline-start: 32px; }
   .search-icon { inset-inline-start: 7px; }
-}
-
-@media (orientation: landscape) and (max-height: 455px) {
-  :root { --nav-height: 58px; }
 }
 
 body.search-overlay-open .topbar {
@@ -373,7 +366,7 @@ body.search-overlay-open .topbar {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse at 100% 0, var(--rose-corner-light) 0, transparent 36%), var(--paper-canvas);
+  background: var(--paper-ground);
   opacity: var(--tint-alpha);
 }
 
@@ -382,8 +375,8 @@ body.search-overlay-open .topbar {
 .e01-flight-paper {
   position: absolute;
   transform-origin: 0 0;
-  background: #fff;
-  border: 1px solid var(--nav-search-line);
+  background: var(--paper-canvas);
+  border: 1px solid var(--line-structural);
   will-change: transform, opacity;
 }
 .e01-flight-fg { position: fixed; pointer-events: none; will-change: transform; }
@@ -400,16 +393,18 @@ body.search-overlay-open .topbar {
 /* E01 dock carrier keeps the light paper outline only at the hero end. */
 .e01-dock { position: fixed; inset: 0; z-index: 41; pointer-events: none; }
 body.is-portal-view .e01-dock { display: none; }
-.e01-dock-box { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.e01-dock-box { position: absolute; top: 0; left: 0; will-change: transform, opacity; }
 .e01-dock-paper {
   position: absolute;
   inset: 0;
-  background: #fff;
-  border: 1px solid var(--nav-search-line);
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+  background: var(--paper-canvas);
+  border: 1px solid var(--line-structural);
 }
-.e01-dock-icon { position: absolute; left: 0; top: 0; color: var(--ink-muted); }
-.e01-dock-big { position: absolute; white-space: nowrap; transform: translateY(-50%); color: var(--ink-muted); }
-.e01-dock-small { position: absolute; white-space: nowrap; transform: translateY(-50%); font-size: 13px; line-height: 1.2; color: var(--ink-muted); }
+.e01-dock-icon { position: absolute; left: 0; top: 0; color: var(--vice-rose-ink); }
+.e01-dock-big { position: absolute; top: 0; left: 0; white-space: nowrap; color: var(--ink-muted); }
+.e01-dock-small { position: absolute; top: 0; left: 0; white-space: nowrap; font-size: 13px; line-height: 1.2; color: var(--ink-muted); }
 @media (min-width: 1100px) {
   .e01-dock-small { font-size: 12px; }
 }

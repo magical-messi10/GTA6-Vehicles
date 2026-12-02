@@ -69,7 +69,7 @@
       currentView = next;
       const isHome = next === "home";
       const isPortal = next !== "lookup";
-      if (themeColor) themeColor.content = isPortal && next !== "prototypes" ? "#111222" : "#faf7f1";
+      if (themeColor) themeColor.content = isPortal && next !== "prototypes" ? "#111222" : "#f4f1ec";
       document.body.classList.toggle("is-home-view", isHome);
       document.body.classList.toggle("is-portal-view", isPortal);
       viewEl.hidden = !isHome;
@@ -374,7 +374,7 @@
       }
 
       const title = measureLookupTitle(heading);
-      const { stage, curtain } = createHandoffStage("var(--paper-canvas)");
+      const { stage, curtain } = createHandoffStage("var(--paper-ground)");
       enterHome();
       exits.forEach(animation => animation.cancel());
       const lockup = measureHeroLockup();
@@ -501,7 +501,7 @@
             const overPaper = Boolean(paper && paper.top <= navBottom && paper.bottom > navBottom);
             homeNav.classList.toggle("is-past-hero", pastHero);
             homeNav.classList.toggle("is-paper-nav", overPaper);
-            if (themeColor) themeColor.content = overPaper ? "#faf7f1" : "#111222";
+            if (themeColor) themeColor.content = overPaper ? "#f4f1ec" : "#111222";
           }
           document.getElementById("homeNavCtaWrap").inert = !pastHero;
 

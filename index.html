@@ -6,12 +6,12 @@
 <meta name="theme-color" content="#111222">
 <title>GTA 6 车辆速查</title>
 
-<link rel="stylesheet" href="styles/base.css?v=20261202a">
+<link rel="stylesheet" href="styles/base.css?v=20261202q">
 <link rel="stylesheet" href="styles/motion.css?v=20261201c">
 <link rel="stylesheet" href="styles/brand-logos.css?v=20261202a">
-<link rel="stylesheet" href="styles/navigation.css?v=20261202p">
-<link rel="stylesheet" href="styles/va02.css?v=20261202p">
-<link rel="stylesheet" href="styles/home.css?v=20261202p">
+<link rel="stylesheet" href="styles/navigation.css?v=20261202r">
+<link rel="stylesheet" href="styles/va02.css?v=20261202r">
+<link rel="stylesheet" href="styles/home.css?v=20261202q">
 <link rel="preload" href="assets/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/noto-sans-sc-400-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="data/vehicles.json?v=20261127d" as="fetch" crossorigin>
@@ -19,7 +19,7 @@
 <link rel="preload" href="data/brands.json?v=20261127h" as="fetch" crossorigin>
 </head>
 <body class="va-mode-d is-home-view is-portal-view">
-<script>(function(){var h=location.hash.slice(1),b=document.body;if(location.search||h==="lookup"||h==="prototypes"){document.querySelector('meta[name="theme-color"]').content="#faf7f1";}if(location.search||h==="lookup"){b.classList.remove("is-home-view","is-portal-view");}else if(h==="brands"||h==="prototypes"||h==="modshops"){b.classList.remove("is-home-view");}})();</script>
+<script>(function(){var h=location.hash.slice(1),b=document.body;var t=document.querySelector('meta[name="theme-color"]');if(location.search||h==="lookup"){t.content="#f4f1ec";b.classList.remove("is-home-view","is-portal-view");}else if(h==="brands"||h==="prototypes"||h==="modshops"){if(h==="prototypes")t.content="#f4f1ec";b.classList.remove("is-home-view");}})();</script>
 
 <!-- 罪城封面主页（第一期接入，与下方速查视图共存） -->
 <div id="view-home">
@@ -244,7 +244,7 @@
 
     <div class="topbar-utilities" id="actionsSlot">
       <button type="button" class="top-action" id="btnCompareResults" aria-label="车辆对比" aria-haspopup="dialog" aria-controls="compareModalBackdrop" title="车辆对比"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5 7 17.5 10.5 6.5"/><path d="M20.2 8.2A2.9 2.3 0 0 0 17 6.5c-1.8 0-3.2.95-3.2 2.4 0 3.1 6.7 2.1 6.7 5.6 0 1.65-1.5 3-3.5 3-1.65 0-2.9-.75-3.35-1.8"/></svg><span id="resultCompareCount" hidden>0</span></button>
-      <button type="button" id="personalTrigger" class="top-action" aria-label="打开个人侧栏" aria-haspopup="dialog" aria-controls="personalDrawer" aria-expanded="false" title="我的"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6h18v4H3zM3 14h18v4H3z"/></svg></button>
+      <button type="button" id="personalTrigger" class="top-action" aria-label="打开个人侧栏" aria-haspopup="dialog" aria-controls="personalDrawer" aria-expanded="false" title="我的"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
     </div>
 
     <div class="cancel-slot" id="cancelSlot">
@@ -573,10 +573,10 @@
 <script src="js/modules/catalog.js?v=20261128a"></script>
 <script src="js/modules/compare.js?v=20261201c"></script>
 <script src="js/modules/detail-drawer.js?v=20261202a"></script>
-<script src="js/modules/search-overlay.js?v=20261202p"></script>
+<script src="js/modules/search-overlay.js?v=20261202q"></script>
 <script src="js/modules/overlays.js?v=20261128a"></script>
 <script src="js/modules/atlas.js?v=20261202b"></script>
-<script src="js/modules/home.js?v=20261202p"></script>
-<script src="js/app.js?v=20261202p"></script>
+<script src="js/modules/home.js?v=20261202r"></script>
+<script src="js/app.js?v=20261202q"></script>
 </body>
 </html>
