@@ -52,6 +52,7 @@
       if (id === "detailDrawer") detailSpring?.open(startY);
       if (id === "filterDrawer") ctx.filters.getSpring()?.open();
       if (id === "sortDrawer") sortSpring?.open();
+      if (id === "brandSheet") ctx.brands.getSheetSpring()?.open();
     }
 
     function closeOverlay(flingVelocity = null) {
@@ -61,8 +62,9 @@
       const wasDrawer = openLayer === "detailDrawer";
       const wasFilterDrawer = openLayer === "filterDrawer";
       const wasSortDrawer = openLayer === "sortDrawer";
+      const wasBrandSheet = openLayer === "brandSheet";
       const drawerReturn = ctx.drawer.getDrawerReturn();
-      if (!wasDrawer && !wasFilterDrawer && !wasSortDrawer && drawerReturn) {
+      if (!wasDrawer && !wasFilterDrawer && !wasSortDrawer && !wasBrandSheet && drawerReturn) {
         const { trigger, scrollTop } = drawerReturn;
         ctx.drawer.setDrawerReturn(null);
         layer.classList.remove("open");
@@ -77,7 +79,11 @@
       }
       const detailSpring = ctx.drawer.getSpring();
       const filterSpring = ctx.filters.getSpring();
-      const activeSpring = wasDrawer ? detailSpring : wasFilterDrawer ? filterSpring : wasSortDrawer ? sortSpring : null;
+      const activeSpring = wasDrawer ? detailSpring
+        : wasFilterDrawer ? filterSpring
+        : wasSortDrawer ? sortSpring
+        : wasBrandSheet ? ctx.brands.getSheetSpring()
+        : null;
       const startY = activeSpring && ctx.phoneSheet.matches ? activeSpring.readY() ?? 0 : 0;
       const velocity = typeof flingVelocity === "number" ? flingVelocity : (activeSpring?.velocity ?? 0);
       const drawerId = ctx.state.activeDrawerId || ctx.drawer.getClosingId();
@@ -106,6 +112,7 @@
         document.getElementById("sortBackdrop").classList.remove("open");
         document.getElementById("mobileSortTrigger").setAttribute("aria-expanded", "false");
       }
+      if (wasBrandSheet) ctx.brands.onSheetClosed();
       if (wasDrawer && ctx.state.favoritesOnly && !U.isFavorite(ctx.state.garage[drawerId])) ctx.renderMain();
       let trigger = returnFocus;
       if (wasDrawer && !trigger?.isConnected) {

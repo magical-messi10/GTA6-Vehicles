@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#111222">
 <title>GTA 6 车辆速查</title>
 
-<link rel="stylesheet" href="styles/base.css?v=20261203i">
+<link rel="stylesheet" href="styles/base.css?v=20261203z">
 <link rel="stylesheet" href="styles/motion.css?v=20261201c">
 <link rel="stylesheet" href="styles/brand-logos.css?v=20261203i">
 <link rel="stylesheet" href="styles/navigation.css?v=20261203j">
-<link rel="stylesheet" href="styles/va02.css?v=20261203x">
+<link rel="stylesheet" href="styles/va02.css?v=20261203z">
 <link rel="stylesheet" href="styles/home.css?v=20261203j">
 <link rel="preload" href="assets/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/noto-sans-sc-400-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -373,8 +373,7 @@
         <button type="button" class="brand-directory-toggle" id="brandDirectoryToggle" aria-controls="brandDirectory" aria-expanded="false">展开</button>
       </div>
       <div id="brandView">
-      <div id="quickBrands" class="brand-rail" role="group" aria-label="游戏品牌索引，可左右滑动"></div>
-      <div class="brand-track" id="brandTrack" role="group" aria-label="高频品牌分页" hidden><button type="button" aria-label="第 1 页" aria-current="true"></button><button type="button" aria-label="第 2 页"></button></div>
+      <div id="quickBrands" class="brand-rail" role="group" aria-label="游戏品牌索引"></div>
       <div id="brandDirectory" class="brand-directory brand-fold" inert aria-hidden="true">
         <div class="brand-clip">
           <div class="brand-scroll" id="brandScroll">
@@ -538,6 +537,16 @@
 </section>
 
 <!-- 移动端底部筛选抽屉 -->
+<div id="brandSheetBackdrop" class="drawer-backdrop"></div>
+<aside id="brandSheet" inert class="filter-drawer" role="dialog" aria-modal="true" aria-labelledby="brandSheetTitle" aria-hidden="true">
+  <div class="sheet-grabber" aria-hidden="true"></div>
+  <header class="filter-drawer-head">
+    <h2 id="brandSheetTitle">全部品牌</h2>
+    <button type="button" class="btn btn-ghost close-layer" id="btnCloseBrandSheet" aria-label="关闭品牌目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </header>
+  <div class="filter-drawer-body" id="brandSheetBody"></div>
+</aside>
+
 <div id="filterBackdrop" class="drawer-backdrop"></div>
 <aside id="filterDrawer" inert class="filter-drawer" role="dialog" aria-modal="true" aria-labelledby="filterDrawerTitle" aria-hidden="true">
   <div class="sheet-grabber" aria-hidden="true"></div>
@@ -618,13 +627,13 @@
 <script src="js/motion.js?v=20261201f"></script>
 <script src="js/e04-card-motion.js?v=20261128b"></script>
 <script src="js/modules/utils.js?v=20261128a"></script>
-<script src="js/modules/brands.js?v=20261201a"></script>
+<script src="js/modules/brands.js?v=20261203z"></script>
 <script src="js/modules/filters.js?v=20261202a"></script>
 <script src="js/modules/catalog.js?v=20261128a"></script>
 <script src="js/modules/compare.js?v=20261201c"></script>
 <script src="js/modules/detail-drawer.js?v=20261202a"></script>
 <script src="js/modules/search-overlay.js?v=20261202q"></script>
-<script src="js/modules/overlays.js?v=20261128a"></script>
+<script src="js/modules/overlays.js?v=20261203z"></script>
 <script src="js/modules/atlas.js?v=20261202b"></script>
 <script src="js/modules/home.js?v=20261203w"></script>
 <script src="js/modules/lookup-palette.js?v=20261203q"></script>
