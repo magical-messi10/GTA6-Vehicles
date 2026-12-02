@@ -27,6 +27,7 @@
   --lookup-accent: #5a5589;
   --lookup-accent-ink: #4e4a7b;
   --lookup-accent-light: #f1eaff;
+  --lookup-title-ink: #2c283c;
   --line-chip: color-mix(in srgb, var(--lookup-accent) 22%, transparent);
   --compare-scrim: #19192355;
   --surface-float: color-mix(in srgb, var(--paper-canvas) 92%, transparent);
@@ -167,10 +168,15 @@ body:not(.is-portal-view) {
   --line-hairline: color-mix(in oklab, var(--paper-ground), var(--ink-muted) 13%);
   --line-structural: color-mix(in oklab, var(--paper-ground), var(--ink-muted) 22%);
   --soft-rule: var(--line-hairline);
-  --lookup-corner-glow: radial-gradient(ellipse 700px 550px at 100% 0, rgb(180 91 148 / .11), transparent);
+}
+
+body:not(.is-portal-view) :is(#appScroll, #searchOverlay) {
+  --lookup-corner-glow: radial-gradient(ellipse 700px 550px at 100% 0,
+    rgb(180 91 148 / var(--lookup-corner-strength, .11)), transparent);
 }
 
 .app-scroll {
+  --lookup-corner-strength: .075;
   overflow-anchor: none;
   background: var(--lookup-corner-glow, none) no-repeat local, var(--paper-ground);
 }
@@ -196,6 +202,7 @@ body:not(.is-portal-view) {
   z-index: -1;
   pointer-events: none;
   background: transparent;
+  opacity: 0;
 }
 
 #appTopbar::before {
@@ -210,6 +217,22 @@ body:not(.is-portal-view) {
   backdrop-filter: blur(8px) saturate(1.1);
   -webkit-mask-image: linear-gradient(to bottom, #000 40%, rgb(0 0 0 / .4) 76%, transparent);
   mask-image: linear-gradient(to bottom, #000 40%, rgb(0 0 0 / .4) 76%, transparent);
+}
+
+body:is(.s1-catch, .va-scrolled) #appTopbar::before,
+body:is(.s1-catch, .va-scrolled) #appTopbar::after {
+  opacity: 1;
+}
+
+body:is(.s1-catch, .va-scrolled) #appTopbar::after {
+  bottom: -18px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #appTopbar::before,
+  #appTopbar::after {
+    transition: opacity 160ms var(--ease-out), bottom 200ms var(--ease-out);
+  }
 }
 
 .topbar-inner {
@@ -344,22 +367,45 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 #vaIntro .kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-family: "Noto Sans SC Lookup", var(--system);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: .10em;
-  color: var(--ink-muted);
+  letter-spacing: .22em;
+  color: var(--lookup-title-ink);
 }
 
-#vaIntro h1 {
-  font-family: var(--font-barlow);
-  font-size: clamp(36px, 9vw, 57px);
-  line-height: 0.96;
-  letter-spacing: .015em;
-  color: var(--ink);
+#vaIntro .kicker::before {
+  content: "";
+  width: 6px;
+  height: 11px;
+  flex: none;
+  background: var(--lookup-title-ink);
+}
+
+#vaIntro .lookup-lockup-title {
+  width: clamp(174px, 32vw, 246px);
   margin: 4px 0 0;
+}
+
+.lookup-lockup {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.lookup-lockup text {
+  font-family: var(--font-barlow);
   font-weight: 800;
 }
+
+.lookup-lockup-mark,
+.lookup-lockup-vice { fill: var(--lookup-title-ink); }
+.lookup-lockup-foot,
+.lookup-lockup-index { fill: var(--ink-disabled); }
 
 .lookup-intro-heading {
   position: relative;
@@ -526,13 +572,19 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 #brandBrowser .brand-mode {
-  justify-content: flex-start;
-  gap: 24px;
+  display: inline-grid;
+  flex: 0 1 auto;
+  grid-template-columns: repeat(2, 1fr);
+  border: 0;
   background: transparent;
 }
 
 #brandBrowser .brand-mode::before {
-  display: none;
+  background: var(--lookup-selection);
+  border-radius: 0;
+  box-shadow: none;
+  pointer-events: none;
+  transition: transform 240ms var(--ease-out);
 }
 
 #brandBrowser .brand-choice::before {
@@ -540,21 +592,24 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 #brandBrowser [data-brand-mode] {
-  position: relative;
-  flex: none;
   min-width: 0;
   min-height: 44px;
-  padding: 6px 2px;
+  padding: 6px 10px;
+  border: 0;
+  background: transparent;
   color: var(--muted);
   font-weight: 500;
   font-size: 15px;
-  transition: color 180ms var(--ease-out), translate 180ms var(--ease-out), scale 120ms var(--ease-out);
+  transition: color 120ms var(--ease-out) 50ms, scale 120ms var(--ease-out);
 }
 
 #brandBrowser [data-brand-mode][aria-pressed="true"] {
-  color: var(--ink);
-  font-weight: 750;
-  translate: 0 -1px;
+  color: var(--paper-cream);
+  font-weight: 650;
+}
+
+#brandBrowser [data-brand-mode][aria-pressed="true"]:focus-visible {
+  outline-color: var(--lookup-accent-light);
 }
 
 #brandBrowser [data-brand-mode]:active {
@@ -2382,10 +2437,6 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
     font-size: 13px;
   }
 
-  #brandBrowser .brand-mode {
-    gap: 14px;
-  }
-
   #brandBrowser .brand-page {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -2423,7 +2474,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
     inset: calc(var(--lookup-intro-rise) - var(--nav-inset)) 0 var(--lookup-intro-bottom);
     z-index: -1;
     pointer-events: none;
-    background: var(--lookup-corner-glow, none), var(--paper-ground);
+    background: var(--lookup-corner-glow, none), color-mix(in oklab, var(--paper-ground), white 14%);
     -webkit-mask-image: linear-gradient(#000 12%, transparent);
     mask-image: linear-gradient(#000 12%, transparent);
   }
@@ -2567,6 +2618,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   #brandHome,
   #appTopbar.has-passed-title #brandHome,
   .topbar .brand-badge,
+  #brandBrowser .brand-mode::before,
   #brandBrowser [data-brand-mode],
   .topbar .search-track,
   #appMain .expand-switch .stat-toggle,
@@ -2577,9 +2629,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
     transition: none;
   }
 
-  #brandBrowser [data-brand-mode][aria-pressed="true"],
   #brandBrowser [data-brand-mode]:active {
-    translate: none;
     scale: none;
   }
 }

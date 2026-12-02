@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="styles/motion.css?v=20261201c">
 <link rel="stylesheet" href="styles/brand-logos.css?v=20261203i">
 <link rel="stylesheet" href="styles/navigation.css?v=20261203j">
-<link rel="stylesheet" href="styles/va02.css?v=20261203t">
+<link rel="stylesheet" href="styles/va02.css?v=20261203x">
 <link rel="stylesheet" href="styles/home.css?v=20261203j">
 <link rel="preload" href="assets/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/noto-sans-sc-400-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -20,6 +20,17 @@
 </head>
 <body class="va-mode-d is-home-view is-portal-view">
 <script>(function(){var h=location.hash.slice(1),b=document.body;var t=document.querySelector('meta[name="theme-color"]');if(location.search||h==="lookup"){t.content="#f1f0ee";b.classList.remove("is-home-view","is-portal-view");}else if(h==="brands"||h==="prototypes"||h==="modshops"){if(h==="prototypes")t.content="#f4f1ec";b.classList.remove("is-home-view");}})();</script>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="vice-lockup-mark" viewBox="0 0 53.04 48">
+      <path d="M3 3 H19.7 L24.4 13.4 L29.2 3 H61 V45 H45 V4.7 L24.4 45 Z" transform="translate(.3) scale(.9 1)"/>
+    </symbol>
+    <symbol id="vice-lockup-foot" viewBox="0 0 53.04 48">
+      <path d="M45 31H61V45H45Z" transform="translate(.3) scale(.9 1)"/>
+    </symbol>
+  </defs>
+</svg>
 
 <!-- 罪城封面主页（第一期接入，与下方速查视图共存） -->
 <div id="view-home">
@@ -57,15 +68,11 @@
         <h1 class="hero-sculptural-title" id="heroTitlePiece" aria-label="VICE INDEX">
           <svg class="hero-lockup" viewBox="0 0 100 48" width="100" height="48" aria-hidden="true" focusable="false">
             <g class="hero-lockup-vice" data-hero-monogram>
-              <svg width="53.04" height="48" overflow="hidden">
-                <path d="M3 3 H19.7 L24.4 13.4 L29.2 3 H61 V45 H45 V4.7 L24.4 45 Z" transform="translate(.3) scale(.9 1)"/>
-              </svg>
+              <use href="#vice-lockup-mark" width="53.04" height="48"/>
               <text y="28.15" font-size="35" transform="translate(55.69) scale(1.06 1)">CE</text>
             </g>
             <g class="hero-lockup-index" data-hero-index>
-              <svg width="53.04" height="48" overflow="hidden">
-                <path d="M45 31H61V45H45Z" transform="translate(.3) scale(.9 1)"/>
-              </svg>
+              <use href="#vice-lockup-foot" width="53.04" height="48"/>
               <text y="45" font-size="20" x="56.19">NDEX</text>
             </g>
           </svg>
@@ -304,7 +311,14 @@
 <section id="vaIntro">
   <div class="lookup-intro-heading">
     <div class="kicker">雷奥奈达公路志</div>
-    <h1>VICE INDEX.</h1>
+    <h1 class="lookup-lockup-title" aria-label="VICE INDEX.">
+      <svg class="lookup-lockup" viewBox="0 0 105 48" width="105" height="48" aria-hidden="true" focusable="false">
+        <use class="lookup-lockup-mark" href="#vice-lockup-mark" width="53.04" height="48"/>
+        <use class="lookup-lockup-foot" href="#vice-lockup-foot" width="53.04" height="48"/>
+        <text class="lookup-lockup-vice" y="28.15" font-size="35" transform="translate(55.69) scale(1.06 1)">CE</text>
+        <text class="lookup-lockup-index" y="45" font-size="20" x="56.19">NDEX.</text>
+      </svg>
+    </h1>
     <details id="lookupPalette">
       <summary>配色试调</summary>
       <div class="lookup-palette-panel">
@@ -612,7 +626,7 @@
 <script src="js/modules/search-overlay.js?v=20261202q"></script>
 <script src="js/modules/overlays.js?v=20261128a"></script>
 <script src="js/modules/atlas.js?v=20261202b"></script>
-<script src="js/modules/home.js?v=20261203m"></script>
+<script src="js/modules/home.js?v=20261203w"></script>
 <script src="js/modules/lookup-palette.js?v=20261203q"></script>
 <script src="js/app.js?v=20261203q"></script>
 </body>

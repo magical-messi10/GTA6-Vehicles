@@ -36,13 +36,11 @@
       const upper = svg?.querySelector("[data-hero-monogram]");
       const lower = svg?.querySelector("[data-hero-index]");
       if (!upper || !lower) return null;
-      const index = lower.getBoundingClientRect();
       return {
         svg,
         bounds: svg.getBoundingClientRect(),
         top: upper.getBoundingClientRect().top,
-        index,
-        indexFont: Math.max(16, index.height / 0.72)
+        index: lower.getBoundingClientRect()
       };
     }
 
@@ -231,19 +229,21 @@
       return { stage, curtain };
     }
 
-    function flyTitle(stage, lockup, title, duration, direction = "normal") {
-      const { bounds, top, index, indexFont } = lockup;
+    function flyTitle(stage, lockup, heading, titleRect, duration, direction = "normal") {
+      const { bounds, top, index } = lockup;
       const lockupClone = document.createElement("div");
       lockupClone.className = "morph-lockup-clone";
       lockupClone.style.width = bounds.width + "px";
       lockupClone.appendChild(lockup.svg.cloneNode(true));
 
-      const titleClone = title.heading.cloneNode(true);
+      const titleClone = heading.cloneNode(true);
       titleClone.classList.add("morph-title-clone");
-      titleClone.style.fontSize = indexFont + "px";
-      titleClone.style.letterSpacing = title.spacing;
+      titleClone.style.width = titleRect.width + "px";
       stage.append(lockupClone, titleClone);
 
+      const startScale = Math.min(1.35, bounds.width / titleRect.width);
+      const startX = bounds.left + (bounds.width - titleRect.width * startScale) / 2;
+      const startY = bounds.top + (bounds.height - titleRect.height * startScale) / 2;
       const options = { ...handoffOptions(duration), direction };
       return [
         lockupClone.animate([
@@ -252,18 +252,13 @@
           { transform: `translate3d(${bounds.left}px, ${bounds.top - (index.top - top) * 0.24}px, 0) scale(0.94)`, opacity: 0 }
         ], options),
         titleClone.animate([
-          { transform: `translate3d(${index.left}px, ${index.top}px, 0)`, color: "var(--cream)", opacity: 0 },
-          { color: "var(--cream)", opacity: 0, offset: 0.20 },
-          { color: "var(--ink-primary)", opacity: 0.58, offset: 0.47 },
-          { color: "var(--ink-primary)", opacity: 1, offset: 0.72 },
-          { transform: `translate3d(${title.rect.left}px, ${title.rect.top}px, 0) scale(${title.font / indexFont})`, color: "var(--ink-primary)", opacity: 1 }
+          { transform: `translate3d(${startX}px, ${startY}px, 0) scale(${startScale})`, opacity: 0 },
+          { opacity: 0, offset: 0.20 },
+          { opacity: 0.58, offset: 0.47 },
+          { opacity: 1, offset: 0.72 },
+          { transform: `translate3d(${titleRect.left}px, ${titleRect.top}px, 0)`, opacity: 1 }
         ], options)
       ];
-    }
-
-    function measureLookupTitle(el) {
-      const style = getComputedStyle(el);
-      return { rect: el.getBoundingClientRect(), font: parseFloat(style.fontSize), spacing: style.letterSpacing, heading: el };
     }
 
     async function morphHomeToLookup(opts = {}) {
@@ -305,9 +300,9 @@
       stage.appendChild(prompt);
 
       enterLookup();
-      const title = measureLookupTitle(heading);
+      const titleRect = heading.getBoundingClientRect();
       heading.classList.add("morph-hidden-target");
-      const fly = flyTitle(stage, lockup, title, 340);
+      const fly = flyTitle(stage, lockup, heading, titleRect, 340);
       const anims = [
         ...fly,
         curtain.animate([{ opacity: 1 }, { opacity: 0 }], handoffOptions(340)),
@@ -372,8 +367,8 @@
         return;
       }
 
-      const title = measureLookupTitle(heading);
-      const { stage, curtain } = createHandoffStage("var(--lookup-ground)");
+      const titleRect = heading.getBoundingClientRect();
+      const { stage, curtain } = createHandoffStage(getComputedStyle(scroller || document.body).backgroundColor);
       enterHome();
       exits.forEach(animation => animation.cancel());
       const lockup = measureHeroLockup();
@@ -386,7 +381,7 @@
 
       lockup.svg.classList.add("morph-hidden-target");
       const anims = [
-        ...flyTitle(stage, lockup, title, 280, "reverse"),
+        ...flyTitle(stage, lockup, heading, titleRect, 280, "reverse"),
         curtain.animate([{ opacity: 1 }, { opacity: 0 }], handoffOptions(280)),
         entry.animate([
           { opacity: 0, transform: "translateX(12px)" },
