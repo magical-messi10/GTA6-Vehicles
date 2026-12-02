@@ -11,7 +11,6 @@
   --night-elevated: #111222;
   --night-surface: #18182d;
   --paper-ground: #f4f1ec;
-  --lookup-ground: var(--paper-canvas);
   --paper-canvas: #faf7f1;
   --paper-cream: #fff1dc;
   --surface-wash: #e8e6ef;
@@ -36,7 +35,11 @@
   --gain-wash: #dcefe3;
   --loss-ink: #a13654;
   --loss-wash: #f6e0e6;
+}
 
+:root,
+body:not(.is-portal-view) {
+  --bg-page: var(--paper-ground);
   --paper: var(--paper-canvas);
   --cream: var(--paper-cream);
   --ink: var(--ink-primary);
@@ -46,6 +49,7 @@
   --bg-surface: var(--paper);
   --bg-surface-2: var(--paper-canvas);
   --bg-surface-3: var(--surface-wash);
+  --card-tray: var(--surface-inset);
   --fill-quaternary: var(--surface-chip);
   --fill-hover: var(--surface-chip);
 
@@ -78,6 +82,8 @@
   --surface-acrylic-modal: var(--paper);
   --surface-pill: var(--surface-wash);
   --ink-pill: var(--ink);
+  --plate: var(--surface-inset);
+  --color-plate: var(--surface-chip);
   --seg-track: transparent;
   --seg-thumb: transparent;
   --seg-selected-ink: var(--ink);
@@ -142,12 +148,23 @@ body {
 }
 
 body:not(.is-portal-view) {
-  --paper-ground: var(--lookup-ground);
+  --lookup-selection: color-mix(in oklab, var(--night-surface), #706589 var(--lookup-selection-mix, 48%));
+  --paper-ground: oklch(var(--lookup-paper-lightness, 95.5%) calc(.003 + var(--lookup-paper-warmth, 0) * .0003) 83);
+  --paper-canvas: color-mix(in oklab, var(--paper-ground), white 36%);
+  --surface-inset: color-mix(in oklab, var(--paper-ground), var(--ink-muted) 9%);
+  --surface-wash: color-mix(in oklab, var(--paper-canvas), var(--lookup-selection) 10%);
+  --surface-chip: color-mix(in oklab, var(--paper-canvas), var(--lookup-selection) 5%);
+  --surface-float: color-mix(in srgb, var(--paper-canvas) 92%, transparent);
+  --nav-paper-glass: color-mix(in srgb, var(--paper-canvas) 96%, transparent);
+  --line-hairline: color-mix(in oklab, var(--paper-ground), var(--ink-muted) 13%);
+  --line-structural: color-mix(in oklab, var(--paper-ground), var(--ink-muted) 22%);
+  --soft-rule: var(--line-hairline);
+  --lookup-corner-glow: radial-gradient(ellipse 700px 550px at 100% 0, rgb(180 91 148 / .11), transparent);
 }
 
 .app-scroll {
   overflow-anchor: none;
-  background: var(--paper-ground);
+  background: var(--lookup-corner-glow, none) no-repeat local, var(--paper-ground);
 }
 
 .card-panels.e04-clip {
@@ -172,7 +189,7 @@ body:not(.is-portal-view) {
 }
 
 body:is(.s1-catch, .va-scrolled) .topbar::before {
-  background: rgb(250 247 241 / .76);
+  background: color-mix(in srgb, var(--paper-ground) 76%, transparent);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
@@ -225,12 +242,12 @@ body:is(.s1-catch, .va-scrolled) .topbar::before {
 }
 
 body:is(.s1-catch, .s1-docked) .topbar .search-content::before {
-  background: rgb(232 228 220 / .85);
+  background: color-mix(in srgb, var(--surface-inset) 85%, transparent);
   border: 0;
 }
 
 body:is(.s1-catch, .s1-docked) .topbar .search-content:focus-within::before {
-  background: #e8e4dc;
+  background: var(--surface-inset);
 }
 
 .topbar .search-icon {
@@ -323,6 +340,90 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   color: var(--ink);
   margin: 4px 0 0;
   font-weight: 800;
+}
+
+.lookup-intro-heading {
+  position: relative;
+  min-width: 0;
+}
+
+#lookupPalette > summary {
+  position: absolute;
+  inset: 0 0 auto auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding-inline: 6px;
+  list-style: none;
+  color: var(--lookup-accent-ink);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+#lookupPalette > summary::-webkit-details-marker { display: none; }
+
+#lookupPalette > summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+#lookupPalette[open] > summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+
+.lookup-palette-panel {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 6px 16px;
+  max-width: 660px;
+  margin-top: 14px;
+  padding: 12px 14px 4px;
+  background: var(--paper-canvas);
+}
+
+.lookup-palette-control {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.lookup-palette-control output {
+  color: var(--lookup-accent-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.lookup-palette-control input {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--lookup-accent-ink);
+  cursor: pointer;
+}
+
+#resetLookupPalette {
+  grid-column: 1 / -1;
+  justify-self: end;
+  min-height: 44px;
+  padding-inline: 6px;
+  background: transparent;
+  border: 0;
+  color: var(--lookup-accent-ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+#lookupPalette :is(summary, input, button):focus-visible {
+  outline: 2px solid var(--lookup-accent);
+  outline-offset: 2px;
 }
 
 #vaHeroSearch {
@@ -438,7 +539,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 #brandBrowser .brand-choice[aria-pressed="true"] {
-  background: var(--night-surface);
+  background: var(--lookup-selection);
   color: var(--paper-cream);
 }
 
@@ -588,7 +689,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 
 #appMain .expand-switch .stat-toggle[aria-pressed="true"],
 .floating-expand-btn[aria-pressed="true"] {
-  background: var(--night-surface);
+  background: var(--lookup-selection);
   color: var(--paper-cream);
   font-weight: 650;
   box-shadow: none;
@@ -611,7 +712,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 #appMain .filter-option[aria-pressed="true"],
 #filterDrawer .filter-option[aria-pressed="true"],
 #appMain .view-btn.active {
-  background: var(--night-surface);
+  background: var(--lookup-selection);
   color: var(--paper-cream);
   box-shadow: none;
 }
@@ -761,7 +862,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 
 #appMain .card-performance .meter-track i,
 #appMain .card-performance .meter-track i::after {
-  background: var(--surface-dark);
+  background: var(--lookup-selection);
 }
 
 #appMain .card-performance .meter-track i::after {
@@ -798,7 +899,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 .card-photo-reference {
-  background: rgba(250, 247, 241, .9);
+  background: color-mix(in srgb, var(--paper-canvas) 90%, transparent);
   border: 1px solid var(--line-structural);
   color: var(--ink);
 }
@@ -897,7 +998,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 
 #detailDrawer .drawer-actions button[aria-pressed="true"],
 #detailDrawer #vehiclePager button[aria-pressed="true"] {
-  background: var(--night-surface);
+  background: var(--lookup-selection);
   color: var(--paper-cream);
   box-shadow: none;
 }
@@ -936,7 +1037,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 
 #detailDrawer .spec-meter i,
 #detailDrawer .spec-meter i::after {
-  background: var(--surface-dark);
+  background: var(--lookup-selection);
 }
 
 #detailDrawer .spec-meter i::after {
@@ -1018,7 +1119,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   mask-image: var(--nav-feather-top);
 }
 
-#detailDrawer #vehiclePager button,
+#detailDrawer #vehiclePager button:not([aria-pressed="true"]),
 #detailDrawer #vehiclePager .pager-count {
   color: var(--ink);
 }
@@ -1067,6 +1168,10 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 #searchOverlay {
   background: transparent;
   color: var(--ink);
+}
+
+#searchOverlay::after {
+  background: var(--lookup-corner-glow, none) no-repeat, var(--paper-ground);
 }
 
 #personalDrawer * {
@@ -1375,9 +1480,8 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 
 #compareModalBackdrop #btnToggleComparePicker[aria-expanded="true"] {
   font-weight: 650;
-  background: var(--surface-wash);
-  color: var(--lookup-accent-ink);
-  box-shadow: inset 0 -2px var(--lookup-accent);
+  background: var(--lookup-selection);
+  color: var(--paper-cream);
 }
 
 #compareModalBackdrop .compare-controls {
@@ -1697,7 +1801,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 
 #compareModalBackdrop .compare-meter > span,
 #compareModalBackdrop .compare-table td:is(.is-baseline, .is-best) .compare-meter > span {
-  background: var(--night-surface);
+  background: var(--lookup-selection);
 }
 
 #compareModalBackdrop .baseline-marker {
@@ -1833,12 +1937,16 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 #compareCandidates button[aria-pressed="true"] {
-  background: var(--surface-wash);
-  box-shadow: inset 3px 0 var(--lookup-accent);
+  background: var(--lookup-selection);
+  color: var(--paper-cream);
+}
+
+#compareCandidates button[aria-pressed="true"] :is(small, i) {
+  color: inherit;
 }
 
 #compareModalBackdrop .compare-picker-foot .btn {
-  background: var(--nav);
+  background: var(--lookup-selection);
   color: var(--cream);
 }
 
@@ -1862,7 +1970,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 .mobile-filter-count {
-  background: var(--night-surface);
+  background: var(--lookup-selection);
   color: var(--paper-cream);
 }
 
@@ -1893,7 +2001,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 :is(#filterDrawer, #sortDrawer) .filter-drawer-apply {
-  background: var(--nav);
+  background: var(--lookup-selection);
   color: var(--cream);
 }
 
@@ -1940,7 +2048,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 #sortDrawer .sort-choices input:checked + span {
-  background: var(--night-surface);
+  background: var(--lookup-selection);
   color: var(--paper-cream);
   box-shadow: none;
 }
@@ -1968,7 +2076,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 #activeFilterChips button {
-  background: var(--night-surface);
+  background: var(--lookup-selection);
   color: var(--paper-cream);
   border: 0;
 }
@@ -2020,7 +2128,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 #appMain .display-options[open] > summary {
-  background: var(--night-surface);
+  background: var(--lookup-selection);
   color: var(--paper-cream);
   box-shadow: none;
 }
@@ -2186,7 +2294,10 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   }
 
   :is(#filterDrawer, #sortDrawer) .filter-drawer-apply:hover,
-  #compareModalBackdrop .compare-picker-foot .btn:enabled:hover,
+  #compareModalBackdrop .compare-picker-foot .btn:enabled:hover {
+    background: color-mix(in oklab, var(--lookup-selection) 85%, var(--ink-primary));
+  }
+
   .empty-state .btn-cyan:hover {
     background: color-mix(in srgb, var(--surface-dark) 80%, var(--ink-primary));
   }

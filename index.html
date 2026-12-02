@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="styles/motion.css?v=20261201c">
 <link rel="stylesheet" href="styles/brand-logos.css?v=20261203i">
 <link rel="stylesheet" href="styles/navigation.css?v=20261203j">
-<link rel="stylesheet" href="styles/va02.css?v=20261203j">
+<link rel="stylesheet" href="styles/va02.css?v=20261203m">
 <link rel="stylesheet" href="styles/home.css?v=20261203j">
 <link rel="preload" href="assets/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/noto-sans-sc-400-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -19,7 +19,7 @@
 <link rel="preload" href="data/brands.json?v=20261127h" as="fetch" crossorigin>
 </head>
 <body class="va-mode-d is-home-view is-portal-view">
-<script>(function(){var h=location.hash.slice(1),b=document.body;var t=document.querySelector('meta[name="theme-color"]');if(location.search||h==="lookup"){t.content="#faf7f1";b.classList.remove("is-home-view","is-portal-view");}else if(h==="brands"||h==="prototypes"||h==="modshops"){if(h==="prototypes")t.content="#f4f1ec";b.classList.remove("is-home-view");}})();</script>
+<script>(function(){var h=location.hash.slice(1),b=document.body;var t=document.querySelector('meta[name="theme-color"]');if(location.search||h==="lookup"){t.content="#f1f0ee";b.classList.remove("is-home-view","is-portal-view");}else if(h==="brands"||h==="prototypes"||h==="modshops"){if(h==="prototypes")t.content="#f4f1ec";b.classList.remove("is-home-view");}})();</script>
 
 <!-- 罪城封面主页（第一期接入，与下方速查视图共存） -->
 <div id="view-home">
@@ -302,9 +302,27 @@
 <div class="workspace-stage is-inspector-closed" id="workspaceStage">
 <div class="app-scroll" id="appScroll">
 <section id="vaIntro">
-  <div>
+  <div class="lookup-intro-heading">
     <div class="kicker">雷奥奈达公路志</div>
     <h1>VICE INDEX.</h1>
+    <details id="lookupPalette">
+      <summary>配色试调</summary>
+      <div class="lookup-palette-panel">
+        <div class="lookup-palette-control">
+          <label for="paletteSelection">选中态明度</label><output for="paletteSelection">48%</output>
+          <input id="paletteSelection" name="selection" type="range" min="0" max="100" value="48">
+        </div>
+        <div class="lookup-palette-control">
+          <label for="paletteWarmth">纸底暖度</label><output for="paletteWarmth">0%</output>
+          <input id="paletteWarmth" name="warmth" type="range" min="0" max="100" value="0">
+        </div>
+        <div class="lookup-palette-control">
+          <label for="paletteLightness">纸底明度</label><output for="paletteLightness">95.5%</output>
+          <input id="paletteLightness" name="lightness" type="range" min="92" max="99" step="0.1" value="95.5">
+        </div>
+        <button type="button" id="resetLookupPalette">恢复默认</button>
+      </div>
+    </details>
   </div>
   <button type="button" id="vaHeroSearch" aria-label="搜索车辆、品牌或现实原型">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg>
@@ -576,7 +594,8 @@
 <script src="js/modules/search-overlay.js?v=20261202q"></script>
 <script src="js/modules/overlays.js?v=20261128a"></script>
 <script src="js/modules/atlas.js?v=20261202b"></script>
-<script src="js/modules/home.js?v=20261203g"></script>
+<script src="js/modules/home.js?v=20261203m"></script>
+<script src="js/modules/lookup-palette.js?v=20261203m"></script>
 <script src="js/app.js?v=20261202q"></script>
 </body>
 </html>

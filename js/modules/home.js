@@ -69,7 +69,7 @@
       currentView = next;
       const isHome = next === "home";
       const isPortal = next !== "lookup";
-      if (themeColor) themeColor.content = !isPortal ? "#faf7f1" : next === "prototypes" ? "#f4f1ec" : "#111222";
+      if (themeColor) themeColor.content = !isPortal ? "#f1f0ee" : next === "prototypes" ? "#f4f1ec" : "#111222";
       document.body.classList.toggle("is-home-view", isHome);
       document.body.classList.toggle("is-portal-view", isPortal);
       viewEl.hidden = !isHome;
