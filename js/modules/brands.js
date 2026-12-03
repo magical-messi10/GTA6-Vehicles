@@ -187,7 +187,14 @@
         backdrop,
         isEnabled: () => mobileBrands.matches,
         isOpen: () => ctx.overlays.getOpenLayer() === "brandSheet",
-        onDismissRequest: velocity => ctx.overlays.closeOverlay(velocity)
+        onDismissRequest: velocity => ctx.overlays.closeOverlay(velocity),
+        onReopen: () => {
+          if (ctx.overlays.reopenSheet("brandSheet", "btnCloseBrandSheet")) {
+            brandDirectoryOpen = true;
+            syncDirectoryToggle();
+          }
+        },
+        onSettled: ({ closed }) => { if (closed) ctx.overlays.finishSheetClose("brandSheet"); }
       });
 
       function setDirectoryOpen(open) {
@@ -229,7 +236,7 @@
         ctx.overlays.openOverlay("brandSheet", toggle, "btnCloseBrandSheet");
       });
       document.getElementById("btnCloseBrandSheet").addEventListener("click", () => ctx.overlays.closeOverlay());
-      backdrop.addEventListener("click", () => ctx.overlays.closeOverlay());
+      ctx.overlays.bindSheetBackdrop("brandSheet");
       mobileBrands.addEventListener("change", () => {
         if (ctx.overlays.getOpenLayer() === "brandSheet") ctx.overlays.closeOverlay();
         else if (brandDirectoryOpen) setDirectoryOpen(false);
@@ -271,87 +278,51 @@
         destination?.focus({ preventScroll: true });
       });
 
-      const results = document.getElementById("contentRoot");
-      let brandModeFrame = 0;
-      let pendingBrandMode;
-      let railAnimation;
-      let resultAnimations = [];
-      let previousRail;
+      const directoryPositions = { game: 0, real: 0 };
+      const modeAnimations = new Map();
 
       function applyBrandMode(mode) {
-        pendingBrandMode = undefined;
-        if (mode === ctx.state.brandMode) return;
-
-        const animate = !ctx.reducedMotion.matches && typeof rail.animate === "function";
-        const direction = mode === "real" ? 1 : -1;
-        const outgoingOpacity = animate ? getComputedStyle(rail).opacity : 1;
-        previousRail?.remove();
-        railAnimation?.cancel();
-        for (const animation of resultAnimations) animation.cancel();
-        resultAnimations = [];
-
-        if (animate) {
-          const snapshot = rail.cloneNode(true);
-          snapshot.removeAttribute("id");
-          snapshot.classList.add("brand-rail-outgoing");
-          snapshot.setAttribute("aria-hidden", "true");
-          snapshot.inert = true;
-          rail.after(snapshot);
-          previousRail = snapshot;
-          const exit = snapshot.animate([
-            { opacity: outgoingOpacity, transform: "translateX(0)" },
-            { opacity: 0, transform: `translateX(${-direction * 12}px)` }
-          ], { duration: 150, easing: "ease-out" });
-          exit.finished.then(() => snapshot.remove(), () => snapshot.remove());
-          railAnimation = rail.animate([
-            { opacity: 0.28, transform: `translateX(${direction * 12}px)` },
-            { opacity: 1, transform: "translateX(0)" }
-          ], { duration: 220, easing: "ease-out" });
+        const previous = ctx.state.brandMode;
+        if (mode === previous) return;
+        const directoryScroller = mobileBrands.matches ? sheetBody : brandScrollEl;
+        if (brandDirectoryOpen) directoryPositions[previous] = directoryScroller.scrollTop;
+        const interrupted = new Map();
+        for (const [target, animation] of modeAnimations) {
+          const style = getComputedStyle(target);
+          interrupted.set(target, { opacity: style.opacity, transform: style.transform });
+          animation.cancel();
         }
+        modeAnimations.clear();
 
         ctx.state.brandMode = mode;
-        brandScrollEl.scrollTop = 0;
         renderBrandOptions();
+        if (brandDirectoryOpen) {
+          directoryScroller.scrollTop = directoryPositions[mode];
+          document.getElementById("brandSheetTitle").textContent = "全部" + brandModes[mode].label;
+        }
         ctx.renderMain({ reason: "brand-mode", skipBrandRail: true });
 
-        if (animate) {
-          const scrollerEl = document.getElementById("appScroll");
-          const vp = scrollerEl?.getBoundingClientRect();
-          const candidates = Array.from(results.querySelectorAll(".brand-gallery-head, .lookup-card"));
-          const inView = vp && vp.height > 0
-            ? candidates.filter(el => {
-              const r = el.getBoundingClientRect();
-              return r.bottom >= vp.top && r.top <= vp.bottom;
-            })
-            : [];
-          const visible = (inView.length ? inView : candidates).slice(0, 12);
-          resultAnimations = visible.map(item => item.animate([
-            { opacity: 0.55, transform: "translateY(6px)" },
-            { opacity: 1, transform: "translateY(0)" }
-          ], { duration: 200, easing: "ease-out" }));
+        if (ctx.reducedMotion.matches || typeof rail.animate !== "function") return;
+        const direction = mode === "real" ? 1 : -1;
+        const targets = brandDirectoryOpen ? [rail, all] : [rail];
+        for (const target of targets) {
+          const anim = target.animate([
+            interrupted.get(target) || { opacity: 0.86, transform: "translateX(" + direction * 5 + "px)" },
+            { opacity: 1, transform: "none" }
+          ], { duration: 190, easing: "cubic-bezier(.2,.75,.25,1)" });
+          modeAnimations.set(target, anim);
+          anim.onfinish = () => { if (modeAnimations.get(target) === anim) modeAnimations.delete(target); };
         }
       }
 
       function handleBrandClick(event) {
         const modeButton = event.target.closest("[data-brand-mode]");
         if (modeButton) {
-          const nextMode = modeButton.dataset.brandMode;
-          if ((pendingBrandMode || ctx.state.brandMode) === nextMode) return;
-          pendingBrandMode = nextMode;
-          document.querySelectorAll("[data-brand-mode]").forEach(btn => {
-            btn.setAttribute("aria-pressed", String(btn.dataset.brandMode === nextMode));
-          });
-          cancelAnimationFrame(brandModeFrame);
-          if (ctx.reducedMotion.matches) applyBrandMode(nextMode);
-          else {
-            brandModeFrame = requestAnimationFrame(() => {
-              brandModeFrame = requestAnimationFrame(() => applyBrandMode(nextMode));
-            });
-          }
+          applyBrandMode(modeButton.dataset.brandMode);
           return;
         }
         const chosen = event.target.closest("[data-brand-key]");
-        if (!chosen || chosen.disabled || pendingBrandMode) return;
+        if (!chosen || chosen.disabled) return;
         const key = chosen.dataset.brandKey;
         const mode = ctx.state.brandMode;
         const fromDirectory = all.contains(chosen);
@@ -365,7 +336,7 @@
         ctx.renderMain({ flip: true, reason: "brand" });
       }
       document.getElementById("brandBrowser").addEventListener("click", handleBrandClick);
-      sheetBody.addEventListener("click", handleBrandClick);
+      sheet.addEventListener("click", handleBrandClick);
 
       const scroller = document.getElementById("appScroll");
       function jumpToBrands(event) {

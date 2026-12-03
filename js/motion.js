@@ -453,7 +453,7 @@
     backdropExponent = 1.8,
     velocityWindow = 90,
     maxVelocity = 2400,
-    e02 = false,
+    e02 = true,
     getBgTargets = null,
     getLayerMap = null,
     getBarFills = null,
@@ -463,6 +463,7 @@
       return window.E02DrawerMotion.createEngine({
         sheet,
         backdrop,
+        handleSelector,
         scrollEl,
         getBgTargets,
         getLayerMap,

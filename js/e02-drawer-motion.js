@@ -16,7 +16,6 @@
     return t * t * (3 - 2 * t);
   };
   const gate = (x, a, b) => smoothstep(a, b, x);
-  const projectMomentum = (velPerSec, decel = 0.995) => (velPerSec / 1000) * decel / (1 - decel);
   const rubberband = (over, dim, c = 0.18) => (over * dim * c) / (dim + c * Math.abs(over));
 
   // Locked E02 V3.4 / V3.2 Constants
@@ -64,6 +63,7 @@
     sheet,
     backdrop = null,
     scrollEl = null,
+    handleSelector = null,
     getBgTargets = () => [],
     getLayerMap = null,
     getBarFills = null,
@@ -90,6 +90,10 @@
     let dragRaf = 0;
     let lastDragTick = 0;
     let inertiaRaf = 0;
+    let suppressClickUntil = 0;
+    let lastBodyScroll = -Infinity;
+    const slop = 6;
+    const hasSecondary = Boolean(getLayerMap || getBarFills || getBarTracks);
 
     // Geometry cache (updated on measure(), ZERO layout reads during touchmove/drag)
     let geom = {
@@ -109,7 +113,7 @@
     const barStates = Array.from({ length: 5 }, () => ({ val: 0, vel: 0 }));
 
     function isInteractiveControl(node) {
-      return Boolean(node?.closest?.("button, a, input, textarea, select, [contenteditable]"));
+      return Boolean(node?.closest?.("button, a, input, label, textarea, select, [contenteditable], [data-no-drag]"));
     }
 
     function computeOffsetTopInStage(el) {
@@ -126,7 +130,10 @@
     function measure() {
       const sh = Math.max(1, getStageHeight());
       const drawerTop = Math.max(0, sheet.offsetTop || 0);
-      const visibleDrawerH = Math.max(1, sh - drawerTop);
+      const bottom = parseFloat(getComputedStyle(sheet).bottom);
+      const height = sheet.offsetHeight;
+      const buffer = Math.max(0, -(bottom || 0));
+      const visibleDrawerH = Math.max(1, height ? height - buffer : sh - drawerTop);
       const tracks = typeof getBarTracks === "function" ? Array.from(getBarTracks() || []) : [];
       const rowBottom = [];
       for (let i = 0; i < 5; i++) {
@@ -136,6 +143,7 @@
       const maxScroll = scrollEl ? Math.max(0, scrollEl.scrollHeight - scrollEl.clientHeight) : 0;
       geom = {
         h: visibleDrawerH + 2,
+        closedExtra: Math.max(0, height + 4 - (visibleDrawerH + 2)),
         stageH: sh,
         drawerY: drawerTop,
         rowBottom,
@@ -146,6 +154,17 @@
 
     function travel() {
       return geom.h > 1 ? geom.h : measure();
+    }
+
+    function sheetPose(progress) {
+      const h = travel();
+      const vp = clamp(progress, 0, 1);
+      const y = (1 - progress) * h + (geom.closedExtra || 0) * (1 - smoothstep(0, 0.035, vp));
+      return {
+        y,
+        transform: `translate3d(0,${y.toFixed(3)}px,0) scale(${(1 - 0.025 * (1 - vp)).toFixed(5)})`,
+        opacity: clamp(vp / 0.15, 0, 1)
+      };
     }
 
     function barVisibleStart(i, perfOffset, scroll) {
@@ -227,6 +246,7 @@
     }
 
     function stepSecondaryOnState(stObj, dt, tgt, isDragging, fingerPaused, scrollVal) {
+      if (!hasSecondary) return;
       const vp = clamp(stObj.p, 0, 1);
       const vClamped = clamp(stObj.v, -6.0, 6.0);
       const env = Math.sin(Math.PI * vp);
@@ -283,6 +303,7 @@
     }
 
     function isSecondarySettled(stObj, tgt) {
+      if (!hasSecondary) return true;
       if (tgt === 1) {
         for (let i = 0; i < stObj.layers.length; i++) {
           if (Math.abs(stObj.layers[i].y) > 0.15 || Math.abs(stObj.layers[i].vy) > 1.8) return false;
@@ -419,6 +440,8 @@
     function clearInlineTransforms() {
       sheet.classList.remove("spring-moving", "e02-sheet-active");
       sheet.style.removeProperty("transform");
+      sheet.style.removeProperty("opacity");
+      sheet.style.removeProperty("transform-origin");
       sheet.style.removeProperty("transition");
       if (backdrop) {
         // Pin to 0 while the transition-disabling class is still present: dropping the
@@ -453,11 +476,13 @@
     function paintInline(x) {
       p = clamp(x, 0, 1.05);
       const vp = clamp(p, 0, 1);
-      const h = travel();
       const { resolvedLayers, fills, bgTargets } = resolveTargets();
 
       sheet.classList.add("spring-moving", "e02-sheet-active");
-      sheet.style.transform = `translate3d(0,${((1 - p) * h).toFixed(3)}px,0)`;
+      const pose = sheetPose(p);
+      sheet.style.transformOrigin = "50% 25%";
+      sheet.style.transform = pose.transform;
+      sheet.style.opacity = String(pose.opacity);
 
       const bgT = gate(vp, 0.0, 1.0);
       const sc = 1 - BG_SCALE_DROP * bgT;
@@ -569,6 +594,8 @@
         // Settled open: keep crisp resting bg-plane scale/offset + D1 dim, release temporary layer/bar transforms
         sheet.classList.remove("spring-moving", "e02-sheet-active");
         sheet.style.removeProperty("transform");
+        sheet.style.removeProperty("opacity");
+        sheet.style.removeProperty("transform-origin");
         const { resolvedLayers, fills, bgTargets } = resolveTargets();
         const originY = (Math.max(1, getStageHeight()) * 0.08).toFixed(2) + "px";
         const sc = 1 - BG_SCALE_DROP;
@@ -629,8 +656,6 @@
       const rawDur = Math.max(16, table[table.length - 1].t);
       const spd = Math.max(0.05, speedMultiplier);
       const dur = rawDur / spd;
-      const h = travel();
-
       // Sample up to 64 frames with EXACT normalized physics timestamps as WAAPI `offset` (Fixes Route B timing drift!)
       const sampleIdx = [];
       const maxFrames = 64;
@@ -657,22 +682,18 @@
       // The CSS closed pose sits further down than travel() so the sheet shadow clears the
       // viewport; blend that extra reach into the off-screen extremes so the hand-off to CSS
       // (and the shadow-to-none rule) never pops at the bottom edge.
-      const closedExtra = Math.max(0, (sheet.offsetHeight || 0) + 4 - h);
-      const sheetY = v => {
-        const pv = table[v].p;
-        return (1 - pv) * h + closedExtra * (1 - smoothstep(0, 0.035, pv));
-      };
-
+      sheet.style.transformOrigin = "50% 25%";
       const sheetAnim = sheet.animate(
-        sampleIdx.map((k, pos) => ({
-          offset: offsets[pos],
-          transform: `translate3d(0,${sheetY(k).toFixed(3)}px,0)`
-        })),
+        sampleIdx.map((k, pos) => {
+          const { transform, opacity } = sheetPose(table[k].p);
+          return { offset: offsets[pos], transform, opacity };
+        }),
         opts
       );
       // Drop the drag-time inline transform underneath the flight; leaving it would let the
       // base CSS transform transition replay it (drawer pops back) when the flight finishes.
       sheet.style.removeProperty("transform");
+      sheet.style.removeProperty("opacity");
       anims.push(sheetAnim);
 
       const bgKeyframes = sampleIdx.map((k, pos) => {
@@ -819,7 +840,7 @@
         }
       }
 
-      if (drag.sheet && p !== startP) {
+      if (hasSecondary && drag.sheet && p !== startP) {
         updateBarsOnDragMove(startP, p, drag.scrollPos);
       }
 
@@ -833,8 +854,8 @@
       drag.moved = true;
     }
 
-    function beginDrag(sourceType, id, clientX, clientY, targetNode) {
-      if (!isEnabled() || isControlOrZero(targetNode)) return false;
+    function beginDrag(sourceType, id, clientX, clientY, targetNode, fromContent = false) {
+      if (!isEnabled() || (!fromContent && isInteractiveControl(targetNode))) return false;
       const hadFlight = cancelActiveFlight();
       if (p <= 0 && !hadFlight && !isOpen()) return false;
 
@@ -856,7 +877,7 @@
         scrollDirty: false,
         maxScroll: geom.maxScroll,
         samples: [{ t: now, p }],
-        head: Boolean(targetNode?.closest?.(".sheet-grabber, .drawer-header, #vehiclePager")),
+        head: isHeadTarget(targetNode),
         moved: false,
         sheet: p < 0.999,
         locked: false,
@@ -864,29 +885,23 @@
       };
       v = 0;
       a = 0;
-      if (p > 0.01 && p < 1 && !isOpen()) onReopen?.();
+      if ((hadFlight || p > 0) && !isOpen()) onReopen?.();
       paintInline(p);
       startDragLoop();
       return true;
-    }
-
-    function isControlOrZero(targetNode) {
-      if (isInteractiveControl(targetNode)) return true;
-      return !activeFlight && p <= 0;
     }
 
     function moveDrag(clientX, clientY, evt) {
       if (!drag) return;
       const now = performance.now();
       const dy = clientY - drag.y;
-      const dx = clientX - drag.x;
       const dt = Math.max(8, now - drag.time);
       if (!drag.locked) {
-        if (Math.abs(clientY - drag.startY) < 3 && Math.abs(clientX - drag.startX) < 3) return;
-        if (Math.abs(dx) > Math.abs(dy) * 1.4 && !drag.sheet && p >= 0.999) {
-          drag.y = clientY;
-          drag.x = clientX;
-          drag.time = now;
+        const totalX = Math.abs(clientX - drag.startX);
+        const totalY = Math.abs(clientY - drag.startY);
+        if (totalX < slop && totalY < slop) return;
+        if (totalX > totalY * 1.25) {
+          endDrag(false);
           return;
         }
         drag.locked = true;
@@ -915,6 +930,7 @@
     function endDrag(isCommit) {
       if (!drag) return;
       const d = drag;
+      if (d.locked) suppressClickUntil = performance.now() + 450;
       drag = null;
       stopDragLoop();
       if (scrollEl && d.scrollDirty) scrollEl.scrollTop = d.scrollPos;
@@ -927,11 +943,10 @@
       const recent = (now - d.time) < 100;
 
       let shouldClose = false;
-      if (isCommit && d.sheet && dist > 10) {
-        const projectedP = p + projectMomentum(vel * h, 0.995) / h;
-        const flickDown = vel < -1.35 && dist > 16;
-        const upwardCancel = vel > 0.35;
-        shouldClose = !upwardCancel && (flickDown || projectedP < 0.68 || dist > Math.min(175, h * 0.26));
+      if (isCommit && d.sheet && dist >= 16) {
+        const flickDown = vel < -1.35;
+        const upwardCancel = vel > 0.25 || (recent && d.vel > 0.25);
+        shouldClose = !upwardCancel && (flickDown || dist > Math.max(48, Math.min(160, h * 0.28)));
       }
 
       if (d.sheet || p < 1 || p > 1) {
@@ -980,11 +995,21 @@
     }
 
     function isHeadTarget(node) {
-      return Boolean(node?.closest?.(".sheet-grabber, .drawer-header, #vehiclePager"));
+      return Boolean(node?.closest?.(handleSelector || ".sheet-grabber, .drawer-header, #vehiclePager") ||
+        node?.closest?.("#vehiclePager"));
     }
+
+    scrollEl?.addEventListener("scroll", () => { lastBodyScroll = performance.now(); }, { passive: true, signal: events.signal });
+    sheet.addEventListener("click", e => {
+      if (!isEnabled()) return;
+      if (isOpen() && (e.detail === 0 || performance.now() >= suppressClickUntil)) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }, { capture: true, signal: events.signal });
 
     sheet.addEventListener("touchstart", e => {
       if (e.touches.length !== 1 || !isEnabled()) return;
+      suppressClickUntil = 0;
       const t = e.touches[0];
       const immediate = isHeadTarget(e.target) || Boolean(activeFlight) || p < 0.999;
       if (immediate) {
@@ -993,7 +1018,9 @@
         }
       } else {
         // Let the native scroll view own the body; watch for a top-edge pull-down.
-        touchTrack = { id: t.identifier, handedOff: false, x: t.clientX, y: t.clientY };
+        touchTrack = (scrollEl?.scrollTop || 0) <= 1 && performance.now() - lastBodyScroll > 100
+          ? { id: t.identifier, handedOff: false, x: t.clientX, y: t.clientY }
+          : null;
       }
     }, { passive: true, signal: events.signal });
 
@@ -1008,18 +1035,17 @@
       }
       const dy = t.clientY - touchTrack.y;
       const dx = t.clientX - touchTrack.x;
-      if (Math.abs(dy) < 4 && Math.abs(dx) < 4) return;
-      if (Math.abs(dx) > Math.abs(dy) * 1.4) { touchTrack = null; return; }
-      touchTrack.x = t.clientX;
-      touchTrack.y = t.clientY;
-      // Same-gesture handoff: once the body is at its top edge, a downward pull grabs the sheet.
-      if (dy > 0 && (scrollEl ? scrollEl.scrollTop : 0) <= 0.5) {
-        if (beginDrag("touch", touchTrack.id, t.clientX, t.clientY, e.target)) {
-          touchTrack.handedOff = true;
-          if (e.cancelable) e.preventDefault();
-        } else {
-          touchTrack = null;
-        }
+      if (Math.abs(dy) < slop && Math.abs(dx) < slop) return;
+      if (dy < slop || Math.abs(dx) > Math.abs(dy) * 1.25 || (scrollEl?.scrollTop || 0) > 1 ||
+          performance.now() - lastBodyScroll <= 100) {
+        touchTrack = null;
+        return;
+      }
+      if (beginDrag("touch", touchTrack.id, touchTrack.x, touchTrack.y, e.target, true)) {
+        touchTrack.handedOff = true;
+        moveDrag(t.clientX, t.clientY, e);
+      } else {
+        touchTrack = null;
       }
     }, { passive: false, signal: events.signal });
 
@@ -1042,6 +1068,8 @@
     // Non-touch pointer fallback (desktop DevTools mouse-drag testing on < 1100px)
     sheet.addEventListener("pointerdown", e => {
       if (e.pointerType === "touch" || e.button !== 0 || !e.isPrimary || !isEnabled()) return;
+      suppressClickUntil = 0;
+      if (!isHeadTarget(e.target) && (scrollEl?.scrollTop || 0) > 1) return;
       if (beginDrag("pointer", e.pointerId, e.clientX, e.clientY, e.target)) {
         try { sheet.setPointerCapture?.(e.pointerId); } catch {}
       }
@@ -1087,13 +1115,11 @@
       get v() { return v; },
       get a() { return a; },
       readY: () => {
-        if (activeFlight) {
-          const anim = activeFlight.anims[0];
-          const rawTime = typeof anim?.currentTime === "number" ? anim.currentTime : (performance.now() - activeFlight.startTime);
-          const st = sampleTableAt(activeFlight.table, rawTime * (activeFlight.speed || 1));
-          if (st) return (1 - st.p) * travel();
+        if (activeFlight && typeof DOMMatrixReadOnly === "function") {
+          const transform = getComputedStyle(sheet).transform;
+          if (transform && transform !== "none") return new DOMMatrixReadOnly(transform).m42;
         }
-        return (1 - p) * travel();
+        return sheetPose(p).y;
       },
       open: (startY = null) => {
         measure();
@@ -1112,7 +1138,7 @@
         const h = travel();
         if (!activeFlight && !drag && typeof startY === "number" && Number.isFinite(startY)) {
           const startP = clamp(1 - startY / h, 0, 1.05);
-          if (Math.abs(startP - p) > 0.02) {
+          if (Math.abs(startY - sheetPose(p).y) > 2) {
             p = startP;
             syncSecondaryImmediate(p, scrollEl?.scrollTop || 0);
           }
@@ -1154,6 +1180,7 @@
         p = 0; v = 0; a = 0; target = 0;
         syncSecondaryImmediate(0, 0);
         clearInlineTransforms();
+        if (!isOpen()) onSettled?.({ closed: true });
       },
       destroy: () => {
         events.abort();

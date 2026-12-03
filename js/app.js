@@ -91,7 +91,22 @@ async function startVehicleIndex() {
     } catch {}
   }
 
+  let resultsMotion;
   function renderMain({ flip = false, reason = "", skipBrandRail = false } = {}) {
+    const root = document.getElementById("contentRoot");
+    const scroller = document.getElementById("appScroll");
+    const groupMotion = ["brand", "brand-mode", "chip", "reset"].includes(reason) &&
+      !ctx.reducedMotion.matches && typeof root.animate === "function";
+    const before = groupMotion && root.children.length ? root.getBoundingClientRect().top : null;
+    resultsMotion?.cancel();
+    function settleResults() {
+      if (before === null) return;
+      const dy = Math.max(-180, Math.min(180, before - root.getBoundingClientRect().top));
+      resultsMotion = root.animate([
+        { transform: `translateY(${dy.toFixed(2)}px)`, opacity: 0.92 },
+        { transform: "none", opacity: 1 }
+      ], { duration: 195, easing: "cubic-bezier(.2,.75,.25,1)" });
+    }
     const filtered = ctx.filters.getFilteredVehicles();
     lastFilteredCount = filtered.length;
     const filteredActive = ctx.filters.hasActiveFilters();
@@ -124,8 +139,6 @@ async function startVehicleIndex() {
     ctx.filters.renderActiveFilters();
     document.getElementById("btnResetFilters").hidden = !ctx.filters.hasActiveFilters();
 
-    const root = document.getElementById("contentRoot");
-    const scroller = document.getElementById("appScroll");
     const focusedCompareId = root.contains(document.activeElement) ? document.activeElement.dataset.compareId : null;
     const restoreCompareFocus = () => {
       if (!focusedCompareId) return;
@@ -144,6 +157,7 @@ async function startVehicleIndex() {
           renderMain({ flip: true, reason: "favorites" });
         });
         restoreCompareFocus();
+        settleResults();
         if (ctx.desktopWorkbench.matches) ctx.drawer.renderEmptyInspector();
         syncFloatingExpandDock();
         syncUrlState();
@@ -165,6 +179,7 @@ async function startVehicleIndex() {
           .find(chip => chip.dataset.filterKey === recentKey)?.click();
       });
       restoreCompareFocus();
+      settleResults();
       if (ctx.desktopWorkbench.matches) ctx.drawer.renderEmptyInspector();
       syncFloatingExpandDock();
       syncUrlState();
@@ -172,7 +187,7 @@ async function startVehicleIndex() {
     }
 
     if (ctx.state.view === "cards") {
-      const shouldFlip = flip && !ctx.reducedMotion.matches;
+      const shouldFlip = flip && !groupMotion && !ctx.reducedMotion.matches;
       const prevRects = shouldFlip
         ? ctx.motion.captureFlip(root.querySelectorAll(".lookup-card"), { keyOf: el => el.dataset.cardKey, viewportEl: scroller, maxItems: 20 })
         : null;
@@ -188,6 +203,7 @@ async function startVehicleIndex() {
       ctx.catalog.renderTableView(root, filtered);
     }
     restoreCompareFocus();
+    settleResults();
     if (ctx.desktopWorkbench.matches) {
       const hasValidCurrent = Boolean(ctx.state.activeDrawerId && ctx.runtime.VEHICLE_MAP[ctx.state.activeDrawerId]);
       const targetId = hasValidCurrent ? ctx.state.activeDrawerId : filtered[0]?.id;
@@ -730,8 +746,8 @@ async function startVehicleIndex() {
         if (!carrier || !slot) return;
         const q = clamp01(rawQ);
         const hero = heroRect();
-        const size = seg(0.12, 0.88, q);
-        const pos = 1 - Math.pow(1 - q, 2.2);
+        const size = seg(0, 0.92, q);
+        const pos = size;
         const x = lerp(hero.left, slot.left, size);
         const w = Math.max(1, lerp(hero.width, slot.width, size));
         const y = lerp(hero.top, slot.top, pos);
@@ -745,23 +761,27 @@ async function startVehicleIndex() {
         const labelInset = lerp(carrier.iconOffset, slot.iconLeft, size);
         const centerY = h / 2;
         carrier.icon.style.transform = `translate3d(${labelInset.toFixed(2)}px, ${(centerY - slot.iconH / 2).toFixed(2)}px, 0)`;
-        carrier.icon.style.opacity = (1 - seg(0.30, 0.65, q)).toFixed(3);
-        carrier.big.style.transform = `translate3d(${carrier.textOffset}px, ${centerY.toFixed(2)}px, 0) translateY(-50%)`;
-        carrier.big.style.opacity = (1 - seg(0.12, 0.55, q)).toFixed(3);
+        const textInset = lerp(carrier.textOffset, slot.textPad, size);
+        carrier.big.style.transform = `translate3d(${textInset.toFixed(2)}px, ${centerY.toFixed(2)}px, 0) translateY(-50%)`;
+        carrier.big.style.opacity = (1 - seg(0.22, 0.58, q)).toFixed(3);
         carrier.small.style.transform = `translate3d(${slot.textPad}px, ${centerY.toFixed(2)}px, 0) translateY(-50%)`;
-        carrier.small.style.opacity = seg(0.58, 0.83, q).toFixed(3);
-        carrier.el.style.opacity = (1 - seg(0.65, 0.95, q)).toFixed(3);
-        searchTrackEl.style.opacity = seg(0.65, 0.95, q).toFixed(3);
+        carrier.small.style.opacity = seg(0.42, 0.76, q).toFixed(3);
+        const handoff = seg(0.82, 0.98, q);
+        carrier.el.style.opacity = String(1 - handoff);
+        searchTrackEl.style.opacity = String(handoff);
+        searchContentEl.style.pointerEvents = q >= 0.66 ? "auto" : "none";
       };
 
       const settleDocked = () => {
         dockSpring.stop();
+        dockSpring.setMotion(1, 0);
         phase = "s1";
         searchInput.tabIndex = 0;
         dropCarrier();
         document.body.classList.remove("s1-catch");
         document.body.classList.add("s1-docked", "va-scrolled");
         searchTrackEl.style.removeProperty("opacity");
+        searchContentEl.style.removeProperty("pointer-events");
         measureSlot();
         applyRestGeometry();
         vaHero.style.visibility = "hidden";
@@ -769,11 +789,13 @@ async function startVehicleIndex() {
 
       const settleUndocked = () => {
         dockSpring.stop();
+        dockSpring.setMotion(0, 0);
         phase = "s0";
         searchInput.tabIndex = -1;
         dropCarrier();
         document.body.classList.remove("s1-catch", "s1-docked", "va-scrolled");
         searchTrackEl.style.removeProperty("opacity");
+        searchContentEl.style.removeProperty("pointer-events");
         clearRestGeometry();
         vaHero.style.visibility = "";
       };
@@ -823,7 +845,8 @@ async function startVehicleIndex() {
 
       const syncDock = () => {
         vaRaf = 0;
-        if (document.body.classList.contains("is-portal-view") || overlayOpen()) return;
+        if (document.body.classList.contains("is-portal-view") || overlayOpen() ||
+            (ctx.desktopWorkbench.matches && document.activeElement === searchInput)) return;
         const hero = heroRect();
         const line = topbarLine();
         syncBrandVisibility(line);
@@ -850,9 +873,11 @@ async function startVehicleIndex() {
 
       const restoreDockState = () => {
         if (document.body.classList.contains("is-portal-view") || overlayOpen()) return;
-        syncBrandVisibility(topbarLine());
+        const line = topbarLine();
+        const wasDocked = phase === "s1" || phase === "out";
+        syncBrandVisibility(line);
         measureSlot();
-        if (heroRect().bottom <= topbarLine() + ENTER_EDGE) settleDocked();
+        if (heroRect().bottom < line + (wasDocked ? EXIT_EDGE : ENTER_EDGE)) settleDocked();
         else settleUndocked();
         scheduleDockSync();
       };
@@ -874,22 +899,24 @@ async function startVehicleIndex() {
         scheduleDockSync();
       }, { passive: true });
 
-      // The search overlay owns the topbar while open; hand the track back cleanly on close.
-      let overlayWasOpen = overlayOpen();
-      new MutationObserver(() => {
-        const open = overlayOpen();
-        if (open === overlayWasOpen) return;
-        overlayWasOpen = open;
-        if (open) {
+      ctx.searchDock = {
+        takeOver() {
+          const departure = carrier && {
+            rect: carrier.paper.getBoundingClientRect(),
+            icon: carrier.icon.getBoundingClientRect(),
+            short: dockSpring.value >= 0.5
+          };
           dockSpring.stop();
           dropCarrier();
           document.body.classList.remove("s1-catch");
           searchTrackEl.style.removeProperty("opacity");
-          return;
-        }
-        searchTrackEl.style.removeProperty("opacity");
-        restoreDockState();
-      }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+          searchContentEl.style.removeProperty("pointer-events");
+          measureSlot();
+          applyRestGeometry();
+          return departure;
+        },
+        restore: restoreDockState
+      };
 
       restoreDockState();
       ctx.syncLookupLayout = () => {

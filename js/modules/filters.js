@@ -189,8 +189,9 @@
         isEnabled: () => ctx.phoneSheet.matches,
         isOpen: () => ctx.overlays.getOpenLayer() === "filterDrawer",
         onDismissRequest: velocity => ctx.overlays.closeOverlay(velocity),
+        onReopen: () => ctx.overlays.reopenSheet("filterDrawer", "btnCloseFilterDrawer"),
         onSettled: ({ closed }) => {
-          if (closed && ctx.overlays.getOpenLayer() !== "filterDrawer") filterDrawerEl.inert = true;
+          if (closed) ctx.overlays.finishSheetClose("filterDrawer");
         }
       });
       mobileTrigger.addEventListener("click", () => {
@@ -206,7 +207,7 @@
         });
       });
       document.getElementById("btnCloseFilterDrawer").addEventListener("click", () => ctx.overlays.closeOverlay());
-      filterBackdropEl.addEventListener("click", () => ctx.overlays.closeOverlay());
+      ctx.overlays.bindSheetBackdrop("filterDrawer");
       document.getElementById("btnFilterDrawerApply").addEventListener("click", () => ctx.overlays.closeOverlay());
       document.getElementById("btnFilterDrawerReset").addEventListener("click", () => resetFilters({ flip: ctx.overlays.getOpenLayer() !== "filterDrawer" }));
       syncFilterDrawerMode();

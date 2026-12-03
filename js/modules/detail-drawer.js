@@ -510,11 +510,7 @@
         e02: true,
         getBgTargets: () => {
           const searchOverlay = document.getElementById("searchOverlay");
-          return [
-            document.getElementById("appTopbar"),
-            document.getElementById("appScroll"),
-            searchOverlay?.classList.contains("is-visible") ? searchOverlay : null
-          ];
+          return [document.getElementById(searchOverlay?.classList.contains("is-visible") ? "searchScroll" : "appScroll")];
         },
         getLayerMap: () => {
           const body = document.getElementById("drawerBody");
@@ -534,25 +530,15 @@
         isEnabled: () => ctx.phoneSheet.matches,
         isOpen: () => ctx.overlays.getOpenLayer() === "detailDrawer",
         onReopen: () => {
-          if (ctx.overlays.getOpenLayer() === "detailDrawer") return;
+          if (!ctx.overlays.reopenSheet("detailDrawer", "btnCloseDrawer")) return;
           const lastId = closingDrawerId;
           if (lastId && !ctx.state.activeDrawerId) ctx.state.activeDrawerId = lastId;
-          ctx.overlays.setReturnFocus(document.activeElement === document.body ? null : document.activeElement);
-          ctx.overlays.setOpenLayer("detailDrawer");
-          detailSheet.inert = false;
-          detailSheet.classList.add("open");
-          detailSheet.setAttribute("aria-hidden", "false");
-          document.getElementById("btnCloseDrawer").focus({ preventScroll: true });
-          detailScrim.classList.add("open");
-          const keepSearchBackdrop = Boolean(ctx.searchOverlay?.isOpen() && !ctx.desktopWorkbench.matches);
-          ["appTopbar", "appMain", ...(keepSearchBackdrop ? ["searchOverlay"] : [])].forEach(key => { document.getElementById(key).inert = true; });
-          document.body.classList.add("layer-open");
           ctx.syncUrlState();
         },
         onDismissRequest: velocity => ctx.overlays.closeOverlay(velocity),
         onSettled: ({ closed }) => {
           if (closed && ctx.overlays.getOpenLayer() !== "detailDrawer") {
-            detailSheet.inert = true;
+            ctx.overlays.finishSheetClose("detailDrawer");
             closingDrawerId = null;
           }
         }
@@ -633,7 +619,7 @@
         openDrawer(next.id, ctx.overlays.getReturnFocus(), { fromPager: true, step });
       });
 
-      document.getElementById("drawerBackdrop").addEventListener("click", () => ctx.overlays.closeOverlay());
+      ctx.overlays.bindSheetBackdrop("detailDrawer");
       document.getElementById("btnCloseDrawer").addEventListener("click", () => {
         if (ctx.desktopWorkbench.matches) {
           setDesktopInspectorOpen(false);

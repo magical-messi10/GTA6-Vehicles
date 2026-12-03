@@ -286,7 +286,7 @@
     // ===== E01 hero → full-screen search flight (visual carrier + crossfade) =====
     const isReduced = () => ctx.reducedMotion.matches;
 
-    const buildFlight = (fromRect) => {
+    const buildFlight = (fromRect, departure = null) => {
       const el = document.createElement("div");
       el.className = "e01-flight";
       el.setAttribute("aria-hidden", "true");
@@ -326,9 +326,9 @@
       paper.style.width = fromRect.width + "px";
       paper.style.height = fromRect.height + "px";
 
-      const iconRect = heroIcon
+      const iconRect = departure?.icon || (heroIcon
         ? heroIcon.getBoundingClientRect()
-        : { left: fromRect.left + 12, top: fromRect.top + 11, width: 20, height: 20 };
+        : { left: fromRect.left + 12, top: fromRect.top + 11, width: 20, height: 20 });
       fg.style.left = iconRect.left + "px";
       fg.style.top = iconRect.top + "px";
       fg.style.height = iconRect.height + "px";
@@ -339,6 +339,7 @@
         el, paper, fg, icon, big, small,
         from: fromRect,
         iconFrom: { left: iconRect.left, top: iconRect.top },
+        short: departure?.short || false,
         to: null,
         iconTo: null
       };
@@ -390,9 +391,8 @@
       flight.paper.style.transform = `translate3d(${((to.left - from.left) * k).toFixed(2)}px,${((to.top - from.top) * k).toFixed(2)}px,0) scale(${(1 + (sx - 1) * k).toFixed(4)},${(1 + (sy - 1) * k).toFixed(4)})`;
       flight.paper.style.opacity = (1 - smooth01(range01(k, 0.05, 0.65))).toFixed(3);
       flight.fg.style.transform = `translate3d(${((iconTo.left - iconFrom.left) * k).toFixed(2)}px,${((iconTo.top - iconFrom.top) * k).toFixed(2)}px,0)`;
-      flight.big.style.opacity = (1 - smooth01(range01(k, 0.05, 0.32))).toFixed(3);
-      flight.icon.style.opacity = (1 - smooth01(range01(k, 0.42, 0.72))).toFixed(3);
-      flight.small.style.opacity = smooth01(range01(k, 0.74, 0.90)).toFixed(3);
+      flight.big.style.opacity = flight.short ? "0" : (1 - smooth01(range01(k, 0.20, 0.56))).toFixed(3);
+      flight.small.style.opacity = flight.short ? "1" : smooth01(range01(k, 0.40, 0.76)).toFixed(3);
       const handoff = smooth01(range01(k, 0.80, 1));
       flight.el.style.opacity = (1 - handoff).toFixed(3);
       flight.el.style.display = k >= 0.999 ? "none" : "block";
@@ -510,7 +510,8 @@
       cancelSlot.style.pointerEvents = cancelReady ? "auto" : "none";
       cancelSlot.inert = !cancelReady;
 
-      setContentProgress(reduced ? 1 : p);
+      const expand = smooth01(range01(p, 0.16, 1));
+      setContentProgress(reduced ? (isSearchOpen ? 1 : 0) : expand);
       paintHeroCanvas(p);
       if (!reduced && appScrollEl) {
         const vh = Math.max(1, window.innerHeight);
@@ -527,7 +528,7 @@
       paintTopbarFlow(0);
     };
 
-    const startHeroFlight = (rect) => {
+    const startHeroFlight = (rect, departure) => {
       searchMode = "hero";
       applyTransitionFrame(0);
       measureContentGeometry();
@@ -537,7 +538,7 @@
         paintHeroFlow(1);
         return;
       }
-      buildFlight(rect);
+      buildFlight(rect, departure);
       aimFlight();
       vaHero.style.opacity = "0";
       vaHero.style.pointerEvents = "none";
@@ -585,6 +586,7 @@
       }
       vaHero?.style.removeProperty("opacity");
       vaHero?.style.removeProperty("pointer-events");
+      ctx.searchDock?.restore();
     });
 
     const finishCloseOverlay = () => {
@@ -603,6 +605,7 @@
       if (appScrollEl) appScrollEl.scrollTop = savedAppScrollTop;
       measureTopbarGeometry();
       applyTransitionFrame(0);
+      ctx.searchDock?.restore();
       if (ctx.state.search) {
         ctx.state.search = "";
         ctx.renderMain({ flip: false, reason: "clear-search" });
@@ -641,6 +644,7 @@
       pendingHeroRect = null;
       const reopening = overlayVisible;
       if (!overlayVisible) {
+        const departure = ctx.searchDock?.takeOver();
         savedAppScrollTop = appScrollEl ? appScrollEl.scrollTop : 0;
         if (!geom.trackWidth || topbarEl.clientWidth !== lastTopbarWidth) measureTopbarGeometry();
         document.body.classList.add("search-overlay-open");
@@ -649,8 +653,8 @@
         searchOverlay.setAttribute("aria-hidden", "false");
         searchOverlay.classList.add("is-visible");
         if (appMainEl) appMainEl.inert = true;
-        if (heroRect) {
-          startHeroFlight(heroRect);
+        if (heroRect || departure) {
+          startHeroFlight(heroRect || departure.rect, heroRect ? null : departure);
         } else {
           startTopbarExpand();
         }
@@ -736,6 +740,7 @@
         ctx.state.search = currentQ;
         ctx.renderMain({ flip: false, reason: "search-input" });
       }
+      ctx.searchDock?.restore();
     };
 
     let vvRaf = 0;
@@ -800,6 +805,7 @@
 
     searchInput.addEventListener("focus", () => {
       if (ctx.desktopWorkbench.matches) {
+        ctx.searchDock?.takeOver();
         vaHero.style.opacity = "0";
         vaHero.style.pointerEvents = "none";
         return;

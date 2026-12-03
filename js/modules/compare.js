@@ -39,6 +39,59 @@
     let choosingCompare = true;
     let compareHighlightBest = true;
     let compareDiffOnly = false;
+    let comparisonPosition = null;
+    let pickerSignature = "";
+    let pickerSlots = Array(4).fill(null);
+    let panelMotion;
+    let restoringFocus = false;
+
+    function rememberComparison() {
+      const scroller = document.getElementById("compareModalBody");
+      if (scroller.hidden || !scroller.clientWidth) return;
+      const viewport = scroller.getBoundingClientRect();
+      const row = [...scroller.querySelectorAll("tr[data-compare-row]:not([hidden])")]
+        .find(el => el.getBoundingClientRect().bottom > viewport.top && el.getClientRects().length);
+      const header = document.getElementById("comparisonHeader");
+      const axis = header.querySelector(".axis-heading");
+      const axisRight = axis?.getBoundingClientRect().right ?? viewport.left;
+      const column = [...header.querySelectorAll("[data-base-id]")]
+        .find(el => el.closest("th").getBoundingClientRect().right > axisRight + 1);
+      comparisonPosition = {
+        left: scroller.scrollLeft,
+        top: scroller.scrollTop,
+        row: row?.dataset.compareRow,
+        rowOffset: row ? row.getBoundingClientRect().top - viewport.top : 0,
+        column: column?.dataset.baseId,
+        columnOffset: column ? column.closest("th").getBoundingClientRect().left - axisRight : 0
+      };
+    }
+
+    function restoreComparison() {
+      if (!comparisonPosition) return;
+      const scroller = document.getElementById("compareModalBody");
+      if (!scroller.clientWidth || scroller.hidden) return;
+      const { left, top, row, rowOffset, column, columnOffset } = comparisonPosition;
+      scroller.scrollTop = top;
+      scroller.scrollLeft = left;
+      syncCompareViewport();
+      const rowNode = row && scroller.querySelector(`[data-compare-row="${CSS.escape(row)}"]`);
+      if (rowNode?.getClientRects().length) {
+        scroller.scrollTop += rowNode.getBoundingClientRect().top - scroller.getBoundingClientRect().top - rowOffset;
+      }
+      const header = document.getElementById("comparisonHeader");
+      const columnNode = column && header.querySelector(`[data-base-id="${CSS.escape(column)}"]`)?.closest("th");
+      if (columnNode) {
+        scroller.scrollLeft += columnNode.getBoundingClientRect().left -
+          header.querySelector(".axis-heading").getBoundingClientRect().right - columnOffset;
+      }
+      syncCompareViewport();
+    }
+
+    function focusWithoutMoving(element) {
+      restoringFocus = true;
+      element?.focus({ preventScroll: true });
+      restoringFocus = false;
+    }
     let lastClearedCompare = null;
 
     function resetClearArm() {
@@ -116,11 +169,22 @@
       const matches = ctx.vehicles.filter(v => U.matchesText(terms, v._searchNorm, v._searchCompact));
       const limited = matches.slice(0, 24);
       const list = document.getElementById("compareCandidates");
-      list.innerHTML = limited.map(v => {
+      const signature = limited.map(v => v.id).join("|");
+      if (signature !== pickerSignature) {
+        pickerSignature = signature;
+        list.innerHTML = limited.map(v => {
         const on = ctx.state.compareIds.includes(v.id);
         const prototype = U.displayPrototype(v);
         return `<button type="button" data-pick="${U.escHtml(v.id)}" aria-pressed="${on}" ${!on && ctx.state.compareIds.length === 4 ? "disabled" : ""}>${compareThumbnail(v)}<span><b>${U.vehicleNameMarkup(v.nameZh || v.nameEn)}</b><small>${prototype ? U.escHtml(prototype) : U.vehicleNameMarkup(v.nameEn)}</small></span><i aria-hidden="true">${on ? "✓" : "+"}</i></button>`;
-      }).join("");
+        }).join("");
+      } else {
+        for (const button of list.children) {
+          const selected = ctx.state.compareIds.includes(button.dataset.pick);
+          button.setAttribute("aria-pressed", String(selected));
+          button.disabled = !selected && ctx.state.compareIds.length === 4;
+          button.querySelector("i").textContent = selected ? "✓" : "+";
+        }
+      }
       document.getElementById("pickerMessage").textContent = !limited.length
         ? "没有找到车辆，试试品牌或英文车名。"
         : matches.length > limited.length ? "显示前 " + limited.length + " 辆，可搜索车名或品牌" : "";
@@ -165,19 +229,25 @@
       const table = document.getElementById("comparisonTable");
       const header = document.getElementById("comparisonHeader");
       const scroller = document.getElementById("compareModalBody");
-      const { scrollLeft, scrollTop } = scroller;
-      const previousBars = ctx.motion.readCompareBars(table);
       table.hidden = scroller.hidden = header.hidden = choosingCompare;
       if (choosingCompare) {
-        document.getElementById("compareSelected").innerHTML = Array.from({ length: 4 }, (_, index) => {
-          const id = ctx.state.compareIds[index];
+        const selected = document.getElementById("compareSelected");
+        const previous = [...selected.children].map(slot => slot.dataset.slotId);
+        selected.innerHTML = pickerSlots.map((id, index) => {
           if (!id) return '<button type="button" class="compare-empty-slot" data-add>+ 添加第 ' + (index + 1) + " 辆</button>";
           const v = ctx.runtime.VEHICLE_MAP[id];
           const name = U.escHtml(U.vehicleDisplayName(v));
-          return '<div class="picked-car">' + compareThumbnail(v) + '<div class="picked-name">' + ctx.runtime.emblem("game", v.gameBrandKey) +
+          return '<div class="picked-car" data-slot-id="' + U.escHtml(id) + '">' + compareThumbnail(v) + '<div class="picked-name">' + ctx.runtime.emblem("game", v.gameBrandKey) +
             "<b>" + U.vehicleNameMarkup(v.nameZh || v.nameEn) + "</b></div>" +
             '<button type="button" data-drop="' + U.escHtml(id) + '" aria-label="移除 ' + name + '">×</button></div>';
         }).join("");
+        if (previous.length && !ctx.reducedMotion.matches) {
+          [...selected.children].forEach((slot, index) => {
+            if (previous[index] !== slot.dataset.slotId) {
+              slot.animate([{ opacity: .62 }, { opacity: 1 }], { duration: 145, easing: "ease-out" });
+            }
+          });
+        }
         const finish = document.getElementById("btnFinishCompare");
         finish.disabled = count < 2;
         finish.textContent = "完成 · 开始对比 (" + count + " / 4)";
@@ -229,7 +299,7 @@
             return `<td data-vehicle-id="${U.escHtml(id)}"${clsAttr}>${row.html ? row.html(v) : comparisonMetric(v, base, row)}</td>`;
           }).join("");
           const label = row.label.replace(/^(柏油路|越野|追踪器|现实)(操控性|评级|等级|参考价)$/, (_, first, last) => `<span class="axis-token">${first}</span><span class="axis-token">${last}</span>`);
-          return `<tr${row.field ? ' data-field="' + row.field + '"' : ""}${allSame && ids.length >= 2 ? ' data-same-row="true"' : ""}${hideRow ? ' class="is-same-row" hidden' : ""}><th scope="row">${label}</th>${cells}</tr>`;
+          return `<tr data-compare-row="${U.escHtml(row.field || row.label)}"${row.field ? ' data-field="' + row.field + '"' : ""}${allSame && ids.length >= 2 ? ' data-same-row="true"' : ""}${hideRow ? ' class="is-same-row" hidden' : ""}><th scope="row">${label}</th>${cells}</tr>`;
         }).join("");
         const hideGroup = visibleRows === 0;
         return `<tbody${hideGroup ? ' class="is-empty-group" hidden' : ""}><tr class="compare-group"><th scope="rowgroup" colspan="${ids.length + 1}"><span>${group.title}${group.note ? "<small>" + group.note + "</small>" : ""}</span></th></tr>${rows}</tbody>`;
@@ -242,18 +312,26 @@
       }).join("");
       table.dataset.highlightBest = String(compareHighlightBest);
       table.innerHTML = `<table class="compare-table" style="--vehicle-columns:${ids.length}"><caption class="visually-hidden">车辆指标与相对基准车的差值，性能条刻度线表示基准分</caption>${columnLayout}<thead class="visually-hidden"><tr><th scope="col">项目</th>${names}</tr></thead>${groups}</table>`;
-      scroller.scrollLeft = scrollLeft;
-      scroller.scrollTop = scrollTop;
+      restoreComparison();
       syncCompareViewport();
-      ctx.motion.animateComparison(table, previousBars);
     }
 
     function setComparePickerOpen(open) {
+      rememberComparison();
+      const changed = choosingCompare !== open;
       choosingCompare = open;
       renderComparison();
+      if (!changed || ctx.reducedMotion.matches) return;
+      panelMotion?.cancel();
+      const surface = document.getElementById(open ? "comparePicker" : "compareModalBody");
+      panelMotion = surface.animate([{ opacity: .72 }, { opacity: 1 }], { duration: 175, easing: "ease-out" });
     }
 
     function syncComparison() {
+      pickerSlots = pickerSlots.map(id => ctx.state.compareIds.includes(id) ? id : null);
+      for (const id of ctx.state.compareIds) {
+        if (!pickerSlots.includes(id)) pickerSlots[pickerSlots.indexOf(null)] = id;
+      }
       if (!ctx.state.compareIds.includes(ctx.state.baselineId)) ctx.state.baselineId = ctx.state.compareIds[0] || null;
       ctx.runtime.saveCompare();
       const count = ctx.state.compareIds.length;
@@ -276,8 +354,13 @@
         ctx.runtime.showToast("最多可同时选择 4 辆。先移除一辆即可换车。");
         return;
       }
-      if (index < 0) ctx.state.compareIds.push(id);
-      else ctx.state.compareIds.splice(index, 1);
+      rememberComparison();
+      if (index < 0) {
+        pickerSlots[pickerSlots.indexOf(null)] = id;
+      } else {
+        pickerSlots[pickerSlots.indexOf(id)] = null;
+      }
+      ctx.state.compareIds = pickerSlots.filter(Boolean);
       syncComparison();
       if (!ctx.overlays.getOpenLayer()) {
         const count = ctx.state.compareIds.length;
@@ -308,20 +391,22 @@
       document.getElementById("compareSearch").value = "";
       resetClearArm();
       setComparePickerOpen(ctx.state.compareIds.length < 2);
-      document.getElementById("compareModalBody").scrollTop = 0;
-      document.getElementById("compareModalBody").scrollLeft = 0;
       ctx.overlays.openOverlay("compareModalBackdrop", trigger, "btnCloseCompareModal");
       if (fromDrawer) {
         detailSheet.inert = true;
         detailSheet.setAttribute("aria-hidden", "true");
       }
+      restoreComparison();
       syncCompareViewport();
     }
 
     function bindCompareEvents() {
       const scroller = document.getElementById("compareModalBody");
       const header = document.getElementById("comparisonHeader");
-      scroller.addEventListener("scroll", syncCompareViewport, { passive: true });
+      scroller.addEventListener("scroll", () => {
+        syncCompareViewport();
+        if (ctx.overlays.getOpenLayer() === "compareModalBackdrop") rememberComparison();
+      }, { passive: true });
       document.getElementById("compareScrollHint").addEventListener("click", event => {
         const button = event.target.closest("[data-compare-step]");
         if (!button || button.getAttribute("aria-disabled") === "true") return;
@@ -332,6 +417,7 @@
         });
       });
       header.addEventListener("focusin", event => {
+        if (restoringFocus) return;
         const button = event.target.closest(".vehicle-heading");
         if (!button) return;
         scroller.scrollLeft = header.scrollLeft;
@@ -351,12 +437,6 @@
       function openPicker(focusSearch = false) {
         setComparePickerOpen(true);
         (focusSearch ? search : document.querySelector("#compareSelected button")).focus({ preventScroll: true });
-        ctx.motion.spatialReveal(document.querySelectorAll("#compareCandidates button"), {
-          origin: "top-center",
-          scale: 0.96,
-          y: 6,
-          maxDelay: 85
-        });
       }
       pickerToggle.addEventListener("click", () => openPicker());
       finish.addEventListener("click", () => {
@@ -377,7 +457,7 @@
           return;
         }
         resetClearArm();
-        lastClearedCompare = { ids: [...ctx.state.compareIds], baselineId: ctx.state.baselineId };
+        lastClearedCompare = { ids: [...ctx.state.compareIds], slots: [...pickerSlots], baselineId: ctx.state.baselineId };
         ctx.state.compareIds = [];
         syncComparison();
         document.getElementById("compareSearch").focus({ preventScroll: true });
@@ -387,6 +467,7 @@
           onAction: () => {
             if (!lastClearedCompare) return;
             ctx.state.compareIds = lastClearedCompare.ids.filter(id => ctx.runtime.VEHICLE_MAP[id]);
+            pickerSlots = lastClearedCompare.slots;
             ctx.state.baselineId = ctx.state.compareIds.includes(lastClearedCompare.baselineId)
               ? lastClearedCompare.baselineId
               : (ctx.state.compareIds[0] || null);
@@ -438,7 +519,7 @@
         if (event.target.closest("[data-add]")) search.focus({ preventScroll: true });
         const item = event.target.closest("[data-drop]");
         if (!item) return;
-        const index = ctx.state.compareIds.indexOf(item.dataset.drop);
+        const index = pickerSlots.indexOf(item.dataset.drop);
         toggleCompare(item.dataset.drop);
         (event.currentTarget.children[index]?.querySelector("button") || event.currentTarget.children[index] || search).focus({ preventScroll: true });
       });
@@ -448,14 +529,15 @@
           const index = ctx.state.compareIds.indexOf(drop.dataset.drop);
           toggleCompare(drop.dataset.drop);
           const buttons = header.querySelectorAll("[data-drop]");
-          (choosingCompare ? search : buttons[Math.min(index, buttons.length - 1)]).focus({ preventScroll: true });
+          focusWithoutMoving(choosingCompare ? search : buttons[Math.min(index, buttons.length - 1)]);
           return;
         }
         const button = event.target.closest("[data-base-id]");
         if (!button || button.dataset.baseId === ctx.state.baselineId) return;
+        rememberComparison();
         ctx.state.baselineId = button.dataset.baseId;
         syncComparison();
-        header.querySelector('[data-base-id][aria-pressed="true"]').focus({ preventScroll: true });
+        focusWithoutMoving(header.querySelector('[data-base-id][aria-pressed="true"]'));
       });
       search.addEventListener("input", renderPicker);
       document.getElementById("compareCandidates").addEventListener("click", event => {

@@ -22,6 +22,7 @@
     };
 
     let openLayer = null;
+    let closingSheet = null;
     let returnFocus = null;
     let savedSearchOverlayScroll = 0;
     let sortSpring = null;
@@ -29,7 +30,60 @@
     const glossaryPopover = document.getElementById("glossaryPopover");
     let glossaryAnchor = null;
 
+    const sheetBackdrops = {
+      detailDrawer: "drawerBackdrop",
+      filterDrawer: "filterBackdrop",
+      sortDrawer: "sortBackdrop",
+      brandSheet: "brandSheetBackdrop"
+    };
+    const sheetTriggers = {
+      filterDrawer: "mobileFilterTrigger",
+      sortDrawer: "mobileSortTrigger",
+      brandSheet: "brandDirectoryToggle"
+    };
+
+    function finishSheetClose(id) {
+      if (closingSheet?.id !== id) return;
+      const { release } = closingSheet;
+      closingSheet = null;
+      document.getElementById(sheetBackdrops[id]).classList.remove("is-closing");
+      document.getElementById(id).inert = true;
+      release();
+    }
+
+    function reopenSheet(id, closeId) {
+      if (closingSheet?.id !== id) return false;
+      closingSheet = null;
+      openLayer = id;
+      const layer = document.getElementById(id);
+      const backdrop = document.getElementById(sheetBackdrops[id]);
+      backdrop.classList.remove("is-closing");
+      backdrop.classList.add("open");
+      layer.classList.add("open");
+      layer.setAttribute("aria-hidden", "false");
+      layer.inert = false;
+      document.getElementById(sheetTriggers[id])?.setAttribute("aria-expanded", "true");
+      document.getElementById(closeId).focus({ preventScroll: true });
+      return true;
+    }
+
+    function bindSheetBackdrop(id) {
+      const backdrop = document.getElementById(sheetBackdrops[id]);
+      let startedHere = false;
+      document.addEventListener("pointerdown", event => {
+        startedHere = event.target === backdrop && event.isPrimary && event.button === 0 && openLayer === id &&
+          !document.getElementById(id).classList.contains("spring-moving");
+      }, { capture: true });
+      backdrop.addEventListener("pointercancel", () => { startedHere = false; });
+      backdrop.addEventListener("click", event => {
+        const close = startedHere && event.target === backdrop && openLayer === id;
+        startedHere = false;
+        if (close) closeOverlay();
+      });
+    }
+
     function openOverlay(id, trigger, closeId) {
+      if (closingSheet) finishSheetClose(closingSheet.id);
       ctx.compare.hideCompareNotice();
       const layer = document.getElementById(id);
       const detailSpring = ctx.drawer.getSpring();
@@ -87,8 +141,9 @@
       const startY = activeSpring && ctx.phoneSheet.matches ? activeSpring.readY() ?? 0 : 0;
       const velocity = typeof flingVelocity === "number" ? flingVelocity : (activeSpring?.velocity ?? 0);
       const drawerId = ctx.state.activeDrawerId || ctx.drawer.getClosingId();
-      const keepClosingInteractive = wasDrawer && ctx.phoneSheet.matches && !ctx.reducedMotion.matches;
-      ctx.drawer.setClosingId(keepClosingInteractive ? drawerId : null);
+      const keepClosingInteractive = Boolean(activeSpring && ctx.phoneSheet.matches && !ctx.reducedMotion.matches);
+      const id = openLayer;
+      ctx.drawer.setClosingId(keepClosingInteractive && wasDrawer ? drawerId : null);
       openLayer = null;
       if (wasDrawer && !ctx.desktopWorkbench.matches) ctx.state.activeDrawerId = null;
       const keepSearchBackdrop = Boolean(ctx.searchOverlay?.isOpen() && !ctx.desktopWorkbench.matches);
@@ -97,12 +152,29 @@
         : keepSearchBackdrop
           ? ["appTopbar", "searchOverlay"]
           : ["appTopbar", "appMain"];
-      bgKeys.forEach(key => { document.getElementById(key).inert = false; });
-      if (keepSearchBackdrop) {
-        const searchScrollEl = document.getElementById("searchScroll");
-        if (searchScrollEl) searchScrollEl.scrollTop = savedSearchOverlayScroll;
+      const previousFocus = returnFocus;
+      function releaseBackground() {
+        bgKeys.forEach(key => { document.getElementById(key).inert = false; });
+        if (keepSearchBackdrop) {
+          const searchScrollEl = document.getElementById("searchScroll");
+          if (searchScrollEl) searchScrollEl.scrollTop = savedSearchOverlayScroll;
+        }
+        document.body.classList.remove("layer-open");
+        let trigger = previousFocus;
+        if (wasDrawer && !trigger?.isConnected) {
+          trigger = Array.from(document.querySelectorAll("#contentRoot [data-id]")).find(row => row.dataset.id === drawerId)
+            ?.querySelector(".result-card-main, .table-car-link");
+        }
+        const fallback = document.getElementById(keepSearchBackdrop ? "searchInput" : "resultToolbar");
+        (trigger?.isConnected ? trigger : fallback).focus({ preventScroll: true });
+        returnFocus = null;
       }
-      document.body.classList.remove("layer-open");
+
+      if (keepClosingInteractive) {
+        closingSheet = { id, release: releaseBackground };
+        document.getElementById(sheetBackdrops[id]).classList.add("is-closing");
+        if (layer.contains(document.activeElement)) document.activeElement.blur();
+      }
       document.getElementById("drawerBackdrop").classList.remove("open");
       if (wasFilterDrawer) {
         ctx.filters.getBackdrop().classList.remove("open");
@@ -114,18 +186,11 @@
       }
       if (wasBrandSheet) ctx.brands.onSheetClosed();
       if (wasDrawer && ctx.state.favoritesOnly && !U.isFavorite(ctx.state.garage[drawerId])) ctx.renderMain();
-      let trigger = returnFocus;
-      if (wasDrawer && !trigger?.isConnected) {
-        trigger = Array.from(document.querySelectorAll("#contentRoot [data-id]")).find(row => row.dataset.id === drawerId)
-          ?.querySelector(".result-card-main, .table-car-link");
-      }
-      const fallbackFocusEl = document.getElementById(keepSearchBackdrop ? "searchInput" : "resultToolbar");
-      (trigger?.isConnected ? trigger : fallbackFocusEl).focus({ preventScroll: true });
+      if (!keepClosingInteractive) releaseBackground();
       layer.classList.remove("open");
       layer.setAttribute("aria-hidden", "true");
       layer.inert = !keepClosingInteractive;
       if (activeSpring) activeSpring.close(startY, velocity);
-      returnFocus = null;
       if (wasDrawer) {
         ctx.drawer.clearNearbyPhotos();
         ctx.catalog.syncGarageBadge(drawerId);
@@ -134,6 +199,10 @@
     }
 
     function handleLayerKey(e) {
+      if (closingSheet && !openLayer) {
+        if (e.key === "Tab" || e.key === "Escape") e.preventDefault();
+        return true;
+      }
       if (!openLayer && !(ctx.drawer.hasPendingRequest() && e.key === "Escape")) return false;
       if (e.key === "Escape") {
         e.preventDefault();
@@ -195,7 +264,9 @@
         backdrop,
         isEnabled: () => ctx.phoneSheet.matches,
         isOpen: () => openLayer === "sortDrawer",
-        onDismissRequest: velocity => closeOverlay(velocity)
+        onDismissRequest: velocity => closeOverlay(velocity),
+        onReopen: () => reopenSheet("sortDrawer", "btnCloseSortDrawer"),
+        onSettled: ({ closed }) => { if (closed) finishSheetClose("sortDrawer"); }
       });
       trigger.addEventListener("click", () => {
         form.elements.field.value = ctx.state.sortField;
@@ -224,7 +295,7 @@
         ctx.renderMain({ flip: true, reason: "sort" });
       });
       document.getElementById("btnCloseSortDrawer").addEventListener("click", () => closeOverlay());
-      backdrop.addEventListener("click", () => closeOverlay());
+      bindSheetBackdrop("sortDrawer");
       ctx.desktopWorkbench.addEventListener("change", () => {
         if (ctx.desktopWorkbench.matches && openLayer === "sortDrawer") closeOverlay();
         sortSpring.reset();
@@ -343,6 +414,9 @@
       setReturnFocus: el => { returnFocus = el; },
       openOverlay,
       closeOverlay,
+      bindSheetBackdrop,
+      reopenSheet,
+      finishSheetClose,
       handleLayerKey,
       updateSortButtonUI,
       bindSortDrawer,

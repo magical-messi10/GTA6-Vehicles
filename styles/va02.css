@@ -192,47 +192,18 @@ body:not(.is-portal-view) :is(#appScroll, #searchOverlay) {
 }
 
 /* ==========================================================================
-   2. Topbar · Progressive Backdrop Blur
+   2. Topbar · Fixed Chrome
    ========================================================================== */
-#appTopbar::before,
-#appTopbar::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: transparent;
-  opacity: 0;
-}
-
 #appTopbar::before {
-  -webkit-backdrop-filter: blur(22px) saturate(1.2);
-  backdrop-filter: blur(22px) saturate(1.2);
-  -webkit-mask-image: linear-gradient(to bottom, #000 28%, rgb(0 0 0 / .45) 62%, transparent 94%);
-  mask-image: linear-gradient(to bottom, #000 28%, rgb(0 0 0 / .45) 62%, transparent 94%);
+  background: transparent;
 }
 
-#appTopbar::after {
-  -webkit-backdrop-filter: blur(8px) saturate(1.1);
-  backdrop-filter: blur(8px) saturate(1.1);
-  -webkit-mask-image: linear-gradient(to bottom, #000 40%, rgb(0 0 0 / .4) 76%, transparent);
-  mask-image: linear-gradient(to bottom, #000 40%, rgb(0 0 0 / .4) 76%, transparent);
+body:has(#detailDrawer:is(.open, .spring-moving)) #workspaceStage {
+  background: var(--lookup-results-ground, var(--paper-ground));
 }
 
-body:is(.s1-catch, .va-scrolled) #appTopbar::before,
-body:is(.s1-catch, .va-scrolled) #appTopbar::after {
-  opacity: 1;
-}
-
-body:is(.s1-catch, .va-scrolled) #appTopbar::after {
-  bottom: -18px;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  #appTopbar::before,
-  #appTopbar::after {
-    transition: opacity 160ms var(--ease-out), bottom 200ms var(--ease-out);
-  }
+body:has(#detailDrawer:is(.open, .spring-moving)) #appTopbar::before {
+  background: var(--lookup-results-ground, var(--paper-ground));
 }
 
 .topbar-inner {
@@ -571,7 +542,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   min-height: 40px;
 }
 
-#brandBrowser .brand-mode {
+:is(#brandBrowser, #brandSheet) .brand-mode {
   display: inline-grid;
   flex: 0 1 auto;
   grid-template-columns: repeat(2, 1fr);
@@ -579,7 +550,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   background: transparent;
 }
 
-#brandBrowser .brand-mode::before {
+:is(#brandBrowser, #brandSheet) .brand-mode::before {
   background: var(--lookup-selection);
   border-radius: 0;
   box-shadow: none;
@@ -587,32 +558,64 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   transition: transform 240ms var(--ease-out);
 }
 
+#brandSheet .brand-sheet-mode {
+  align-self: start;
+  margin: 0 12px 6px;
+}
+
+.active-filters {
+  position: relative;
+  z-index: 1;
+}
+
 :is(#brandBrowser, #brandSheet) .brand-choice::before {
   display: none;
 }
 
-#brandBrowser [data-brand-mode] {
+:is(#brandBrowser, #brandSheet) [data-brand-mode] {
+  position: relative;
   min-width: 0;
   min-height: 44px;
   padding: 6px 10px;
   border: 0;
   background: transparent;
   color: var(--muted);
-  font-weight: 500;
+  font-weight: 600;
   font-size: 15px;
-  transition: color 120ms var(--ease-out) 50ms, scale 120ms var(--ease-out);
+  transition: scale 120ms var(--ease-out);
 }
 
-#brandBrowser [data-brand-mode][aria-pressed="true"] {
+:is(#brandBrowser, #brandSheet) [data-brand-mode][aria-pressed="true"] {
+  color: var(--muted);
+}
+
+.brand-mode-light {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
   color: var(--paper-cream);
-  font-weight: 650;
+  pointer-events: none;
+  transition: clip-path 240ms var(--ease-out);
 }
 
-#brandBrowser [data-brand-mode][aria-pressed="true"]:focus-visible {
+[data-brand-mode="game"] .brand-mode-light {
+  clip-path: inset(0 0 0 100%);
+}
+
+[data-brand-mode="real"] .brand-mode-light {
+  clip-path: inset(0 100% 0 0);
+}
+
+[data-brand-mode][aria-pressed="true"] .brand-mode-light {
+  clip-path: inset(0);
+}
+
+:is(#brandBrowser, #brandSheet) [data-brand-mode][aria-pressed="true"]:focus-visible {
   outline-color: var(--lookup-accent-light);
 }
 
-#brandBrowser [data-brand-mode]:active {
+:is(#brandBrowser, #brandSheet) [data-brand-mode]:active {
   scale: .97;
 }
 
@@ -1190,8 +1193,21 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   background: var(--line-structural);
 }
 
-:is(#detailDrawer, #filterDrawer, #sortDrawer):not(.open):not(.spring-moving) {
+:is(#detailDrawer, #filterDrawer, #sortDrawer, #brandSheet):not(.open):not(.spring-moving) {
   box-shadow: none;
+}
+
+:is(#drawerBackdrop, #filterBackdrop, #sortBackdrop, #brandSheetBackdrop).e02-managed {
+  transition: none;
+}
+
+:is(#filterDrawer, #sortDrawer, #brandSheet).e02-sheet-active {
+  transition: none !important;
+  will-change: transform, opacity;
+}
+
+:is(#drawerBackdrop, #filterBackdrop, #sortBackdrop, #brandSheetBackdrop).is-closing {
+  pointer-events: auto;
 }
 
 @media (max-width: 1099px) {
@@ -1203,6 +1219,25 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   /* Native vertical scroll (120Hz on iOS); the sheet only takes over on a pull-down at the top. */
   #detailDrawer .drawer-body {
     touch-action: pan-y;
+  }
+
+  #detailDrawer.e02-sheet-active .drawer-header {
+    user-select: none;
+  }
+
+  :is(#filterDrawer, #sortDrawer, #brandSheet) {
+    bottom: -56px;
+    padding-bottom: 56px;
+    max-height: calc(100dvh - max(28px, env(safe-area-inset-top, 0px)) + 56px);
+  }
+
+  :is(#filterDrawerBody, #sortDrawerForm, #brandSheetBody) {
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+  }
+
+  :is(#filterDrawer, #sortDrawer, #brandSheet) .filter-drawer-head {
+    touch-action: none;
   }
 }
 
@@ -2307,7 +2342,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
     color: var(--lookup-accent-ink);
   }
 
-  #brandBrowser [data-brand-mode]:not([aria-pressed="true"]):hover {
+  :is(#brandBrowser, #brandSheet) [data-brand-mode]:not([aria-pressed="true"]):hover {
     background: transparent;
     color: color-mix(in srgb, var(--muted), var(--ink) 55%);
   }
@@ -2402,7 +2437,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
     padding-bottom: 10px;
   }
 
-  #brandBrowser [data-brand-mode] {
+  :is(#brandBrowser, #brandSheet) [data-brand-mode] {
     font-size: 13px;
   }
 
@@ -2463,16 +2498,19 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
     border-bottom-color: #403b57;
   }
 
-  #brandBrowser .brand-mode::before {
+  :is(#brandBrowser, #brandSheet) .brand-mode::before {
     inset-block: 7px;
   }
 
-  #brandBrowser [data-brand-mode][aria-pressed="true"]:focus-visible {
+  :is(#brandBrowser, #brandSheet) [data-brand-mode][aria-pressed="true"]:focus-visible {
     outline-color: var(--lookup-accent-ink);
   }
 
-  #appScroll {
+  body:not(.is-portal-view) {
     --lookup-results-ground: #fff;
+  }
+
+  #appScroll {
     background: var(--lookup-results-ground);
   }
 
@@ -2640,8 +2678,9 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   #brandHome,
   #appTopbar.has-passed-title #brandHome,
   .topbar .brand-badge,
-  #brandBrowser .brand-mode::before,
-  #brandBrowser [data-brand-mode],
+  :is(#brandBrowser, #brandSheet) .brand-mode::before,
+  :is(#brandBrowser, #brandSheet) [data-brand-mode],
+  .brand-mode-light,
   .topbar .search-track,
   #appMain .expand-switch .stat-toggle,
   .floating-expand-btn,
@@ -2651,7 +2690,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
     transition: none;
   }
 
-  #brandBrowser [data-brand-mode]:active {
+  :is(#brandBrowser, #brandSheet) [data-brand-mode]:active {
     scale: none;
   }
 }
