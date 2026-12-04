@@ -172,6 +172,8 @@
     let overlayVisible = false;
     let searchMode = null; // "hero" | "topbar"
     let pendingHeroRect = null;
+    let restoreSearchFocus = false;
+    let returningSearchFocus = false;
     let flight = null;
     let desktopFlightSpring = null;
     let heroPressTimer = 0;
@@ -339,7 +341,7 @@
         el, paper, fg, icon, big, small,
         from: fromRect,
         iconFrom: { left: iconRect.left, top: iconRect.top },
-        short: departure?.short || false,
+        labelFrames: departure?.labelFrames,
         to: null,
         iconTo: null
       };
@@ -356,7 +358,8 @@
       // Land the placeholder text where the real placeholder sits (icon inset + input padding),
       // so the small text never rides over the magnifier mid-flight.
       const padLeft = parseFloat(getComputedStyle(searchInput).paddingInlineStart) || 0;
-      flight.small.style.left = Math.max(0, inputRect.left - iconRect.left + padLeft) + "px";
+      flight.textTarget = Math.max(0, inputRect.left - iconRect.left + padLeft);
+      flight.small.style.left = flight.textTarget + "px";
     };
 
     const removeFlight = () => {
@@ -391,8 +394,16 @@
       flight.paper.style.transform = `translate3d(${((to.left - from.left) * k).toFixed(2)}px,${((to.top - from.top) * k).toFixed(2)}px,0) scale(${(1 + (sx - 1) * k).toFixed(4)},${(1 + (sy - 1) * k).toFixed(4)})`;
       flight.paper.style.opacity = (1 - smooth01(range01(k, 0.05, 0.65))).toFixed(3);
       flight.fg.style.transform = `translate3d(${((iconTo.left - iconFrom.left) * k).toFixed(2)}px,${((iconTo.top - iconFrom.top) * k).toFixed(2)}px,0)`;
-      flight.big.style.opacity = flight.short ? "0" : (1 - smooth01(range01(k, 0.20, 0.56))).toFixed(3);
-      flight.small.style.opacity = flight.short ? "1" : smooth01(range01(k, 0.40, 0.76)).toFixed(3);
+      const bigFade = smooth01(range01(k, 0.20, 0.56));
+      const smallFade = smooth01(range01(k, 0.40, 0.76));
+      const [bigFrom, smallFrom] = flight.labelFrames || [];
+      flight.big.style.opacity = ((bigFrom?.opacity ?? 1) * (1 - bigFade)).toFixed(3);
+      flight.small.style.opacity = ((smallFrom?.opacity ?? 0) * (1 - smallFade) + smallFade).toFixed(3);
+      if (bigFrom) {
+        flight.big.style.left = (bigFrom.left - iconFrom.left) + "px";
+        const start = smallFrom.left - iconFrom.left;
+        flight.small.style.left = (start + (flight.textTarget - start) * k) + "px";
+      }
       const handoff = smooth01(range01(k, 0.80, 1));
       flight.el.style.opacity = (1 - handoff).toFixed(3);
       flight.el.style.display = k >= 0.999 ? "none" : "block";
@@ -610,6 +621,12 @@
         ctx.state.search = "";
         ctx.renderMain({ flip: false, reason: "clear-search" });
       }
+      if (restoreSearchFocus && document.activeElement === document.body && !ctx.overlays.getOpenLayer()) {
+        returningSearchFocus = true;
+        (searchInput.tabIndex === 0 ? searchInput : vaHero)?.focus({ preventScroll: true });
+        returningSearchFocus = false;
+      }
+      restoreSearchFocus = false;
     };
 
     const searchSpring = ctx.motion.createContinuousSpring({
@@ -660,6 +677,7 @@
         }
       }
       isSearchOpen = true;
+      restoreSearchFocus = false;
       searchSpring.setParams(506, 43);
       searchSpring.setTarget(1);
       if (searchInput.value.trim()) {
@@ -676,8 +694,9 @@
       }
     };
 
-    const closeSearch = () => {
+    const closeSearch = ({ restoreFocus = false } = {}) => {
       if (!isSearchOpen && !overlayVisible) return;
+      restoreSearchFocus = restoreFocus;
       isSearchOpen = false;
       if (document.activeElement === searchInput) searchInput.blur();
       searchInput.value = "";
@@ -804,6 +823,7 @@
     });
 
     searchInput.addEventListener("focus", () => {
+      if (returningSearchFocus) return;
       if (ctx.desktopWorkbench.matches) {
         ctx.searchDock?.takeOver();
         vaHero.style.opacity = "0";
@@ -831,7 +851,7 @@
 
     cancelBtn.addEventListener("click", (e) => {
       e.preventDefault();
-      closeSearch();
+      closeSearch({ restoreFocus: e.detail === 0 });
     });
 
     clearHistoryBtn.addEventListener("click", () => {

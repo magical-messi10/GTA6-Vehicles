@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="styles/motion.css?v=20261201c">
 <link rel="stylesheet" href="styles/brand-logos.css?v=20261203i">
 <link rel="stylesheet" href="styles/navigation.css?v=20261203j">
-<link rel="stylesheet" href="styles/va02.css?v=motion-stage1-20261203">
+<link rel="stylesheet" href="styles/va02.css?v=detail-topbar-20261204">
 <link rel="stylesheet" href="styles/home.css?v=20261203j">
 <link rel="preload" href="assets/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/noto-sans-sc-400-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -395,6 +395,10 @@
   </div>
 
   <section class="results" aria-label="查车结果">
+  <div class="active-filters">
+    <div id="activeFilterChips" aria-label="当前筛选" role="group"></div>
+    <button type="button" class="btn btn-sm btn-ghost" id="btnResetFilters" hidden>清除筛选</button>
+  </div>
   <!-- 结果计数、性能条全局开关、排序与视图切换 -->
   <div class="toolbar" id="resultToolbar" tabindex="-1">
     <div class="result-meta">
@@ -461,10 +465,6 @@
     </div>
   </div>
 
-  <div class="active-filters">
-    <div id="activeFilterChips" aria-label="当前筛选" role="group"></div>
-    <button type="button" class="btn btn-sm btn-ghost" id="btnResetFilters" hidden>清除筛选</button>
-  </div>
   <!-- 数据渲染容器 -->
   <div id="contentRoot"><div class="catalog-loading" role="status" aria-live="polite"><span class="loading-spinner" aria-hidden="true"></span><span>正在加载车辆数据库…</span></div></div>
   </section>
@@ -505,33 +505,35 @@
 <!-- 移动端独立亚克力搜索覆盖层（< 1100px） -->
 <section class="search-overlay" id="searchOverlay" inert aria-hidden="true" aria-label="车辆搜索">
   <div class="search-scroll" id="searchScroll">
-    <div id="searchIdle">
-      <div class="region-block region-recent-search" id="regionRecentSearch">
-        <div class="block-head">
-          <h3>最近搜索</h3>
-          <button type="button" class="text-action" id="clearHistoryBtn">清除</button>
+    <div id="searchContentPlane">
+      <div id="searchIdle">
+        <div class="region-block region-recent-search" id="regionRecentSearch">
+          <div class="block-head">
+            <h3>最近搜索</h3>
+            <button type="button" class="text-action" id="clearHistoryBtn">清除</button>
+          </div>
+          <div class="chips-row" id="recentChips"></div>
         </div>
-        <div class="chips-row" id="recentChips"></div>
-      </div>
 
-      <div class="region-block region-recent-viewed" id="regionRecentViewed">
-        <div class="block-head">
-          <h3>最近浏览</h3>
-          <button type="button" class="text-action" id="clearViewedBtn">清除</button>
+        <div class="region-block region-recent-viewed" id="regionRecentViewed">
+          <div class="block-head">
+            <h3>最近浏览</h3>
+            <button type="button" class="text-action" id="clearViewedBtn">清除</button>
+          </div>
+          <div class="search-row-list" id="recentViewedGrid"></div>
         </div>
-        <div class="search-row-list" id="recentViewedGrid"></div>
       </div>
-    </div>
 
-    <div id="searchResults" hidden>
-      <div class="block-head">
-        <h3 id="searchResultCountTitle">匹配结果</h3>
+      <div id="searchResults" hidden>
+        <div class="block-head">
+          <h3 id="searchResultCountTitle">匹配结果</h3>
+        </div>
+        <div class="search-row-list" id="searchResultGrid"></div>
       </div>
-      <div class="search-row-list" id="searchResultGrid"></div>
-    </div>
 
-    <div id="searchEmpty" class="search-empty-box" hidden>
-      未找到匹配载具，试试其他车名、品牌或原型
+      <div id="searchEmpty" class="search-empty-box" hidden>
+        未找到匹配载具，试试其他车名、品牌或原型
+      </div>
     </div>
   </div>
 </section>
@@ -627,20 +629,20 @@
 
 
 
-<script src="js/e02-drawer-motion.js?v=e02m1-20261203"></script>
-<script src="js/motion.js?v=e02m1-20261203"></script>
+<script src="js/e02-drawer-motion.js?v=detail-depth-20261204"></script>
+<script src="js/motion.js?v=detail-depth-20261204"></script>
 <script src="js/e04-card-motion.js?v=20261128b"></script>
 <script src="js/modules/utils.js?v=20261128a"></script>
 <script src="js/modules/brands.js?v=motion-stage1-20261203"></script>
 <script src="js/modules/filters.js?v=e02m1-20261203"></script>
 <script src="js/modules/catalog.js?v=20261128a"></script>
 <script src="js/modules/compare.js?v=motion-stage1-20261203"></script>
-<script src="js/modules/detail-drawer.js?v=motion-stage1-20261203"></script>
+<script src="js/modules/detail-drawer.js?v=detail-depth-20261204"></script>
 <script src="js/modules/search-overlay.js?v=motion-stage1-20261203"></script>
 <script src="js/modules/overlays.js?v=e02m1-20261203"></script>
 <script src="js/modules/atlas.js?v=20261202b"></script>
 <script src="js/modules/home.js?v=20261203w"></script>
 <script src="js/modules/lookup-palette.js?v=20261203q"></script>
-<script src="js/app.js?v=motion-stage1-20261203"></script>
+<script src="js/app.js?v=search-dock-20261204"></script>
 </body>
 </html>

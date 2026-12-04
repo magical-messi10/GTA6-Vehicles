@@ -45,6 +45,7 @@
     const mobileBrands = matchMedia("(max-width: 720px)");
     let brandDirectoryOpen = false;
     let sheetSpring;
+    const directoryPositions = { game: 0, real: 0 };
 
     function sortedBrandList(mode) {
       if (brandLists.has(mode)) return brandLists.get(mode);
@@ -182,6 +183,7 @@
       const backdrop = document.getElementById("brandSheetBackdrop");
       sheetSpring = ctx.motion.createSpringDrawer({
         panel: sheet,
+        backgroundMotion: { dim: 0.31 },
         handleSelector: ".sheet-grabber, .filter-drawer-head",
         scrollEl: sheetBody,
         backdrop,
@@ -198,24 +200,23 @@
       });
 
       function setDirectoryOpen(open) {
+        const mode = ctx.state.brandMode;
+        if (!open) directoryPositions[mode] = brandScrollEl.scrollTop;
         brandDirectoryOpen = open;
         renderBrandOptions();
         directory.inert = !open;
         directory.setAttribute("aria-hidden", String(!open));
         directory.classList.toggle("is-open", open);
-        if (open && !ctx.reducedMotion.matches) {
-          const cols = ctx.desktopWorkbench.matches ? 3 : 4;
-          const visibleTiles = Array.from(all.children).filter(tile => {
-            if (tile.hidden) return false;
-            const r = tile.getBoundingClientRect();
-            const sr = brandScrollEl.getBoundingClientRect();
-            return sr.height === 0 || (r.top <= sr.bottom + 8 && r.bottom >= sr.top);
-          });
-          const emblems = visibleTiles.map(t => t.querySelector(".emblem")).filter(Boolean);
-          const copies = visibleTiles.map(t => t.querySelector(".brand-copy")).filter(Boolean);
-          ctx.motion.spatialReveal(emblems, { origin: "top-center", columns: cols, limit: visibleTiles.length, step: 35, maxDelay: 100, duration: 240, scale: 0.84, y: -5 });
-          ctx.motion.spatialReveal(copies, { origin: "top-center", columns: cols, limit: visibleTiles.length, step: 35, maxDelay: 100, duration: 220, scale: 1, y: -4, extraDelay: 18 });
+        if (open) {
+          brandScrollEl.scrollTop = directoryPositions[mode];
+          revealDirectory(brandScrollEl);
         }
+      }
+
+      function revealDirectory(viewportEl) {
+        ctx.motion.spatialReveal(all.querySelectorAll("button:not([hidden])"), {
+          viewportEl, duration: 170, maxDelay: 0, scale: 1, y: 3, opacityFrom: .78
+        });
       }
 
       toggle.addEventListener("click", () => {
@@ -228,22 +229,27 @@
           return;
         }
         sheetBody.append(all);
-        sheetBody.scrollTop = 0;
         document.getElementById("brandSheetTitle").textContent = "全部" + brandModes[ctx.state.brandMode].label;
         brandDirectoryOpen = true;
         renderBrandOptions();
         backdrop.classList.add("open");
         ctx.overlays.openOverlay("brandSheet", toggle, "btnCloseBrandSheet");
+        sheetBody.scrollTop = directoryPositions[ctx.state.brandMode];
       });
       document.getElementById("btnCloseBrandSheet").addEventListener("click", () => ctx.overlays.closeOverlay());
       ctx.overlays.bindSheetBackdrop("brandSheet");
-      mobileBrands.addEventListener("change", () => {
+      let directoryIsMobile = mobileBrands.matches;
+      function syncDirectoryBreakpoint() {
+        if (directoryIsMobile === mobileBrands.matches) return;
+        directoryIsMobile = mobileBrands.matches;
         if (ctx.overlays.getOpenLayer() === "brandSheet") ctx.overlays.closeOverlay();
         else if (brandDirectoryOpen) setDirectoryOpen(false);
         sheetSpring.reset();
         if (!mobileBrands.matches) brandScrollEl.append(all);
         renderBrandOptions();
-      });
+      }
+      mobileBrands.addEventListener("change", syncDirectoryBreakpoint);
+      if ("ResizeObserver" in window) new ResizeObserver(syncDirectoryBreakpoint).observe(document.documentElement);
       directory.addEventListener("keydown", event => {
         if (event.key === "Escape") {
           event.preventDefault();
@@ -278,14 +284,20 @@
         destination?.focus({ preventScroll: true });
       });
 
-      const directoryPositions = { game: 0, real: 0 };
       const modeAnimations = new Map();
+      let outgoingRail;
 
       function applyBrandMode(mode) {
         const previous = ctx.state.brandMode;
         if (mode === previous) return;
+        const layoutBefore = ctx.captureCatalogLayout(true);
         const directoryScroller = mobileBrands.matches ? sheetBody : brandScrollEl;
         if (brandDirectoryOpen) directoryPositions[previous] = directoryScroller.scrollTop;
+        outgoingRail?.remove();
+        const oldRail = !ctx.reducedMotion.matches && rail.getClientRects().length ? rail.cloneNode(true) : null;
+        const railStyle = oldRail && getComputedStyle(rail);
+        const oldOpacity = railStyle?.opacity;
+        const oldTransform = railStyle?.transform;
         const interrupted = new Map();
         for (const [target, animation] of modeAnimations) {
           const style = getComputedStyle(target);
@@ -300,14 +312,30 @@
           directoryScroller.scrollTop = directoryPositions[mode];
           document.getElementById("brandSheetTitle").textContent = "全部" + brandModes[mode].label;
         }
-        ctx.renderMain({ reason: "brand-mode", skipBrandRail: true });
+        ctx.renderMain({ reason: "brand-mode", skipBrandRail: true, layoutBefore });
 
         if (ctx.reducedMotion.matches || typeof rail.animate !== "function") return;
         const direction = mode === "real" ? 1 : -1;
+        if (oldRail) {
+          for (const el of oldRail.querySelectorAll("[id]")) el.removeAttribute("id");
+          oldRail.removeAttribute("id");
+          oldRail.classList.add("brand-rail-outgoing");
+          oldRail.inert = true;
+          oldRail.setAttribute("aria-hidden", "true");
+          rail.after(oldRail);
+          outgoingRail = oldRail;
+          oldRail.animate([
+            { opacity: oldOpacity, transform: oldTransform },
+            { opacity: 0, transform: "translateX(" + -direction * 5 + "px)" }
+          ], { duration: 160, easing: "cubic-bezier(.16,1,.3,1)" }).onfinish = () => {
+            oldRail.remove();
+            if (outgoingRail === oldRail) outgoingRail = null;
+          };
+        }
         const targets = brandDirectoryOpen ? [rail, all] : [rail];
         for (const target of targets) {
           const anim = target.animate([
-            interrupted.get(target) || { opacity: 0.86, transform: "translateX(" + direction * 5 + "px)" },
+            interrupted.get(target) || { opacity: 0.76, transform: "translateX(" + direction * 5 + "px)" },
             { opacity: 1, transform: "none" }
           ], { duration: 190, easing: "cubic-bezier(.2,.75,.25,1)" });
           modeAnimations.set(target, anim);
@@ -326,14 +354,22 @@
         const key = chosen.dataset.brandKey;
         const mode = ctx.state.brandMode;
         const fromDirectory = all.contains(chosen);
+        const layoutBefore = ctx.captureCatalogLayout();
         ctx.state.brandFilters[mode] = ctx.state.brandFilters[mode] === key ? "" : key;
         if (ctx.overlays.getOpenLayer() === "brandSheet") {
+          ctx.renderMain({ flip: true, reason: "brand", layoutBefore });
+          const replacement = rail.querySelector(`[data-brand-key="${CSS.escape(key)}"][aria-pressed="true"]`);
+          if (replacement) ctx.overlays.setReturnFocus(replacement);
           ctx.overlays.closeOverlay();
-        } else if (brandDirectoryOpen) {
+          return;
+        }
+        if (brandDirectoryOpen) {
           if (fromDirectory) toggle.focus({ preventScroll: true });
+          directory.classList.add("is-layout-committing");
           setDirectoryOpen(false);
         }
-        ctx.renderMain({ flip: true, reason: "brand" });
+        ctx.renderMain({ flip: true, reason: "brand", layoutBefore });
+        directory.classList.remove("is-layout-committing");
       }
       document.getElementById("brandBrowser").addEventListener("click", handleBrandClick);
       sheet.addEventListener("click", handleBrandClick);
@@ -366,6 +402,7 @@
       isDirectoryOpen: () => brandDirectoryOpen,
       getSheetSpring: () => sheetSpring,
       onSheetClosed() {
+        directoryPositions[ctx.state.brandMode] = document.getElementById("brandSheetBody").scrollTop;
         brandDirectoryOpen = false;
         document.getElementById("brandSheetBackdrop").classList.remove("open");
         syncDirectoryToggle();

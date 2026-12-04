@@ -361,68 +361,88 @@
     });
   }
 
-  function captureFlip(items, { keyOf, viewportEl, maxItems = 20 } = {}) {
-    const map = new Map();
-    if (reduced.matches || !items) return map;
+  function visibleFlipItems(items, viewportEl, maxItems, ordered) {
     const vp = viewportEl?.getBoundingClientRect();
     const visible = [];
-    for (const item of items) {
+    let start = 0;
+    const end = items.length;
+    if (ordered && vp) {
+      // This range includes adjacent rows whose active transforms can put them
+      // inside the viewport before their layout boxes get there.
+      const nearTop = vp.top - 180;
+      let hi = end;
+      while (start < hi) {
+        const mid = (start + hi) >>> 1;
+        if (items[mid].getBoundingClientRect().bottom < nearTop) start = mid + 1;
+        else hi = mid;
+      }
+    }
+    for (let index = start; index < end; index++) {
+      const item = items[index];
       if (!item.isConnected) continue;
       const rect = item.getBoundingClientRect();
+      if (ordered && vp && rect.top > vp.bottom + 180) break;
       if (rect.width === 0 && rect.height === 0) continue;
       if (vp) {
-        if (rect.top > vp.bottom) break;
-        if (rect.bottom < vp.top) continue;
+        if (rect.top > vp.bottom || rect.bottom < vp.top ||
+            rect.left > vp.right || rect.right < vp.left) continue;
       }
       visible.push({ item, rect });
       if (visible.length >= maxItems) break;
     }
-    for (const { item, rect } of visible) {
-      const running = flipActive.get(item);
-      if (running) {
-        running.cancel();
-        flipActive.delete(item);
+    return visible;
+  }
+
+  function captureFlip(items, { keyOf = item => item.dataset.id, viewportEl, maxItems = 20, ordered = false } = {}) {
+    const map = new Map();
+    if (!items) return map;
+    if (!reduced.matches) {
+      const orderedNow = ordered && !Array.prototype.some.call(items, item => flipActive.has(item));
+      for (const { item, rect } of visibleFlipItems(items, viewportEl, maxItems, orderedNow)) {
+        const key = keyOf(item);
+        if (key) {
+          const opacity = flipActive.has(item) ? Number(getComputedStyle(item).opacity) : 1;
+          map.set(key, { left: rect.left, top: rect.top, width: rect.width, height: rect.height, opacity });
+        }
       }
-      const key = keyOf ? keyOf(item) : item.dataset.id;
-      if (key) map.set(key, rect);
+    }
+    for (const item of items) {
+      flipActive.get(item)?.cancel();
+      flipActive.delete(item);
     }
     return map;
   }
 
-  function playFlip(items, prevRects, { keyOf, viewportEl, maxItems = 20, duration = panel } = {}) {
+  function playFlip(items, prevRects, {
+    keyOf = item => item.dataset.id, viewportEl, maxItems = 20, duration = panel, ordered = false,
+    enter = ui, enterDelay = 0, enterOpacity = .75, enterY = 8, fallback,
+    layoutEasing = easeSnap, maxDistance = Infinity
+  } = {}) {
     if (reduced.matches || !items || !prevRects) return;
-    const vp = viewportEl?.getBoundingClientRect();
-    let count = 0;
-    for (const item of items) {
-      if (!item.isConnected || !item.animate) continue;
-      const last = item.getBoundingClientRect();
-      if (last.width === 0 && last.height === 0) continue;
-      if (vp) {
-        if (last.top > vp.bottom) break;
-        if (last.bottom < vp.top) continue;
-      }
-      const key = keyOf ? keyOf(item) : item.dataset.id;
-      const first = key ? prevRects.get(key) : null;
+    for (const { item, rect: last } of visibleFlipItems(items, viewportEl, maxItems, ordered)) {
+      if (!item.animate) continue;
+      const first = prevRects.get(keyOf(item)) || fallback?.(item, last);
       let anim = null;
       if (first) {
         const dx = first.left - last.left;
         const dy = first.top - last.top;
-        if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+        const distance = Math.hypot(dx, dy);
+        if (distance <= maxDistance && (distance > 0.5 || first.opacity < .99)) {
           anim = item.animate(
             [
-              { transform: `translate3d(${dx}px, ${dy}px, 0)` },
-              { transform: "none" }
+              { transform: `translate3d(${dx}px, ${dy}px, 0)`, opacity: first.opacity },
+              { transform: "none", opacity: 1 }
             ],
-            { duration, easing: easeSnap }
+            { duration, easing: layoutEasing }
           );
         }
-      } else {
+      } else if (enter) {
         anim = item.animate(
           [
-            { opacity: 0.75, transform: "translate3d(0, 8px, 0)" },
+            { opacity: enterOpacity, transform: `translate3d(0, ${enterY}px, 0)` },
             { opacity: 1, transform: "none" }
           ],
-          { duration: ui, easing }
+          { duration: enter, delay: enterDelay, easing, fill: "backwards" }
         );
       }
       if (anim) {
@@ -431,8 +451,6 @@
           if (flipActive.get(item) === anim) flipActive.delete(item);
         };
       }
-      count++;
-      if (count >= maxItems) break;
     }
   }
 
@@ -455,6 +473,7 @@
     maxVelocity = 2400,
     e02 = true,
     getBgTargets = null,
+    backgroundMotion,
     getLayerMap = null,
     getBarFills = null,
     getBarTracks = null
@@ -466,6 +485,7 @@
         handleSelector,
         scrollEl,
         getBgTargets,
+        backgroundMotion,
         getLayerMap,
         getBarFills,
         getBarTracks,

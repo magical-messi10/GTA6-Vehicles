@@ -182,6 +182,7 @@
       const body = document.getElementById("filterBody");
       const mobileTrigger = document.getElementById("mobileFilterTrigger");
       filterSpring = ctx.motion.createSpringDrawer({
+        backgroundMotion: { dim: 0.31 },
         panel: filterDrawerEl,
         handleSelector: ".sheet-grabber, .filter-drawer-head",
         scrollEl: document.getElementById("filterDrawerBody"),
@@ -254,9 +255,28 @@
       const activeKeys = chips.map(keyFor);
       recentFilters = recentFilters.filter(k => activeKeys.includes(k));
       recentFilters.push(...activeKeys.filter(k => !recentFilters.includes(k)));
-      document.getElementById("activeFilterChips").innerHTML = chips.map(([field, value, label], index) =>
-        `<button type="button" data-filter="${field}" data-value="${U.escHtml(value)}" data-filter-key="${U.escHtml(activeKeys[index])}" aria-label="移除 ${U.escHtml(label)}"><span>${U.escHtml(label)}</span><span aria-hidden="true">×</span></button>`
-      ).join("");
+      const container = document.getElementById("activeFilterChips");
+      const existing = new Map(Array.from(container.children, chip => [chip.dataset.filterKey, chip]));
+      for (const [key, chip] of existing) {
+        if (!activeKeys.includes(key)) chip.remove();
+      }
+      chips.forEach(([field, value, label], index) => {
+        const key = activeKeys[index];
+        let chip = existing.get(key);
+        if (!chip) {
+          chip = document.createElement("button");
+          chip.type = "button";
+          Object.assign(chip.dataset, { filter: field, value, filterKey: key });
+          chip.setAttribute("aria-label", "移除 " + label);
+          const text = document.createElement("span");
+          text.textContent = label;
+          const close = document.createElement("span");
+          close.setAttribute("aria-hidden", "true");
+          close.textContent = "×";
+          chip.append(text, close);
+        }
+        if (container.children[index] !== chip) container.insertBefore(chip, container.children[index] || null);
+      });
     }
 
     function getRecentFilterKey() {

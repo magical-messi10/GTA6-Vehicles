@@ -65,6 +65,7 @@
     scrollEl = null,
     handleSelector = null,
     getBgTargets = () => [],
+    backgroundMotion = {},
     getLayerMap = null,
     getBarFills = null,
     getBarTracks = null,
@@ -78,6 +79,7 @@
     onPaint = null
   }) {
     const events = new AbortController();
+    const { scaleDrop = BG_SCALE_DROP, sink = BG_SINK_PX, dim = DIM_OPACITY, originOffset = () => 0 } = backgroundMotion;
 
     // Simulation state
     let p = 0;
@@ -411,12 +413,18 @@
       return { resolvedLayers, fills, bgTargets };
     }
 
-    function syncBgOrigin() {
-      const originY = (Math.max(1, getStageHeight()) * 0.08).toFixed(2) + "px";
-      const bgTargets = (typeof getBgTargets === "function" ? getBgTargets() : []).filter(Boolean);
-      for (let i = 0; i < bgTargets.length; i++) {
-        bgTargets[i].style.transformOrigin = `50% ${originY}`;
-      }
+    function setBgOrigin(el) {
+      const originY = Math.max(1, getStageHeight()) * 0.08 + originOffset(el);
+      el.style.transformOrigin = `50% ${originY.toFixed(2)}px`;
+    }
+
+    function backgroundPose(progress) {
+      const bgT = gate(clamp(progress, 0, 1), 0, 1);
+      const movement = isReducedMotion() || bgT <= 0.0002 ? 0 : bgT;
+      const bgScale = 1 - scaleDrop * movement;
+      const bgTy = sink * movement;
+      const transform = movement ? `translate3d(0,${bgTy.toFixed(2)}px,0) scale(${bgScale.toFixed(4)})` : "none";
+      return { bgT, bgScale, bgTy, shadeOp: dim * bgT, transform };
     }
 
     function setManagedClasses(active) {
@@ -484,22 +492,18 @@
       sheet.style.transform = pose.transform;
       sheet.style.opacity = String(pose.opacity);
 
-      const bgT = gate(vp, 0.0, 1.0);
-      const sc = 1 - BG_SCALE_DROP * bgT;
-      const ty = BG_SINK_PX * bgT;
-      const bgTf = bgT > 0.0002 ? `translate3d(0,${ty.toFixed(2)}px,0) scale(${sc.toFixed(4)})` : "none";
-      const originY = (Math.max(1, getStageHeight()) * 0.08).toFixed(2) + "px";
+      const { bgT, bgScale, bgTy, shadeOp, transform: bgTf } = backgroundPose(p);
       for (let i = 0; i < bgTargets.length; i++) {
         const el = bgTargets[i];
         el.classList.toggle("e02-bg-active", bgT > 0.0002);
         el.classList.add("e02-bg-moving");
-        el.style.transformOrigin = `50% ${originY}`;
+        setBgOrigin(el);
         el.style.transform = bgTf;
       }
 
       if (backdrop) {
         backdrop.classList.add("e02-managed");
-        backdrop.style.opacity = String((DIM_OPACITY * bgT).toFixed(3));
+        backdrop.style.opacity = shadeOp.toFixed(3);
       }
 
       for (let i = 0; i < LAYER_SPECS.length; i++) {
@@ -524,7 +528,7 @@
         fills[i].style.transform = `scaleX(${val.toFixed(4)})`;
       }
 
-      onPaint?.({ p, vp, v, a, bgT, bgScale: sc, bgTy: ty, shadeOp: DIM_OPACITY * bgT, layers: layerStates, bars: barStates });
+      onPaint?.({ p, vp, v, a, bgT, bgScale, bgTy, shadeOp, layers: layerStates, bars: barStates });
     }
 
     function cancelActiveFlight() {
@@ -597,18 +601,16 @@
         sheet.style.removeProperty("opacity");
         sheet.style.removeProperty("transform-origin");
         const { resolvedLayers, fills, bgTargets } = resolveTargets();
-        const originY = (Math.max(1, getStageHeight()) * 0.08).toFixed(2) + "px";
-        const sc = 1 - BG_SCALE_DROP;
-        const bgTf = `translate3d(0,${BG_SINK_PX}px,0) scale(${sc.toFixed(4)})`;
+        const { bgT, bgScale, bgTy, shadeOp, transform: bgTf } = backgroundPose(1);
         for (let i = 0; i < bgTargets.length; i++) {
           bgTargets[i].classList.add("e02-bg-active");
           bgTargets[i].classList.remove("e02-bg-moving");
-          bgTargets[i].style.transformOrigin = `50% ${originY}`;
+          setBgOrigin(bgTargets[i]);
           bgTargets[i].style.transform = bgTf;
         }
         if (backdrop) {
           backdrop.classList.add("e02-managed");
-          backdrop.style.opacity = String(DIM_OPACITY);
+          backdrop.style.opacity = String(shadeOp);
         }
         for (let i = 0; i < resolvedLayers.length; i++) {
           const els = resolvedLayers[i];
@@ -623,7 +625,7 @@
           fills[i].style.removeProperty("transform");
           fills[i].style.removeProperty("transform-origin");
         }
-        onPaint?.({ p: 1, vp: 1, v: 0, a: 0, bgT: 1, bgScale: sc, bgTy: BG_SINK_PX, shadeOp: DIM_OPACITY, layers: layerStates, bars: barStates });
+        onPaint?.({ p: 1, vp: 1, v: 0, a: 0, bgT, bgScale, bgTy, shadeOp, layers: layerStates, bars: barStates });
       }
 
       onSettled?.({ closed: to === 0 });
@@ -673,7 +675,7 @@
       });
 
       const { resolvedLayers, fills, bgTargets } = resolveTargets();
-      syncBgOrigin();
+      bgTargets.forEach(setBgOrigin);
       setManagedClasses(true);
 
       const anims = [];
@@ -696,13 +698,8 @@
       sheet.style.removeProperty("opacity");
       anims.push(sheetAnim);
 
-      const bgKeyframes = sampleIdx.map((k, pos) => {
-        const b = gate(clamp(table[k].p, 0, 1), 0, 1);
-        return {
-          offset: offsets[pos],
-          transform: `translate3d(0,${(BG_SINK_PX * b).toFixed(2)}px,0) scale(${(1 - BG_SCALE_DROP * b).toFixed(4)})`
-        };
-      });
+      const bgPoses = sampleIdx.map(k => backgroundPose(table[k].p));
+      const bgKeyframes = bgPoses.map(({ transform }, pos) => ({ offset: offsets[pos], transform }));
       for (let i = 0; i < bgTargets.length; i++) {
         anims.push(bgTargets[i].animate(bgKeyframes, opts));
       }
@@ -712,7 +709,7 @@
           backdrop.animate(
             sampleIdx.map((k, pos) => ({
               offset: offsets[pos],
-              opacity: (DIM_OPACITY * gate(clamp(table[k].p, 0, 1), 0, 1)).toFixed(3)
+              opacity: bgPoses[pos].shadeOp.toFixed(3)
             })),
             opts
           )
@@ -1162,15 +1159,15 @@
       bakeTrajectory,
       sampleTableAt,
       refreshMeasure: measure,
-      getState: () => ({
-        p, v, a, target,
-        bgScale: 1 - BG_SCALE_DROP * gate(clamp(p, 0, 1), 0, 1),
-        bgTy: BG_SINK_PX * gate(clamp(p, 0, 1), 0, 1),
-        shadeOp: DIM_OPACITY * gate(clamp(p, 0, 1), 0, 1),
-        layers: layerStates.map(s => ({ ...s })),
-        bars: barStates.map(b => ({ ...b })),
-        activeFlight
-      }),
+      getState: () => {
+        const { bgScale, bgTy, shadeOp } = backgroundPose(p);
+        return {
+          p, v, a, target, bgScale, bgTy, shadeOp,
+          layers: layerStates.map(s => ({ ...s })),
+          bars: barStates.map(b => ({ ...b })),
+          activeFlight
+        };
+      },
       reset: () => {
         cancelActiveFlight();
         cancelAnimationFrame(inertiaRaf);

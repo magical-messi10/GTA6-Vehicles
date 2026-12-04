@@ -510,7 +510,14 @@
         e02: true,
         getBgTargets: () => {
           const searchOverlay = document.getElementById("searchOverlay");
-          return [document.getElementById(searchOverlay?.classList.contains("is-visible") ? "searchScroll" : "appScroll")];
+          return [document.getElementById(searchOverlay?.classList.contains("is-visible") ? "searchContentPlane" : "appMain")];
+        },
+        backgroundMotion: {
+          scaleDrop: 0.012,
+          sink: 5,
+          dim: 0.08,
+          // Keep the scale pivot near the viewport even when the list is scrolled far down.
+          originOffset: el => el.parentElement.scrollTop - el.offsetTop
         },
         getLayerMap: () => {
           const body = document.getElementById("drawerBody");

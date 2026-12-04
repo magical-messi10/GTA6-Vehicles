@@ -42,17 +42,21 @@
       brandSheet: "brandDirectoryToggle"
     };
 
-    function finishSheetClose(id) {
+    function finishSheetClose(id, interrupted = false) {
       if (closingSheet?.id !== id) return;
-      const { release } = closingSheet;
+      const { release, restoreChildren, spring } = closingSheet;
       closingSheet = null;
       document.getElementById(sheetBackdrops[id]).classList.remove("is-closing");
-      document.getElementById(id).inert = true;
-      release();
+      const layer = document.getElementById(id);
+      layer.inert = true;
+      restoreChildren?.();
+      if (interrupted) spring?.reset();
+      release(!interrupted);
     }
 
     function reopenSheet(id, closeId) {
       if (closingSheet?.id !== id) return false;
+      closingSheet.restoreChildren?.();
       closingSheet = null;
       openLayer = id;
       const layer = document.getElementById(id);
@@ -62,6 +66,11 @@
       layer.classList.add("open");
       layer.setAttribute("aria-hidden", "false");
       layer.inert = false;
+      if (id !== "detailDrawer") {
+        document.getElementById("appTopbar").inert = true;
+        document.getElementById("appMain").inert = true;
+        document.body.classList.add("layer-open");
+      }
       document.getElementById(sheetTriggers[id])?.setAttribute("aria-expanded", "true");
       document.getElementById(closeId).focus({ preventScroll: true });
       return true;
@@ -83,7 +92,7 @@
     }
 
     function openOverlay(id, trigger, closeId) {
-      if (closingSheet) finishSheetClose(closingSheet.id);
+      if (closingSheet) finishSheetClose(closingSheet.id, true);
       ctx.compare.hideCompareNotice();
       const layer = document.getElementById(id);
       const detailSpring = ctx.drawer.getSpring();
@@ -153,27 +162,44 @@
           ? ["appTopbar", "searchOverlay"]
           : ["appTopbar", "appMain"];
       const previousFocus = returnFocus;
-      function releaseBackground() {
+      const shortClose = keepClosingInteractive && !wasDrawer;
+      let backgroundReleased = false;
+      function unlockBackground() {
+        if (backgroundReleased) return;
+        backgroundReleased = true;
         bgKeys.forEach(key => { document.getElementById(key).inert = false; });
         if (keepSearchBackdrop) {
           const searchScrollEl = document.getElementById("searchScroll");
           if (searchScrollEl) searchScrollEl.scrollTop = savedSearchOverlayScroll;
         }
         document.body.classList.remove("layer-open");
+      }
+      function releaseBackground(restoreFocus = true) {
+        unlockBackground();
         let trigger = previousFocus;
         if (wasDrawer && !trigger?.isConnected) {
           trigger = Array.from(document.querySelectorAll("#contentRoot [data-id]")).find(row => row.dataset.id === drawerId)
             ?.querySelector(".result-card-main, .table-car-link");
         }
         const fallback = document.getElementById(keepSearchBackdrop ? "searchInput" : "resultToolbar");
-        (trigger?.isConnected ? trigger : fallback).focus({ preventScroll: true });
+        if (restoreFocus && (!shortClose || document.activeElement === document.body)) {
+          (trigger?.isConnected ? trigger : fallback).focus({ preventScroll: true });
+        }
         returnFocus = null;
       }
 
       if (keepClosingInteractive) {
-        closingSheet = { id, release: releaseBackground };
+        const children = shortClose ? [...layer.children].filter(child => !child.inert) : [];
+        closingSheet = {
+          id, release: releaseBackground, short: shortClose, spring: activeSpring,
+          restoreChildren: () => children.forEach(child => { child.inert = false; })
+        };
         document.getElementById(sheetBackdrops[id]).classList.add("is-closing");
         if (layer.contains(document.activeElement)) document.activeElement.blur();
+        if (shortClose) {
+          for (const child of children) child.inert = true;
+          unlockBackground();
+        }
       }
       document.getElementById("drawerBackdrop").classList.remove("open");
       if (wasFilterDrawer) {
@@ -199,7 +225,7 @@
     }
 
     function handleLayerKey(e) {
-      if (closingSheet && !openLayer) {
+      if (closingSheet && !openLayer && !closingSheet.short) {
         if (e.key === "Tab" || e.key === "Escape") e.preventDefault();
         return true;
       }
@@ -259,6 +285,7 @@
       }).join("");
       sortSpring = ctx.motion.createSpringDrawer({
         panel,
+        backgroundMotion: { dim: 0.31 },
         handleSelector: ".sheet-grabber, .filter-drawer-head",
         scrollEl: form,
         backdrop,

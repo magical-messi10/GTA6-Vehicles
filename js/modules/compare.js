@@ -40,9 +40,9 @@
     let compareHighlightBest = true;
     let compareDiffOnly = false;
     let comparisonPosition = null;
-    let pickerSignature = "";
     let pickerSlots = Array(4).fill(null);
-    let panelMotion;
+    let panelMotions = [];
+    let comparisonMembers = "";
     let restoringFocus = false;
 
     function rememberComparison() {
@@ -163,28 +163,47 @@
         : '<span class="compare-no-photo" aria-hidden="true"></span>';
     }
 
+    function reconcileChildren(parent, incoming, keyOf, update = () => {}) {
+      const old = new Map(Array.from(parent.children, node => [keyOf(node), node]));
+      incoming.forEach((next, index) => {
+        const key = keyOf(next);
+        const node = old.get(key) || next;
+        if (node !== next) update(node, next);
+        if (parent.children[index] !== node) parent.insertBefore(node, parent.children[index] || null);
+        old.delete(key);
+      });
+      old.forEach(node => node.remove());
+    }
+
+    function markupNode(markup) {
+      const template = document.createElement("template");
+      template.innerHTML = markup;
+      return template.content.firstElementChild;
+    }
+
     function renderPicker() {
       const input = document.getElementById("compareSearch");
       const terms = U.normalizeText(input.value).trim().split(/\s+/).filter(Boolean);
       const matches = ctx.vehicles.filter(v => U.matchesText(terms, v._searchNorm, v._searchCompact));
       const limited = matches.slice(0, 24);
       const list = document.getElementById("compareCandidates");
-      const signature = limited.map(v => v.id).join("|");
-      if (signature !== pickerSignature) {
-        pickerSignature = signature;
-        list.innerHTML = limited.map(v => {
-        const on = ctx.state.compareIds.includes(v.id);
+      const existing = new Map(Array.from(list.children, node => [node.dataset.pick, node]));
+      const focused = list.contains(document.activeElement) ? document.activeElement : null;
+      const choices = limited.map(v => {
+        if (existing.has(v.id)) return existing.get(v.id);
         const prototype = U.displayPrototype(v);
-        return `<button type="button" data-pick="${U.escHtml(v.id)}" aria-pressed="${on}" ${!on && ctx.state.compareIds.length === 4 ? "disabled" : ""}>${compareThumbnail(v)}<span><b>${U.vehicleNameMarkup(v.nameZh || v.nameEn)}</b><small>${prototype ? U.escHtml(prototype) : U.vehicleNameMarkup(v.nameEn)}</small></span><i aria-hidden="true">${on ? "✓" : "+"}</i></button>`;
-        }).join("");
-      } else {
-        for (const button of list.children) {
-          const selected = ctx.state.compareIds.includes(button.dataset.pick);
+        return markupNode(`<button type="button" data-pick="${U.escHtml(v.id)}">${compareThumbnail(v)}<span><b>${U.vehicleNameMarkup(v.nameZh || v.nameEn)}</b><small>${prototype ? U.escHtml(prototype) : U.vehicleNameMarkup(v.nameEn)}</small></span><i aria-hidden="true"></i></button>`);
+      });
+      reconcileChildren(list, choices, node => node.dataset.pick);
+      for (const button of list.children) {
+        const selected = ctx.state.compareIds.includes(button.dataset.pick);
+        if (button.getAttribute("aria-pressed") !== String(selected)) {
           button.setAttribute("aria-pressed", String(selected));
-          button.disabled = !selected && ctx.state.compareIds.length === 4;
           button.querySelector("i").textContent = selected ? "✓" : "+";
         }
+        button.disabled = !selected && ctx.state.compareIds.length === 4;
       }
+      if (focused && document.activeElement !== focused) (focused.isConnected ? focused : input).focus({ preventScroll: true });
       document.getElementById("pickerMessage").textContent = !limited.length
         ? "没有找到车辆，试试品牌或英文车名。"
         : matches.length > limited.length ? "显示前 " + limited.length + " 辆，可搜索车名或品牌" : "";
@@ -232,22 +251,22 @@
       table.hidden = scroller.hidden = header.hidden = choosingCompare;
       if (choosingCompare) {
         const selected = document.getElementById("compareSelected");
-        const previous = [...selected.children].map(slot => slot.dataset.slotId);
-        selected.innerHTML = pickerSlots.map((id, index) => {
-          if (!id) return '<button type="button" class="compare-empty-slot" data-add>+ 添加第 ' + (index + 1) + " 辆</button>";
-          const v = ctx.runtime.VEHICLE_MAP[id];
-          const name = U.escHtml(U.vehicleDisplayName(v));
-          return '<div class="picked-car" data-slot-id="' + U.escHtml(id) + '">' + compareThumbnail(v) + '<div class="picked-name">' + ctx.runtime.emblem("game", v.gameBrandKey) +
-            "<b>" + U.vehicleNameMarkup(v.nameZh || v.nameEn) + "</b></div>" +
-            '<button type="button" data-drop="' + U.escHtml(id) + '" aria-label="移除 ' + name + '">×</button></div>';
-        }).join("");
-        if (previous.length && !ctx.reducedMotion.matches) {
-          [...selected.children].forEach((slot, index) => {
-            if (previous[index] !== slot.dataset.slotId) {
-              slot.animate([{ opacity: .62 }, { opacity: 1 }], { duration: 145, easing: "ease-out" });
-            }
-          });
-        }
+        pickerSlots.forEach((id, index) => {
+          const slot = selected.children[index] || selected.appendChild(document.createElement("div"));
+          if (slot.firstElementChild && slot.dataset.vehicle === (id || "")) return;
+          let markup = '<button type="button" class="compare-empty-slot" data-add>+ 添加第 ' + (index + 1) + " 辆</button>";
+          if (id) {
+            const v = ctx.runtime.VEHICLE_MAP[id];
+            const name = U.escHtml(U.vehicleDisplayName(v));
+            markup = '<div class="picked-car" data-slot-id="' + U.escHtml(id) + '">' + compareThumbnail(v) + '<div class="picked-name">' + ctx.runtime.emblem("game", v.gameBrandKey) +
+              "<b>" + U.vehicleNameMarkup(v.nameZh || v.nameEn) + "</b></div>" +
+              '<button type="button" data-drop="' + U.escHtml(id) + '" aria-label="移除 ' + name + '">×</button></div>';
+          }
+          const changed = slot.hasChildNodes();
+          slot.dataset.vehicle = id || "";
+          slot.replaceChildren(markupNode(markup));
+          if (changed) animateComparePart(slot.firstElementChild);
+        });
         const finish = document.getElementById("btnFinishCompare");
         finish.disabled = count < 2;
         finish.textContent = "完成 · 开始对比 (" + count + " / 4)";
@@ -257,6 +276,13 @@
       }
       const base = ctx.runtime.VEHICLE_MAP[ctx.state.baselineId];
       const ids = ctx.state.compareIds;
+      const signature = ids.join("|");
+      if (comparisonMembers === signature) {
+        syncComparisonBaseline();
+        syncCompareViewport();
+        return;
+      }
+      comparisonMembers = signature;
       const heads = ids.map(id => {
         const v = ctx.runtime.VEHICLE_MAP[id];
         const name = U.escHtml(U.vehicleDisplayName(v));
@@ -305,26 +331,134 @@
         return `<tbody${hideGroup ? ' class="is-empty-group" hidden' : ""}><tr class="compare-group"><th scope="rowgroup" colspan="${ids.length + 1}"><span>${group.title}${group.note ? "<small>" + group.note + "</small>" : ""}</span></th></tr>${rows}</tbody>`;
       }).join("");
       const columnLayout = `<colgroup><col class="compare-axis-col">${ids.map(() => "<col>").join("")}</colgroup>`;
-      header.innerHTML = `<table class="compare-table" role="presentation" style="--vehicle-columns:${ids.length}">${columnLayout}<thead><tr><th class="axis-heading">项目</th>${heads}</tr></thead></table>`;
+      const newHeader = markupNode(`<table class="compare-table" role="presentation" style="--vehicle-columns:${ids.length}">${columnLayout}<thead><tr><th class="axis-heading">项目</th>${heads}</tr></thead></table>`);
       const names = ids.map(id => {
         const v = ctx.runtime.VEHICLE_MAP[id];
         return `<th scope="col">${U.vehicleNameMarkup(v.nameZh || v.nameEn)}</th>`;
       }).join("");
       table.dataset.highlightBest = String(compareHighlightBest);
-      table.innerHTML = `<table class="compare-table" style="--vehicle-columns:${ids.length}"><caption class="visually-hidden">车辆指标与相对基准车的差值，性能条刻度线表示基准分</caption>${columnLayout}<thead class="visually-hidden"><tr><th scope="col">项目</th>${names}</tr></thead>${groups}</table>`;
+      const newBody = markupNode(`<table class="compare-table" style="--vehicle-columns:${ids.length}"><caption class="visually-hidden">车辆指标与相对基准车的差值，性能条刻度线表示基准分</caption>${columnLayout}<thead class="visually-hidden"><tr><th scope="col">项目</th>${names}</tr></thead>${groups}</table>`);
+      const oldHeader = header.firstElementChild;
+      const oldBody = table.firstElementChild;
+      if (oldHeader && oldBody) {
+        for (const [current, next] of [[oldHeader, newHeader], [oldBody, newBody]]) {
+          current.style.setProperty("--vehicle-columns", ids.length);
+          current.querySelector("colgroup").replaceWith(next.querySelector("colgroup"));
+        }
+        reconcileChildren(oldHeader.rows[0], [...newHeader.rows[0].cells], cell => cell.querySelector("[data-base-id]")?.dataset.baseId);
+        oldBody.tHead.replaceWith(newBody.tHead);
+        [...oldBody.tBodies].forEach((group, index) => {
+          const incomingGroup = newBody.tBodies[index];
+          group.hidden = incomingGroup.hidden;
+          group.className = incomingGroup.className;
+          group.rows[0].cells[0].colSpan = ids.length + 1;
+          [...group.rows].slice(1).forEach((row, rowIndex) => {
+            const incoming = incomingGroup.rows[rowIndex + 1];
+            row.hidden = incoming.hidden;
+            row.className = incoming.className;
+            row.toggleAttribute("data-same-row", incoming.hasAttribute("data-same-row"));
+            if (incoming.hasAttribute("data-same-row")) row.dataset.sameRow = "true";
+            reconcileChildren(row, [...incoming.cells], cell => cell.dataset.vehicleId,
+              (cell, next) => { cell.className = next.className; });
+          });
+        });
+      } else {
+        header.replaceChildren(newHeader);
+        table.replaceChildren(newBody);
+      }
+      syncComparisonBaseline();
       restoreComparison();
       syncCompareViewport();
+    }
+
+    function animateComparePart(node, y = 3) {
+      if (!ctx.reducedMotion.matches) {
+        node.animate([{ opacity: .68, translate: `0 ${y}px` }, { opacity: 1, translate: "none" }],
+          { duration: 170, easing: "cubic-bezier(.16,1,.3,1)" });
+      }
+    }
+
+    function syncComparisonBaseline() {
+      const base = ctx.runtime.VEHICLE_MAP[ctx.state.baselineId];
+      const header = document.getElementById("comparisonHeader");
+      for (const button of header.querySelectorAll("[data-base-id]")) {
+        const pressed = button.dataset.baseId === base.id;
+        if (button.getAttribute("aria-pressed") === String(pressed)) continue;
+        button.setAttribute("aria-pressed", String(pressed));
+        const vehicle = ctx.runtime.VEHICLE_MAP[button.dataset.baseId];
+        button.setAttribute("aria-label", U.vehicleDisplayName(vehicle) + (pressed ? "，当前基准车" : "，设为基准车"));
+        const label = button.querySelector(".baseline-label");
+        label.textContent = pressed ? "基准车" : "设为基准";
+        animateComparePart(label);
+      }
+      const table = document.getElementById("comparisonTable");
+      for (const group of comparisonGroups) {
+        for (const row of group.rows) {
+          if (!row.field) continue;
+          const cells = table.querySelector(`tr[data-field="${row.field}"]`).querySelectorAll("[data-vehicle-id]");
+          for (const cell of cells) {
+            const vehicle = ctx.runtime.VEHICLE_MAP[cell.dataset.vehicleId];
+            const isBase = vehicle.id === base.id;
+            cell.classList.toggle("is-baseline", isBase);
+            const delta = cell.querySelector(".metric-delta");
+            const marker = cell.querySelector(".baseline-marker");
+            const benchmark = U.getSortValue(base, row.field);
+            const value = U.getSortValue(vehicle, row.field);
+            if (isBase || benchmark == null || value == null) {
+              delta?.remove();
+              marker?.remove();
+              continue;
+            }
+            const template = document.createElement("template");
+            template.innerHTML = comparisonMetric(vehicle, base, row);
+            const nextDelta = template.content.querySelector(".metric-delta");
+            if (delta?.outerHTML !== nextDelta.outerHTML) {
+              if (delta) delta.replaceWith(nextDelta);
+              else cell.querySelector(".metric-values").append(nextDelta);
+              animateComparePart(nextDelta);
+            }
+            if (row.kind === "score") {
+              const left = scorePercent(benchmark) + "%";
+              if (marker) marker.style.left = left;
+              else cell.querySelector(".compare-meter").append(template.content.querySelector(".baseline-marker"));
+            }
+          }
+        }
+      }
+      for (const cell of table.querySelectorAll("tr:not([data-field]) td[data-vehicle-id]")) {
+        cell.classList.toggle("is-baseline", cell.dataset.vehicleId === base.id);
+      }
     }
 
     function setComparePickerOpen(open) {
       rememberComparison();
       const changed = choosingCompare !== open;
+      if (!changed) {
+        renderComparison();
+        return;
+      }
+      const picker = document.getElementById("comparePicker");
+      const header = document.getElementById("comparisonHeader");
+      const body = document.getElementById("compareModalBody");
+      const names = open ? header.querySelectorAll("[data-base-id] strong") : picker.querySelectorAll("[data-slot-id] .picked-name b");
+      const keyOf = node => node.closest("[data-slot-id], [data-base-id]").dataset[open ? "baseId" : "slotId"];
+      const clip = open ? header : picker;
+      const before = ctx.motion.captureFlip(names, { keyOf, viewportEl: clip });
+      const outgoingOpacity = getComputedStyle(clip).opacity;
+      panelMotions.forEach(motion => motion.cancel());
+      panelMotions = [];
       choosingCompare = open;
       renderComparison();
-      if (!changed || ctx.reducedMotion.matches) return;
-      panelMotion?.cancel();
-      const surface = document.getElementById(open ? "comparePicker" : "compareModalBody");
-      panelMotion = surface.animate([{ opacity: .72 }, { opacity: 1 }], { duration: 175, easing: "ease-out" });
+      if (ctx.reducedMotion.matches) return;
+      const targets = open ? picker.querySelectorAll("[data-slot-id] .picked-name b") : header.querySelectorAll("[data-base-id] strong");
+      const landing = open ? picker : header;
+      ctx.motion.playFlip(targets, before, {
+        keyOf: node => node.closest("[data-slot-id], [data-base-id]").dataset[open ? "slotId" : "baseId"],
+        viewportEl: landing, duration: 280, enter: 0, maxDistance: 140
+      });
+      const opacity = Math.min(.94, Math.max(.76, Number(outgoingOpacity)));
+      panelMotions = (open ? [picker] : [header, body]).map(surface =>
+        surface.animate([{ opacity }, { opacity: 1 }], { duration: 180, easing: "cubic-bezier(.16,1,.3,1)" }));
     }
 
     function syncComparison() {
@@ -490,6 +624,7 @@
         const table = document.getElementById("comparisonTable");
         const scroller = document.getElementById("compareModalBody");
         if (!table || table.hidden) return;
+        rememberComparison();
         const rows = Array.from(table.querySelectorAll("tbody tr"));
         const prevRects = ctx.motion.captureFlip(rows, {
           keyOf: tr => tr.dataset.field || tr.querySelector("th")?.textContent?.trim(),
@@ -508,6 +643,7 @@
           tbody.classList.toggle("is-empty-group", empty);
           tbody.hidden = empty;
         });
+        restoreComparison();
         syncCompareViewport();
         ctx.motion.playFlip(Array.from(table.querySelectorAll("tbody tr")), prevRects, {
           keyOf: tr => tr.dataset.field || tr.querySelector("th")?.textContent?.trim(),
@@ -521,7 +657,7 @@
         if (!item) return;
         const index = pickerSlots.indexOf(item.dataset.drop);
         toggleCompare(item.dataset.drop);
-        (event.currentTarget.children[index]?.querySelector("button") || event.currentTarget.children[index] || search).focus({ preventScroll: true });
+        (event.currentTarget.children[index]?.querySelector("button") || search).focus({ preventScroll: true });
       });
       header.addEventListener("click", event => {
         const drop = event.target.closest("[data-drop]");
@@ -534,10 +670,10 @@
         }
         const button = event.target.closest("[data-base-id]");
         if (!button || button.dataset.baseId === ctx.state.baselineId) return;
-        rememberComparison();
         ctx.state.baselineId = button.dataset.baseId;
-        syncComparison();
-        focusWithoutMoving(header.querySelector('[data-base-id][aria-pressed="true"]'));
+        ctx.runtime.saveCompare();
+        syncComparisonBaseline();
+        focusWithoutMoving(button);
       });
       search.addEventListener("input", renderPicker);
       document.getElementById("compareCandidates").addEventListener("click", event => {

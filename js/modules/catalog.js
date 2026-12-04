@@ -332,7 +332,7 @@
         const groups = groupVehiclesByBrand(list);
         const mode = ctx.state.brandMode;
         const sections = new Map(Array.from(brandGroupsRoot.children).map(el => [el.dataset.brandGroup, el]));
-        const fragment = document.createDocumentFragment();
+        const ordered = [];
         let remaining = eagerCount;
         const logos = galleryLogoObserverForViewport();
 
@@ -359,14 +359,19 @@
           section.querySelector(".brand-gallery-count").textContent = group.vehicles.length + " 辆";
           const grid = section.querySelector(".cards-grid");
           remaining = hydrateCardsGrid(grid, group.vehicles, sectionKey, group.showCornerBrand, remaining);
-          fragment.appendChild(section);
+          ordered.push(section);
         }
         for (const stale of sections.values()) {
           stale.querySelectorAll(".card-visual > img").forEach(img => {
             if (!img.hasAttribute("src")) cardPhotoObserver?.unobserve(img);
           });
+          stale.remove();
         }
-        brandGroupsRoot.replaceChildren(fragment);
+        ordered.forEach((section, index) => {
+          if (brandGroupsRoot.children[index] !== section) {
+            brandGroupsRoot.insertBefore(section, brandGroupsRoot.children[index] || null);
+          }
+        });
         if (brandGroupsRoot.parentElement !== root) root.replaceChildren(brandGroupsRoot);
         if (logos) brandGroupsRoot.querySelectorAll(".is-logo-pending").forEach(head => logos.observe(head));
         return;

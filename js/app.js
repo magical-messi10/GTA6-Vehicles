@@ -91,21 +91,82 @@ async function startVehicleIndex() {
     } catch {}
   }
 
-  let resultsMotion;
-  function renderMain({ flip = false, reason = "", skipBrandRail = false } = {}) {
+  const catalogMotionParts = {
+    chips: { selector: "#activeFilterChips button", keyOf: el => el.dataset.filterKey, enter: 160, enterOpacity: 0 },
+    title: { selector: "#resultTitle", keyOf: el => el.id, enter: 0 },
+    groups: { selector: "#contentRoot .brand-gallery-head", keyOf: el => el.parentElement.dataset.brandGroup, ordered: true, enter: 170, enterOpacity: .58 },
+    cards: { selector: "#contentRoot .lookup-card", keyOf: el => el.dataset.cardKey, ordered: true, enter: 180, enterOpacity: .55, enterDelay: 40 }
+  };
+  let chipExit;
+  function captureCatalogLayout(crossMode = false) {
+    chipExit?.remove();
+    chipExit = null;
+    const viewportEl = document.getElementById("appScroll");
+    const parts = Object.fromEntries(Object.entries(catalogMotionParts).map(([name, options]) => {
+      const items = document.querySelectorAll(options.selector);
+      return [name, ctx.motion.captureFlip(items, { ...options, viewportEl })];
+    }));
+    if (parts.chips.size) {
+      parts.chipNodes = new Map(Array.from(document.querySelectorAll(catalogMotionParts.chips.selector), el => [el.dataset.filterKey, el]));
+    }
+    if (crossMode) parts.uniqueCards = uniqueCatalogCards();
+    return parts;
+  }
+
+  function uniqueCatalogCards() {
+    const keys = new Map();
+    for (const card of document.querySelectorAll(catalogMotionParts.cards.selector)) {
+      const id = card.dataset.id;
+      keys.set(id, keys.has(id) ? null : card.dataset.cardKey);
+    }
+    return keys;
+  }
+
+  function playCatalogLayout(before, viewportEl) {
+    if (!before || ctx.reducedMotion.matches) return;
+    const unique = before.uniqueCards && uniqueCatalogCards();
+    const layoutEasing = getComputedStyle(document.documentElement).getPropertyValue("--ease-out").trim();
+    for (const [name, options] of Object.entries(catalogMotionParts)) {
+      ctx.motion.playFlip(document.querySelectorAll(options.selector), before[name], {
+        ...options, viewportEl, duration: 280, layoutEasing, enterY: 4,
+        fallback: name === "cards" && unique ? (el, rect) => {
+          const id = el.dataset.id;
+          if (unique.get(id) !== el.dataset.cardKey) return null;
+          const old = before.cards.get(before.uniqueCards.get(id));
+          return old && Math.hypot(old.left - rect.left, old.top - rect.top) <= 180 ? old : null;
+        } : undefined
+      });
+    }
+    const leaving = [...before.chips].filter(([key]) => !before.chipNodes.get(key)?.isConnected);
+    if (leaving.length !== 1) return;
+    const [key, rect] = leaving[0];
+    const layer = document.createElement("div");
+    layer.className = "filter-chip-exit";
+    layer.inert = true;
+    layer.setAttribute("aria-hidden", "true");
+    Object.assign(layer.style, { left: rect.left + "px", top: rect.top + "px", width: rect.width + "px" });
+    const ghost = before.chipNodes.get(key).cloneNode(true);
+    for (const key of Object.keys(ghost.dataset)) delete ghost.dataset[key];
+    layer.append(ghost);
+    document.body.append(layer);
+    chipExit = layer;
+    const exit = layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: layoutEasing });
+    exit.onfinish = () => {
+      layer.remove();
+      if (chipExit === layer) chipExit = null;
+    };
+  }
+
+  function renderMain({ flip = false, reason = "", skipBrandRail = false, layoutBefore } = {}) {
     const root = document.getElementById("contentRoot");
     const scroller = document.getElementById("appScroll");
-    const groupMotion = ["brand", "brand-mode", "chip", "reset"].includes(reason) &&
-      !ctx.reducedMotion.matches && typeof root.animate === "function";
-    const before = groupMotion && root.children.length ? root.getBoundingClientRect().top : null;
-    resultsMotion?.cancel();
+    const before = layoutBefore || (flip || reason === "brand-mode" ? captureCatalogLayout(reason === "brand-mode") : null);
+    if (!before && chipExit) {
+      chipExit.remove();
+      chipExit = null;
+    }
     function settleResults() {
-      if (before === null) return;
-      const dy = Math.max(-180, Math.min(180, before - root.getBoundingClientRect().top));
-      resultsMotion = root.animate([
-        { transform: `translateY(${dy.toFixed(2)}px)`, opacity: 0.92 },
-        { transform: "none", opacity: 1 }
-      ], { duration: 195, easing: "cubic-bezier(.2,.75,.25,1)" });
+      playCatalogLayout(before, scroller);
     }
     const filtered = ctx.filters.getFilteredVehicles();
     lastFilteredCount = filtered.length;
@@ -187,16 +248,10 @@ async function startVehicleIndex() {
     }
 
     if (ctx.state.view === "cards") {
-      const shouldFlip = flip && !groupMotion && !ctx.reducedMotion.matches;
-      const prevRects = shouldFlip
-        ? ctx.motion.captureFlip(root.querySelectorAll(".lookup-card"), { keyOf: el => el.dataset.cardKey, viewportEl: scroller, maxItems: 20 })
-        : null;
       ctx.catalog.renderCardsView(root, filtered);
-      if (shouldFlip && prevRects?.size) {
-        ctx.motion.playFlip(root.querySelectorAll(".lookup-card"), prevRects, { keyOf: el => el.dataset.cardKey, viewportEl: scroller, maxItems: 20 });
-      } else if (reason === "view-cards") {
+      if (!before && reason === "view-cards") {
         ctx.motion.spatialReveal(root.querySelectorAll(".lookup-card"), { origin: "top-right", scale: 0.98, y: 6, maxDelay: 80, viewportEl: scroller });
-      } else if (reason === "favorites") {
+      } else if (!before && reason === "favorites") {
         ctx.motion.spatialReveal(root.querySelectorAll(".lookup-card"), { origin: "top-left", scale: 1, y: 8, maxDelay: 80, viewportEl: scroller });
       }
     } else {
@@ -220,6 +275,7 @@ async function startVehicleIndex() {
 
   ctx.syncUrlState = syncUrlState;
   ctx.renderMain = renderMain;
+  ctx.captureCatalogLayout = captureCatalogLayout;
 
   function restoreStateFromUrl() {
     let urlVehicle = null;
@@ -310,8 +366,9 @@ async function startVehicleIndex() {
           ctx.state.favoritesOnly = false;
           break;
         case "search":
+          ctx.state.search = "";
           searchInput.value = "";
-          searchInput.dispatchEvent(new Event("input"));
+          syncSearchClearUI(false);
           break;
         case "game":
         case "real":
@@ -327,7 +384,7 @@ async function startVehicleIndex() {
           ctx.state.trackers.delete(chip.dataset.value);
           break;
       }
-      if (chip.dataset.filter !== "search") renderMain({ flip: true, reason: "chip" });
+      renderMain({ flip: true, reason: "chip" });
       const next = chips.children[Math.min(index, chips.children.length - 1)] || document.getElementById("resultToolbar");
       next.focus({ preventScroll: true });
     });
@@ -400,7 +457,7 @@ async function startVehicleIndex() {
           document.querySelector("#displayOptions summary").focus();
         } else if (!ctx.desktopWorkbench.matches && ctx.searchOverlay?.isOpen()) {
           e.preventDefault();
-          ctx.searchOverlay.close();
+          ctx.searchOverlay.close({ restoreFocus: true });
         } else if (document.activeElement === searchInput) {
           e.preventDefault();
           searchInput.blur();
@@ -538,12 +595,14 @@ async function startVehicleIndex() {
       syncFloatingExpandDock();
     };
     syncView();
-    ctx.tableViewAllowed.addEventListener("change", () => {
+    const syncAvailableView = () => {
       if (ctx.tableViewAllowed.matches || ctx.state.view === "cards") return;
       ctx.state.view = "cards";
       syncView();
       renderMain({ reason: "view-cards" });
-    });
+    };
+    ctx.tableViewAllowed.addEventListener("change", syncAvailableView);
+    if ("ResizeObserver" in window) new ResizeObserver(syncAvailableView).observe(document.documentElement);
 
     document.getElementById("sortFieldSelect").addEventListener("change", function (e) {
       ctx.state.sortField = e.target.value;
@@ -644,12 +703,13 @@ async function startVehicleIndex() {
       let scrollVel = 0;
 
       const heroRect = () => vaHero.getBoundingClientRect();
-      const topbarLine = () => topbar.getBoundingClientRect().bottom;
 
-      const syncBrandVisibility = line => {
+      const syncBrandVisibility = bar => {
         if (!lookupTitle) return;
-        const revealEdge = topbar.classList.contains("has-passed-title") ? 12 : 4;
-        topbar.classList.toggle("has-passed-title", lookupTitle.getBoundingClientRect().bottom <= line + revealEdge);
+        const visible = topbar.classList.contains("has-passed-title");
+        const titlePassed = lookupTitle.getBoundingClientRect().bottom <= bar.top + (visible ? 16 : 6);
+        const searchIsDocking = heroRect().bottom <= bar.bottom + (visible ? EXIT_EDGE : ENTER_EDGE);
+        topbar.classList.toggle("has-passed-title", titlePassed && searchIsDocking);
       };
 
       // Keep the search against the logo, with space reserved for the utility buttons.
@@ -709,7 +769,9 @@ async function startVehicleIndex() {
         paper.style.height = sourceHeight + "px";
         box.appendChild(paper);
         const heroIcon = vaHero.querySelector("svg");
-        const iconOffset = heroIcon ? heroIcon.getBoundingClientRect().left - source.left : 0;
+        const iconRect = heroIcon?.getBoundingClientRect();
+        const iconOffset = iconRect ? iconRect.left - source.left : 0;
+        const sourceIconH = iconRect?.height || slot.iconH;
         const icon = heroIcon ? heroIcon.cloneNode(true) : document.createElement("span");
         icon.classList.add("e01-dock-icon");
         if (heroIcon) {
@@ -736,9 +798,10 @@ async function startVehicleIndex() {
         const small = document.createElement("span");
         small.className = "e01-dock-small";
         small.textContent = searchInput.value || searchInput.placeholder || "车名/品牌/原型";
-        el.append(box, icon, big, small);
+        box.append(icon, big, small);
+        el.appendChild(box);
         document.body.appendChild(el);
-        carrier = { el, box, paper, icon, big, small, sourceWidth, sourceHeight, iconOffset, textOffset };
+        carrier = { el, box, paper, icon, big, small, sourceWidth, sourceHeight, sourceIconH, iconOffset, textOffset };
         return carrier;
       };
 
@@ -750,27 +813,55 @@ async function startVehicleIndex() {
         const pos = size;
         const x = lerp(hero.left, slot.left, size);
         const w = Math.max(1, lerp(hero.width, slot.width, size));
-        const y = lerp(hero.top, slot.top, pos);
+        const y = lerp(Math.max(hero.top, slot.top), slot.top, pos);
         const h = Math.max(1, lerp(hero.height, slot.height, size));
 
         carrier.box.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`;
         carrier.paper.style.transform = `scale(${(w / carrier.sourceWidth).toFixed(4)}, ${(h / carrier.sourceHeight).toFixed(4)})`;
-
-        carrier.paper.style.opacity = (1 - seg(0.06, 0.62, q)).toFixed(3);
+        carrier.paper.style.opacity = "1";
 
         const labelInset = lerp(carrier.iconOffset, slot.iconLeft, size);
         const centerY = h / 2;
-        carrier.icon.style.transform = `translate3d(${labelInset.toFixed(2)}px, ${(centerY - slot.iconH / 2).toFixed(2)}px, 0)`;
+        const iconH = lerp(carrier.sourceIconH, slot.iconH, size);
+        carrier.icon.style.transform = `translate3d(${labelInset.toFixed(2)}px, ${(centerY - iconH / 2).toFixed(2)}px, 0) scale(${iconH / carrier.sourceIconH})`;
         const textInset = lerp(carrier.textOffset, slot.textPad, size);
         carrier.big.style.transform = `translate3d(${textInset.toFixed(2)}px, ${centerY.toFixed(2)}px, 0) translateY(-50%)`;
         carrier.big.style.opacity = (1 - seg(0.22, 0.58, q)).toFixed(3);
-        carrier.small.style.transform = `translate3d(${slot.textPad}px, ${centerY.toFixed(2)}px, 0) translateY(-50%)`;
+        carrier.small.style.transform = `translate3d(${textInset.toFixed(2)}px, ${centerY.toFixed(2)}px, 0) translateY(-50%)`;
         carrier.small.style.opacity = seg(0.42, 0.76, q).toFixed(3);
         const handoff = seg(0.82, 0.98, q);
         carrier.el.style.opacity = String(1 - handoff);
         searchTrackEl.style.opacity = String(handoff);
-        searchContentEl.style.pointerEvents = q >= 0.66 ? "auto" : "none";
+        searchContentEl.style.pointerEvents = "none";
       };
+
+      const hitsCarrier = event => {
+        const rect = carrier?.paper.getBoundingClientRect();
+        return rect?.width > 0 && event.clientX >= rect.left && event.clientX <= rect.right &&
+          event.clientY >= rect.top && event.clientY <= rect.bottom;
+      };
+      let dockPress = null;
+      // Remember where the gesture started. The search box can land before
+      // pointerup, while a native pan cancels the press without opening search.
+      document.addEventListener("pointerdown", event => {
+        if (!event.isPrimary || event.button !== 0) return;
+        dockPress = carrier ? { hits: hitsCarrier(event), x: event.clientX, y: event.clientY } : null;
+      }, { capture: true, passive: true });
+      document.addEventListener("pointercancel", () => { dockPress = null; }, { capture: true, passive: true });
+      document.addEventListener("click", event => {
+        if (!event.detail) return;
+        const press = dockPress;
+        dockPress = null;
+        if (event.defaultPrevented || overlayOpen() || ctx.overlays.getOpenLayer()) return;
+        const tapOnSearch = press
+          ? press.hits && Math.hypot(event.clientX - press.x, event.clientY - press.y) <= 10
+          : hitsCarrier(event);
+        if (!tapOnSearch) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (phase === "s0") vaHero.click();
+        else searchInput.focus({ preventScroll: true });
+      }, { capture: true });
 
       const settleDocked = () => {
         dockSpring.stop();
@@ -815,6 +906,7 @@ async function startVehicleIndex() {
 
       const enterDock = () => {
         phase = "in";
+        searchInput.tabIndex = 0;
         measureSlot();
         applyRestGeometry();
         vaHero.style.visibility = "hidden";
@@ -848,8 +940,9 @@ async function startVehicleIndex() {
         if (document.body.classList.contains("is-portal-view") || overlayOpen() ||
             (ctx.desktopWorkbench.matches && document.activeElement === searchInput)) return;
         const hero = heroRect();
-        const line = topbarLine();
-        syncBrandVisibility(line);
+        const bar = topbar.getBoundingClientRect();
+        const line = bar.bottom;
+        syncBrandVisibility(bar);
         if (phase === "s0") {
           if (hero.bottom <= line + ENTER_EDGE) enterDock();
         } else if (phase === "s1") {
@@ -873,9 +966,10 @@ async function startVehicleIndex() {
 
       const restoreDockState = () => {
         if (document.body.classList.contains("is-portal-view") || overlayOpen()) return;
-        const line = topbarLine();
+        const bar = topbar.getBoundingClientRect();
+        const line = bar.bottom;
         const wasDocked = phase === "s1" || phase === "out";
-        syncBrandVisibility(line);
+        syncBrandVisibility(bar);
         measureSlot();
         if (heroRect().bottom < line + (wasDocked ? EXIT_EDGE : ENTER_EDGE)) settleDocked();
         else settleUndocked();
@@ -892,9 +986,16 @@ async function startVehicleIndex() {
       }, { passive: true });
 
       window.addEventListener("resize", () => {
-        if (phase === "s1") {
+        if (overlayOpen()) return;
+        if (phase !== "s0") {
           measureSlot();
           applyRestGeometry();
+          if (carrier) {
+            const current = dockSpring.value;
+            dropCarrier();
+            buildCarrier();
+            paintDock(current);
+          }
         }
         scheduleDockSync();
       }, { passive: true });
@@ -904,7 +1005,10 @@ async function startVehicleIndex() {
           const departure = carrier && {
             rect: carrier.paper.getBoundingClientRect(),
             icon: carrier.icon.getBoundingClientRect(),
-            short: dockSpring.value >= 0.5
+            labelFrames: [carrier.big, carrier.small].map(label => ({
+              left: label.getBoundingClientRect().left,
+              opacity: Number(label.style.opacity)
+            }))
           };
           dockSpring.stop();
           dropCarrier();

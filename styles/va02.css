@@ -194,16 +194,47 @@ body:not(.is-portal-view) :is(#appScroll, #searchOverlay) {
 /* ==========================================================================
    2. Topbar · Fixed Chrome
    ========================================================================== */
-#appTopbar::before {
+#appTopbar::before,
+#appTopbar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  opacity: 0;
 }
 
-body:has(#detailDrawer:is(.open, .spring-moving)) #workspaceStage {
-  background: var(--lookup-results-ground, var(--paper-ground));
+#appTopbar::before {
+  -webkit-mask-image: linear-gradient(#000 28%, rgb(0 0 0 / .45) 62%, transparent 94%);
+  mask-image: linear-gradient(#000 28%, rgb(0 0 0 / .45) 62%, transparent 94%);
 }
 
-body:has(#detailDrawer:is(.open, .spring-moving)) #appTopbar::before {
-  background: var(--lookup-results-ground, var(--paper-ground));
+#appTopbar::after {
+  -webkit-mask-image: linear-gradient(#000 40%, rgb(0 0 0 / .4) 76%, transparent);
+  mask-image: linear-gradient(#000 40%, rgb(0 0 0 / .4) 76%, transparent);
+}
+
+body:is(.s1-catch, .va-scrolled):not(.search-overlay-open):not(:has(#searchInput:focus)) #appTopbar::before {
+  opacity: 1;
+  -webkit-backdrop-filter: blur(22px) saturate(1.2);
+  backdrop-filter: blur(22px) saturate(1.2);
+}
+
+body:is(.s1-catch, .va-scrolled):not(.search-overlay-open):not(:has(#searchInput:focus)) #appTopbar::after {
+  opacity: 1;
+  bottom: -18px;
+  -webkit-backdrop-filter: blur(8px) saturate(1.1);
+  backdrop-filter: blur(8px) saturate(1.1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #appTopbar::before,
+  #appTopbar::after {
+    transition: opacity 160ms var(--ease-out), bottom 200ms var(--ease-out);
+  }
 }
 
 .topbar-inner {
@@ -621,7 +652,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 
 :is(#brandBrowser, #brandSheet) .brand-choice {
   border: 0;
-  transition-property: transform;
+  transition: transform var(--dur-press) var(--ease-out), background-color 120ms var(--ease-out);
   box-shadow: none;
   background: transparent;
   color: var(--ink);
@@ -1186,7 +1217,11 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 #drawerBackdrop.open:not(.e02-managed) {
-  opacity: .10;
+  opacity: .08;
+}
+
+#detailDrawer .sheet-grabber {
+  background: transparent;
 }
 
 #detailDrawer .sheet-grabber::after {
@@ -1206,11 +1241,15 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   will-change: transform, opacity;
 }
 
-:is(#drawerBackdrop, #filterBackdrop, #sortBackdrop, #brandSheetBackdrop).is-closing {
+#drawerBackdrop.is-closing {
   pointer-events: auto;
 }
 
 @media (max-width: 1099px) {
+  #appScroll {
+    position: relative;
+  }
+
   #detailDrawer {
     bottom: -56px;
     padding-bottom: 56px;
@@ -2468,6 +2507,13 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   }
 }
 
+@media (min-width: 720px) and (max-width: 1099px) {
+  #appMain .view-switch:has([data-view="table"][aria-pressed="true"]) {
+    display: inline-flex;
+    grid-area: 1 / 1;
+  }
+}
+
 @media (max-width: 720px) {
   #brandSheet .filter-drawer-body {
     padding-bottom: max(16px, env(safe-area-inset-bottom, 0px));
@@ -2514,6 +2560,25 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
     background: var(--lookup-results-ground);
   }
 
+  #detailDrawer {
+    --bg-surface: var(--lookup-results-ground);
+    --nav-paper-glass: color-mix(in srgb, var(--bg-surface) 96%, transparent);
+    --detail-performance-surface: #f6f5f8;
+    background: var(--bg-surface);
+  }
+
+  #detailDrawer .spec-performance {
+    background: var(--detail-performance-surface);
+  }
+
+  #detailDrawer .spec-meter > span {
+    background: #d9d6df;
+  }
+
+  #detailDrawer .spec-meter i::after {
+    box-shadow: 0 0 0 1px var(--detail-performance-surface);
+  }
+
   #vaIntro {
     position: relative;
     isolation: isolate;
@@ -2556,7 +2621,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
     margin-top: 3px;
   }
 
-  #appMain .toolbar:has(+ .active-filters #activeFilterChips:not(:empty)) {
+  #appMain .active-filters:has(#activeFilterChips:not(:empty)) {
     margin-bottom: 8px;
   }
 
