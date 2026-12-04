@@ -430,7 +430,8 @@
   .brand-directory-toggle[aria-expanded="true"]::after { transform: rotate(-45deg); }
 
   #brandView { display: flow-root; position: relative; }
-  #brandView > .brand-rail-outgoing { position: absolute; inset: 0 0 auto; z-index: 1; pointer-events: none; }
+  .brand-rail-window { position: relative; overflow: clip; overflow-clip-margin: 2px; }
+  .brand-rail-window > .brand-rail-outgoing { position: absolute; inset: 0 0 auto; z-index: 1; pointer-events: none; }
 
   .brand-rail { position: relative; min-width: 0; width: 100%; padding: var(--space-1) 0; scrollbar-width: none; }
   .brand-rail::-webkit-scrollbar { display: none; }

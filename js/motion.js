@@ -393,6 +393,41 @@
     return visible;
   }
 
+  const layoutFlights = new WeakMap();
+
+  function layoutPose(animation) {
+    const flight = layoutFlights.get(animation);
+    if (!flight || animation.playState === "idle") return { x: 0, y: 0, vx: 0, vy: 0 };
+    return flight(Math.max(0, Number(animation.currentTime) || 0));
+  }
+
+  // Sample a finite curve with a continuous first derivative. A reversal uses
+  // the previous flight's tangent, then comes to rest at the new destination.
+  function moveLayout(item, { x, y = 0, vx = 0, vy = 0, toX = 0, toY = 0, duration = 280 }) {
+    const pose = ms => {
+      const t = Math.min(1, ms / duration);
+      const r = 1 - t;
+      const distance = r ** 3 * (1 + 3 * t);
+      const momentum = t * r ** 3;
+      const speed = -12 * t * r ** 2 / duration;
+      const tangent = r ** 2 * (1 - 4 * t);
+      return {
+        x: toX + (x - toX) * distance + vx * duration * momentum,
+        y: toY + (y - toY) * distance + vy * duration * momentum,
+        vx: (x - toX) * speed + vx * tangent,
+        vy: (y - toY) * speed + vy * tangent
+      };
+    };
+    const steps = Math.ceil(duration / 8);
+    const frames = Array.from({ length: steps + 1 }, (_, index) => {
+      const p = pose(index / steps * duration);
+      return { translate: `${p.x}px ${p.y}px` };
+    });
+    const motion = item.animate(frames, { duration, fill: "both" });
+    layoutFlights.set(motion, pose);
+    return motion;
+  }
+
   function captureFlip(items, { keyOf = item => item.dataset.id, viewportEl, maxItems = 20, ordered = false } = {}) {
     const map = new Map();
     if (!items) return map;
@@ -401,8 +436,10 @@
       for (const { item, rect } of visibleFlipItems(items, viewportEl, maxItems, orderedNow)) {
         const key = keyOf(item);
         if (key) {
-          const opacity = flipActive.has(item) ? Number(getComputedStyle(item).opacity) : 1;
-          map.set(key, { left: rect.left, top: rect.top, width: rect.width, height: rect.height, opacity });
+          const animation = flipActive.get(item);
+          const opacity = animation ? Number(getComputedStyle(item).opacity) : 1;
+          const { vx, vy } = layoutPose(animation);
+          map.set(key, { left: rect.left, top: rect.top, width: rect.width, height: rect.height, opacity, vx, vy, item });
         }
       }
     }
@@ -416,7 +453,7 @@
   function playFlip(items, prevRects, {
     keyOf = item => item.dataset.id, viewportEl, maxItems = 20, duration = panel, ordered = false,
     enter = ui, enterDelay = 0, enterOpacity = .75, enterY = 8, fallback,
-    layoutEasing = easeSnap, maxDistance = Infinity
+    layoutEasing = easeSnap, maxDistance = Infinity, retainVelocity = false
   } = {}) {
     if (reduced.matches || !items || !prevRects) return;
     for (const { item, rect: last } of visibleFlipItems(items, viewportEl, maxItems, ordered)) {
@@ -427,8 +464,11 @@
         const dx = first.left - last.left;
         const dy = first.top - last.top;
         const distance = Math.hypot(dx, dy);
-        if (distance <= maxDistance && (distance > 0.5 || first.opacity < .99)) {
-          anim = item.animate(
+        if (distance <= maxDistance && (distance > 0.5 || first.opacity < .99 ||
+            (retainVelocity && Math.hypot(first.vx || 0, first.vy || 0) > .01))) {
+          anim = retainVelocity
+            ? moveLayout(item, { x: dx, y: dy, vx: first.vx, vy: first.vy, duration })
+            : item.animate(
             [
               { transform: `translate3d(${dx}px, ${dy}px, 0)`, opacity: first.opacity },
               { transform: "none", opacity: 1 }
@@ -447,8 +487,12 @@
       }
       if (anim) {
         flipActive.set(item, anim);
-        anim.onfinish = anim.oncancel = () => {
+        anim.oncancel = () => {
           if (flipActive.get(item) === anim) flipActive.delete(item);
+        };
+        anim.onfinish = () => {
+          anim.oncancel();
+          anim.cancel();
         };
       }
     }
@@ -973,6 +1017,9 @@
     revealGroup,
     captureFlip,
     playFlip,
+    moveLayout,
+    layoutPose,
+    visibleFlipItems,
     createSpringDrawer,
     createContinuousSpring
   };

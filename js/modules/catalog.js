@@ -56,6 +56,31 @@
       cardPhotoObserver.observe(img);
     }
 
+    const handoffPhotos = new WeakMap();
+    function prepareHandoffPhoto(card) {
+      const img = card.querySelector(".card-visual img");
+      if (!img) return Promise.resolve();
+      queueCardPhoto(img, true);
+      if (handoffPhotos.has(img)) return handoffPhotos.get(img);
+      const label = document.createElement("span");
+      label.className = "catalog-photo-status";
+      label.textContent = "车图载入中";
+      if (!img.complete || !img.naturalWidth) img.after(label);
+      const src = img.getAttribute("src");
+      const task = img.decode().then(() => {
+        if (img.getAttribute("src") !== src || card.dataset.id !== img.closest(".lookup-card")?.dataset.id) return;
+        if (label.isConnected && !ctx.reducedMotion.matches) {
+          label.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 135, fill: "both" })
+            .onfinish = () => label.remove();
+        } else label.remove();
+      }, () => {
+        label.textContent = "车图暂不可用";
+        if (!label.parentElement && img.getAttribute("src") === src) img.after(label);
+      });
+      handoffPhotos.set(img, task);
+      return task;
+    }
+
     function updateCardStatusIcon(element, favorite) {
       element.toggleAttribute("hidden", !favorite);
       const button = element.closest(".result-card-main");
@@ -235,9 +260,7 @@
       return entry;
     }
 
-    function groupVehiclesByBrand(list) {
-      const mode = ctx.state.brandMode;
-      const activeBrand = ctx.state.brandFilters[mode];
+    function groupVehiclesByBrand(list, mode = ctx.state.brandMode, activeBrand = ctx.state.brandFilters[mode]) {
       const buckets = new Map();
       const otherVehicles = [];
       const otherSeen = new Set();
@@ -286,13 +309,46 @@
       return groups;
     }
 
-    function hydrateCardsGrid(grid, list, groupKey, showCornerBrand, eagerRemaining) {
+    function createMissingCardNodes(list, groupKey, showCornerBrand) {
       const missing = list.filter(v => !cardNodes.has(groupKey + "|" + v.id));
-      if (missing.length) {
-        const template = document.createElement("template");
-        template.innerHTML = missing.map(v => cardMarkup(v, groupKey, showCornerBrand)).join("");
-        missing.forEach((v, index) => registerCardNode(groupKey + "|" + v.id, v, template.content.children[index]));
+      if (!missing.length) return;
+      const template = document.createElement("template");
+      template.innerHTML = missing.map(v => cardMarkup(v, groupKey, showCornerBrand)).join("");
+      missing.forEach((v, index) => registerCardNode(groupKey + "|" + v.id, v, template.content.children[index]));
+    }
+
+    let preparedAlternate = false;
+    function warmOtherBrandCards() {
+      if (preparedAlternate) return;
+      preparedAlternate = true;
+      const mode = ctx.state.brandMode === "game" ? "real" : "game";
+      const sorted = [...ctx.vehicles].sort((a, b) => a._defaultRank - b._defaultRank);
+      const groups = groupVehiclesByBrand(sorted, mode, "");
+      let groupIndex = 0;
+      let offset = 0;
+      const schedule = callback => {
+        if (typeof requestIdleCallback === "function") requestIdleCallback(callback);
+        else setTimeout(callback, 32);
+      };
+      function warmChunk(deadline) {
+        const start = performance.now();
+        do {
+          const group = groups[groupIndex];
+          if (!group) return;
+          createMissingCardNodes(group.vehicles.slice(offset, offset + 6), mode + ":" + group.key, group.showCornerBrand);
+          offset += 6;
+          if (offset >= group.vehicles.length) {
+            groupIndex++;
+            offset = 0;
+          }
+        } while (performance.now() - start < 5 && (deadline?.timeRemaining() ?? 5) > 2);
+        schedule(warmChunk);
       }
+      schedule(warmChunk);
+    }
+
+    function hydrateCardsGrid(grid, list, groupKey, showCornerBrand, eagerRemaining) {
+      createMissingCardNodes(list, groupKey, showCornerBrand);
       const activeKeys = new Set(list.map(v => groupKey + "|" + v.id));
       for (const node of Array.from(grid.children)) {
         if (activeKeys.has(node.dataset.cardKey)) continue;
@@ -528,6 +584,8 @@
     }
 
     return {
+      prepareHandoffPhoto,
+      warmOtherBrandCards,
       getVehiclePhoto,
       prototypeRows,
       cardFaceMarkup,

@@ -54,6 +54,7 @@ async function startVehicleIndex() {
   ctx.runtime = U.createRuntimeHelpers(ctx);
   ctx.filters = M.createFiltersModule(ctx);
   ctx.catalog = M.createCatalogModule(ctx);
+  const catalogTransition = M.createCatalogTransition(ctx);
   ctx.compare = M.createCompareModule(ctx);
   ctx.drawer = M.createDetailDrawerModule(ctx);
   ctx.overlays = M.createOverlaysModule(ctx);
@@ -98,7 +99,10 @@ async function startVehicleIndex() {
     cards: { selector: "#contentRoot .lookup-card", keyOf: el => el.dataset.cardKey, ordered: true, enter: 180, enterOpacity: .55, enterDelay: 40 }
   };
   let chipExit;
-  function captureCatalogLayout(crossMode = false) {
+  let chipNameChange;
+  function captureCatalogLayout(crossMode = false, story = false) {
+    chipNameChange?.();
+    chipNameChange = null;
     chipExit?.remove();
     chipExit = null;
     const viewportEl = document.getElementById("appScroll");
@@ -109,13 +113,15 @@ async function startVehicleIndex() {
     if (parts.chips.size) {
       parts.chipNodes = new Map(Array.from(document.querySelectorAll(catalogMotionParts.chips.selector), el => [el.dataset.filterKey, el]));
     }
-    if (crossMode) parts.uniqueCards = uniqueCatalogCards();
+    if (crossMode) parts.uniqueCards = uniqueCatalogCards([...parts.cards.values()].map(frame => frame.item));
+    catalogTransition.capture(parts);
+    parts.story = story;
     return parts;
   }
 
-  function uniqueCatalogCards() {
+  function uniqueCatalogCards(cards) {
     const keys = new Map();
-    for (const card of document.querySelectorAll(catalogMotionParts.cards.selector)) {
+    for (const card of cards) {
       const id = card.dataset.id;
       keys.set(id, keys.has(id) ? null : card.dataset.cardKey);
     }
@@ -123,22 +129,62 @@ async function startVehicleIndex() {
   }
 
   function playCatalogLayout(before, viewportEl) {
-    if (!before || ctx.reducedMotion.matches) return;
-    const unique = before.uniqueCards && uniqueCatalogCards();
+    if (!before || ctx.reducedMotion.matches || ctx.overlays.getOpenLayer() === "brandSheet") return;
     const layoutEasing = getComputedStyle(document.documentElement).getPropertyValue("--ease-out").trim();
+    const chipItems = document.querySelectorAll(catalogMotionParts.chips.selector);
+    const noChips = before.chips.size && !chipItems.length;
+    const duration = noChips ? 240 : before.uniqueCards ? 300 : 280;
+    const cards = new Map();
+    const headings = new Map();
+    const chipSwap = swapBrandChip(before, chipItems);
+    const firstBrandChip = before.story && !before.chips.size && chipItems.length === 1
+      && /^(game|real)$/.test(chipItems[0].dataset.filter);
+    if (firstBrandChip) {
+      const chip = chipItems[0];
+      const surface = chip.animate([{ opacity: 0 }, { opacity: 1 }], {
+        delay: 40, duration: 110, easing: layoutEasing, fill: "backwards"
+      });
+      const label = chip.firstElementChild.animate([{ opacity: 0 }, { opacity: 1 }], {
+        delay: 65, duration: 110, easing: layoutEasing, fill: "backwards"
+      });
+      chipNameChange = () => {
+        surface.cancel();
+        label.cancel();
+      };
+      label.onfinish = () => { if (chip.isConnected) chipNameChange = null; };
+    }
     for (const [name, options] of Object.entries(catalogMotionParts)) {
-      ctx.motion.playFlip(document.querySelectorAll(options.selector), before[name], {
-        ...options, viewportEl, duration: 280, layoutEasing, enterY: 4,
-        fallback: name === "cards" && unique ? (el, rect) => {
-          const id = el.dataset.id;
-          if (unique.get(id) !== el.dataset.cardKey) return null;
-          const old = before.cards.get(before.uniqueCards.get(id));
-          return old && Math.hypot(old.left - rect.left, old.top - rect.top) <= 180 ? old : null;
-        } : undefined
+      const elements = document.querySelectorAll(options.selector);
+      if (before.story && (name === "cards" || name === "groups")) {
+        const matches = name === "cards" ? cards : headings;
+        const visible = ctx.motion.visibleFlipItems(elements, viewportEl, name === "cards" ? 20 : 2, true);
+        const unique = before.uniqueCards && name === "cards" && uniqueCatalogCards(visible.map(frame => frame.item));
+        for (const { item, rect } of visible) {
+          let source = before[name].get(options.keyOf(item));
+          if (!source && unique && name === "cards" && unique.get(item.dataset.id) === item.dataset.cardKey) {
+            const old = before.cards.get(before.uniqueCards.get(item.dataset.id));
+            if (old && Math.hypot(old.left - rect.left, old.top - rect.top) <= rect.height) {
+              const oldPhoto = old.item.querySelector(".card-visual img");
+              const newPhoto = item.querySelector(".card-visual img");
+              if (oldPhoto?.naturalWidth && oldPhoto.getAttribute("src") === newPhoto?.dataset.src) {
+                if (!newPhoto.hasAttribute("src")) newPhoto.src = newPhoto.dataset.src;
+                source = old;
+              }
+            }
+          }
+          matches.set(item, source);
+        }
+      }
+      ctx.motion.playFlip(elements, before[name], {
+        ...options, viewportEl, duration, layoutEasing, enterY: 4, retainVelocity: true,
+        enter: before.story && (name === "cards" || name === "groups") ||
+          ((chipSwap || firstBrandChip) && name === "chips") ? 0 : options.enter,
+        fallback: name === "cards" ? el => cards.get(el) : undefined
       });
     }
+    if (before.story) catalogTransition.play(before, cards, headings);
     const leaving = [...before.chips].filter(([key]) => !before.chipNodes.get(key)?.isConnected);
-    if (leaving.length !== 1) return;
+    if (leaving.length !== 1 || chipSwap) return;
     const [key, rect] = leaving[0];
     const layer = document.createElement("div");
     layer.className = "filter-chip-exit";
@@ -150,17 +196,52 @@ async function startVehicleIndex() {
     layer.append(ghost);
     document.body.append(layer);
     chipExit = layer;
-    const exit = layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: layoutEasing });
+    const exit = layer.animate([
+      { opacity: 1, clipPath: "inset(0)" },
+      { opacity: 0, clipPath: "inset(0 0 100% 0)" }
+    ], { duration: 90, easing: layoutEasing });
     exit.onfinish = () => {
       layer.remove();
       if (chipExit === layer) chipExit = null;
     };
   }
 
+  function swapBrandChip(before, next) {
+    if (!before.story || !before.chipNodes || before.chipNodes.size !== next.length) return false;
+    const chip = [...next].find(el => /^(game|real)$/.test(el.dataset.filter) && !before.chips.has(el.dataset.filterKey));
+    const old = [...before.chipNodes.values()].find(el => /^(game|real)$/.test(el.dataset.filter));
+    const first = old && before.chips.get(old.dataset.filterKey);
+    if (!chip || !first || Math.abs(chip.getBoundingClientRect().top - first.top) > 1) return false;
+    const text = chip.firstElementChild;
+    const previous = old.firstElementChild.cloneNode(true);
+    previous.classList.add("catalog-chip-name-old");
+    previous.setAttribute("aria-hidden", "true");
+    const frame = document.createElement("span");
+    frame.className = "catalog-chip-name";
+    text.replaceWith(frame);
+    frame.append(text, previous);
+    const oldFade = previous.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 74, fill: "both" });
+    const newFade = text.animate([
+      { opacity: 0, clipPath: "inset(0 0 100% 0)" },
+      { opacity: 1, clipPath: "inset(0)" }
+    ], { delay: 70, duration: 105, fill: "backwards", easing: "ease-out" });
+    const restore = () => {
+      oldFade.cancel();
+      newFade.cancel();
+      if (frame.parentElement) frame.replaceWith(text);
+      if (chipNameChange === restore) chipNameChange = null;
+    };
+    chipNameChange = restore;
+    newFade.onfinish = restore;
+    return true;
+  }
+
   function renderMain({ flip = false, reason = "", skipBrandRail = false, layoutBefore } = {}) {
     const root = document.getElementById("contentRoot");
     const scroller = document.getElementById("appScroll");
-    const before = layoutBefore || (flip || reason === "brand-mode" ? captureCatalogLayout(reason === "brand-mode") : null);
+    const before = layoutBefore || (flip || reason === "brand-mode" ?
+      captureCatalogLayout(reason === "brand-mode", reason === "chip" || reason === "reset") : null);
+    if (!before) catalogTransition.clear();
     if (!before && chipExit) {
       chipExit.remove();
       chipExit = null;
@@ -801,7 +882,10 @@ async function startVehicleIndex() {
         box.append(icon, big, small);
         el.appendChild(box);
         document.body.appendChild(el);
-        carrier = { el, box, paper, icon, big, small, sourceWidth, sourceHeight, sourceIconH, iconOffset, textOffset };
+        carrier = {
+          el, box, paper, icon, big, small, sourceWidth, sourceHeight, sourceIconH, iconOffset, textOffset,
+          bigWidth: big.getBoundingClientRect().width
+        };
         return carrier;
       };
 
@@ -826,10 +910,16 @@ async function startVehicleIndex() {
         carrier.icon.style.transform = `translate3d(${labelInset.toFixed(2)}px, ${(centerY - iconH / 2).toFixed(2)}px, 0) scale(${iconH / carrier.sourceIconH})`;
         const textInset = lerp(carrier.textOffset, slot.textPad, size);
         carrier.big.style.transform = `translate3d(${textInset.toFixed(2)}px, ${centerY.toFixed(2)}px, 0) translateY(-50%)`;
-        carrier.big.style.opacity = (1 - seg(0.22, 0.58, q)).toFixed(3);
-        carrier.small.style.transform = `translate3d(${textInset.toFixed(2)}px, ${centerY.toFixed(2)}px, 0) translateY(-50%)`;
-        carrier.small.style.opacity = seg(0.42, 0.76, q).toFixed(3);
-        const handoff = seg(0.82, 0.98, q);
+        carrier.big.style.opacity = (1 - seg(0.28, 0.69, q)).toFixed(3);
+        const clippedWidth = Math.max(0, carrier.bigWidth + textInset + 6 - w);
+        carrier.big.style.clipPath = `inset(0 ${clippedWidth.toFixed(2)}px 0 0)`;
+        const shortFade = seg(0.77, 0.92, q);
+        const shortY = lerp(centerY, slot.top + slot.height / 2 - y, shortFade);
+        const shortX = lerp(textInset, slot.left + slot.textPad - x, shortFade);
+        carrier.small.style.transform = `translate3d(${shortX.toFixed(2)}px, ${shortY.toFixed(2)}px, 0) translateY(-50%)`;
+        carrier.small.style.opacity = shortFade.toFixed(3);
+        // Both magnifiers share the slot geometry once the size curve ends.
+        const handoff = seg(0.92, 0.98, q);
         carrier.el.style.opacity = String(1 - handoff);
         searchTrackEl.style.opacity = String(handoff);
         searchContentEl.style.pointerEvents = "none";
@@ -1025,6 +1115,7 @@ async function startVehicleIndex() {
       restoreDockState();
       ctx.syncLookupLayout = () => {
         if (document.body.classList.contains("is-portal-view")) return;
+        ctx.catalog.warmOtherBrandCards();
         syncView();
         syncExpandButtonsUI();
         restoreDockState();
@@ -1032,6 +1123,7 @@ async function startVehicleIndex() {
     } else {
       ctx.syncLookupLayout = () => {
         if (document.body.classList.contains("is-portal-view")) return;
+        ctx.catalog.warmOtherBrandCards();
         syncView();
         syncExpandButtonsUI();
       };

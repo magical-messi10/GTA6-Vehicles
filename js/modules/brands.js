@@ -284,27 +284,31 @@
         destination?.focus({ preventScroll: true });
       });
 
-      const modeAnimations = new Map();
+      let railFlight;
+      let railFade;
+      let directoryFlight;
       let outgoingRail;
 
       function applyBrandMode(mode) {
         const previous = ctx.state.brandMode;
         if (mode === previous) return;
-        const layoutBefore = ctx.captureCatalogLayout(true);
+        const layoutBefore = ctx.captureCatalogLayout(true, true);
         const directoryScroller = mobileBrands.matches ? sheetBody : brandScrollEl;
         if (brandDirectoryOpen) directoryPositions[previous] = directoryScroller.scrollTop;
-        outgoingRail?.remove();
         const oldRail = !ctx.reducedMotion.matches && rail.getClientRects().length ? rail.cloneNode(true) : null;
-        const railStyle = oldRail && getComputedStyle(rail);
-        const oldOpacity = railStyle?.opacity;
-        const oldTransform = railStyle?.transform;
-        const interrupted = new Map();
-        for (const [target, animation] of modeAnimations) {
-          const style = getComputedStyle(target);
-          interrupted.set(target, { opacity: style.opacity, transform: style.transform });
-          animation.cancel();
-        }
-        modeAnimations.clear();
+        const oldOpacity = oldRail ? Number(getComputedStyle(rail).opacity) : 1;
+        const outgoingPose = ctx.motion.layoutPose(railFlight);
+        const returningPose = outgoingRail?.flight.playState === "running"
+          ? ctx.motion.layoutPose(outgoingRail.flight) : null;
+        const returningOpacity = outgoingRail?.node.isConnected
+          ? Number(getComputedStyle(outgoingRail.node).opacity) : 0;
+        outgoingRail?.node.remove();
+        outgoingRail?.flight.cancel();
+        outgoingRail?.fade.cancel();
+        outgoingRail = null;
+        railFlight?.cancel();
+        railFade?.cancel();
+        directoryFlight?.cancel();
 
         ctx.state.brandMode = mode;
         renderBrandOptions();
@@ -314,32 +318,35 @@
         }
         ctx.renderMain({ reason: "brand-mode", skipBrandRail: true, layoutBefore });
 
-        if (ctx.reducedMotion.matches || typeof rail.animate !== "function") return;
+        if (!oldRail || ctx.reducedMotion.matches || typeof rail.animate !== "function") return;
         const direction = mode === "real" ? 1 : -1;
-        if (oldRail) {
-          for (const el of oldRail.querySelectorAll("[id]")) el.removeAttribute("id");
-          oldRail.removeAttribute("id");
-          oldRail.classList.add("brand-rail-outgoing");
-          oldRail.inert = true;
-          oldRail.setAttribute("aria-hidden", "true");
-          rail.after(oldRail);
-          outgoingRail = oldRail;
-          oldRail.animate([
-            { opacity: oldOpacity, transform: oldTransform },
-            { opacity: 0, transform: "translateX(" + -direction * 5 + "px)" }
-          ], { duration: 160, easing: "cubic-bezier(.16,1,.3,1)" }).onfinish = () => {
-            oldRail.remove();
-            if (outgoingRail === oldRail) outgoingRail = null;
-          };
-        }
-        const targets = brandDirectoryOpen ? [rail, all] : [rail];
-        for (const target of targets) {
-          const anim = target.animate([
-            interrupted.get(target) || { opacity: 0.76, transform: "translateX(" + direction * 5 + "px)" },
-            { opacity: 1, transform: "none" }
-          ], { duration: 190, easing: "cubic-bezier(.2,.75,.25,1)" });
-          modeAnimations.set(target, anim);
-          anim.onfinish = () => { if (modeAnimations.get(target) === anim) modeAnimations.delete(target); };
+        const tileWidth = rail.querySelector("button")?.offsetWidth || 80;
+        const distance = Math.min(32, tileWidth * .32);
+        for (const el of oldRail.querySelectorAll("[id]")) el.removeAttribute("id");
+        oldRail.removeAttribute("id");
+        oldRail.classList.add("brand-rail-outgoing");
+        oldRail.inert = true;
+        oldRail.setAttribute("aria-hidden", "true");
+        rail.after(oldRail);
+        const flight = ctx.motion.moveLayout(oldRail, { ...outgoingPose, toX: -direction * distance, duration: 210 });
+        const outgoingFade = oldRail.animate([{ opacity: oldOpacity }, { opacity: 0 }], {
+          duration: 88, easing: "ease-in-out", fill: "both"
+        });
+        outgoingRail = { node: oldRail, flight, fade: outgoingFade };
+        flight.onfinish = () => {
+          oldRail.remove();
+          outgoingFade.cancel();
+          flight.cancel();
+          if (outgoingRail?.node === oldRail) outgoingRail = null;
+        };
+        const landing = ctx.motion.moveLayout(rail, { ...(returningPose || { x: direction * distance }), duration: 210 });
+        railFlight = landing;
+        landing.onfinish = () => landing.cancel();
+        railFade = rail.animate([{ opacity: returningOpacity }, { opacity: 1 }], {
+          delay: returningOpacity ? 0 : 52, duration: 138, easing: "ease-out", fill: "backwards"
+        });
+        if (brandDirectoryOpen) {
+          directoryFlight = all.animate([{ opacity: .72 }, { opacity: 1 }], { duration: 160, easing: "ease-out" });
         }
       }
 
@@ -354,7 +361,7 @@
         const key = chosen.dataset.brandKey;
         const mode = ctx.state.brandMode;
         const fromDirectory = all.contains(chosen);
-        const layoutBefore = ctx.captureCatalogLayout();
+        const layoutBefore = ctx.captureCatalogLayout(false, true);
         ctx.state.brandFilters[mode] = ctx.state.brandFilters[mode] === key ? "" : key;
         if (ctx.overlays.getOpenLayer() === "brandSheet") {
           ctx.renderMain({ flip: true, reason: "brand", layoutBefore });

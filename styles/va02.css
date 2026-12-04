@@ -589,6 +589,17 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   transition: transform 240ms var(--ease-out);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  :is(#brandBrowser, #brandSheet) .brand-mode:has(> [data-brand-mode="real"][aria-pressed="false"]:active)::before {
+    transform: translateX(9%);
+    transition-duration: var(--dur-press);
+  }
+  :is(#brandBrowser, #brandSheet) .brand-mode:has(> [data-brand-mode="game"][aria-pressed="false"]:active)::before {
+    transform: translateX(91%);
+    transition-duration: var(--dur-press);
+  }
+}
+
 #brandSheet .brand-sheet-mode {
   align-self: start;
   margin: 0 12px 6px;
