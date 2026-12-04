@@ -8,10 +8,23 @@
     const viewport = document.getElementById("appScroll");
     let stop = null;
     let stillVisible = null;
+    let depthSlots = [];
 
     function capture(before) {
       // If loading is still holding the old row, that is the row the user sees.
       const held = stillVisible;
+      before.depthSlots = depthSlots.map(slot => ({
+        card: slot.card,
+        faces: slot.faces.map(face => {
+          const rect = face.node.getBoundingClientRect();
+          const pose = face.sample?.(Number(face.motion.currentTime) || 0) || face.pose;
+          return {
+            frame: face.frame,
+            pose: { ...pose, y: rect.bottom - face.frame.top - face.frame.height, scale: rect.width / face.frame.width },
+            opacity: Number(getComputedStyle(face.node).opacity)
+          };
+        }).filter(face => face.opacity > .04)
+      }));
       clear();
       before.covered = held;
     }
@@ -20,13 +33,22 @@
       stop?.();
       stop = null;
       stillVisible = null;
+      depthSlots = [];
     }
 
-    function snapshot(layer, frame, origin, className = "") {
+    function snapshot(layer, frame, origin, className = "", keepStatus = false) {
       const copy = frame.item.cloneNode(true);
       copy.removeAttribute("id");
+      copy.classList.remove("catalog-depth-live");
       for (const descendant of copy.querySelectorAll("[id]")) descendant.removeAttribute("id");
-      for (const label of copy.querySelectorAll(".catalog-photo-status")) label.remove();
+      const photo = frame.item.querySelector(".card-visual img");
+      const status = copy.querySelector(".catalog-photo-status");
+      if (status) {
+        if (!keepStatus || photo?.naturalWidth) status.remove();
+        else copy.querySelector(".card-visual img")?.decode().then(() => status.remove(), () => {
+          status.textContent = "车图暂不可用";
+        });
+      }
       const holder = document.createElement("div");
       holder.className = "catalog-handoff-copy " + className;
       Object.assign(holder.style, {
@@ -40,15 +62,160 @@
       return holder;
     }
 
+    function isDepthTrial(before) {
+      const previous = [...(before.chipNodes?.values() || [])].find(chip => chip.dataset.filter === "game")?.dataset.value;
+      const current = ctx.state.brandFilters.game;
+      return !before.uniqueCards && ctx.state.brandMode === "game" && ctx.state.sortField === "default" &&
+        ((previous === "vapid" && current === "declasse") || (previous === "declasse" && current === "vapid"));
+    }
+
+    const stillPose = { y: 0, scale: 1, vy: 0, vs: 0 };
+
+    function cardFrame(item) {
+      const { left, top, width, height } = item.getBoundingClientRect();
+      return { item, left, top, width, height };
+    }
+
+    function drawPose(pose) {
+      return { translate: `0px ${pose.y}px`, scale: String(pose.scale) };
+    }
+
+    function flyFace(face, target, duration) {
+      const start = face.pose;
+      // Match the position and derivative at take-over, and end at rest.
+      const sample = ms => {
+        const t = Math.min(1, ms / duration);
+        const r = 1 - t;
+        const distance = r ** 3 * (1 + 3 * t);
+        const momentum = t * r ** 3;
+        const speed = -12 * t * r ** 2 / duration;
+        const tangent = r ** 2 * (1 - 4 * t);
+        return {
+          y: target.y + (start.y - target.y) * distance + start.vy * duration * momentum,
+          scale: target.scale + (start.scale - target.scale) * distance + start.vs * duration * momentum,
+          vy: (start.y - target.y) * speed + start.vy * tangent,
+          vs: (start.scale - target.scale) * speed + start.vs * tangent
+        };
+      };
+      const count = Math.ceil(duration / 8);
+      const frames = Array.from({ length: count + 1 }, (_, index) => drawPose(sample(duration * index / count)));
+      face.sample = sample;
+      face.motion = face.node.animate(frames, { duration, fill: "both" });
+      return face.motion;
+    }
+
+    function playDepthCards(before, cards, outgoing, layer, origin, motions, finish) {
+      const unused = new Set(outgoing);
+      const firstTop = cards[0]?.getBoundingClientRect().top;
+      const slots = [];
+      const timers = [];
+      let live = true;
+      const schedule = (fn, time) => timers.push(setTimeout(fn, time));
+      const clearSlots = () => {
+        live = false;
+        timers.forEach(clearTimeout);
+        for (const slot of slots) slot.card.item.classList.remove("catalog-depth-live");
+      };
+
+      function addFace(slot, frame, pose, opacity = 1) {
+        const node = snapshot(layer, frame, origin, "catalog-depth-face", true);
+        node.style.opacity = String(opacity);
+        Object.assign(node.style, drawPose(pose));
+        const face = { node, frame, pose };
+        slot.faces.push(face);
+        return face;
+      }
+
+      for (const item of cards.slice(0, 12)) {
+        const card = cardFrame(item);
+        const ready = ctx.catalog.prepareHandoffPhoto(item);
+        const previous = [...unused].filter(frame => Math.abs(frame.left - card.left) < 8)
+          .sort((a, b) => Math.abs(a.top - card.top) - Math.abs(b.top - card.top))[0];
+        if (!previous || Math.abs(previous.top - card.top) > card.height * .7) continue;
+        unused.delete(previous);
+        const prior = before.depthSlots.find(slot => slot.card.item.dataset.id === previous.item.dataset.id);
+        const slot = { card, ready, faces: [], strength: Math.abs(card.top - firstTop) < 24 ? 1 : .55 };
+        slots.push(slot);
+        item.classList.add("catalog-depth-live");
+        if (prior?.faces.length) {
+          for (const face of prior.faces) addFace(slot, face.frame, face.pose, face.opacity);
+        } else {
+          addFace(slot, previous, stillPose);
+        }
+        const rear = slot.faces[0];
+        const restingRear = { y: card.top - rear.frame.top - 3 * slot.strength, scale: 1 - .04 * slot.strength };
+        if (slot.faces.length === 1 && rear.frame.item.dataset.id !== card.item.dataset.id) {
+          motions.push(flyFace(rear, restingRear, 105));
+        }
+      }
+
+      if (!slots.length) {
+        schedule(finish, 215);
+        return clearSlots;
+      }
+
+      depthSlots = slots;
+      const start = performance.now();
+      const waiting = [];
+      const reveal = slot => {
+        const { card, faces, strength } = slot;
+        const carried = faces.find(face => face.frame.item.dataset.id === card.item.dataset.id);
+        const front = carried || addFace(slot, card, { ...stillPose, y: 10 * strength, scale: 1 - .025 * strength }, .98);
+        const duration = carried ? 235 : Math.max(185, 285 - (performance.now() - start));
+        motions.push(flyFace(front, { y: card.top - front.frame.top, scale: 1 }, duration));
+        if (!carried) {
+          motions.push(front.node.animate([{ opacity: .98 }, { opacity: 1 }], { duration: 52, fill: "forwards" }));
+        } else {
+          motions.push(front.node.animate([{ opacity: Number(front.node.style.opacity) }, { opacity: 1 }],
+            { duration: 65, fill: "forwards" }));
+          const above = faces.slice(faces.indexOf(front) + 1);
+          for (const outgoing of above) {
+            const pose = outgoing.pose;
+            motions.push(flyFace(outgoing, { y: pose.y + 9 * strength, scale: .96 }, 105));
+            motions.push(outgoing.node.animate([
+              { opacity: Number(outgoing.node.style.opacity) }, { opacity: 0 }
+            ], { delay: 18, duration: 66, fill: "forwards" }));
+          }
+        }
+        return duration;
+      };
+      let latest = 0;
+      const carried = slot => slot.faces.some(face => face.frame.item.dataset.id === slot.card.item.dataset.id);
+      const pending = slots.filter(slot => !carried(slot));
+      for (const slot of slots) {
+        if (carried(slot)) latest = Math.max(latest, reveal(slot));
+        else if (slot.strength === 1) waiting.push(slot.ready);
+      }
+      if (!pending.length) {
+        schedule(finish, latest + 20);
+        return clearSlots;
+      }
+      let revealed = false;
+      const show = () => {
+        if (!live || revealed) return;
+        revealed = true;
+        let duration = latest;
+        for (const slot of pending) duration = Math.max(duration, reveal(slot));
+        schedule(finish, duration + 20);
+      };
+      schedule(show, 200);
+      Promise.allSettled(waiting).then(() => {
+        if (live) schedule(show, Math.max(0, 60 - (performance.now() - start)));
+      });
+      return clearSlots;
+    }
+
     function play(before, cardMatches, headingMatches) {
       if (ctx.reducedMotion.matches || ctx.overlays.getOpenLayer()) return;
       const cards = [...cardMatches].filter(([, first]) => !first).map(([item]) => item);
       const headings = [...headingMatches].filter(([, first]) => !first).map(([item]) => item);
+      const depthTrial = isDepthTrial(before);
       const usedCards = new Set([...cardMatches.values()].filter(Boolean));
       const oldVisible = before.covered || [...before.cards.values()];
       const outgoing = oldVisible.filter(frame => {
         const image = frame.item.querySelector(".card-visual img");
-        return !usedCards.has(frame) && image?.complete && image.naturalWidth > 0;
+        const wasCovered = depthTrial && before.depthSlots.some(slot => slot.card.item === frame.item && slot.faces.length);
+        return !usedCards.has(frame) && (wasCovered || (image?.complete && image.naturalWidth > 0));
       });
       const firstTop = outgoing[0]?.top;
       const oldRow = outgoing.filter(frame => Math.abs(frame.top - firstTop) < 24).slice(0, 4);
@@ -56,7 +223,7 @@
       const oldHeading = [...before.groups.values()].find(frame => !usedHeadings.has(frame));
       const rowY = cards[0]?.getBoundingClientRect().top;
       const row = cards.filter(card => Math.abs(card.getBoundingClientRect().top - rowY) < 24).slice(0, 4);
-      const waiting = row.map(card => ctx.catalog.prepareHandoffPhoto(card));
+      const waiting = depthTrial ? [] : row.map(card => ctx.catalog.prepareHandoffPhoto(card));
       if ((!cards.length || !oldRow.length) && (!headings.length || !oldHeading)) return;
 
       const edge = viewport.getBoundingClientRect();
@@ -76,20 +243,27 @@
       const direction = ctx.state.brandMode === "real" && before.uniqueCards ? "right" : "left";
       let timeout;
       let live = true;
+      let clearDepth;
       const finish = () => {
         live = false;
+        clearDepth?.();
         clearTimeout(timeout);
         viewport.removeEventListener("scroll", cancelOnScroll);
         window.removeEventListener("resize", cancelOnScroll);
         ctx.reducedMotion.removeEventListener("change", cancelOnScroll);
+        main.removeEventListener("focusin", revealFocusedCard);
         for (const motion of motions) motion.cancel();
         layer.remove();
         if (stop === finish) {
           stop = null;
           stillVisible = null;
+          depthSlots = [];
         }
       };
       const cancelOnScroll = () => finish();
+      const revealFocusedCard = event => {
+        if (event.target.closest(".catalog-depth-live")) finish();
+      };
       stop = finish;
       viewport.addEventListener("scroll", cancelOnScroll, { once: true, passive: true });
       window.addEventListener("resize", cancelOnScroll, { once: true, passive: true });
@@ -104,6 +278,11 @@
           { opacity: 0, clipPath: "inset(0 0 100% 0)" },
           { opacity: 1, clipPath: "inset(0)" }
         ], { delay: oldHeading ? 72 : 52, duration: 140, easing, fill: "backwards" }));
+      }
+      if (depthTrial) {
+        clearDepth = playDepthCards(before, cards, outgoing, layer, origin, motions, finish);
+        main.addEventListener("focusin", revealFocusedCard);
+        return;
       }
       if (!cards.length || !oldRow.length) {
         timeout = setTimeout(finish, 215);

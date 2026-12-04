@@ -72,6 +72,11 @@
 .catalog-handoff-copy { position: absolute; }
 .catalog-handoff-card { background: var(--lookup-results-ground, var(--paper-ground)); }
 .catalog-handoff-copy > .lookup-card { width: 100%; }
+.catalog-depth-live { opacity: 0; }
+.catalog-depth-face {
+  transform-origin: 50% 100%;
+  background: var(--lookup-results-ground, var(--paper-ground));
+}
 .catalog-photo-status {
   position: absolute;
   inset: 0;
