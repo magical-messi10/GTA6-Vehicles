@@ -11,6 +11,9 @@
     let depthSlots = [];
 
     function capture(before) {
+      const mode = document.querySelector("#brandBrowser [data-brand-mode][aria-pressed='true']")?.dataset.brandMode;
+      before.brandMode = mode;
+      before.brandKey = mode ? document.querySelector(`#activeFilterChips [data-filter="${mode}"]`)?.dataset.value || "" : "";
       // If loading is still holding the old row, that is the row the user sees.
       const held = stillVisible;
       before.depthSlots = depthSlots.map(slot => ({
@@ -62,11 +65,10 @@
       return holder;
     }
 
-    function isDepthTrial(before) {
-      const previous = [...(before.chipNodes?.values() || [])].find(chip => chip.dataset.filter === "game")?.dataset.value;
-      const current = ctx.state.brandFilters.game;
-      return !before.uniqueCards && ctx.state.brandMode === "game" && ctx.state.sortField === "default" &&
-        ((previous === "vapid" && current === "declasse") || (previous === "declasse" && current === "vapid"));
+    function usesBrandHandoff(before) {
+      const mode = ctx.state.brandMode;
+      return before.story && before.brandMode && ctx.state.view === "cards" &&
+        (before.brandMode !== mode || before.brandKey !== ctx.state.brandFilters[mode]);
     }
 
     const stillPose = { y: 0, scale: 1, vy: 0, vs: 0 };
@@ -74,6 +76,20 @@
     function cardFrame(item) {
       const { left, top, width, height } = item.getBoundingClientRect();
       return { item, left, top, width, height };
+    }
+
+    function sweptBounds(first, last, extraY = 0) {
+      return {
+        left: Math.min(first.left, last.left),
+        right: Math.max(first.left + first.width, last.left + last.width),
+        top: Math.min(first.top, last.top) + Math.min(0, extraY),
+        bottom: Math.max(first.top + first.height, last.top + last.height) + Math.max(0, extraY)
+      };
+    }
+
+    function intersects(a, b) {
+      return Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+        Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
     }
 
     function drawPose(pose) {
@@ -104,15 +120,18 @@
       return face.motion;
     }
 
-    function playDepthCards(before, cards, outgoing, layer, origin, motions, finish) {
+    function playDepthCards(before, cards, outgoing, cardMatches, cardRects, layer, origin, motions, finish) {
       const unused = new Set(outgoing);
       const firstTop = cards[0]?.getBoundingClientRect().top;
       const slots = [];
+      const plans = new Map();
       const timers = [];
       let live = true;
+      let resizeObserver;
       const schedule = (fn, time) => timers.push(setTimeout(fn, time));
       const clearSlots = () => {
         live = false;
+        resizeObserver?.disconnect();
         timers.forEach(clearTimeout);
         for (const slot of slots) slot.card.item.classList.remove("catalog-depth-live");
       };
@@ -133,8 +152,41 @@
           .sort((a, b) => Math.abs(a.top - card.top) - Math.abs(b.top - card.top))[0];
         if (!previous || Math.abs(previous.top - card.top) > card.height * .7) continue;
         unused.delete(previous);
-        const prior = before.depthSlots.find(slot => slot.card.item.dataset.id === previous.item.dataset.id);
-        const slot = { card, ready, faces: [], strength: Math.abs(card.top - firstTop) < 24 ? 1 : .55 };
+        const prior = before.depthSlots.find(slot => slot.card.item === previous.item);
+        const rear = prior?.faces[0];
+        const oldFrame = rear?.frame || previous;
+        const oldTop = oldFrame.top + (rear?.pose.y || 0);
+        const strength = Math.abs(card.top - firstTop) < 24 ? 1 : .55;
+        plans.set(item, {
+          card, ready, prior, previous, strength, faces: [],
+          oldBounds: sweptBounds({ ...oldFrame, top: oldTop }, oldFrame, -3 * strength),
+          newBounds: sweptBounds(card, card, 10 * strength)
+        });
+      }
+
+      const liveBounds = new Map(Array.from(cardRects, ([item, rect]) => {
+        const source = cardMatches.get(item);
+        if (!source) return [item, sweptBounds(rect, rect)];
+        // FLIP translates the new card at its current size, even at the old position.
+        const start = { left: source.left, top: source.top, width: rect.width, height: rect.height };
+        return [item, sweptBounds(start, rect)];
+      }));
+      // An uninterrupted live car keeps its layout motion. Only stage slots
+      // whose old and new faces have room alongside those live cars.
+      let removed;
+      do {
+        removed = false;
+        for (const [item, slot] of plans) {
+          if ([...liveBounds].some(([other, bounds]) => other !== item && !plans.has(other) &&
+              (intersects(slot.oldBounds, bounds) || intersects(slot.newBounds, bounds)))) {
+            plans.delete(item);
+            removed = true;
+          }
+        }
+      } while (removed);
+
+      for (const [item, slot] of plans) {
+        const { card, prior, previous } = slot;
         slots.push(slot);
         item.classList.add("catalog-depth-live");
         if (prior?.faces.length) {
@@ -143,7 +195,7 @@
           addFace(slot, previous, stillPose);
         }
         const rear = slot.faces[0];
-        const restingRear = { y: card.top - rear.frame.top - 3 * slot.strength, scale: 1 - .04 * slot.strength };
+        const restingRear = { y: -3 * slot.strength, scale: 1 - .04 * slot.strength };
         if (slot.faces.length === 1 && rear.frame.item.dataset.id !== card.item.dataset.id) {
           motions.push(flyFace(rear, restingRear, 105));
         }
@@ -154,29 +206,36 @@
         return clearSlots;
       }
 
+      // A later panel expansion or line wrap invalidates the viewport snapshots.
+      if ("ResizeObserver" in window) {
+        resizeObserver = new ResizeObserver(() => {
+          if (!live) return;
+          const drifted = slots.some(({ card }) => {
+            const rect = card.item.getBoundingClientRect();
+            return Math.abs(rect.top - card.top) > 1 || Math.abs(rect.left - card.left) > 1 ||
+              Math.abs(rect.height - card.height) > 1 || Math.abs(rect.width - card.width) > 1;
+          });
+          if (drifted) finish();
+        });
+        for (const { card } of slots) {
+          resizeObserver.observe(card.item);
+        }
+        const grids = new Set(slots.map(({ card }) => card.item.parentElement));
+        for (const grid of grids) resizeObserver.observe(grid);
+      }
+
       depthSlots = slots;
       const start = performance.now();
       const waiting = [];
       const reveal = slot => {
         const { card, faces, strength } = slot;
         const carried = faces.find(face => face.frame.item.dataset.id === card.item.dataset.id);
-        const front = carried || addFace(slot, card, { ...stillPose, y: 10 * strength, scale: 1 - .025 * strength }, .98);
+        const front = carried || addFace(slot, card, { ...stillPose, y: 10 * strength, scale: 1 - .025 * strength });
         const duration = carried ? 235 : Math.max(185, 285 - (performance.now() - start));
+        // Switch the whole face in one paint. A visible strip of the rear
+        // photo behind the moving front would read as a wipe.
+        for (const face of faces) face.node.style.opacity = face === front ? "1" : "0";
         motions.push(flyFace(front, { y: card.top - front.frame.top, scale: 1 }, duration));
-        if (!carried) {
-          motions.push(front.node.animate([{ opacity: .98 }, { opacity: 1 }], { duration: 52, fill: "forwards" }));
-        } else {
-          motions.push(front.node.animate([{ opacity: Number(front.node.style.opacity) }, { opacity: 1 }],
-            { duration: 65, fill: "forwards" }));
-          const above = faces.slice(faces.indexOf(front) + 1);
-          for (const outgoing of above) {
-            const pose = outgoing.pose;
-            motions.push(flyFace(outgoing, { y: pose.y + 9 * strength, scale: .96 }, 105));
-            motions.push(outgoing.node.animate([
-              { opacity: Number(outgoing.node.style.opacity) }, { opacity: 0 }
-            ], { delay: 18, duration: 66, fill: "forwards" }));
-          }
-        }
         return duration;
       };
       let latest = 0;
@@ -205,16 +264,16 @@
       return clearSlots;
     }
 
-    function play(before, cardMatches, headingMatches) {
+    function play(before, cardMatches, cardRects, headingMatches) {
       if (ctx.reducedMotion.matches || ctx.overlays.getOpenLayer()) return;
       const cards = [...cardMatches].filter(([, first]) => !first).map(([item]) => item);
       const headings = [...headingMatches].filter(([, first]) => !first).map(([item]) => item);
-      const depthTrial = isDepthTrial(before);
+      const brandHandoff = usesBrandHandoff(before);
       const usedCards = new Set([...cardMatches.values()].filter(Boolean));
       const oldVisible = before.covered || [...before.cards.values()];
       const outgoing = oldVisible.filter(frame => {
         const image = frame.item.querySelector(".card-visual img");
-        const wasCovered = depthTrial && before.depthSlots.some(slot => slot.card.item === frame.item && slot.faces.length);
+        const wasCovered = brandHandoff && before.depthSlots.some(slot => slot.card.item === frame.item && slot.faces.length);
         return !usedCards.has(frame) && (wasCovered || (image?.complete && image.naturalWidth > 0));
       });
       const firstTop = outgoing[0]?.top;
@@ -223,8 +282,8 @@
       const oldHeading = [...before.groups.values()].find(frame => !usedHeadings.has(frame));
       const rowY = cards[0]?.getBoundingClientRect().top;
       const row = cards.filter(card => Math.abs(card.getBoundingClientRect().top - rowY) < 24).slice(0, 4);
-      const waiting = depthTrial ? [] : row.map(card => ctx.catalog.prepareHandoffPhoto(card));
-      if ((!cards.length || !oldRow.length) && (!headings.length || !oldHeading)) return;
+      const waiting = brandHandoff ? [] : row.map(card => ctx.catalog.prepareHandoffPhoto(card));
+      if ((!cards.length || (!brandHandoff && !oldRow.length)) && (!headings.length || !oldHeading)) return;
 
       const edge = viewport.getBoundingClientRect();
       const top = Math.max(edge.top, document.getElementById("appTopbar").getBoundingClientRect().bottom);
@@ -274,13 +333,14 @@
         motions.push(heading.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 68, fill: "both" }));
       }
       for (const heading of headings) {
-        motions.push(heading.animate([
+        const frames = brandHandoff ? [{ opacity: 0 }, { opacity: 1 }] : [
           { opacity: 0, clipPath: "inset(0 0 100% 0)" },
           { opacity: 1, clipPath: "inset(0)" }
-        ], { delay: oldHeading ? 72 : 52, duration: 140, easing, fill: "backwards" }));
+        ];
+        motions.push(heading.animate(frames, { delay: oldHeading ? 72 : 52, duration: brandHandoff ? 95 : 140, easing, fill: "backwards" }));
       }
-      if (depthTrial) {
-        clearDepth = playDepthCards(before, cards, outgoing, layer, origin, motions, finish);
+      if (brandHandoff) {
+        clearDepth = playDepthCards(before, cards, outgoing, cardMatches, cardRects, layer, origin, motions, finish);
         main.addEventListener("focusin", revealFocusedCard);
         return;
       }
@@ -309,7 +369,7 @@
       });
     }
 
-    return { capture, play, clear };
+    return { capture, play, clear, usesBrandHandoff };
   }
 
   GTA_APP.modules.createCatalogTransition = createCatalogTransition;

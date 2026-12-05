@@ -77,6 +77,11 @@
   transform-origin: 50% 100%;
   background: var(--lookup-results-ground, var(--paper-ground));
 }
+.catalog-depth-face > .lookup-card {
+  height: 100%;
+  content-visibility: visible;
+  overflow: clip;
+}
 .catalog-photo-status {
   position: absolute;
   inset: 0;

@@ -167,6 +167,18 @@
       cardExpansionObserver.observe(card.node);
     }
 
+    function settleVisibleCardExpansions(viewportEl) {
+      if (ctx.state.cardExpandMode === "none") return;
+      const cards = document.querySelectorAll("#contentRoot .lookup-card");
+      const visible = ctx.motion.visibleFlipItems(cards, viewportEl, 20, true);
+      for (const { item } of visible) {
+        const card = cardNodes.get(item.dataset.cardKey);
+        cardExpansionObserver?.unobserve(item);
+        pendingCardExpansions.delete(item);
+        cardExpansion(card, ctx.runtime.VEHICLE_MAP[card.id]);
+      }
+    }
+
     function cardExpansion(card, vehicle, transitions) {
       const mode = ctx.state.cardExpandMode;
       if (card.expandMode === mode) return;
@@ -585,6 +597,7 @@
 
     return {
       prepareHandoffPhoto,
+      settleVisibleCardExpansions,
       warmOtherBrandCards,
       getVehiclePhoto,
       prototypeRows,

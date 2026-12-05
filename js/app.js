@@ -130,11 +130,15 @@ async function startVehicleIndex() {
 
   function playCatalogLayout(before, viewportEl) {
     if (!before || ctx.reducedMotion.matches || ctx.overlays.getOpenLayer() === "brandSheet") return;
+    if (catalogTransition.usesBrandHandoff(before)) {
+      ctx.catalog.settleVisibleCardExpansions(viewportEl);
+    }
     const layoutEasing = getComputedStyle(document.documentElement).getPropertyValue("--ease-out").trim();
     const chipItems = document.querySelectorAll(catalogMotionParts.chips.selector);
     const noChips = before.chips.size && !chipItems.length;
     const duration = noChips ? 240 : before.uniqueCards ? 300 : 280;
     const cards = new Map();
+    const cardRects = new Map();
     const headings = new Map();
     const chipSwap = swapBrandChip(before, chipItems);
     const firstBrandChip = before.story && !before.chips.size && chipItems.length === 1
@@ -160,6 +164,7 @@ async function startVehicleIndex() {
         const visible = ctx.motion.visibleFlipItems(elements, viewportEl, name === "cards" ? 20 : 2, true);
         const unique = before.uniqueCards && name === "cards" && uniqueCatalogCards(visible.map(frame => frame.item));
         for (const { item, rect } of visible) {
+          if (name === "cards") cardRects.set(item, rect);
           let source = before[name].get(options.keyOf(item));
           if (!source && unique && name === "cards" && unique.get(item.dataset.id) === item.dataset.cardKey) {
             const old = before.cards.get(before.uniqueCards.get(item.dataset.id));
@@ -182,7 +187,7 @@ async function startVehicleIndex() {
         fallback: name === "cards" ? el => cards.get(el) : undefined
       });
     }
-    if (before.story) catalogTransition.play(before, cards, headings);
+    if (before.story) catalogTransition.play(before, cards, cardRects, headings);
     const leaving = [...before.chips].filter(([key]) => !before.chipNodes.get(key)?.isConnected);
     if (leaving.length !== 1 || chipSwap) return;
     const [key, rect] = leaving[0];
@@ -221,10 +226,14 @@ async function startVehicleIndex() {
     text.replaceWith(frame);
     frame.append(text, previous);
     const oldFade = previous.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 74, fill: "both" });
-    const newFade = text.animate([
+    const brandHandoff = catalogTransition.usesBrandHandoff(before);
+    const frames = brandHandoff ? [{ opacity: 0 }, { opacity: 1 }] : [
       { opacity: 0, clipPath: "inset(0 0 100% 0)" },
       { opacity: 1, clipPath: "inset(0)" }
-    ], { delay: 70, duration: 105, fill: "backwards", easing: "ease-out" });
+    ];
+    const newFade = text.animate(frames, {
+      delay: brandHandoff ? 74 : 70, duration: brandHandoff ? 101 : 105, fill: "backwards", easing: "ease-out"
+    });
     const restore = () => {
       oldFade.cancel();
       newFade.cancel();
