@@ -175,3 +175,16 @@
   ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
 }
 
+
+.view-name-flight {
+  position: fixed;
+  z-index: 45;
+  overflow: hidden;
+  pointer-events: none;
+}
+.view-name-flight span {
+  position: absolute;
+  white-space: nowrap;
+  transform-origin: 0 0;
+}
+.view-name-source { opacity: 0; }

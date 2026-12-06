@@ -56,6 +56,7 @@
     }
 
     function setDesktopInspectorOpen(open) {
+      if (!open) stopPagerHandoff();
       const docked = ctx.desktopWorkbench.matches;
       const anchor = docked ? ctx.filters.captureScrollAnchor() : null;
       const scroller = document.getElementById("appScroll");
@@ -294,7 +295,120 @@
       });
     }
 
-    async function openDrawer(id, trigger = document.activeElement, { auto = false, force = false, fromPager = false, step = 0, instant = false } = {}) {
+    let pagerHandoff;
+
+    function drawerReadingRows(body) {
+      return Array.from(body.querySelectorAll(".spec-meter, .spec-rating, .spec-fact, .prototype-showcase, .personal-record"), node => ({
+        node, key: node.querySelector("dt, strong, .prototype-label, .personal-heading-title, :scope > div > span")?.textContent.trim()
+      })).filter(row => row.key);
+    }
+
+    function drawerReadingAnchor(body) {
+      const region = body.getBoundingClientRect();
+      const rows = drawerReadingRows(body).map(({ node, key }) => ({ key, rect: node.getBoundingClientRect() }));
+      const first = rows.findIndex(({ rect }) => rect.top >= region.top - 2 && rect.bottom <= region.bottom);
+      const index = first >= 0 ? first : rows.findIndex(({ rect }) => rect.bottom > region.top + 8 && rect.top < region.bottom);
+      if (index < 0) return null;
+      return {
+        offset: rows[index].rect.top - region.top,
+        keys: rows.slice().sort((a, b) => Math.abs(a.rect.top - rows[index].rect.top) - Math.abs(b.rect.top - rows[index].rect.top)).map(row => row.key)
+      };
+    }
+
+    function restoreDrawerReadingAnchor(body, anchor) {
+      if (!anchor) return;
+      const rows = new Map(drawerReadingRows(body).map(({ node, key }) => [key, node]));
+      const target = anchor.keys.map(key => rows.get(key)).find(Boolean);
+      if (target) body.scrollTop += target.getBoundingClientRect().top - body.getBoundingClientRect().top - anchor.offset;
+    }
+
+    function isDrawerPhotoVisible(figure, region) {
+      const rect = figure?.getBoundingClientRect();
+      return Boolean(rect && rect.bottom > region.top + 2 && rect.top < region.bottom - 2);
+    }
+
+    function stopPagerHandoff() {
+      pagerHandoff?.finish();
+    }
+
+    function capturePagerHandoff(body, title, targetId) {
+      const region = body.getBoundingClientRect();
+      const photo = body.querySelector(".vehicle-photo");
+      const hasPhoto = isDrawerPhotoVisible(photo, region);
+      const capture = (node, clip) => {
+        if (!node) return null;
+        const rect = node.getBoundingClientRect();
+        return { clone: node.cloneNode(true), rect, clip, opacity: Number(getComputedStyle(node).opacity) };
+      };
+      const old = [capture(title, title.parentElement.getBoundingClientRect()), hasPhoto ? capture(photo, region) : null];
+      // A quick reversal can take back the outgoing card from its current position.
+      const returning = pagerHandoff?.id === targetId
+        ? pagerHandoff.copies.map(node => node && ({ rect: node.getBoundingClientRect(), opacity: Number(getComputedStyle(node).opacity) }))
+        : [];
+      stopPagerHandoff();
+      return { old, returning, anchor: hasPhoto ? null : drawerReadingAnchor(body) };
+    }
+
+    function playPagerHandoff(frame, body, title, photo, step, previousId) {
+      const motions = [];
+      const overlays = [];
+      const copies = [];
+      const photosVisible = Boolean(frame.old[1] || isDrawerPhotoVisible(photo, body.getBoundingClientRect()));
+      const distance = photosVisible ? Math.min(64, body.clientWidth * .12) : 20;
+      const direction = Math.sign(step);
+      const easing = getComputedStyle(document.documentElement).getPropertyValue("--ease-out").trim();
+      const initialScroll = body.scrollTop;
+      const cancelOnScroll = () => {
+        if (Math.abs(body.scrollTop - initialScroll) > 1) finish();
+      };
+      const finish = () => {
+        body.removeEventListener("scroll", cancelOnScroll);
+        window.removeEventListener("resize", finish);
+        ctx.reducedMotion.removeEventListener("change", finish);
+        for (const motion of motions) motion.cancel();
+        for (const layer of overlays) layer.remove();
+        if (pagerHandoff?.finish === finish) pagerHandoff = null;
+      };
+      for (const [index, node] of [title, photo].entries()) {
+        const old = frame.old[index];
+        if (old && old.opacity > .08) {
+          const { clone, rect, clip } = old;
+          const layer = document.createElement("div");
+          layer.className = "drawer-pager-copy-clip";
+          layer.inert = true;
+          layer.setAttribute("aria-hidden", "true");
+          Object.assign(layer.style, { left: clip.left + "px", top: clip.top + "px", width: clip.width + "px", height: clip.height + "px" });
+          clone.removeAttribute("id");
+          Object.assign(clone.style, {
+            position: "absolute", left: rect.left - clip.left + "px", top: rect.top - clip.top + "px",
+            margin: "0", width: rect.width + "px", height: rect.height + "px", maxHeight: "none", transform: "none", transition: "none"
+          });
+          layer.append(clone);
+          document.body.append(layer);
+          copies[index] = clone;
+          overlays.push(layer);
+          motions.push(clone.animate([
+            { transform: "translateX(0)", opacity: old.opacity },
+            { transform: `translateX(${-distance * direction}px)`, opacity: 0 }
+          ], { duration: 115, easing, fill: "both" }));
+        }
+        if (!node || (index === 1 && !isDrawerPhotoVisible(node, body.getBoundingClientRect()))) continue;
+        const from = frame.returning[index];
+        const delta = from?.opacity > .08 ? from.rect.left - node.getBoundingClientRect().left : distance * direction;
+        const opacity = from?.opacity > .08 ? from.opacity : 0;
+        motions.push(node.animate([
+          { transform: `translateX(${delta}px)`, opacity },
+          { transform: "translateX(0)", opacity: 1 }
+        ], { duration: 245, delay: opacity ? 0 : 40, easing, fill: "both" }));
+      }
+      pagerHandoff = { id: previousId, copies, finish };
+      body.addEventListener("scroll", cancelOnScroll, { passive: true });
+      window.addEventListener("resize", finish, { once: true });
+      ctx.reducedMotion.addEventListener("change", finish, { once: true });
+      Promise.allSettled(motions.map(motion => motion.finished)).then(finish);
+    }
+
+    function openDrawer(id, trigger = document.activeElement, { auto = false, force = false, fromPager = false, step = 0, instant = false } = {}) {
       const v = ctx.runtime.VEHICLE_MAP[id];
       if (!v) return;
       const docked = ctx.desktopWorkbench.matches;
@@ -310,20 +424,26 @@
       const now = Date.now();
       const isFastSwitch = switching && !auto && step !== 0 && (now - lastDrawerSwitchAt < 200);
       if (switching && !auto) lastDrawerSwitchAt = now;
-      const request = { id };
-      drawerRequest = request;
-      let image = nearbyDrawerPhotos.get(id) || createDrawerImage(v);
-      const photoReady = image?.decode().then(() => true, () => false);
-      if (fromPager && switching && photoReady && !await photoReady) image = null;
-      if (drawerRequest !== request) return;
-      drawerRequest = null;
       if (!docked && !switching && !trigger?.isConnected) return;
+      const image = nearbyDrawerPhotos.get(id) || createDrawerImage(v);
+      const request = fromPager && switching && image && !image.complete ? { id } : null;
+      drawerRequest = request;
+      const photoReady = image?.decode().then(() => true, () => false);
+      if (request) photoReady.then(() => {
+        if (drawerRequest === request) drawerRequest = null;
+      });
       const body = document.getElementById("drawerBody");
       const previousScroll = (!docked && switching) || fromPager ? body.scrollTop : 0;
       const title = document.getElementById("drawerHeaderTitle");
+      const previousId = ctx.state.activeDrawerId;
+      const paging = fromPager && switching && step !== 0;
+      const motionFrame = paging && !instant && !ctx.reducedMotion.matches ? capturePagerHandoff(body, title, id) : null;
+      if (!motionFrame) stopPagerHandoff();
+      const anchor = paging ? motionFrame?.anchor ||
+        (!isDrawerPhotoVisible(body.querySelector(".vehicle-photo"), body.getBoundingClientRect()) ? drawerReadingAnchor(body) : null) : null;
       const actions = detailSheet.querySelector(".drawer-actions");
       actions.hidden = false;
-      updateDockedPager(ctx.filters.getFilteredVehicles(), id, step);
+      updateDockedPager((ctx.garage.isActive() ? ctx.garage.list() : ctx.filters.getFilteredVehicles()), id, step);
       ctx.state.activeDrawerId = id;
       syncInspectedCard(id);
       ctx.syncUrlState();
@@ -379,7 +499,7 @@
         const nextPerformance = body.querySelector(".spec-performance");
         const nextMeters = nextPerformance.querySelectorAll(".spec-meter");
         const widths = [];
-        oldPerformance.classList.toggle("is-fast-switch", isFastSwitch || instant || ctx.reducedMotion.matches);
+        oldPerformance.classList.toggle("is-fast-switch", isFastSwitch || instant || Boolean(anchor) || ctx.reducedMotion.matches);
         oldPerformance.querySelectorAll(".spec-meter").forEach((meter, index) => {
           meter.querySelector("b").textContent = nextMeters[index].querySelector("b").textContent;
           const nextBar = nextMeters[index].querySelector("i");
@@ -416,19 +536,31 @@
         const tone = ctx.cardPhotoTones[v.nameEn]?.[0];
         if (tone) figure.style.setProperty("--photo-placeholder", tone);
         figure.append(image);
-        if (switching || (image.complete && image.naturalWidth > 0)) {
+        if (image.complete && image.naturalWidth > 0) {
           figure.classList.add("is-ready");
         } else {
+          const status = document.createElement("span");
+          status.className = "drawer-photo-status";
+          status.textContent = "车图载入中";
+          figure.append(status);
           photoReady.then(ready => {
-            if (!ready) { figure.remove(); if (!docked) detailSpring?.refreshMeasure?.(); return; }
-            figure.classList.add("is-ready");
+            if (!figure.isConnected || ctx.state.activeDrawerId !== id) return;
+            if (ready) {
+              status.remove();
+              figure.classList.add("is-ready");
+            } else if (paging) {
+              status.textContent = "车图暂不可用";
+            } else {
+              figure.remove();
+              if (!docked) detailSpring?.refreshMeasure?.();
+            }
           });
         }
         body.prepend(figure);
         photoFigure = figure;
       }
 
-      if (switching && !auto && !instant && !ctx.reducedMotion.matches) {
+      if (switching && !paging && !auto && !instant && !ctx.reducedMotion.matches) {
         const slideX = step !== 0 ? (step > 0 ? 1 : -1) * (isFastSwitch ? 4 : 10) : 0;
         const slideY = step === 0 ? 6 : 0;
         const slideDur = isFastSwitch ? 140 : 240;
@@ -446,6 +578,7 @@
       setupNoteSection(document.getElementById("personalRecord"), v.id, editNoteSvg);
 
       body.scrollTop = previousScroll;
+      restoreDrawerReadingAnchor(body, anchor);
       if (!docked) {
         document.getElementById("drawerBackdrop").classList.add("open");
         if (!switching) {
@@ -454,10 +587,12 @@
           detailSpring?.refreshMeasure?.();
         }
       }
+      if (motionFrame) playPagerHandoff(motionFrame, body, title, photoFigure, step, previousId);
       if (!switching && !auto && docked) ctx.motion.revealGroup(Array.from(body.children).filter(panel => !panel.matches(".vehicle-photo")), 3);
     }
 
     function syncInspectorMode() {
+      stopPagerHandoff();
       const docked = ctx.desktopWorkbench.matches;
       if (docked) {
         ctx.searchOverlay?.onDesktopEnter();
@@ -480,7 +615,7 @@
         vehiclePager.hidden = false;
         setDesktopInspectorOpen(!desktopInspectorClosed);
         if (!desktopInspectorClosed) {
-          const list = ctx.filters.getFilteredVehicles();
+          const list = (ctx.garage.isActive() ? ctx.garage.list() : ctx.filters.getFilteredVehicles());
           const targetId = list.some(v => v.id === ctx.state.activeDrawerId) ? ctx.state.activeDrawerId : list[0]?.id;
           if (targetId) openDrawer(targetId, null, { auto: true, force: true });
           else renderEmptyInspector();
@@ -510,7 +645,7 @@
         e02: true,
         getBgTargets: () => {
           const searchOverlay = document.getElementById("searchOverlay");
-          return [document.getElementById(searchOverlay?.classList.contains("is-visible") ? "searchContentPlane" : "appMain")];
+          return [document.getElementById(searchOverlay?.classList.contains("is-visible") ? "searchContentPlane" : ctx.garage.isActive() ? "garageView" : "appMain")];
         },
         backgroundMotion: {
           scaleDrop: 0.012,
@@ -556,49 +691,173 @@
     const lightboxEl = document.getElementById("photoLightbox");
     const lightboxImg = document.getElementById("lightboxImage");
     const lightboxCaption = document.getElementById("lightboxCaption");
+    const lightboxClose = document.getElementById("btnCloseLightbox");
     let lightboxReturnFocus = null;
     let lightboxPrevInert = [];
+    let lightboxFlight;
+    let lightboxClosing = false;
+    let lightboxDismissTimer;
 
     function isLightboxOpen() {
-      return Boolean(lightboxEl && lightboxEl.classList.contains("open"));
+      return lightboxEl.classList.contains("open") || lightboxClosing;
+    }
+
+    function photoSourceFrame(image) {
+      if (!image?.isConnected || !image.naturalWidth || !image.naturalHeight) return null;
+      const figure = image.parentElement;
+      const bounds = document.getElementById("drawerBody").getBoundingClientRect();
+      const box = image.getBoundingClientRect();
+      const frame = figure.getBoundingClientRect();
+      const left = Math.max(box.left, frame.left, bounds.left, 0);
+      const top = Math.max(box.top, frame.top, bounds.top, 0);
+      const right = Math.min(box.right, frame.right, bounds.right, innerWidth);
+      const bottom = Math.min(box.bottom, frame.bottom, bounds.bottom, innerHeight);
+      if (right - left < 2 || bottom - top < 2) return null;
+      const scale = Math.max(box.width / image.naturalWidth, box.height / image.naturalHeight);
+      const width = image.naturalWidth * scale;
+      const height = image.naturalHeight * scale;
+      const x = box.left + (box.width - width) / 2;
+      const y = box.top + (box.height - height) / 2;
+      const radius = parseFloat(getComputedStyle(figure).borderTopLeftRadius) || 0;
+      return { x, y, width, height, crop: [top - y, x + width - right, y + height - bottom, left - x], radius,
+        visible: { left, top, right, bottom } };
+    }
+
+    function stopLightboxFlight() {
+      lightboxFlight?.motion.cancel();
+      lightboxFlight?.plane.remove();
+      lightboxFlight = null;
+      lightboxEl.classList.remove("is-flying");
+    }
+
+    function settleLightbox() {
+      clearTimeout(lightboxDismissTimer);
+      stopLightboxFlight();
+      if (!lightboxClosing) return;
+      lightboxClosing = false;
+      lightboxEl.classList.remove("is-closing");
+      lightboxReturnFocus?.classList.remove("lightbox-source");
+      for (const [node, prev] of lightboxPrevInert) node.inert = prev;
+      lightboxPrevInert = [];
+      if (ctx.desktopWorkbench.matches && desktopInspectorClosed) detailSheet.inert = true;
+      const source = lightboxReturnFocus;
+      lightboxReturnFocus = null;
+      const target = photoSourceFrame(source) ? source :
+        document.getElementById(ctx.desktopWorkbench.matches && desktopInspectorClosed ? "resultToolbar" : "btnCloseDrawer");
+      target?.focus({ preventScroll: true });
+    }
+
+    function flyLightbox(target, duration, startingFrame) {
+      const old = lightboxFlight;
+      const current = old?.sample(Number(old.motion.currentTime) || 0);
+      stopLightboxFlight();
+      const from = current?.frame || startingFrame;
+      const plane = document.createElement("div");
+      plane.className = "lightbox-flight";
+      plane.setAttribute("aria-hidden", "true");
+      const image = lightboxImg.cloneNode();
+      image.removeAttribute("id");
+      plane.append(image);
+      lightboxEl.append(plane);
+      lightboxEl.classList.add("is-flying");
+      plane.style.width = target.width + "px";
+      plane.style.height = target.height + "px";
+      const vector = frame => [frame.x, frame.y, frame.width, ...frame.crop.map(n => n / frame.width), frame.radius / frame.width];
+      const first = vector(from);
+      const last = vector(target);
+      const velocity = current?.velocity || first.map(() => 0);
+      const sample = ms => {
+        const t = Math.min(1, ms / duration);
+        const r = 1 - t;
+        const distance = r ** 3 * (1 + 3 * t);
+        const tangent = t * r ** 3;
+        const values = last.map((v, i) => v + (first[i] - v) * distance + velocity[i] * duration * tangent);
+        const [x, y, w, ...fractions] = values;
+        const width = Math.max(1, w);
+        return {
+          frame: { x, y, width, height: width * target.height / target.width,
+            crop: fractions.slice(0, 4).map(n => Math.max(0, n) * width), radius: Math.max(0, fractions[4]) * width },
+          velocity: last.map((v, i) => (first[i] - v) * (-12 * t * r ** 2 / duration) + velocity[i] * r ** 2 * (1 - 4 * t))
+        };
+      };
+      const steps = Math.ceil(duration / 8);
+      const frames = Array.from({ length: steps + 1 }, (_, i) => {
+        const { frame } = sample(i * duration / steps);
+        return {
+          transform: `translate3d(${frame.x}px, ${frame.y}px, 0) scale(${frame.width / target.width})`,
+          clipPath: `inset(${frame.crop.map(n => n * target.width / frame.width + "px").join(" ")} round ${frame.radius * target.width / frame.width}px)`
+        };
+      });
+      const motion = plane.animate(frames, { duration, fill: "both" });
+      lightboxFlight = { motion, plane, sample };
+      motion.onfinish = () => { if (lightboxFlight?.motion === motion) settleLightbox(); };
+    }
+
+    function lightboxTargetFrame() {
+      const { left: x, top: y, width, height } = lightboxImg.getBoundingClientRect();
+      if (!width || !height) return null;
+      return { x, y, width, height, crop: [0, 0, 0, 0], radius: 0 };
     }
 
     function openLightbox(sourceImg) {
-      if (!lightboxEl || !sourceImg?.src) return;
+      if (!sourceImg?.src || (isLightboxOpen() && !lightboxClosing)) return;
+      const source = photoSourceFrame(sourceImg);
+      const reopening = lightboxClosing;
+      clearTimeout(lightboxDismissTimer);
       ctx.overlays.hideGlossary();
+      stopPagerHandoff();
       lightboxReturnFocus = sourceImg;
+      const width = sourceImg.naturalWidth || sourceImg.width;
+      const height = sourceImg.naturalHeight || sourceImg.height;
+      lightboxImg.style.aspectRatio = width + " / " + height;
+      lightboxImg.width = width;
+      lightboxImg.height = height;
       lightboxImg.src = sourceImg.currentSrc || sourceImg.src;
       lightboxImg.alt = sourceImg.alt || "";
       const caption = sourceImg.dataset.caption || sourceImg.alt || "";
       lightboxCaption.textContent = caption;
       lightboxCaption.hidden = !caption;
-      lightboxPrevInert = ["appTopbar", "workspaceStage"].map(id => {
-        const node = document.getElementById(id);
-        const prev = node ? node.inert : false;
-        if (node) node.inert = true;
-        return [node, prev];
-      });
+      if (!reopening) {
+        lightboxPrevInert = ["appTopbar", "workspaceStage"].map(id => {
+          const node = document.getElementById(id);
+          const prev = node.inert;
+          node.inert = true;
+          return [node, prev];
+        });
+      }
+      lightboxClosing = false;
       lightboxEl.inert = false;
+      lightboxEl.classList.remove("is-closing");
       lightboxEl.classList.add("open");
       lightboxEl.setAttribute("aria-hidden", "false");
-      document.getElementById("btnCloseLightbox").focus({ preventScroll: true });
+      const target = lightboxTargetFrame();
+      lightboxClose.focus({ preventScroll: true });
+      if (!ctx.reducedMotion.matches && target && (source || lightboxFlight)) {
+        sourceImg.classList.add("lightbox-source");
+        flyLightbox(target, reopening ? 245 : 350, source);
+      } else {
+        stopLightboxFlight();
+      }
     }
 
     function closeLightbox() {
-      if (!isLightboxOpen()) return;
+      if (!isLightboxOpen() || lightboxClosing) return;
+      const source = photoSourceFrame(lightboxReturnFocus);
+      const start = lightboxTargetFrame();
+      lightboxClosing = true;
+      lightboxEl.classList.add("is-closing");
       lightboxEl.classList.remove("open");
       lightboxEl.setAttribute("aria-hidden", "true");
       lightboxEl.inert = true;
-      for (const [node, prev] of lightboxPrevInert) {
-        if (node) node.inert = prev;
+      if (ctx.reducedMotion.matches) {
+        settleLightbox();
+      } else if (source && start &&
+          (lightboxReturnFocus.currentSrc || lightboxReturnFocus.src) === lightboxImg.src) {
+        flyLightbox(source, lightboxFlight ? 225 : 270, start);
+      } else {
+        stopLightboxFlight();
+        lightboxDismissTimer = setTimeout(settleLightbox, 145);
       }
-      lightboxPrevInert = [];
-      if (ctx.desktopWorkbench.matches && desktopInspectorClosed) {
-        detailSheet.inert = true;
-      }
-      const target = lightboxReturnFocus?.isConnected ? lightboxReturnFocus : document.getElementById("drawerBody");
-      lightboxReturnFocus = null;
-      target?.focus({ preventScroll: true });
     }
 
     function bindDrawerEvents() {
@@ -617,7 +876,7 @@
         }
         const button = event.target.closest("button[data-step]");
         if (!button || button.disabled) return;
-        const list = ctx.filters.getFilteredVehicles();
+        const list = (ctx.garage.isActive() ? ctx.garage.list() : ctx.filters.getFilteredVehicles());
         if (!list.length) return;
         const step = Number(button.dataset.step);
         const index = list.findIndex(v => v.id === (drawerRequest?.id ?? ctx.state.activeDrawerId));
@@ -628,9 +887,11 @@
 
       ctx.overlays.bindSheetBackdrop("detailDrawer");
       document.getElementById("btnCloseDrawer").addEventListener("click", () => {
+        stopPagerHandoff();
         if (ctx.desktopWorkbench.matches) {
           setDesktopInspectorOpen(false);
-          document.getElementById("resultToolbar").focus({ preventScroll: true });
+          if (ctx.garage.isActive()) ctx.garage.restoreDetailFocus();
+          else document.getElementById("resultToolbar").focus({ preventScroll: true });
           return;
         }
         ctx.overlays.closeOverlay();
@@ -692,8 +953,20 @@
         openLightbox(img);
       });
       document.getElementById("btnCloseLightbox")?.addEventListener("click", closeLightbox);
-      lightboxEl?.addEventListener("click", event => {
+      lightboxEl.addEventListener("click", event => {
         if (event.target === lightboxEl) closeLightbox();
+      });
+      document.addEventListener("click", event => {
+        if (!lightboxClosing || !lightboxFlight) return;
+        const rect = photoSourceFrame(lightboxReturnFocus)?.visible;
+        if (rect && event.clientX >= rect.left && event.clientX <= rect.right &&
+            event.clientY >= rect.top && event.clientY <= rect.bottom) openLightbox(lightboxReturnFocus);
+      });
+      window.addEventListener("resize", () => {
+        if (lightboxFlight || lightboxClosing) settleLightbox();
+      });
+      ctx.reducedMotion.addEventListener("change", () => {
+        if (lightboxFlight || lightboxClosing) settleLightbox();
       });
 
       ctx.desktopWorkbench.addEventListener("change", syncInspectorMode);
@@ -724,7 +997,10 @@
       setDrawerReturn: val => { drawerReturn = val; },
       hasPendingRequest: () => Boolean(drawerRequest),
       getRequestId: () => drawerRequest?.id,
-      clearRequest: () => { drawerRequest = null; },
+      clearRequest: () => {
+        drawerRequest = null;
+        stopPagerHandoff();
+      },
       clearNearbyPhotos: () => nearbyDrawerPhotos.clear()
     };
   }

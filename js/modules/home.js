@@ -21,7 +21,7 @@
     { img: "assets/site/home/pc_mount_kalaga.webp", title: "MOUNT KALAGA · 全州索引", sub: "莱昂尼达全境 14 家专精改装工坊", county: "全部" }
   ];
 
-  const VALID_VIEWS = new Set(["home", "lookup", "brands", "prototypes", "modshops"]);
+  const VALID_VIEWS = new Set(["home", "lookup", "garage", "brands", "prototypes", "modshops"]);
 
   function createHomeModule(ctx) {
     const viewEl = document.getElementById("view-home");
@@ -64,12 +64,18 @@
 
     function applyViewDOM(view, { pushHash = false } = {}) {
       const next = VALID_VIEWS.has(view) ? view : "home";
+      const previous = currentView;
       currentView = next;
+      if (previous === "garage" && next !== "garage") ctx.garage.leave();
+      if (next === "garage" && previous !== "garage") ctx.garage.enter(previous);
       const isHome = next === "home";
-      const isPortal = next !== "lookup";
+      const isPortal = next !== "lookup" && next !== "garage";
+      document.body.classList.toggle("is-garage-view", next === "garage");
+      document.title = next === "garage" ? "我的车库 · GTA 6 车辆速查" : "GTA 6 车辆速查";
       if (themeColor) themeColor.content = !isPortal ? "#f1f0ee" : next === "prototypes" ? "#f4f1ec" : "#111222";
       document.body.classList.toggle("is-home-view", isHome);
       document.body.classList.toggle("is-portal-view", isPortal);
+      ctx.syncLookupPresentation?.();
       viewEl.hidden = !isHome;
       ["brands", "prototypes", "modshops"].forEach(name => {
         const sub = document.getElementById("view-" + name);
@@ -83,11 +89,12 @@
           const nextHash = "#" + next;
           const nextSearch = next === "home" ? "" : location.search;
           if (location.hash !== nextHash || location.search !== nextSearch) {
-            history.pushState({ view: next }, "", location.pathname + nextSearch + nextHash);
+            history.pushState({ view: next, fromLookup: next === "garage" && previous === "lookup" }, "", location.pathname + nextSearch + nextHash);
           }
         } catch {}
       }
-      if (!isPortal) {
+      if (next === "lookup") {
+        if (previous === "garage") ctx.garage.restoreLookup();
         ctx.syncLookupLayout?.();
         ctx.syncUrlState?.();
         requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
@@ -186,6 +193,12 @@
     async function transitionToView(targetView, opts = {}) {
       const next = VALID_VIEWS.has(targetView) ? targetView : "home";
       if (isMorphing) return;
+      if (next !== currentView && (next === "garage" || currentView === "garage")) {
+        applyViewDOM(next, { pushHash: opts.pushHash !== false });
+        renderTargetView(next, opts);
+        if (next === "garage") document.getElementById("garageTitle").focus({ preventScroll: true });
+        return;
+      }
       if (next === "lookup" && currentView === "home" && !opts.curtain) {
         return morphHomeToLookup(opts);
       }
@@ -799,15 +812,15 @@
       document.getElementById("btnPersonalHome")?.addEventListener("click", () => {
         const panel = document.getElementById("personalDrawer");
         if (panel?.open) panel.close();
-        document.getElementById("personalTrigger")?.setAttribute("aria-expanded", "false");
-        morphLookupToHome();
+        document.getElementById("siteMenuTrigger")?.setAttribute("aria-expanded", "false");
+        transitionToView("home");
       });
 
       document.querySelectorAll("[data-atlas-jump]").forEach(btn => {
         btn.addEventListener("click", () => {
           const panel = document.getElementById("personalDrawer");
           if (panel?.open) panel.close();
-          document.getElementById("personalTrigger")?.setAttribute("aria-expanded", "false");
+          document.getElementById("siteMenuTrigger")?.setAttribute("aria-expanded", "false");
           const target = btn.dataset.atlasJump;
           transitionToView(target, { county: target === "modshops" ? "全部" : undefined });
         });
@@ -817,12 +830,14 @@
         if (ctx.overlays?.getOpenLayer?.()) ctx.overlays.closeOverlay();
         const panel = document.getElementById("personalDrawer");
         if (panel?.open) panel.close();
-        document.getElementById("personalTrigger")?.setAttribute("aria-expanded", "false");
+        document.getElementById("siteMenuTrigger")?.setAttribute("aria-expanded", "false");
         ctx.drawer?.clearRequest?.();
+        if (ctx.drawer.isLightboxOpen()) ctx.drawer.closeLightbox();
         const h = (location.hash || "").replace(/^#/, "");
         const next = VALID_VIEWS.has(h) ? h : location.search ? "lookup" : "home";
         applyViewDOM(next, { pushHash: false });
         renderTargetView(next);
+        if (next === "garage") document.getElementById("garageTitle").focus({ preventScroll: true });
       });
     }
 

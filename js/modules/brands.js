@@ -90,7 +90,7 @@
 
     function syncDirectoryToggle() {
       const toggle = document.getElementById("brandDirectoryToggle");
-      toggle.textContent = brandDirectoryOpen ? "收起" : "展开";
+      toggle.textContent = brandDirectoryOpen ? "收起" : mobileBrands.matches ? "展开" : "全部品牌";
       toggle.setAttribute("aria-label", brandDirectoryOpen ? "收起品牌目录" : "展开全部" + brandModes[ctx.state.brandMode].label);
       toggle.setAttribute("aria-expanded", String(brandDirectoryOpen));
       toggle.setAttribute("aria-controls", mobileBrands.matches ? "brandSheet" : "brandDirectory");
@@ -387,6 +387,10 @@
         scroller.scrollTo({ top: 0, behavior: ctx.reducedMotion.matches || !event.detail ? "auto" : "smooth" });
       }
       document.getElementById("brandHome").addEventListener("click", event => {
+        if (ctx.garage.isActive()) {
+          ctx.home.transitionToView("home");
+          return;
+        }
         if (ctx.home?.isLookupActive?.()) {
           ctx.home.morphLookupToHome();
           return;

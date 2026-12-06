@@ -107,13 +107,14 @@
         '<span class="search-row-copy">' +
           '<strong class="search-row-title"></strong>' +
           '<span class="search-row-proto"></span>' +
-        '</span>';
+        '</span><span class="search-row-year"></span>';
       return {
         btn,
         img: btn.querySelector(".search-row-thumb > img"),
         empty: btn.querySelector(".search-row-empty"),
         title: btn.querySelector(".search-row-title"),
         proto: btn.querySelector(".search-row-proto"),
+        year: btn.querySelector(".search-row-year"),
         pendingPhoto: ""
       };
     };
@@ -128,6 +129,8 @@
       entry.btn.dataset.id = v.id;
       entry.btn.setAttribute("aria-label", `查看 ${name} 详情`);
       entry.title.innerHTML = U.vehicleNameMarkup(name);
+      const year = entry.title.querySelector(".vehicle-model-year");
+      entry.year.textContent = year?.textContent.replace(/[()（）]/g, "").trim() || "";
       entry.proto.innerHTML = ctx.catalog.prototypeRows(v, true);
       bindThumbnail(entry.img, entry.empty, v, eager, deferPhoto, entry);
       return entry.btn;
@@ -175,7 +178,6 @@
     let restoreSearchFocus = false;
     let returningSearchFocus = false;
     let flight = null;
-    let desktopFlightSpring = null;
     let heroPressTimer = 0;
     let savedAppScrollTop = 0;
     let lastRenderedQuery = "\x00";
@@ -556,45 +558,9 @@
       paintHeroFlow(0);
     };
 
-    const runDesktopHeroFlight = (rect) => {
-      if (desktopFlightSpring || isSearchOpen || overlayVisible) return;
-      searchInput.focus({ preventScroll: true });
-      if (isReduced()) {
-        vaHero.style.opacity = "0";
-        vaHero.style.pointerEvents = "none";
-        return;
-      }
-      searchTrack.style.opacity = "0";
-      buildFlight(rect);
-      aimFlight();
-      vaHero.style.opacity = "0";
-      vaHero.style.pointerEvents = "none";
-      const spring = ctx.motion.createContinuousSpring({
-        stiffness: 600,
-        damping: 42,
-        onUpdate: p => paintFlight(p, true),
-        onRest: () => {
-          desktopFlightSpring = null;
-          removeFlight();
-          if (document.activeElement === searchInput) {
-            vaHero.style.opacity = "0";
-            vaHero.style.pointerEvents = "none";
-          }
-        }
-      });
-      desktopFlightSpring = spring;
-      spring.setTarget(1);
-    };
-
-    // Desktop: the page hero yields to the topbar bar while the input is focused.
     searchInput.addEventListener("focusout", () => {
       if (!ctx.desktopWorkbench.matches || overlayVisible) return;
       if (document.activeElement === searchInput) return;
-      if (desktopFlightSpring) {
-        desktopFlightSpring.stop();
-        desktopFlightSpring = null;
-        removeFlight();
-      }
       vaHero?.style.removeProperty("opacity");
       vaHero?.style.removeProperty("pointer-events");
       ctx.searchDock?.restore();
@@ -814,7 +780,7 @@
     vaHero?.addEventListener("click", () => {
       if (isSearchOpen || overlayVisible) return;
       if (ctx.desktopWorkbench.matches) {
-        runDesktopHeroFlight(vaHero.getBoundingClientRect());
+        searchInput.focus({ preventScroll: true });
         return;
       }
       pendingHeroRect = vaHero.getBoundingClientRect();

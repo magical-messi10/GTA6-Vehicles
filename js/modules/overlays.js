@@ -111,6 +111,7 @@
           ? ["appTopbar", "appMain", "searchOverlay"]
           : ["appTopbar", "appMain"];
       bgKeys.forEach(key => { document.getElementById(key).inert = true; });
+      document.getElementById("garageView").inert = true;
       document.body.classList.add("layer-open");
       if (id === "detailDrawer") detailSpring?.open(startY);
       if (id === "filterDrawer") ctx.filters.getSpring()?.open();
@@ -168,6 +169,7 @@
         if (backgroundReleased) return;
         backgroundReleased = true;
         bgKeys.forEach(key => { document.getElementById(key).inert = false; });
+        document.getElementById("garageView").inert = false;
         if (keepSearchBackdrop) {
           const searchScrollEl = document.getElementById("searchScroll");
           if (searchScrollEl) searchScrollEl.scrollTop = savedSearchOverlayScroll;
@@ -177,13 +179,15 @@
       function releaseBackground(restoreFocus = true) {
         unlockBackground();
         let trigger = previousFocus;
-        if (wasDrawer && !trigger?.isConnected) {
+        const garageDrawer = wasDrawer && ctx.garage.isActive();
+        if (wasDrawer && !garageDrawer && !trigger?.isConnected) {
           trigger = Array.from(document.querySelectorAll("#contentRoot [data-id]")).find(row => row.dataset.id === drawerId)
             ?.querySelector(".result-card-main, .table-car-link");
         }
-        const fallback = document.getElementById(keepSearchBackdrop ? "searchInput" : "resultToolbar");
+        const fallback = document.getElementById(keepSearchBackdrop ? "searchInput" : ctx.garage.isActive() ? "garageTitle" : "resultToolbar");
         if (restoreFocus && (!shortClose || document.activeElement === document.body)) {
-          (trigger?.isConnected ? trigger : fallback).focus({ preventScroll: true });
+          if (garageDrawer) ctx.garage.restoreDetailFocus();
+          else (trigger?.isConnected ? trigger : fallback).focus({ preventScroll: true });
         }
         returnFocus = null;
       }
@@ -330,7 +334,7 @@
     }
 
     function bindPersonalEvents(panel) {
-      const trigger = document.getElementById("personalTrigger");
+      const trigger = document.getElementById("siteMenuTrigger");
       trigger.addEventListener("click", () => {
         ctx.drawer.clearRequest();
         ctx.compare.hideCompareNotice();
@@ -360,30 +364,6 @@
       panel.addEventListener("click", event => {
         if (pressedBackdrop && event.target === panel) leavePersonal();
         pressedBackdrop = false;
-      });
-      document.getElementById("btnOpenCompare").addEventListener("click", () => {
-        panel.close();
-        closing = false;
-        trigger.setAttribute("aria-expanded", "false");
-        ctx.compare.openCompareModal(trigger);
-      });
-      document.getElementById("btnOpenFavorites").addEventListener("click", () => {
-        panel.close();
-        closing = false;
-        trigger.setAttribute("aria-expanded", "false");
-        ctx.state.favoritesOnly = !ctx.state.favoritesOnly;
-        if (ctx.state.favoritesOnly) ctx.filters.resetFilters({ flip: false });
-        ctx.renderMain({ flip: !ctx.state.favoritesOnly, reason: "favorites" });
-        const toolbar = document.getElementById("resultToolbar");
-        toolbar.scrollIntoView({ block: "start" });
-        toolbar.focus({ preventScroll: true });
-      });
-      window.addEventListener("storage", event => {
-        if (event.storageArea !== localStorage || (event.key !== U.GARAGE_STORAGE_KEY && event.key !== null) || ctx.runtime.isGarageSavePending()) return;
-        ctx.state.garage = U.loadGarage(ctx.state.garage);
-        ctx.runtime.syncFavoriteCount();
-        if (ctx.state.activeDrawerId) ctx.drawer.updateFavoriteButton();
-        else ctx.renderMain();
       });
     }
 

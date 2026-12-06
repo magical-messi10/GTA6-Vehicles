@@ -255,7 +255,11 @@
         const selected = document.getElementById("compareSelected");
         pickerSlots.forEach((id, index) => {
           const slot = selected.children[index] || selected.appendChild(document.createElement("div"));
-          if (slot.firstElementChild && slot.dataset.vehicle === (id || "")) return;
+          const primary = !id && index === pickerSlots.indexOf(null);
+          if (slot.firstElementChild && slot.dataset.vehicle === (id || "")) {
+            slot.firstElementChild.toggleAttribute("data-primary-slot", primary);
+            return;
+          }
           let markup = '<button type="button" class="compare-empty-slot" data-add>+ 添加第 ' + (index + 1) + " 辆</button>";
           if (id) {
             const v = ctx.runtime.VEHICLE_MAP[id];
@@ -267,6 +271,7 @@
           const changed = slot.hasChildNodes();
           slot.dataset.vehicle = id || "";
           slot.replaceChildren(markupNode(markup));
+          slot.firstElementChild.toggleAttribute("data-primary-slot", primary);
           if (changed) animateComparePart(slot.firstElementChild);
         });
         const finish = document.getElementById("btnFinishCompare");
@@ -549,19 +554,19 @@
       ];
     }
 
-    function syncComparison() {
+    function syncComparison({ save = true } = {}) {
       pickerSlots = pickerSlots.map(id => ctx.state.compareIds.includes(id) ? id : null);
       for (const id of ctx.state.compareIds) {
         if (!pickerSlots.includes(id)) pickerSlots[pickerSlots.indexOf(null)] = id;
       }
       if (!ctx.state.compareIds.includes(ctx.state.baselineId)) ctx.state.baselineId = ctx.state.compareIds[0] || null;
-      ctx.runtime.saveCompare();
+      if (save) ctx.runtime.saveCompare();
       const count = ctx.state.compareIds.length;
       const badge = document.getElementById("resultCompareCount");
       const entrance = document.getElementById("btnCompareResults");
       badge.hidden = !count;
       ctx.motion.rollText(badge, count);
-      ctx.motion.rollText(document.getElementById("personalCompareCount"), count);
+      ctx.garage?.render();
       entrance.classList.toggle("has-selection", count > 0);
       entrance.setAttribute("aria-label", count ? "车辆对比，已选 " + count + " 辆" : "车辆对比");
       document.querySelectorAll("#contentRoot [data-compare-id]").forEach(btn => syncCompareButton(btn, ctx.runtime.VEHICLE_MAP[btn.dataset.compareId]));

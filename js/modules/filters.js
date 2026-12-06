@@ -281,7 +281,7 @@
 
     function getRecentFilterKey() {
       const keys = recentFilters.filter(k => !k.startsWith("favorites:"));
-      return keys.findLast(k => !k.startsWith("search:")) || keys.at(-1);
+      return keys.at(-1);
     }
 
     function captureScrollAnchor() {

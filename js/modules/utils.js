@@ -345,8 +345,7 @@
     }
 
     function syncFavoriteCount() {
-      const count = ctx.vehicles.filter(vehicle => isFavorite(ctx.state.garage[vehicle.id])).length;
-      ctx.motion.rollText(document.getElementById("personalFavoriteCount"), count);
+      ctx.garage?.render();
     }
 
     let garageSavePending = false;

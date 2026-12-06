@@ -60,10 +60,11 @@ async function startVehicleIndex() {
   ctx.overlays = M.createOverlaysModule(ctx);
   ctx.searchOverlay = null;
   ctx.atlas = M.createAtlasModule ? M.createAtlasModule(ctx) : null;
+  ctx.garage = M.createGarageModule(ctx);
   ctx.home = M.createHomeModule ? M.createHomeModule(ctx) : null;
 
   function syncUrlState() {
-    if (suppressUrlSync) return;
+    if (ctx.garage.isActive() || suppressUrlSync) return;
     try {
       const params = new URLSearchParams();
       if (ctx.state.search.trim()) params.set("search", ctx.state.search.trim());
@@ -106,10 +107,12 @@ async function startVehicleIndex() {
     chipExit?.remove();
     chipExit = null;
     const viewportEl = document.getElementById("appScroll");
+    const retainedPoses = catalogTransition.captureRetained();
     const parts = Object.fromEntries(Object.entries(catalogMotionParts).map(([name, options]) => {
       const items = document.querySelectorAll(options.selector);
       return [name, ctx.motion.captureFlip(items, { ...options, viewportEl })];
     }));
+    parts.retainedPoses = retainedPoses;
     if (parts.chips.size) {
       parts.chipNodes = new Map(Array.from(document.querySelectorAll(catalogMotionParts.chips.selector), el => [el.dataset.filterKey, el]));
     }
@@ -245,7 +248,105 @@ async function startVehicleIndex() {
     return true;
   }
 
+  let viewNameFlight;
+  const viewVehicleSelector = "#contentRoot .lookup-card[data-id], #contentRoot tbody tr[data-id]";
+  const viewNameSelector = ".result-card-name, .table-car-link > span:last-child";
+
+  function viewNameRect(node) {
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    return range.getBoundingClientRect();
+  }
+
+  function readViewName(scroller) {
+    const bounds = scroller.getBoundingClientRect();
+    const top = Math.max(bounds.top, document.getElementById("appTopbar").getBoundingClientRect().bottom);
+    const visible = item => {
+      const rect = item.querySelector(viewNameSelector);
+      if (!rect) return false;
+      const name = viewNameRect(rect);
+      return name.width > 0 && name.top >= top && name.bottom <= bounds.bottom &&
+        name.left >= bounds.left - 1 && name.right <= bounds.right + 1;
+    };
+    const items = Array.from(document.querySelectorAll(viewVehicleSelector));
+    const focused = items.find(item => item.dataset.id === ctx.state.activeDrawerId && item.classList.contains("is-inspected") && visible(item));
+    const inspected = !ctx.drawer.isDesktopInspectorClosed() && items.find(item => item.dataset.id === ctx.state.activeDrawerId && visible(item));
+    const full = item => {
+      const rect = item.getBoundingClientRect();
+      return rect.top >= top && rect.bottom <= bounds.bottom && visible(item);
+    };
+    const continuing = viewNameFlight && items.find(item => item.dataset.id === viewNameFlight.anchor.id && visible(item));
+    const item = continuing || focused || inspected || items.find(full);
+    if (!item) return null;
+    if (continuing) return { ...viewNameFlight.anchor, rect: viewNameFlight.visual.getBoundingClientRect() };
+    const name = item.querySelector(viewNameSelector);
+    return {
+      id: item.dataset.id, cardKey: item.dataset.cardKey || "",
+      offset: item.getBoundingClientRect().top - bounds.top, rect: viewNameRect(name)
+    };
+  }
+
+  function findViewVehicle(anchor, scroller) {
+    const top = scroller.getBoundingClientRect().top;
+    const items = Array.from(document.querySelectorAll(viewVehicleSelector)).filter(item => item.dataset.id === anchor.id);
+    return items.find(item => anchor.cardKey && item.dataset.cardKey === anchor.cardKey) ||
+      items.sort((a, b) => Math.abs(a.getBoundingClientRect().top - top - anchor.offset) -
+        Math.abs(b.getBoundingClientRect().top - top - anchor.offset))[0];
+  }
+
+  function playViewName(anchor, item, scroller) {
+    const name = item?.querySelector(viewNameSelector);
+    if (!name) return;
+    const last = viewNameRect(name);
+    const bounds = scroller.getBoundingClientRect();
+    const top = Math.max(bounds.top, document.getElementById("appTopbar").getBoundingClientRect().bottom);
+    if (!last.width || last.top < top - 1 || last.bottom > bounds.bottom + 1 ||
+        last.left < bounds.left - 1 || last.right > bounds.right + 1) return;
+    const dx = anchor.rect.left - last.left;
+    const dy = anchor.rect.top - last.top;
+    if (Math.hypot(dx, dy) > bounds.width * .85) return;
+
+    const type = getComputedStyle(name);
+    const layer = document.createElement("div");
+    layer.className = "view-name-flight";
+    layer.inert = true;
+    layer.setAttribute("aria-hidden", "true");
+    Object.assign(layer.style, { left: bounds.left + "px", top: top + "px", width: bounds.width + "px", height: bounds.bottom - top + "px" });
+    const visual = document.createElement("span");
+    visual.textContent = name.textContent;
+    Object.assign(visual.style, {
+      left: last.left - bounds.left + "px", top: last.top - top + "px",
+      fontFamily: type.fontFamily, fontSize: type.fontSize, fontWeight: type.fontWeight,
+      color: type.color, letterSpacing: type.letterSpacing, lineHeight: last.height + "px"
+    });
+    layer.append(visual);
+    document.body.append(layer);
+    name.classList.add("view-name-source");
+    const expectedScroll = scroller.scrollTop;
+    const finish = () => {
+      motion.cancel();
+      name.classList.remove("view-name-source");
+      layer.remove();
+      scroller.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", finish);
+      ctx.reducedMotion.removeEventListener("change", finish);
+      if (viewNameFlight?.finish === finish) viewNameFlight = null;
+    };
+    const onScroll = () => { if (Math.abs(scroller.scrollTop - expectedScroll) > 1) finish(); };
+    const ratio = Math.max(.78, Math.min(1.24, anchor.rect.height / last.height));
+    const motion = visual.animate([
+      { transform: `translate3d(${dx}px, ${dy}px, 0) scale(${ratio})` },
+      { transform: "translate3d(0, 0, 0) scale(1)" }
+    ], { duration: 270, easing: getComputedStyle(document.documentElement).getPropertyValue("--ease-out").trim(), fill: "both" });
+    motion.onfinish = finish;
+    viewNameFlight = { anchor, visual, finish };
+    scroller.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", finish, { once: true });
+    ctx.reducedMotion.addEventListener("change", finish, { once: true });
+  }
+
   function renderMain({ flip = false, reason = "", skipBrandRail = false, layoutBefore } = {}) {
+    viewNameFlight?.finish();
     const root = document.getElementById("contentRoot");
     const scroller = document.getElementById("appScroll");
     const before = layoutBefore || (flip || reason === "brand-mode" ?
@@ -279,7 +380,6 @@ async function startVehicleIndex() {
       countWrapEl.hidden = false;
       countUnitEl.textContent = "辆载具";
     }
-    document.getElementById("btnOpenFavorites").setAttribute("aria-pressed", String(ctx.state.favoritesOnly));
     const instantCount = reason === "search-input";
     ctx.motion.rollText(document.getElementById("matchCount"), filtered.length, { instant: instantCount });
     const filterDrawerCountEl = document.getElementById("filterDrawerCount");
@@ -309,7 +409,7 @@ async function startVehicleIndex() {
         });
         restoreCompareFocus();
         settleResults();
-        if (ctx.desktopWorkbench.matches) ctx.drawer.renderEmptyInspector();
+        if (ctx.desktopWorkbench.matches && !ctx.garage.isActive()) ctx.drawer.renderEmptyInspector();
         syncFloatingExpandDock();
         syncUrlState();
         return;
@@ -320,8 +420,8 @@ async function startVehicleIndex() {
           <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="color:var(--text-muted)"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           <h3>没有找到符合条件的载具</h3>
           <p>换个关键词，或清除部分筛选条件。</p>
-          ${recentKey ? '<button type="button" class="btn" id="emptyUndoFilterBtn">移除最近的筛选</button>' : ""}
-          <button type="button" class="btn btn-cyan" id="emptyResetBtn">重置全部筛选</button>
+          ${recentKey ? '<button type="button" class="btn btn-cyan" id="emptyUndoFilterBtn">移除最近的筛选</button>' : ""}
+          <button type="button" class="btn" id="emptyResetBtn">重置全部筛选</button>
         </div>
       `;
       document.getElementById("emptyResetBtn").addEventListener("click", ctx.filters.resetFiltersAndFocusResults);
@@ -331,7 +431,7 @@ async function startVehicleIndex() {
       });
       restoreCompareFocus();
       settleResults();
-      if (ctx.desktopWorkbench.matches) ctx.drawer.renderEmptyInspector();
+      if (ctx.desktopWorkbench.matches && !ctx.garage.isActive()) ctx.drawer.renderEmptyInspector();
       syncFloatingExpandDock();
       syncUrlState();
       return;
@@ -349,7 +449,7 @@ async function startVehicleIndex() {
     }
     restoreCompareFocus();
     settleResults();
-    if (ctx.desktopWorkbench.matches) {
+    if (ctx.desktopWorkbench.matches && !ctx.garage.isActive()) {
       const hasValidCurrent = Boolean(ctx.state.activeDrawerId && ctx.runtime.VEHICLE_MAP[ctx.state.activeDrawerId]);
       const targetId = hasValidCurrent ? ctx.state.activeDrawerId : filtered[0]?.id;
       if (targetId && (targetId !== ctx.state.activeDrawerId || !document.getElementById("drawerBody").children.length)) {
@@ -425,6 +525,35 @@ async function startVehicleIndex() {
     searchInput.addEventListener("focus", () => { ctx.drawer.clearRequest(); });
     const personalPanel = document.getElementById("personalDrawer");
     ctx.overlays.bindPersonalEvents(personalPanel);
+    ctx.garage.bind();
+    const compactLookup = matchMedia("(max-width: 720px)");
+    const stackedConditions = matchMedia("(width < 650px)");
+    const toolbar = document.getElementById("resultToolbar");
+    const conditions = document.querySelector("#appMain .active-filters");
+    const tools = toolbar.querySelector(".result-tools");
+    const palette = document.getElementById("lookupPalette");
+    const introHeading = document.querySelector(".lookup-intro-heading");
+    const sources = personalPanel.querySelector(".personal-sources");
+    ctx.syncLookupPresentation = () => {
+      const compact = compactLookup.matches;
+      searchInput.placeholder = compact ? "车名/品牌/原型" : "搜索车辆、品牌或现实原型";
+      const active = document.activeElement;
+      const conditionFocused = conditions.contains(active);
+      if (stackedConditions.matches && conditions.parentElement === tools) toolbar.after(conditions);
+      else if (!stackedConditions.matches && conditions.parentElement !== tools) tools.prepend(conditions);
+      if (conditionFocused && active.isConnected && active !== document.activeElement) active.focus({ preventScroll: true });
+      const inlinePalette = compact && ctx.home.isLookupActive();
+      const parent = inlinePalette ? introHeading : sources.parentElement;
+      if (palette.parentElement !== parent) {
+        palette.open = false;
+        if (inlinePalette) introHeading.append(palette);
+        else sources.before(palette);
+      }
+      palette.querySelector("summary").textContent = inlinePalette ? "配色试调" : "外观设置";
+    };
+    compactLookup.addEventListener("change", ctx.syncLookupPresentation);
+    stackedConditions.addEventListener("change", ctx.syncLookupPresentation);
+    ctx.syncLookupPresentation();
 
     const viewport = window.visualViewport;
     if (viewport) {
@@ -521,10 +650,13 @@ async function startVehicleIndex() {
         if (e.key === "Escape") {
           e.preventDefault();
           ctx.drawer.closeLightbox();
+        } else if (e.key === "Tab") {
+          e.preventDefault();
         }
         return;
       }
       if (personalPanel.open || ctx.overlays.handleLayerKey(e)) return;
+      if (ctx.garage.isActive() && (e.key === "/" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k"))) return;
       if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "k") {
         e.preventDefault();
         searchInput.focus();
@@ -558,14 +690,16 @@ async function startVehicleIndex() {
         } else if (ctx.desktopWorkbench.matches && !ctx.drawer.isDesktopInspectorClosed()) {
           e.preventDefault();
           ctx.drawer.setDesktopInspectorOpen(false);
-          document.getElementById("resultToolbar").focus({ preventScroll: true });
+          if (ctx.garage.isActive()) ctx.garage.restoreDetailFocus();
+          else document.getElementById("resultToolbar").focus({ preventScroll: true });
         }
         return;
       }
       if (e.ctrlKey || e.metaKey || e.altKey || isEditableTarget(e.target)) return;
       if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !document.getElementById("quickBrands").contains(e.target)) {
         if (!ctx.desktopWorkbench.matches && ctx.overlays.getOpenLayer() !== "detailDrawer") return;
-        const list = ctx.filters.getFilteredVehicles();
+        if (ctx.garage.isActive() && ctx.desktopWorkbench.matches && ctx.drawer.isDesktopInspectorClosed()) return;
+        const list = ctx.garage.isActive() ? ctx.garage.list() : ctx.filters.getFilteredVehicles();
         if (!list.length) return;
         e.preventDefault();
         const step = e.key === "ArrowRight" ? 1 : -1;
@@ -710,11 +844,20 @@ async function startVehicleIndex() {
     viewSwitch.addEventListener("click", function (event) {
       const btn = event.target.closest(".view-btn[data-view]");
       if (!btn || btn.dataset.view === ctx.state.view) return;
+      const scroller = document.getElementById("appScroll");
+      const animate = !ctx.reducedMotion.matches && ctx.tableViewAllowed.matches;
+      const name = animate ? readViewName(scroller) : null;
       const anchor = ctx.filters.captureScrollAnchor();
       ctx.state.view = btn.dataset.view;
       syncView();
       renderMain({ reason: ctx.state.view === "cards" ? "view-cards" : "view-table" });
-      if (anchor) ctx.filters.restoreScrollAnchor(anchor);
+      const target = name && findViewVehicle(name, scroller);
+      if (target) {
+        scroller.scrollTop += target.getBoundingClientRect().top - scroller.getBoundingClientRect().top - name.offset;
+        playViewName(name, target, scroller);
+      } else if (anchor) {
+        ctx.filters.restoreScrollAnchor(anchor);
+      }
       syncFloatingExpandDock();
     });
 
@@ -1034,10 +1177,20 @@ async function startVehicleIndex() {
         dockSpring.setTarget(0);
       };
 
+      const desktopSearchLayout = bar => {
+        const frame = heroRect();
+        const top = Math.max((bar.height - frame.height) / 2, frame.top - bar.top);
+        searchTrackEl.style.setProperty("--workspace-search-left", frame.left - bar.left + "px");
+        searchTrackEl.style.setProperty("--workspace-search-top", top + "px");
+        searchTrackEl.style.setProperty("--workspace-search-width", frame.width + "px");
+        searchInput.tabIndex = 0;
+        syncBrandVisibility(bar);
+      };
+
       const syncDock = () => {
         vaRaf = 0;
-        if (document.body.classList.contains("is-portal-view") || overlayOpen() ||
-            (ctx.desktopWorkbench.matches && document.activeElement === searchInput)) return;
+        if (document.body.classList.contains("is-portal-view") || ctx.garage.isActive() || overlayOpen()) return;
+        if (ctx.desktopWorkbench.matches) { desktopSearchLayout(topbar.getBoundingClientRect()); return; }
         const hero = heroRect();
         const bar = topbar.getBoundingClientRect();
         const line = bar.bottom;
@@ -1064,8 +1217,13 @@ async function startVehicleIndex() {
       };
 
       const restoreDockState = () => {
-        if (document.body.classList.contains("is-portal-view") || overlayOpen()) return;
+        if (document.body.classList.contains("is-portal-view") || ctx.garage.isActive() || overlayOpen()) return;
         const bar = topbar.getBoundingClientRect();
+        if (ctx.desktopWorkbench.matches) {
+          settleUndocked();
+          desktopSearchLayout(bar);
+          return;
+        }
         const line = bar.bottom;
         const wasDocked = phase === "s1" || phase === "out";
         syncBrandVisibility(bar);
@@ -1084,6 +1242,8 @@ async function startVehicleIndex() {
         scheduleDockSync();
       }, { passive: true });
 
+      ctx.desktopWorkbench.addEventListener("change", restoreDockState);
+      if ("ResizeObserver" in window) new ResizeObserver(scheduleDockSync).observe(vaHero);
       window.addEventListener("resize", () => {
         if (overlayOpen()) return;
         if (phase !== "s0") {
@@ -1101,6 +1261,7 @@ async function startVehicleIndex() {
 
       ctx.searchDock = {
         takeOver() {
+          if (ctx.desktopWorkbench.matches) { desktopSearchLayout(topbar.getBoundingClientRect()); return null; }
           const departure = carrier && {
             rect: carrier.paper.getBoundingClientRect(),
             icon: carrier.icon.getBoundingClientRect(),
@@ -1147,10 +1308,10 @@ async function startVehicleIndex() {
   const restoredVehicleId = restoreStateFromUrl();
   if (!ctx.tableViewAllowed.matches && ctx.state.view === "table") ctx.state.view = "cards";
   ctx.overlays.updateSortButtonUI();
-  if (restoredVehicleId && ctx.desktopWorkbench.matches) ctx.drawer.setDesktopInspectorClosedFlag(false);
+  if (restoredVehicleId && location.hash !== "#garage" && ctx.desktopWorkbench.matches) ctx.drawer.setDesktopInspectorClosedFlag(false);
   const hashView = (location.hash || "").replace(/^#/, "");
   const validSub = hashView === "brands" || hashView === "prototypes" || hashView === "modshops";
-  const initialView = (restoredVehicleId || location.search || hashView === "lookup")
+  const initialView = hashView === "garage" ? "garage" : (restoredVehicleId || location.search || hashView === "lookup")
     ? "lookup"
     : (validSub ? hashView : "home");
   ctx.home?.init({ initialView });
@@ -1160,7 +1321,7 @@ async function startVehicleIndex() {
   if (initialView === "lookup") ctx.syncLookupLayout?.();
   ctx.compare.syncComparison();
   ctx.runtime.syncFavoriteCount();
-  if (restoredVehicleId && !ctx.desktopWorkbench.matches) {
+  if (restoredVehicleId && initialView === "lookup" && !ctx.desktopWorkbench.matches) {
     ctx.drawer.openDrawer(restoredVehicleId, document.getElementById("resultToolbar"), { force: true });
   }
 }
