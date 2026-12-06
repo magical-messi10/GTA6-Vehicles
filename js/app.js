@@ -7,7 +7,7 @@ async function startVehicleIndex() {
 
   const [rawDataset, media, brandsData] = await Promise.all([
     U.loadData("./data/vehicles.json?v=20261127d"),
-    U.loadData("./data/vehicle-media.json?v=20261127p"),
+    U.loadData("./data/vehicle-media.json?v=20261206-gallery"),
     U.loadData("./data/brands.json?v=20261206-logo")
   ]);
 
@@ -20,6 +20,7 @@ async function startVehicleIndex() {
     rawDataset,
     vehicles,
     vehiclePhotoIndex: media.photos,
+    vehicleGalleries: media.galleries || {},
     cardPhotoTones: media.tones,
     brandArt: brandsData.art,
     logoOpticalMeta: brandsData.optical,
@@ -650,9 +651,7 @@ async function startVehicleIndex() {
         if (e.key === "Escape") {
           e.preventDefault();
           ctx.drawer.closeLightbox();
-        } else if (e.key === "Tab") {
-          e.preventDefault();
-        }
+        } else if (e.key === "Tab") ctx.drawer.cycleLightboxFocus(e);
         return;
       }
       if (personalPanel.open || ctx.overlays.handleLayerKey(e)) return;

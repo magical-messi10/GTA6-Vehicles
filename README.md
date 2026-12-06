@@ -32,6 +32,8 @@
 
 游戏品牌图标的版本、文件出处和核对记录见 [GTA VI 游戏品牌标志来源](assets/logos/vi/SOURCES.md)。
 
+详情页车辆相册中的 WebP 展示图取自 GTA Wiki 收录的 GTA VI 素材。每张图的来源记录在 `data/vehicle-media.json`，也可从大图预览打开 GTA Wiki 的源文件。游戏素材版权归 Rockstar Games 和 Take-Two Interactive 所有。 [GTA Wiki](https://gta.wiki/)
+
 ## 说明
 
 本项目是非官方玩家制作的资料工具，信息可能随游戏版本及资料更新而变化，仅供参考。

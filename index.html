@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="styles/va02.css?v=lookup-motion2-20261204">
 <link rel="stylesheet" href="styles/home.css?v=20261206-color">
 <link rel="stylesheet" href="styles/workspace.css?v=workspace-20261206">
+<link rel="stylesheet" href="styles/vehicle-gallery.css?v=20261206">
 <link rel="preload" href="assets/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/noto-sans-sc-400-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="data/vehicles.json?v=20261127d" as="fetch" crossorigin>
@@ -616,6 +617,7 @@
   <figure class="lightbox-figure">
     <img id="lightboxImage" draggable="false" alt="">
     <figcaption id="lightboxCaption"></figcaption>
+    <a id="lightboxOriginal" class="lightbox-original" target="_blank" rel="noopener noreferrer" hidden>查看原图</a>
   </figure>
 </div>
 <div id="glossaryPopover" class="glossary-popover" role="tooltip" hidden></div>
@@ -636,13 +638,14 @@
 <script src="js/modules/catalog.js?v=card-depth-layout-20261205"></script>
 <script src="js/modules/catalog-transition.js?v=brand-handoff-retained-20261205"></script>
 <script src="js/modules/compare.js?v=workspace-20261205"></script>
-<script src="js/modules/detail-drawer.js?v=workspace-20261205"></script>
+<script src="js/modules/vehicle-gallery.js?v=20261206"></script>
+<script src="js/modules/detail-drawer.js?v=20261206-gallery"></script>
 <script src="js/modules/search-overlay.js?v=workspace-20261206"></script>
 <script src="js/modules/overlays.js?v=workspace-20261205"></script>
 <script src="js/modules/atlas.js?v=20261202b"></script>
 <script src="js/modules/home.js?v=20261206-color2"></script>
 <script src="js/modules/lookup-palette.js?v=20261203q"></script>
 <script src="js/modules/garage.js?v=workspace-20261206"></script>
-<script src="js/app.js?v=20261206-logo"></script>
+<script src="js/app.js?v=20261206-gallery"></script>
 </body>
 </html>

@@ -2829,5 +2829,3238 @@
       "#d0d0e5",
       "#bcbbd7"
     ]
+  },
+  "galleries": {
+    "'32 Vapid Hustler": [
+      {
+        "src": "assets/vehicle-galleries/32-vapid-hustler/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Hustler1932-GTAVI-FrontQuarter.png?8b7a8"
+      },
+      {
+        "src": "assets/vehicle-galleries/32-vapid-hustler/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Hustler1932-GTAVI-RearQuarter.png?41def"
+      }
+    ],
+    "'55 Vapid Stanier": [
+      {
+        "src": "assets/vehicle-galleries/55-vapid-stanier/01-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-VintageViceCityPack-VapidStanier01.jpg?92583"
+      },
+      {
+        "src": "assets/vehicle-galleries/55-vapid-stanier/02-scene-02.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-VintageViceCityPack-VapidStanier02.jpg?92583"
+      },
+      {
+        "src": "assets/vehicle-galleries/55-vapid-stanier/03-scene-03.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-VintageViceCityPack-VapidStanier03.jpg?1a73e"
+      },
+      {
+        "src": "assets/vehicle-galleries/55-vapid-stanier/04-scene-04.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-VintageViceCityPack-VapidStanier04.jpg?5793f"
+      },
+      {
+        "src": "assets/vehicle-galleries/55-vapid-stanier/05-scene-05.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-VintageViceCityPack-WeaponPattern01.jpg?06f96"
+      },
+      {
+        "src": "assets/vehicle-galleries/55-vapid-stanier/06-scene-06.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-VintageViceCityPack01.jpg?beea3"
+      },
+      {
+        "src": "assets/vehicle-galleries/55-vapid-stanier/07-scene-07.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-VintageViceCityPack02.jpg?a545d"
+      }
+    ],
+    "'61 Sirius Sungrazer": [
+      {
+        "src": "assets/vehicle-galleries/61-sirius-sungrazer/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Sungrazer1961-GTAVI-FrontQuarter.png?e3cd7"
+      },
+      {
+        "src": "assets/vehicle-galleries/61-sirius-sungrazer/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Sungrazer1961-GTAVI-RearQuarter.png?e3cd7"
+      }
+    ],
+    "'64 Declasse Mamba GT": [
+      {
+        "src": "assets/vehicle-galleries/64-declasse-mamba-gt/01-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/MambaGT-GTAVI-LaunchTrailer.png?d70a0"
+      },
+      {
+        "src": "assets/vehicle-galleries/64-declasse-mamba-gt/02-scene-02.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-UltimateEdition-WymanCarCollection04.jpg?bf0f9"
+      }
+    ],
+    "'65 Albany Buccaneer": [
+      {
+        "src": "assets/vehicle-galleries/65-albany-buccaneer/01-promo-01.webp",
+        "width": 810,
+        "height": 1080,
+        "angle": "宣传物料",
+        "original": "https://gta.wiki/images/Marketing-GTAVI-BuccaneerBillboardMiami2.jpg?1cf82"
+      },
+      {
+        "src": "assets/vehicle-galleries/65-albany-buccaneer/02-promo-02.webp",
+        "width": 1080,
+        "height": 1080,
+        "angle": "宣传物料",
+        "original": "https://gta.wiki/images/Buccaneer-GTAVI-Marketing-WestCoastCustoms-Detail1.png?5014c"
+      },
+      {
+        "src": "assets/vehicle-galleries/65-albany-buccaneer/03-promo-03.webp",
+        "width": 1440,
+        "height": 1080,
+        "angle": "宣传物料",
+        "original": "https://gta.wiki/images/Marketing-GTAVI-BuccaneerBillboardLittleHavana1.jpg?a3c6a"
+      },
+      {
+        "src": "assets/vehicle-galleries/65-albany-buccaneer/04-promo-04.webp",
+        "width": 1440,
+        "height": 1080,
+        "angle": "宣传物料",
+        "original": "https://gta.wiki/images/Marketing-GTAVI-BuccaneerBillboardLittleHavana2.jpg?5efca"
+      }
+    ],
+    "'65 Dundreary Chino": [
+      {
+        "src": "assets/vehicle-galleries/65-dundreary-chino/01-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/VapidChino-Screenshot-GTAVIGGP2.jpg?85de1"
+      },
+      {
+        "src": "assets/vehicle-galleries/65-dundreary-chino/02-scene-02.webp",
+        "width": 1920,
+        "height": 1078,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Chino-GTAVI-Trailer1-2.png?927e7"
+      }
+    ],
+    "'65 Vapid Dominator": [
+      {
+        "src": "assets/vehicle-galleries/65-vapid-dominator/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Dominator-GTAVI-FrontQuarter.png?5040c"
+      },
+      {
+        "src": "assets/vehicle-galleries/65-vapid-dominator/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Dominator-GTAVI-RearQuarter.png?5040c"
+      },
+      {
+        "src": "assets/vehicle-galleries/65-vapid-dominator/03-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-JasonandLucia03.png?57501"
+      }
+    ],
+    "'67 Sirius Transgressor": [
+      {
+        "src": "assets/vehicle-galleries/67-sirius-transgressor/01-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-UltimateEdition-WymanCarCollection02.jpg?da2de"
+      }
+    ],
+    "'67 Vapid Dominator Buggy": [
+      {
+        "src": "assets/vehicle-galleries/67-vapid-dominator-buggy/01-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-UltimateEdition-VapidBuggy01.jpg?ef7b5"
+      },
+      {
+        "src": "assets/vehicle-galleries/67-vapid-dominator-buggy/02-scene-02.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-UltimateEdition-VapidBuggy02.jpg?ab59c"
+      },
+      {
+        "src": "assets/vehicle-galleries/67-vapid-dominator-buggy/03-scene-03.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-UltimateEdition-VapidBuggy03.jpg?41f78"
+      },
+      {
+        "src": "assets/vehicle-galleries/67-vapid-dominator-buggy/04-scene-04.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-UltimateEdition-VapidBuggy04.jpg?41f78"
+      }
+    ],
+    "'68 Classique Stallion": [
+      {
+        "src": "assets/vehicle-galleries/68-classique-stallion/01-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-JasonandLucia11.png?043cc"
+      }
+    ],
+    "'70 Vapid Ganado": [
+      {
+        "src": "assets/vehicle-galleries/70-vapid-ganado/01-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/GTAVITrailer2-GTAVI-SS10.jpg?fedb6"
+      },
+      {
+        "src": "assets/vehicle-galleries/70-vapid-ganado/02-scene-02.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/GTAVITrailer2-GTAVI-SS17.jpg?9a2d8"
+      },
+      {
+        "src": "assets/vehicle-galleries/70-vapid-ganado/03-scene-03.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-JasonDuval-SS2.jpg?afad1"
+      },
+      {
+        "src": "assets/vehicle-galleries/70-vapid-ganado/04-scene-04.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-JasonandLucia06.png?40f7e"
+      },
+      {
+        "src": "assets/vehicle-galleries/70-vapid-ganado/05-scene-05.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-UltimateEdition-VapidGanadoRetroBuild01.jpg?c0fec"
+      },
+      {
+        "src": "assets/vehicle-galleries/70-vapid-ganado/06-scene-06.webp",
+        "width": 1918,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Ganado-GTAVI-Artwork.png?5f39e"
+      },
+      {
+        "src": "assets/vehicle-galleries/70-vapid-ganado/07-scene-07.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-TheWeatherChannel01.jpg?7fa6a"
+      },
+      {
+        "src": "assets/vehicle-galleries/70-vapid-ganado/08-promo-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "宣传物料",
+        "original": "https://gta.wiki/images/GTAVITheAlbum-GTAVI-CoverArtLandscape.jpg?90aa8"
+      }
+    ],
+    "'70 Vapid Reclaimer": [
+      {
+        "src": "assets/vehicle-galleries/70-vapid-reclaimer/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Reclaimer1970-GTAVI-FrontQuarter-TowTruck.png?a8578"
+      },
+      {
+        "src": "assets/vehicle-galleries/70-vapid-reclaimer/02-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Reclaimer1970-GTAVI-FrontQuarter.png?7a795"
+      },
+      {
+        "src": "assets/vehicle-galleries/70-vapid-reclaimer/03-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Reclaimer1970-GTAVI-RearQuarter-TowTruck.png?a8578"
+      },
+      {
+        "src": "assets/vehicle-galleries/70-vapid-reclaimer/04-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Reclaimer1970-GTAVI-RearQuarter.png?ad190"
+      }
+    ],
+    "'72 Declasse Tulip": [
+      {
+        "src": "assets/vehicle-galleries/72-declasse-tulip/01-interior.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "内饰",
+        "original": "https://gta.wiki/images/Tulip-GTAVI-Trailer1-Interior-1.png?21e7e"
+      },
+      {
+        "src": "assets/vehicle-galleries/72-declasse-tulip/02-interior.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "内饰",
+        "original": "https://gta.wiki/images/Tulip-GTAVI-Trailer1-Interior-2.png?af941"
+      },
+      {
+        "src": "assets/vehicle-galleries/72-declasse-tulip/03-interior.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "内饰",
+        "original": "https://gta.wiki/images/Tulip-GTAVI-Trailer1-Interior-3.png?4f6bb"
+      },
+      {
+        "src": "assets/vehicle-galleries/72-declasse-tulip/04-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Tulip-GTAVI-AnExtendedLook-1.png?83ebd"
+      },
+      {
+        "src": "assets/vehicle-galleries/72-declasse-tulip/05-scene-02.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Tulip-GTAVI-AnExtendedLook-3.png?e5a46"
+      },
+      {
+        "src": "assets/vehicle-galleries/72-declasse-tulip/06-scene-03.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Tulip-GTAVI-AnExtendedLook-4.png?0ce63"
+      },
+      {
+        "src": "assets/vehicle-galleries/72-declasse-tulip/07-scene-04.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Tulip-GTAVI-AnExtendedLook-5.png?a3844"
+      },
+      {
+        "src": "assets/vehicle-galleries/72-declasse-tulip/08-scene-05.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Tulip-GTAVI-AnExtendedLook-7.png?db406"
+      },
+      {
+        "src": "assets/vehicle-galleries/72-declasse-tulip/09-scene-06.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Tulip-GTAVI-AnExtendedLook-8.png?db406"
+      },
+      {
+        "src": "assets/vehicle-galleries/72-declasse-tulip/10-scene-07.webp",
+        "width": 1920,
+        "height": 1078,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/GTAVITheAlbum-GTAVI-SpotifyArtwork.jpg?e6e19"
+      },
+      {
+        "src": "assets/vehicle-galleries/72-declasse-tulip/11-scene-08.webp",
+        "width": 1918,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Tulip-GTAVI-Trailer1-2.png?2a637"
+      },
+      {
+        "src": "assets/vehicle-galleries/72-declasse-tulip/12-scene-09.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Tulip-GTAVI-Trailer1.png?ad514"
+      },
+      {
+        "src": "assets/vehicle-galleries/72-declasse-tulip/13-scene-10.webp",
+        "width": 1918,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Tulip-GTAVI-AnExtendedLook.png?f0a87"
+      }
+    ],
+    "'72 Dinka Enduro": [
+      {
+        "src": "assets/vehicle-galleries/72-dinka-enduro/01-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-UltimateEdition-SafehouseVehicles02.jpg?e7ca1"
+      }
+    ],
+    "'72 Schyster Deviant": [
+      {
+        "src": "assets/vehicle-galleries/72-schyster-deviant/01-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-UltimateEdition-WymanCarCollection06.jpg?5ad4a"
+      },
+      {
+        "src": "assets/vehicle-galleries/72-schyster-deviant/02-scene-02.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-EdgeMagazine03.jpg?9fbb2"
+      }
+    ],
+    "'77 Albany Manana": [
+      {
+        "src": "assets/vehicle-galleries/77-albany-manana/01-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Manana-GTAVI-LaunchTrailer-1.png?1a26e"
+      },
+      {
+        "src": "assets/vehicle-galleries/77-albany-manana/02-scene-02.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Manana-GTAVI-LaunchTrailer-3.png?86125"
+      },
+      {
+        "src": "assets/vehicle-galleries/77-albany-manana/03-scene-03.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Manana-GTAVI-LaunchTrailer.png?1a26e"
+      },
+      {
+        "src": "assets/vehicle-galleries/77-albany-manana/04-scene-04.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-JasonandLucia17.jpg?6812b"
+      },
+      {
+        "src": "assets/vehicle-galleries/77-albany-manana/05-scene-05.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-UltimateEdition-RideoutCustoms01.jpg?09c4b"
+      },
+      {
+        "src": "assets/vehicle-galleries/77-albany-manana/06-scene-06.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-UltimateEdition-RideoutCustoms02.jpg?8db19"
+      },
+      {
+        "src": "assets/vehicle-galleries/77-albany-manana/07-scene-07.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-UltimateEdition-RideoutCustoms03.jpg?de51a"
+      },
+      {
+        "src": "assets/vehicle-galleries/77-albany-manana/08-promo-01.webp",
+        "width": 1440,
+        "height": 1080,
+        "angle": "宣传物料",
+        "original": "https://gta.wiki/images/Marketing-GTAVI-MananaBillboardMiami.jpg?1c590"
+      },
+      {
+        "src": "assets/vehicle-galleries/77-albany-manana/09-promo-02.webp",
+        "width": 1440,
+        "height": 1080,
+        "angle": "宣传物料",
+        "original": "https://gta.wiki/images/Marketing-GTAVI-MananaBillboardLittleHavana.jpg?46870"
+      }
+    ],
+    "'77 Imponte Phoenix": [
+      {
+        "src": "assets/vehicle-galleries/77-imponte-phoenix/01-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-JasonandLucia08.png?97ec1"
+      }
+    ],
+    "'78 Osprey Journey": [
+      {
+        "src": "assets/vehicle-galleries/78-osprey-journey/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Journey1978-GTAVI-FrontQuarter.png?696a5"
+      },
+      {
+        "src": "assets/vehicle-galleries/78-osprey-journey/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Journey1978-GTAVI-RearQuarter.png?696a5"
+      }
+    ],
+    "'79 Bravado Youga XL": [
+      {
+        "src": "assets/vehicle-galleries/79-bravado-youga-xl/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/YougaXL1979-GTAVI-FrontQuarter.png?f7fe2"
+      },
+      {
+        "src": "assets/vehicle-galleries/79-bravado-youga-xl/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/YougaXL1979-GTAVI-RearQuarter.png?f7fe2"
+      }
+    ],
+    "'81 Jobuilt Phantom Custom": [
+      {
+        "src": "assets/vehicle-galleries/81-jobuilt-phantom-custom/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/PhantomCustom-GTAVI-FrontQuarter-Towing.png?3463d"
+      },
+      {
+        "src": "assets/vehicle-galleries/81-jobuilt-phantom-custom/02-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/PhantomCustom1981-GTAVI-FrontQuarter.png?3463d"
+      },
+      {
+        "src": "assets/vehicle-galleries/81-jobuilt-phantom-custom/03-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/PhantomCustom1981-GTAVI-RearQuarter.png?3463d"
+      }
+    ],
+    "'82 Imponte Ruiner": [
+      {
+        "src": "assets/vehicle-galleries/82-imponte-ruiner/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Ruiner1982-GTAVI-FrontQuarter.png?96426"
+      },
+      {
+        "src": "assets/vehicle-galleries/82-imponte-ruiner/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Ruiner1982-GTAVI-RearQuarter.png?47153"
+      },
+      {
+        "src": "assets/vehicle-galleries/82-imponte-ruiner/03-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/GTAVITrailer-GTAVI-SS31.png?4d70d"
+      },
+      {
+        "src": "assets/vehicle-galleries/82-imponte-ruiner/04-scene-02.webp",
+        "width": 1918,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Ruiner-GTAVI-AnExtendedLook.png?8a71a"
+      },
+      {
+        "src": "assets/vehicle-galleries/82-imponte-ruiner/05-scene-03.webp",
+        "width": 1918,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Ruiner-GTAVI-AnExtendedLook-1.png?4cfdf"
+      }
+    ],
+    "'82 Maibatsu Caddy": [
+      {
+        "src": "assets/vehicle-galleries/82-maibatsu-caddy/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Caddy-GTAVI-FrontQuarter.png?a8108"
+      },
+      {
+        "src": "assets/vehicle-galleries/82-maibatsu-caddy/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Caddy-GTAVI-RearQuarter.png?4793b"
+      }
+    ],
+    "'83 Willard Moocher": [
+      {
+        "src": "assets/vehicle-galleries/83-willard-moocher/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Moocher1983-GTAVI-FrontQuarter.png?df2d6"
+      },
+      {
+        "src": "assets/vehicle-galleries/83-willard-moocher/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Moocher1983-GTAVI-RearQuarter.png?df2d6"
+      },
+      {
+        "src": "assets/vehicle-galleries/83-willard-moocher/03-interior.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "内饰",
+        "original": "https://gta.wiki/images/Moocher-GTAVI-Interior.png?401a7"
+      }
+    ],
+    "'84 Karin Rebel": [
+      {
+        "src": "assets/vehicle-galleries/84-karin-rebel/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Rebel-GTAVI-FrontQuarter.png?21cc7"
+      },
+      {
+        "src": "assets/vehicle-galleries/84-karin-rebel/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Rebel-GTAVI-RearQuarter.png?21cc7"
+      }
+    ],
+    "'85 Albany Emperor": [
+      {
+        "src": "assets/vehicle-galleries/85-albany-emperor/01-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-BoobieIke-SS3.jpg?3e1e3"
+      }
+    ],
+    "'85 Schyster Woodland": [
+      {
+        "src": "assets/vehicle-galleries/85-schyster-woodland/01-scene-01.webp",
+        "width": 1920,
+        "height": 1078,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/UnnamedSchysterStationWagon-GTAVI-AnExtendedLook.png?775de"
+      }
+    ],
+    "'86 Declasse Rancher": [
+      {
+        "src": "assets/vehicle-galleries/86-declasse-rancher/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Rancher1986-GTAVI-FrontQuarter.png?a5ee9"
+      },
+      {
+        "src": "assets/vehicle-galleries/86-declasse-rancher/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Rancher1986-GTAVI-RearQuarter.png?a5ee9"
+      },
+      {
+        "src": "assets/vehicle-galleries/86-declasse-rancher/03-scene-01.webp",
+        "width": 832,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-LoveMagazineExclusive05.png?b62ee"
+      },
+      {
+        "src": "assets/vehicle-galleries/86-declasse-rancher/04-scene-02.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-JasonDuval14.jpg?53876"
+      }
+    ],
+    "'90 Willard Lasso": [
+      {
+        "src": "assets/vehicle-galleries/90-willard-lasso/01-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-JasonandLucia20.jpg?6fd9f"
+      },
+      {
+        "src": "assets/vehicle-galleries/90-willard-lasso/02-scene-02.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/UnnamedBuickReattaConvertible-GTAVI-Trailer2-2.png?e5344"
+      }
+    ],
+    "'95 Annis Hellion": [
+      {
+        "src": "assets/vehicle-galleries/95-annis-hellion/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Hellion1995-GTAVI-FrontQuarter.png?bdbf8"
+      },
+      {
+        "src": "assets/vehicle-galleries/95-annis-hellion/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Hellion1995-GTAVI-RearQuarter.png?bdbf8"
+      }
+    ],
+    "'95 Bravado Bison 900": [
+      {
+        "src": "assets/vehicle-galleries/95-bravado-bison-900/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Bison900-GTAVI-FrontQuarter.png?f9942"
+      },
+      {
+        "src": "assets/vehicle-galleries/95-bravado-bison-900/02-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/PoliceBison900-GTAVI-FrontQuarter.png?f4dee"
+      },
+      {
+        "src": "assets/vehicle-galleries/95-bravado-bison-900/03-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Bison900-GTAVI-RearQuarter.png?ab863"
+      },
+      {
+        "src": "assets/vehicle-galleries/95-bravado-bison-900/04-exterior-side.webp",
+        "width": 1920,
+        "height": 1078,
+        "angle": "正侧面",
+        "original": "https://gta.wiki/images/Bison900-GTAVI-Trailer1-Side2.png?bbb19"
+      },
+      {
+        "src": "assets/vehicle-galleries/95-bravado-bison-900/05-exterior-rear-straight.webp",
+        "width": 1918,
+        "height": 1080,
+        "angle": "车尾正面",
+        "original": "https://gta.wiki/images/Bison900-GTAVI-Trailer1-Rear.png?f2c46"
+      },
+      {
+        "src": "assets/vehicle-galleries/95-bravado-bison-900/06-scene-01.webp",
+        "width": 1918,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/RideOutCustoms-GTAVI-Trailer1-Bison900.png?95e7e"
+      }
+    ],
+    "'95 Willard Trotter": [
+      {
+        "src": "assets/vehicle-galleries/95-willard-trotter/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Trotter1995-GTAVI-FrontQuarter.png?01747"
+      },
+      {
+        "src": "assets/vehicle-galleries/95-willard-trotter/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Trotter1995-GTAVI-RearQuarter.png?df2d6"
+      }
+    ],
+    "'97 Interstate Benson": [
+      {
+        "src": "assets/vehicle-galleries/97-interstate-benson/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Benson1997-GTAVI-FrontQuarter-BoxTruck.png?2d449"
+      },
+      {
+        "src": "assets/vehicle-galleries/97-interstate-benson/02-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Benson1997-GTAVI-FrontQuarter.png?696a5"
+      },
+      {
+        "src": "assets/vehicle-galleries/97-interstate-benson/03-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Benson1997-GTAVI-RearQuarter-BoxTruck.png?03d09"
+      },
+      {
+        "src": "assets/vehicle-galleries/97-interstate-benson/04-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Benson1997-GTAVI-RearQuarter.png?76ea5"
+      },
+      {
+        "src": "assets/vehicle-galleries/97-interstate-benson/05-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/UnnamedInternational4700Truck-GTAVI-AnExtendedLook-2.png?b9e0a"
+      },
+      {
+        "src": "assets/vehicle-galleries/97-interstate-benson/06-scene-02.webp",
+        "width": 1920,
+        "height": 1078,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/UnnamedInternational4700Truck-GTAVI-AnExtendedLook-LPL-2.png?8454c"
+      }
+    ],
+    "'98 Declasse Burrito": [
+      {
+        "src": "assets/vehicle-galleries/98-declasse-burrito/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Burrito1998-GTAVI-FrontQuarter.png?3b19a"
+      },
+      {
+        "src": "assets/vehicle-galleries/98-declasse-burrito/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Burrito1998-GTAVI-RearQuarter.png?3b19a"
+      },
+      {
+        "src": "assets/vehicle-galleries/98-declasse-burrito/03-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Burrito-GTAVI-AnExtendedLook-3.png?08506"
+      },
+      {
+        "src": "assets/vehicle-galleries/98-declasse-burrito/04-scene-02.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Burrito-GTAVI-AnExtendedLook-4.png?9834e"
+      },
+      {
+        "src": "assets/vehicle-galleries/98-declasse-burrito/05-scene-03.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Burrito-GTAVI-AnExtendedLook-5.png?08506"
+      },
+      {
+        "src": "assets/vehicle-galleries/98-declasse-burrito/06-scene-04.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Burrito-GTAVI-AnExtendedLook-6.png?08506"
+      },
+      {
+        "src": "assets/vehicle-galleries/98-declasse-burrito/07-scene-05.webp",
+        "width": 1920,
+        "height": 1078,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Burrito-GTAVI-AnExtendedLook-2.png?a9863"
+      },
+      {
+        "src": "assets/vehicle-galleries/98-declasse-burrito/08-scene-06.webp",
+        "width": 1920,
+        "height": 1078,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/UnnamedBurritoShuttleBus-GTAVI-OfficialScreenshot-LeonidaKeys02.png?98de2"
+      }
+    ],
+    "'98 Karin Feroci": [
+      {
+        "src": "assets/vehicle-galleries/98-karin-feroci/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Feroci1998-GTAVI-FrontQuarter.png?5de98"
+      },
+      {
+        "src": "assets/vehicle-galleries/98-karin-feroci/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Feroci1998-GTAVI-RearQuarter.png?bdbf8"
+      }
+    ],
+    "'98 Vapid Stanier": [
+      {
+        "src": "assets/vehicle-galleries/98-vapid-stanier/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Stanier1998-GTAVI-FrontQuarter.png?c04d7"
+      },
+      {
+        "src": "assets/vehicle-galleries/98-vapid-stanier/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Stanier1998-GTAVI-RearQuarter.png?c04d7"
+      }
+    ],
+    "Albany Cavalcade XL": [
+      {
+        "src": "assets/vehicle-galleries/albany-cavalcade-xl/01-scene-01.webp",
+        "width": 1918,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/CavalcadeXL-GTAVI-PreLoadTrailer.png?2fd7d"
+      }
+    ],
+    "Albany V-STR": [
+      {
+        "src": "assets/vehicle-galleries/albany-v-str/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/VSTR-GTAVI-FrontQuarter.png?f7fe2"
+      },
+      {
+        "src": "assets/vehicle-galleries/albany-v-str/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/VSTR-GTAVI-RearQuarter.png?f7fe2"
+      }
+    ],
+    "Benefactor Schafter S": [
+      {
+        "src": "assets/vehicle-galleries/benefactor-schafter-s/01-scene-01.webp",
+        "width": 1920,
+        "height": 1078,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Schafter3-GTAVI-AnExtendedLook.png?72f13"
+      }
+    ],
+    "Benefactor Schafter V12": [
+      {
+        "src": "assets/vehicle-galleries/benefactor-schafter-v12/01-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Fire-GTAVI-AnExtendedLook.png?0c260"
+      },
+      {
+        "src": "assets/vehicle-galleries/benefactor-schafter-v12/02-scene-02.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-JasonDuval17.jpg?360d6"
+      },
+      {
+        "src": "assets/vehicle-galleries/benefactor-schafter-v12/03-scene-03.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-RaulBautista-SS3.jpg?388ee"
+      },
+      {
+        "src": "assets/vehicle-galleries/benefactor-schafter-v12/04-scene-04.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Schafter2-GTAVI-AnExtendedLook-1.png?0c053"
+      },
+      {
+        "src": "assets/vehicle-galleries/benefactor-schafter-v12/05-scene-05.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Schafter2-GTAVI-AnExtendedLook-10.png?27281"
+      },
+      {
+        "src": "assets/vehicle-galleries/benefactor-schafter-v12/06-scene-06.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Schafter2-GTAVI-AnExtendedLook-2.png?27281"
+      },
+      {
+        "src": "assets/vehicle-galleries/benefactor-schafter-v12/07-scene-07.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Schafter2-GTAVI-AnExtendedLook-3.png?27281"
+      },
+      {
+        "src": "assets/vehicle-galleries/benefactor-schafter-v12/08-scene-08.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Schafter2-GTAVI-AnExtendedLook-4.png?27281"
+      },
+      {
+        "src": "assets/vehicle-galleries/benefactor-schafter-v12/09-scene-09.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Schafter2-GTAVI-AnExtendedLook-5.png?34730"
+      },
+      {
+        "src": "assets/vehicle-galleries/benefactor-schafter-v12/10-scene-10.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Schafter2-GTAVI-AnExtendedLook-6.png?27281"
+      },
+      {
+        "src": "assets/vehicle-galleries/benefactor-schafter-v12/11-scene-11.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Schafter2-GTAVI-AnExtendedLook-7.png?27281"
+      },
+      {
+        "src": "assets/vehicle-galleries/benefactor-schafter-v12/12-scene-12.webp",
+        "width": 1918,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Schafter2-GTAVI-AnExtendedLook-9.png?6ab3f"
+      },
+      {
+        "src": "assets/vehicle-galleries/benefactor-schafter-v12/13-scene-13.webp",
+        "width": 1918,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Schafter2-GTAVI-AnExtendedLook-8.png?e5263"
+      }
+    ],
+    "Benefactor Schutzen": [
+      {
+        "src": "assets/vehicle-galleries/benefactor-schutzen/01-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/GTAVITrailer2-GTAVI-SS52.jpg?c8d47"
+      },
+      {
+        "src": "assets/vehicle-galleries/benefactor-schutzen/02-scene-02.webp",
+        "width": 1918,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/UnnamedMercedesBenzCLEConvertible-GTAVI-Trailer2.png?9ef85"
+      }
+    ],
+    "Bravado Banshee": [
+      {
+        "src": "assets/vehicle-galleries/bravado-banshee/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Banshee-GTAVI-FrontQuarter.png?c3d61"
+      }
+    ],
+    "Bravado Bison": [
+      {
+        "src": "assets/vehicle-galleries/bravado-bison/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Bison-GTAVI-FrontQuarter-VDC.png?80289"
+      },
+      {
+        "src": "assets/vehicle-galleries/bravado-bison/02-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Bison-GTAVI-FrontQuarter.png?6a7d4"
+      },
+      {
+        "src": "assets/vehicle-galleries/bravado-bison/03-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Bison-GTAVI-RearQuarter-VDC.png?b2626"
+      },
+      {
+        "src": "assets/vehicle-galleries/bravado-bison/04-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Bison-GTAVI-RearQuarter.png?6a7d4"
+      }
+    ],
+    "Bravado Bison 1800": [
+      {
+        "src": "assets/vehicle-galleries/bravado-bison-1800/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Bison1800-GTAVI-FrontQuarter.png?197d4"
+      },
+      {
+        "src": "assets/vehicle-galleries/bravado-bison-1800/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Bison1800-GTAVI-RearQuarter.png?fb14e"
+      },
+      {
+        "src": "assets/vehicle-galleries/bravado-bison-1800/03-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Bison1800-GTAVI-Trailer2-1.png?ebaf3"
+      },
+      {
+        "src": "assets/vehicle-galleries/bravado-bison-1800/04-scene-02.webp",
+        "width": 1920,
+        "height": 1078,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/PoliceBison1800-GTAVI-AnExtendedLook-VBPD-3.png?27a6e"
+      }
+    ],
+    "Bravado Bogan": [
+      {
+        "src": "assets/vehicle-galleries/bravado-bogan/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Bogan-GTAVI-FrontQuarter.png?612f5"
+      },
+      {
+        "src": "assets/vehicle-galleries/bravado-bogan/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Bogan-GTAVI-RearQuarter.png?ee7b6"
+      }
+    ],
+    "Bravado Buffalo STX Pursuit": [
+      {
+        "src": "assets/vehicle-galleries/bravado-buffalo-stx-pursuit/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/PoliceBuffalo2019-GTAVI-FrontQuarter-LHP.png?f122d"
+      },
+      {
+        "src": "assets/vehicle-galleries/bravado-buffalo-stx-pursuit/02-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/PoliceBuffalo2019-GTAVI-FrontQuarter.png?9393f"
+      },
+      {
+        "src": "assets/vehicle-galleries/bravado-buffalo-stx-pursuit/03-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/PoliceBuffalo2019-GTAVI-RearQuarter.png?9393f"
+      },
+      {
+        "src": "assets/vehicle-galleries/bravado-buffalo-stx-pursuit/04-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/BuffaloSTXPursuit-GTAVI-AnExtendedLook-VBPD-4.png?21f29"
+      },
+      {
+        "src": "assets/vehicle-galleries/bravado-buffalo-stx-pursuit/05-scene-02.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-ViceCity-SS6.jpg?6bb29"
+      },
+      {
+        "src": "assets/vehicle-galleries/bravado-buffalo-stx-pursuit/06-scene-03.webp",
+        "width": 1920,
+        "height": 1078,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/BuffaloSTXPursuit-GTAVI-AnExtendedLook-VBPD-3.png?27a6e"
+      },
+      {
+        "src": "assets/vehicle-galleries/bravado-buffalo-stx-pursuit/07-scene-04.webp",
+        "width": 1918,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/BuffaloSTXPursuit-GTAVI-Trailer2.png?e2b7b"
+      }
+    ],
+    "Bravado Gauntlet Hellfire": [
+      {
+        "src": "assets/vehicle-galleries/bravado-gauntlet-hellfire/01-scene-01.webp",
+        "width": 1918,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/GauntletHellfire-GTAVI-Trailer2.png?cef1b"
+      },
+      {
+        "src": "assets/vehicle-galleries/bravado-gauntlet-hellfire/02-scene-02.webp",
+        "width": 1918,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/GauntletHellfire-GTAVI-OfficialScreenshot-ViceCity24.png?fedd5"
+      }
+    ],
+    "Bravado Gresley XT": [
+      {
+        "src": "assets/vehicle-galleries/bravado-gresley-xt/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/GresleyXT-GTAVI-FrontQuarter.png?bdbf8"
+      },
+      {
+        "src": "assets/vehicle-galleries/bravado-gresley-xt/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/GresleyXT-GTAVI-RearQuarter.png?30755"
+      }
+    ],
+    "Bravado Sojourn": [
+      {
+        "src": "assets/vehicle-galleries/bravado-sojourn/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Sojourn-GTAVI-FrontQuarter.png?696a5"
+      },
+      {
+        "src": "assets/vehicle-galleries/bravado-sojourn/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Sojourn-GTAVI-RearQuarter.png?696a5"
+      }
+    ],
+    "Brute Boxville": [
+      {
+        "src": "assets/vehicle-galleries/brute-boxville/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Boxville-GTAVI-FrontQuarter-USNMS.jpg?56c9c"
+      },
+      {
+        "src": "assets/vehicle-galleries/brute-boxville/02-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Boxville-GTAVI-FrontQuarter.png?ee7b6"
+      },
+      {
+        "src": "assets/vehicle-galleries/brute-boxville/03-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Boxville-GTAVI-RearQuarter-USNMS.jpg?56c9c"
+      },
+      {
+        "src": "assets/vehicle-galleries/brute-boxville/04-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Boxville-GTAVI-RearQuarter.png?2f2dd"
+      }
+    ],
+    "Buckingham Jubilee": [
+      {
+        "src": "assets/vehicle-galleries/buckingham-jubilee/01-interior.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "内饰",
+        "original": "https://gta.wiki/images/Jubilee-GTAVI-AnExtendedLook-Interior.png?18223"
+      },
+      {
+        "src": "assets/vehicle-galleries/buckingham-jubilee/02-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Jubilee-GTAVI-AnExtendedLook-3.png?fa576"
+      },
+      {
+        "src": "assets/vehicle-galleries/buckingham-jubilee/03-scene-02.webp",
+        "width": 1918,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Jubilee-GTAVI-AnExtendedLook-1.png?9bdc7"
+      },
+      {
+        "src": "assets/vehicle-galleries/buckingham-jubilee/04-scene-03.webp",
+        "width": 1918,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Jubilee-GTAVI-AnExtendedLook-2.png?fa576"
+      }
+    ],
+    "Canis Kamacho": [
+      {
+        "src": "assets/vehicle-galleries/canis-kamacho/01-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-UltimateEdition-OneEyedWillie01.jpg?1ae52"
+      },
+      {
+        "src": "assets/vehicle-galleries/canis-kamacho/02-scene-02.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-UltimateEdition-OneEyedWillie02.jpg?1ae52"
+      },
+      {
+        "src": "assets/vehicle-galleries/canis-kamacho/03-scene-03.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-UltimateEdition-OneEyedWillie03.jpg?cd8bc"
+      }
+    ],
+    "Cartright Biff": [
+      {
+        "src": "assets/vehicle-galleries/cartright-biff/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Biff-GTAVI-FrontQuarter-DumpTruck.png?1d3eb"
+      },
+      {
+        "src": "assets/vehicle-galleries/cartright-biff/02-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Biff-GTAVI-FrontQuarter.png?35ca4"
+      },
+      {
+        "src": "assets/vehicle-galleries/cartright-biff/03-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Biff-GTAVI-RearQuarter-DumpTruck.png?ba27a"
+      },
+      {
+        "src": "assets/vehicle-galleries/cartright-biff/04-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Biff-GTAVI-RearQuarter.png?2f2dd"
+      },
+      {
+        "src": "assets/vehicle-galleries/cartright-biff/05-scene-01.webp",
+        "width": 1918,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/UnnamedKenworthT800Truck-GTAVI-AnExtendedLook-2.png?91973"
+      },
+      {
+        "src": "assets/vehicle-galleries/cartright-biff/06-scene-02.webp",
+        "width": 1920,
+        "height": 1078,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/UnnamedKenworthT800Truck-GTAVI-AnExtendedLook-3.png?c8a63"
+      }
+    ],
+    "Cartright Hauler": [
+      {
+        "src": "assets/vehicle-galleries/cartright-hauler/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Hauler-GTAVI-FrontQuarter-Towing-Military.png?ba27a"
+      },
+      {
+        "src": "assets/vehicle-galleries/cartright-hauler/02-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Hauler-GTAVI-FrontQuarter-Towing.png?c04d7"
+      },
+      {
+        "src": "assets/vehicle-galleries/cartright-hauler/03-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Hauler-GTAVI-FrontQuarter.png?2d3cf"
+      },
+      {
+        "src": "assets/vehicle-galleries/cartright-hauler/04-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Hauler-GTAVI-RearQuarter.png?2d3cf"
+      },
+      {
+        "src": "assets/vehicle-galleries/cartright-hauler/05-scene-01.webp",
+        "width": 1918,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Hauler-GTAVI-LaunchTrailer.png?d5b5a"
+      }
+    ],
+    "Coil Raiden": [
+      {
+        "src": "assets/vehicle-galleries/coil-raiden/01-promo-01.webp",
+        "width": 1440,
+        "height": 1080,
+        "angle": "宣传物料",
+        "original": "https://gta.wiki/images/Marketing-GTAVI-RaidenBillboardLittleHavana.jpg?3a089"
+      }
+    ],
+    "Declasse Akane": [
+      {
+        "src": "assets/vehicle-galleries/declasse-akane/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Akane-GTAVI-FrontQuarter.png?dff20"
+      },
+      {
+        "src": "assets/vehicle-galleries/declasse-akane/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Akane-GTAVI-RearQuarter.png?dff20"
+      }
+    ],
+    "Declasse D7700": [
+      {
+        "src": "assets/vehicle-galleries/declasse-d7700/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/D7700-GTAVI-FrontQuarter-BoxTruck.png?238e7"
+      },
+      {
+        "src": "assets/vehicle-galleries/declasse-d7700/02-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/D7700-GTAVI-FrontQuarter.png?7a795"
+      },
+      {
+        "src": "assets/vehicle-galleries/declasse-d7700/03-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/D7700-GTAVI-RearQuarter-BoxTruck.png?696a5"
+      },
+      {
+        "src": "assets/vehicle-galleries/declasse-d7700/04-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/D7700-GTAVI-RearQuarter.png?ad190"
+      }
+    ],
+    "Declasse Granger": [
+      {
+        "src": "assets/vehicle-galleries/declasse-granger/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Granger-GTAVI-FrontQuarter.png?c05e1"
+      },
+      {
+        "src": "assets/vehicle-galleries/declasse-granger/02-scene-01.webp",
+        "width": 1918,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/PoliceGranger-GTAVI-LaunchTrailer.png?b5fb7"
+      }
+    ],
+    "Declasse Vigero ZX Convertible": [
+      {
+        "src": "assets/vehicle-galleries/declasse-vigero-zx-convertible/01-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-JasonandLucia19.jpg?360d6"
+      }
+    ],
+    "Declasse Yosemite 1500": [
+      {
+        "src": "assets/vehicle-galleries/declasse-yosemite-1500/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Yosemite1500-GTAVI-FrontQuarter.png?21cc7"
+      },
+      {
+        "src": "assets/vehicle-galleries/declasse-yosemite-1500/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Yosemite1500-GTAVI-RearQuarter.png?6b9cb"
+      }
+    ],
+    "Del Perro Erode": [
+      {
+        "src": "assets/vehicle-galleries/del-perro-erode/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Erode-GTAVI-FrontQuarter.png?3ce2e"
+      },
+      {
+        "src": "assets/vehicle-galleries/del-perro-erode/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Erode-GTAVI-RearQuarter.png?3463d"
+      }
+    ],
+    "Dinka B3000 Excavator": [
+      {
+        "src": "assets/vehicle-galleries/dinka-b3000-excavator/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/B3000Excavator-GTAVI-FrontQuarter.png?35ca4"
+      },
+      {
+        "src": "assets/vehicle-galleries/dinka-b3000-excavator/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/B3000Excavator-GTAVI-RearQuarter.png?c04d7"
+      },
+      {
+        "src": "assets/vehicle-galleries/dinka-b3000-excavator/03-scene-01.webp",
+        "width": 1918,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/UnnamedDeere350DExcavator-GTAVI-LaunchTrailer.png?c840a"
+      }
+    ],
+    "Dinka Chavos XS": [
+      {
+        "src": "assets/vehicle-galleries/dinka-chavos-xs/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/ChavosXS-GTAVI-FrontQuarter.png?ab863"
+      },
+      {
+        "src": "assets/vehicle-galleries/dinka-chavos-xs/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/ChavosXS-GTAVI-RearQuarter.png?ab863"
+      }
+    ],
+    "Dinka Double-T": [
+      {
+        "src": "assets/vehicle-galleries/dinka-double-t/01-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-EdgeMagazine05.jpg?9fbb2"
+      }
+    ],
+    "Dinka Verus": [
+      {
+        "src": "assets/vehicle-galleries/dinka-verus/01-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-GameInformerExclusive03.png?123a9"
+      },
+      {
+        "src": "assets/vehicle-galleries/dinka-verus/02-misc-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "其他",
+        "original": "https://gta.wiki/images/Verus-GTAVI-PhilJrsVerus.png?98ab2"
+      }
+    ],
+    "Dinka Verus Lifeguard": [
+      {
+        "src": "assets/vehicle-galleries/dinka-verus-lifeguard/01-misc-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "其他",
+        "original": "https://gta.wiki/images/Verus-GTAVI-PhilJrsVerus.png?98ab2"
+      }
+    ],
+    "Emperor Sultan": [
+      {
+        "src": "assets/vehicle-galleries/emperor-sultan/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Sultan-GTAVI-FrontQuarter.png?0b40f"
+      },
+      {
+        "src": "assets/vehicle-galleries/emperor-sultan/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Sultan-GTAVI-RearQuarter.png?0b40f"
+      }
+    ],
+    "Gallivanter Baller": [
+      {
+        "src": "assets/vehicle-galleries/gallivanter-baller/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/13Baller-GTAVI-FrontQuarter.png?0dc56"
+      }
+    ],
+    "Granforma Zorrusso": [
+      {
+        "src": "assets/vehicle-galleries/granforma-zorrusso/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Zorrusso-GTAVI-FrontQuarter.png?509e3"
+      },
+      {
+        "src": "assets/vehicle-galleries/granforma-zorrusso/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Zorrusso-GTAVI-RearQuarter.png?509e3"
+      },
+      {
+        "src": "assets/vehicle-galleries/granforma-zorrusso/03-scene-01.webp",
+        "width": 788,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-Bloomberg02.png?709a3"
+      },
+      {
+        "src": "assets/vehicle-galleries/granforma-zorrusso/04-scene-02.webp",
+        "width": 1920,
+        "height": 1078,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Zorrusso-GTAVI-Trailer1.png?f8dd6"
+      }
+    ],
+    "Grotti Carbonizzare": [
+      {
+        "src": "assets/vehicle-galleries/grotti-carbonizzare/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Carbonizzare-GTAVI-FrontQuarter.png?9d72d"
+      },
+      {
+        "src": "assets/vehicle-galleries/grotti-carbonizzare/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Carbonizzare-GTAVI-RearQuarter.png?9f8bd"
+      }
+    ],
+    "Grotti Itali RSX": [
+      {
+        "src": "assets/vehicle-galleries/grotti-itali-rsx/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/ItaliRSX-GTAVI-FrontQuarter.png?509e3"
+      },
+      {
+        "src": "assets/vehicle-galleries/grotti-itali-rsx/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/ItaliRSX-GTAVI-RearQuarter.png?62194"
+      },
+      {
+        "src": "assets/vehicle-galleries/grotti-itali-rsx/03-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/ItaliRSX-GTAVI-LaunchTrailer.png?aa769"
+      },
+      {
+        "src": "assets/vehicle-galleries/grotti-itali-rsx/04-scene-02.webp",
+        "width": 1918,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/ItaliRSX-GTAVI-LaunchTrailer-1.png?ab60a"
+      },
+      {
+        "src": "assets/vehicle-galleries/grotti-itali-rsx/05-scene-03.webp",
+        "width": 1918,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/ItaliRSX-GTAVI-PreLoadTrailer.png?2fd7d"
+      }
+    ],
+    "HVY Airtug": [
+      {
+        "src": "assets/vehicle-galleries/hvy-airtug/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Airtug-GTAVI-FrontQuarter.png?dff20"
+      },
+      {
+        "src": "assets/vehicle-galleries/hvy-airtug/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Airtug-GTAVI-RearQuarter.png?dff20"
+      }
+    ],
+    "HVY Forklift": [
+      {
+        "src": "assets/vehicle-galleries/hvy-forklift/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Lifta-GTAVI-FrontQuarter.png?f8f2e"
+      },
+      {
+        "src": "assets/vehicle-galleries/hvy-forklift/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Lifta-GTAVI-RearQuarter.png?f8f2e"
+      }
+    ],
+    "HVY Wastelander": [
+      {
+        "src": "assets/vehicle-galleries/hvy-wastelander/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Wastelander-GTAVI-FrontQuarter.png?c8581"
+      },
+      {
+        "src": "assets/vehicle-galleries/hvy-wastelander/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Wastelander-GTAVI-RearQuarter.png?22a78"
+      }
+    ],
+    "Interstate Ambulance": [
+      {
+        "src": "assets/vehicle-galleries/interstate-ambulance/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Ambulance-GTAVI-FrontQuarter.png?20198"
+      },
+      {
+        "src": "assets/vehicle-galleries/interstate-ambulance/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Ambulance-GTAVI-RearQuarter.png?20198"
+      }
+    ],
+    "Invetero Coquette D10": [
+      {
+        "src": "assets/vehicle-galleries/invetero-coquette-d10/01-scene-01.webp",
+        "width": 1920,
+        "height": 1078,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/CoquetteD10-GTAVI-AnExtendedLook.png?d32ea"
+      },
+      {
+        "src": "assets/vehicle-galleries/invetero-coquette-d10/02-promo-01.webp",
+        "width": 1440,
+        "height": 1080,
+        "angle": "宣传物料",
+        "original": "https://gta.wiki/images/Marketing-GTAVI-CoquetteBillboardLittleHavana.jpg?5efca"
+      },
+      {
+        "src": "assets/vehicle-galleries/invetero-coquette-d10/03-promo-02.webp",
+        "width": 1440,
+        "height": 1080,
+        "angle": "宣传物料",
+        "original": "https://gta.wiki/images/Marketing-GTAVI-CoquetteBusStop.jpg?66e21"
+      }
+    ],
+    "JoBuilt MB2-10": [
+      {
+        "src": "assets/vehicle-galleries/jobuilt-mb2-10/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/MB210-GTAVI-FrontQuarter-AWPTruck.jpg?24406"
+      },
+      {
+        "src": "assets/vehicle-galleries/jobuilt-mb2-10/02-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/MB210-GTAVI-FrontQuarter-TankerTruck.png?ba27a"
+      },
+      {
+        "src": "assets/vehicle-galleries/jobuilt-mb2-10/03-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/MB210-GTAVI-FrontQuarter.png?c04d7"
+      },
+      {
+        "src": "assets/vehicle-galleries/jobuilt-mb2-10/04-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/MB210-GTAVI-RearQuarter-AWPTruck.jpg?24406"
+      },
+      {
+        "src": "assets/vehicle-galleries/jobuilt-mb2-10/05-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/MB210-GTAVI-RearQuarter-TankerTruck.png?ba27a"
+      },
+      {
+        "src": "assets/vehicle-galleries/jobuilt-mb2-10/06-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/MB210-GTAVI-RearQuarter.png?4eb67"
+      }
+    ],
+    "JoBuilt Rubble": [
+      {
+        "src": "assets/vehicle-galleries/jobuilt-rubble/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Rubble-GTAVI-FrontQuarter.png?25e69"
+      },
+      {
+        "src": "assets/vehicle-galleries/jobuilt-rubble/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Rubble-GTAVI-RearQuarter.png?3463d"
+      },
+      {
+        "src": "assets/vehicle-galleries/jobuilt-rubble/03-scene-01.webp",
+        "width": 1918,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/UnnamedPhantomChassisCabTruck-GTAVI-AnExtendedLook-1.png?90544"
+      }
+    ],
+    "Karin Allander": [
+      {
+        "src": "assets/vehicle-galleries/karin-allander/01-exterior-front.webp",
+        "width": 1918,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Allander-GTAVI-FrontQuarter.png?7a31b"
+      },
+      {
+        "src": "assets/vehicle-galleries/karin-allander/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1078,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Allander-GTAVI-RearQuarter.png?54190"
+      }
+    ],
+    "Karin Allander Taxi": [
+      {
+        "src": "assets/vehicle-galleries/karin-allander-taxi/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/TaxiAllander-GTAVI-FrontQuarter.png?e3cd7"
+      },
+      {
+        "src": "assets/vehicle-galleries/karin-allander-taxi/02-exterior-front.webp",
+        "width": 1918,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Allander-GTAVI-FrontQuarter.png?7a31b"
+      },
+      {
+        "src": "assets/vehicle-galleries/karin-allander-taxi/03-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/TaxiAllander-GTAVI-RearQuarter.png?509e3"
+      },
+      {
+        "src": "assets/vehicle-galleries/karin-allander-taxi/04-exterior-rear.webp",
+        "width": 1920,
+        "height": 1078,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Allander-GTAVI-RearQuarter.png?54190"
+      }
+    ],
+    "Karin Asterope GZ": [
+      {
+        "src": "assets/vehicle-galleries/karin-asterope-gz/01-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-UltimateEdition-RideoutCustoms03.jpg?de51a"
+      }
+    ],
+    "Karin Contender": [
+      {
+        "src": "assets/vehicle-galleries/karin-contender/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Contender-GTAVI-FrontQuarter.png?f122d"
+      },
+      {
+        "src": "assets/vehicle-galleries/karin-contender/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Contender-GTAVI-RearQuarter.png?ecf6a"
+      },
+      {
+        "src": "assets/vehicle-galleries/karin-contender/03-scene-01.webp",
+        "width": 1918,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Contender-GTAVI-AnExtendedLook.png?be9c5"
+      }
+    ],
+    "Karin Intruder": [
+      {
+        "src": "assets/vehicle-galleries/karin-intruder/01-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Intruder-GTAVI-Trailer1-2.png?38dca"
+      }
+    ],
+    "LCC Avarus": [
+      {
+        "src": "assets/vehicle-galleries/lcc-avarus/01-scene-01.webp",
+        "width": 1920,
+        "height": 1078,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Avarus-GTAVI-Trailer2.png?f28c0"
+      },
+      {
+        "src": "assets/vehicle-galleries/lcc-avarus/02-scene-02.webp",
+        "width": 1920,
+        "height": 1078,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Avarus-GTAVI-Trailer2-1.png?e8ab9"
+      },
+      {
+        "src": "assets/vehicle-galleries/lcc-avarus/03-scene-03.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-GameInformerExclusive11.png?123a9"
+      }
+    ],
+    "MTL CR5013": [
+      {
+        "src": "assets/vehicle-galleries/mtl-cr5013/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/CR5013-GTAVI-FrontQuarter.png?befbf"
+      },
+      {
+        "src": "assets/vehicle-galleries/mtl-cr5013/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/CR5013-GTAVI-RearQuarter.png?9d72d"
+      }
+    ],
+    "MTL Packer": [
+      {
+        "src": "assets/vehicle-galleries/mtl-packer/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Packer-GTAVI-FrontQuarter.png?bd5a9"
+      }
+    ],
+    "MTL Pumper": [
+      {
+        "src": "assets/vehicle-galleries/mtl-pumper/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Pumper-GTAVI-FrontQuarter-KCFR.png?22a78"
+      },
+      {
+        "src": "assets/vehicle-galleries/mtl-pumper/02-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Pumper-GTAVI-FrontQuarter-VDFR.png?f4dee"
+      },
+      {
+        "src": "assets/vehicle-galleries/mtl-pumper/03-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Pumper-GTAVI-FrontQuarter.png?20198"
+      },
+      {
+        "src": "assets/vehicle-galleries/mtl-pumper/04-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Pumper-GTAVI-RearQuarter-KCFR.png?22a78"
+      },
+      {
+        "src": "assets/vehicle-galleries/mtl-pumper/05-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Pumper-GTAVI-RearQuarter-VDFR.png?f4dee"
+      },
+      {
+        "src": "assets/vehicle-galleries/mtl-pumper/06-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Pumper-GTAVI-RearQuarter.png?20198"
+      }
+    ],
+    "Maibatsu Boomazoom": [
+      {
+        "src": "assets/vehicle-galleries/maibatsu-boomazoom/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Boomazoom-GTAVI-FrontQuarter.png?012b5"
+      },
+      {
+        "src": "assets/vehicle-galleries/maibatsu-boomazoom/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Boomazoom-GTAVI-RearQuarter.png?012b5"
+      }
+    ],
+    "Maibatsu Iota": [
+      {
+        "src": "assets/vehicle-galleries/maibatsu-iota/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Iota-GTAVI-FrontQuarter.png?00281"
+      },
+      {
+        "src": "assets/vehicle-galleries/maibatsu-iota/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Iota-GTAVI-RearQuarter.png?d60e2"
+      }
+    ],
+    "Maibatsu Mule": [
+      {
+        "src": "assets/vehicle-galleries/maibatsu-mule/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Mule-GTAVI-FrontQuarter.png?2d3cf"
+      },
+      {
+        "src": "assets/vehicle-galleries/maibatsu-mule/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Mule-GTAVI-RearQuarter.png?c04d7"
+      }
+    ],
+    "Maibatsu Penumbra": [
+      {
+        "src": "assets/vehicle-galleries/maibatsu-penumbra/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Penumbra-GTAVI-FrontQuarter.png?df2d6"
+      },
+      {
+        "src": "assets/vehicle-galleries/maibatsu-penumbra/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Penumbra-GTAVI-RearQuarter.png?df2d6"
+      }
+    ],
+    "Maibatsu Sanchez": [
+      {
+        "src": "assets/vehicle-galleries/maibatsu-sanchez/01-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-JasonDuval13.jpg?360d6"
+      },
+      {
+        "src": "assets/vehicle-galleries/maibatsu-sanchez/02-scene-02.webp",
+        "width": 1918,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Sanchez-GTAVI-Trailer1-2.png?d45af"
+      },
+      {
+        "src": "assets/vehicle-galleries/maibatsu-sanchez/03-scene-03.webp",
+        "width": 1920,
+        "height": 1078,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Sanchez-GTAVI-LaunchTrailer.png?480c1"
+      },
+      {
+        "src": "assets/vehicle-galleries/maibatsu-sanchez/04-scene-04.webp",
+        "width": 1918,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Sanchez-GTAVI-Trailer2.png?7a8a3"
+      },
+      {
+        "src": "assets/vehicle-galleries/maibatsu-sanchez/05-scene-05.webp",
+        "width": 1920,
+        "height": 1078,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Sanchez-GTAVI-Trailer1-1.png?dba51"
+      }
+    ],
+    "Mer-Can Blast": [
+      {
+        "src": "assets/vehicle-galleries/mer-can-blast/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Blast-GTAVI-FrontQuarter.png?612f5"
+      },
+      {
+        "src": "assets/vehicle-galleries/mer-can-blast/02-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/PoliceBlast-GTAVI-FrontQuarter.png?de390"
+      },
+      {
+        "src": "assets/vehicle-galleries/mer-can-blast/03-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Blast-GTAVI-RearQuarter.png?ee7b6"
+      }
+    ],
+    "Mer-Can Outlaw": [
+      {
+        "src": "assets/vehicle-galleries/mer-can-outlaw/01-scene-01.webp",
+        "width": 1918,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Outlaw-GTAVI-OfficialScreenshot-Ambrosia06.png?9d6ee"
+      }
+    ],
+    "Nagasaki Carbon RS": [
+      {
+        "src": "assets/vehicle-galleries/nagasaki-carbon-rs/01-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/UnnamedCarbonRSStockMotorcycle-GTAVI-AnExtendedLook.png?d9f86"
+      },
+      {
+        "src": "assets/vehicle-galleries/nagasaki-carbon-rs/02-scene-02.webp",
+        "width": 1920,
+        "height": 1078,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/UnnamedCarbonRSStockMotorcycle-GTAVI-AnExtendedLook-1.png?d9f86"
+      }
+    ],
+    "Nagasaki SFB 1000": [
+      {
+        "src": "assets/vehicle-galleries/nagasaki-sfb-1000/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/SFB1000-GTAVI-FrontQuarter.png?01496"
+      },
+      {
+        "src": "assets/vehicle-galleries/nagasaki-sfb-1000/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/SFB1000-GTAVI-RearQuarter.png?01496"
+      },
+      {
+        "src": "assets/vehicle-galleries/nagasaki-sfb-1000/03-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-LuciaCaminos-SS6.jpg?0d5a0"
+      }
+    ],
+    "Obey Animus": [
+      {
+        "src": "assets/vehicle-galleries/obey-animus/01-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-RealDimez-SS2.jpg?a420e"
+      }
+    ],
+    "Pegassi Tempesta": [
+      {
+        "src": "assets/vehicle-galleries/pegassi-tempesta/01-scene-01.webp",
+        "width": 1920,
+        "height": 1078,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Tempesta-GTAVI-LaunchTrailer.png?1329f"
+      },
+      {
+        "src": "assets/vehicle-galleries/pegassi-tempesta/02-scene-02.webp",
+        "width": 1918,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Tempesta-GTAVI-AnExtendedLook.png?9b33b"
+      }
+    ],
+    "Pfister Astron": [
+      {
+        "src": "assets/vehicle-galleries/pfister-astron/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Astron-GTAVI-FrontQuarter.png?715ee"
+      },
+      {
+        "src": "assets/vehicle-galleries/pfister-astron/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Astron-GTAVI-RearQuarter.png?03d09"
+      }
+    ],
+    "Pfister Growler": [
+      {
+        "src": "assets/vehicle-galleries/pfister-growler/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Growler-GTAVI-FrontQuarter.png?509e3"
+      },
+      {
+        "src": "assets/vehicle-galleries/pfister-growler/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Growler-GTAVI-RearQuarter.png?2d449"
+      }
+    ],
+    "Piccia Furia": [
+      {
+        "src": "assets/vehicle-galleries/piccia-furia/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Furia-GTAVI-FrontQuarter.png?03d09"
+      },
+      {
+        "src": "assets/vehicle-galleries/piccia-furia/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Furia-GTAVI-RearQuarter.png?2d449"
+      }
+    ],
+    "Principe Alvino V1": [
+      {
+        "src": "assets/vehicle-galleries/principe-alvino-v1/01-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-JasonDuval-SS1.jpg?f6379"
+      },
+      {
+        "src": "assets/vehicle-galleries/principe-alvino-v1/02-scene-02.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-JasonDuval11.jpg?efd20"
+      }
+    ],
+    "Progen Emerus": [
+      {
+        "src": "assets/vehicle-galleries/progen-emerus/01-promo-01.webp",
+        "width": 1872,
+        "height": 1080,
+        "angle": "宣传物料",
+        "original": "https://gta.wiki/images/Marketing-GTAVI-ProgenBillboardMiami.jpg?524f2"
+      }
+    ],
+    "Reynolds Kit Car": [
+      {
+        "src": "assets/vehicle-galleries/reynolds-kit-car/01-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-UltimateEdition-WymanCarCollection05.jpg?5ad4a"
+      },
+      {
+        "src": "assets/vehicle-galleries/reynolds-kit-car/02-scene-02.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-UltimateEdition02.jpg?ebecb"
+      }
+    ],
+    "Schyster PMP 700": [
+      {
+        "src": "assets/vehicle-galleries/schyster-pmp-700/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/PMP700-GTAVI-FrontQuarter.png?b2626"
+      },
+      {
+        "src": "assets/vehicle-galleries/schyster-pmp-700/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/PMP700-GTAVI-RearQuarter.png?80289"
+      },
+      {
+        "src": "assets/vehicle-galleries/schyster-pmp-700/03-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-PortGellhorn-SS3.jpg?81ebe"
+      }
+    ],
+    "Shift-E FAN-E": [
+      {
+        "src": "assets/vehicle-galleries/shift-e-fan-e/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/FanE-GTAVI-FrontQuarter.png?bdbf8"
+      },
+      {
+        "src": "assets/vehicle-galleries/shift-e-fan-e/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/FanE-GTAVI-RearQuarter.png?bdbf8"
+      },
+      {
+        "src": "assets/vehicle-galleries/shift-e-fan-e/03-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/UnnamedZOOTElectricScooter-GTAVI-AnExtendedLook-1.png?599ef"
+      },
+      {
+        "src": "assets/vehicle-galleries/shift-e-fan-e/04-scene-02.webp",
+        "width": 1918,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/UnnamedZOOTElectricScooter-GTAVI-AnExtendedLook.png?b372f"
+      }
+    ],
+    "Taci Ragno": [
+      {
+        "src": "assets/vehicle-galleries/taci-ragno/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Ragno-GTAVI-FrontQuarter.png?3463d"
+      },
+      {
+        "src": "assets/vehicle-galleries/taci-ragno/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Ragno-GTAVI-RearQuarter.png?3ce2e"
+      }
+    ],
+    "Truffade Thrax": [
+      {
+        "src": "assets/vehicle-galleries/truffade-thrax/01-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Thrax-GTAVI-AnExtendedLook.png?0d9b5"
+      }
+    ],
+    "Vapid Caracara 4x4": [
+      {
+        "src": "assets/vehicle-galleries/vapid-caracara-4x4/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Caracara4x4-GTAVI-FrontQuarter.png?6b9cb"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-caracara-4x4/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Caracara4x4-GTAVI-RearQuarter.png?696a5"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-caracara-4x4/03-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-BrianHeder-SS2.jpg?84734"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-caracara-4x4/04-scene-02.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-BrianHeder-SS4.jpg?38f87"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-caracara-4x4/05-scene-03.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Caracara4x4-GTAVI-Trailer2.png?3af29"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-caracara-4x4/06-scene-04.webp",
+        "width": 1918,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Caracara4x4-GTAVI-Trailer2-1.png?d1b84"
+      }
+    ],
+    "Vapid Dominator": [
+      {
+        "src": "assets/vehicle-galleries/vapid-dominator/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Dominator-GTAVI-FrontQuarter.png?5040c"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-dominator/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Dominator-GTAVI-RearQuarter.png?5040c"
+      }
+    ],
+    "Vapid Guardian TX2": [
+      {
+        "src": "assets/vehicle-galleries/vapid-guardian-tx2/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/GuardianTX2-GTAVI-FrontQuarter.png?2d3cf"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-guardian-tx2/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/GuardianTX2-GTAVI-RearQuarter.png?2d3cf"
+      }
+    ],
+    "Vapid Lowline": [
+      {
+        "src": "assets/vehicle-galleries/vapid-lowline/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Lowline-GTAVI-FrontQuarter.png?e3cd7"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-lowline/02-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/PoliceLowline-GTAVI-FrontQuarter.png?c3c87"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-lowline/03-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Lowline-GTAVI-RearQuarter.png?509e3"
+      }
+    ],
+    "Vapid Montagne": [
+      {
+        "src": "assets/vehicle-galleries/vapid-montagne/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Montagne-GTAVI-FrontQuarter.png?e7183"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-montagne/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Montagne-GTAVI-RearQuarter.png?5ead6"
+      }
+    ],
+    "Vapid Montagne Pickup": [
+      {
+        "src": "assets/vehicle-galleries/vapid-montagne-pickup/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/MontagnePickup-GTAVI-FrontQuarter.png?d60e2"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-montagne-pickup/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/MontagnePickup-GTAVI-RearQuarter.png?00281"
+      }
+    ],
+    "Vapid Montagne XL": [
+      {
+        "src": "assets/vehicle-galleries/vapid-montagne-xl/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/MontagneXL-GTAVI-FrontQuarter.png?6b9cb"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-montagne-xl/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/MontagneXL-GTAVI-RearQuarter.png?696a5"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-montagne-xl/03-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/GTAVITrailer-GTAVI-SS43.png?9bdc5"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-montagne-xl/04-scene-02.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/GTAVITrailer2-GTAVI-SS39.jpg?1fef1"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-montagne-xl/05-scene-03.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-PortGellhorn-SS5.jpg?59793"
+      }
+    ],
+    "Vapid Police Montagne": [
+      {
+        "src": "assets/vehicle-galleries/vapid-police-montagne/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/PoliceMontagne-GTAVI-FrontQuarter-KCSO.png?22a78"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-police-montagne/02-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/PoliceMontagne-GTAVI-FrontQuarter-KLPD.png?c04d7"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-police-montagne/03-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/PoliceMontagne-GTAVI-FrontQuarter.png?9393f"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-police-montagne/04-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/PoliceMontagne-GTAVI-RearQuarter-KCSO.png?1d3eb"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-police-montagne/05-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/PoliceMontagne-GTAVI-RearQuarter-KLPD.png?c04d7"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-police-montagne/06-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/PoliceMontagne-GTAVI-RearQuarter.png?9393f"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-police-montagne/07-scene-01.webp",
+        "width": 1920,
+        "height": 1078,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/PoliceMontagne-GTAVI-OfficialScreenshot-LuciaCaminos14.png?6a0de"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-police-montagne/08-scene-02.webp",
+        "width": 1920,
+        "height": 1078,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/PoliceMontagne-GTAVI-OfficialScreenshot-JasonDuval11.png?fedd5"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-police-montagne/09-scene-03.webp",
+        "width": 1920,
+        "height": 1078,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/PoliceMontagne-GTAVI-AnExtendedLook-4.png?c10cb"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-police-montagne/10-misc-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "其他",
+        "original": "https://gta.wiki/images/Montagne-GTAVI-LCSO.jpg?fa370"
+      }
+    ],
+    "Vapid Rumpo": [
+      {
+        "src": "assets/vehicle-galleries/vapid-rumpo/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Rumpo-GTAVI-FrontQuarter.png?c04d7"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-rumpo/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Rumpo-GTAVI-RearQuarter.png?b0e6f"
+      }
+    ],
+    "Vapid Sandking XL": [
+      {
+        "src": "assets/vehicle-galleries/vapid-sandking-xl/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/SandkingXL-GTAVI-FrontQuarter.png?35ca4"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-sandking-xl/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/SandkingXL-GTAVI-RearQuarter.png?b0e6f"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-sandking-xl/03-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/SandkingXL-GTAVI-Trailer1.png?1ebd4"
+      }
+    ],
+    "Vapid Sandking XT": [
+      {
+        "src": "assets/vehicle-galleries/vapid-sandking-xt/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/SandkingXT-GTAVI-FrontQuarter.png?7a795"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-sandking-xt/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/SandkingXT-GTAVI-RearQuarter.png?7a795"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-sandking-xt/03-scene-01.webp",
+        "width": 1920,
+        "height": 1078,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/SandkingXT-GTAVI-AnExtendedLook-1.png?cd8e1"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-sandking-xt/04-promo-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "宣传物料",
+        "original": "https://gta.wiki/images/Marketing-GTAVI-KioskMiami-SandkingXT.png?e2d70"
+      }
+    ],
+    "Vapid Shifter": [
+      {
+        "src": "assets/vehicle-galleries/vapid-shifter/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Shifter-GTAVI-FrontQuarter-MilkKing.png?74391"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-shifter/02-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Shifter-GTAVI-FrontQuarter.png?2d3cf"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-shifter/03-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Shuttle-GTAVI-FrontQuarter.png?d5a60"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-shifter/04-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Shifter-GTAVI-RearQuarter.png?2d3cf"
+      }
+    ],
+    "Vapid Shuttle": [
+      {
+        "src": "assets/vehicle-galleries/vapid-shuttle/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Shuttle-GTAVI-FrontQuarter.png?d5a60"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-shuttle/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Shuttle-GTAVI-RearQuarter.png?d5a60"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-shuttle/03-scene-01.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/OfficialScreenshots-GTAVI-PromotionalWebsite-UltimateEdition-Stock30501.jpg?7da75"
+      }
+    ],
+    "Vapid Speedo": [
+      {
+        "src": "assets/vehicle-galleries/vapid-speedo/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Speedo-GTAVI-FrontQuarter.png?90342"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-speedo/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Speedo-GTAVI-RearQuarter.png?dd6cc"
+      }
+    ],
+    "Vapid Stanier G2": [
+      {
+        "src": "assets/vehicle-galleries/vapid-stanier-g2/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/PoliceStanierG2-GTAVI-FrontQuarter.png?9393f"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-stanier-g2/02-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/StanierG2-GTAVI-FrontQuarter.png?6cc7c"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-stanier-g2/03-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/TaxiStanierG2-GTAVI-FrontQuarter.png?948fc"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-stanier-g2/04-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/StanierG2-GTAVI-RearQuarter.png?74391"
+      }
+    ],
+    "Vapid Stanier G2 Taxi": [
+      {
+        "src": "assets/vehicle-galleries/vapid-stanier-g2-taxi/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/StanierG2-GTAVI-FrontQuarter.png?6cc7c"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-stanier-g2-taxi/02-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/TaxiStanierG2-GTAVI-FrontQuarter-KeysToTheCity.png?5386f"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-stanier-g2-taxi/03-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/TaxiStanierG2-GTAVI-FrontQuarter.png?948fc"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-stanier-g2-taxi/04-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/StanierG2-GTAVI-RearQuarter.png?74391"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-stanier-g2-taxi/05-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/TaxiStanierG2-GTAVI-RearQuarter-KeysToTheCity.png?5386f"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-stanier-g2-taxi/06-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/TaxiStanierG2-GTAVI-RearQuarter.png?5386f"
+      }
+    ],
+    "Whiffler Dashound": [
+      {
+        "src": "assets/vehicle-galleries/whiffler-dashound/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Dashound-GTAVI-FrontQuarter.png?9d72d"
+      },
+      {
+        "src": "assets/vehicle-galleries/whiffler-dashound/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Dashound-GTAVI-RearQuarter.png?9d72d"
+      }
+    ],
+    "Übermacht Cypher": [
+      {
+        "src": "assets/vehicle-galleries/ubermacht-cypher/01-exterior-front.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "original": "https://gta.wiki/images/Cypher-GTAVI-FrontQuarter.png?238e7"
+      },
+      {
+        "src": "assets/vehicle-galleries/ubermacht-cypher/02-exterior-rear.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾侧后方",
+        "original": "https://gta.wiki/images/Cypher-GTAVI-RearQuarter.png?238e7"
+      }
+    ],
+    "'59 Albany Devanity": [
+      {
+        "src": "assets/vehicle-galleries/59-albany-devanity/01-scene-01.webp",
+        "width": 1226,
+        "height": 690,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Unnamed4thGenCadillacCoupeDeVilleCar-GTAVI-Trailer2-1.png?5add3"
+      },
+      {
+        "src": "assets/vehicle-galleries/59-albany-devanity/02-scene-02.webp",
+        "width": 1190,
+        "height": 670,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Unnamed4thGenCadillacCoupeDeVilleCar-GTAVI-Trailer2.png?7419a"
+      }
+    ],
+    "'78 Declasse Tulip M-100": [
+      {
+        "src": "assets/vehicle-galleries/78-declasse-tulip-m-100/01-scene-01.webp",
+        "width": 1514,
+        "height": 852,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/TulipM100-GTAVI-Trailer1.png?18c36"
+      }
+    ],
+    "'80 Interstate Yankee": [
+      {
+        "src": "assets/vehicle-galleries/80-interstate-yankee/01-scene-01.webp",
+        "width": 1424,
+        "height": 800,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/UnnamedInternationalS1700Truck-GTAVI-Trailer1.png?8afd3"
+      },
+      {
+        "src": "assets/vehicle-galleries/80-interstate-yankee/02-scene-02.webp",
+        "width": 1346,
+        "height": 756,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/UnnamedInternationalS1700Truck-GTAVI-AnExtendedLook.png?82bc4"
+      },
+      {
+        "src": "assets/vehicle-galleries/80-interstate-yankee/03-scene-03.webp",
+        "width": 1216,
+        "height": 684,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/UnnamedInternationalS1700Truck-GTAVI-AnExtendedLook-1.png?2f39c"
+      },
+      {
+        "src": "assets/vehicle-galleries/80-interstate-yankee/04-scene-04.webp",
+        "width": 1176,
+        "height": 662,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/UnnamedInternationalS1700Truck-GTAVI-Trailer1-1.png?5265a"
+      }
+    ],
+    "'84 Declasse Bobcat XL": [
+      {
+        "src": "assets/vehicle-galleries/84-declasse-bobcat-xl/01-scene-01.webp",
+        "width": 1260,
+        "height": 708,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/BobcatXL-GTAVI-AnExtendedLook.png?2a7a2"
+      }
+    ],
+    "'92 Willard Grouse": [
+      {
+        "src": "assets/vehicle-galleries/92-willard-grouse/01-scene-01.webp",
+        "width": 1180,
+        "height": 664,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/UnnamedWillardCompactSedan-GTAVI-AnExtendedLook-2.png?8e6ab"
+      }
+    ],
+    "'93 Dundreary Arcturus": [
+      {
+        "src": "assets/vehicle-galleries/93-dundreary-arcturus/01-scene-01.webp",
+        "width": 1190,
+        "height": 670,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/UnnamedLincolnMarkVIIICoupe-GTAVI-AnExtendedLook-1.png?35fc3"
+      }
+    ],
+    "Albany Primo": [
+      {
+        "src": "assets/vehicle-galleries/albany-primo/01-scene-01.webp",
+        "width": 1338,
+        "height": 752,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Primo-GTAVI-AnExtendedLook-1.png?0b671"
+      },
+      {
+        "src": "assets/vehicle-galleries/albany-primo/02-scene-02.webp",
+        "width": 1150,
+        "height": 648,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Primo-GTAVI-AnExtendedLook.png?bcf7f"
+      }
+    ],
+    "Benefactor Dubsta": [
+      {
+        "src": "assets/vehicle-galleries/benefactor-dubsta/01-scene-01.webp",
+        "width": 1536,
+        "height": 868,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Dubsta-GTAVI-OfficialScreenshot-Grassrivers02-2.png?cc94f"
+      },
+      {
+        "src": "assets/vehicle-galleries/benefactor-dubsta/02-scene-02.webp",
+        "width": 1538,
+        "height": 864,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Dubsta-GTAVI-AnExtendedLook.png?4851a"
+      },
+      {
+        "src": "assets/vehicle-galleries/benefactor-dubsta/03-scene-03.webp",
+        "width": 1536,
+        "height": 856,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Dubsta-GTAVI-OfficialScreenshot-Grassrivers02-1.png?1d899"
+      },
+      {
+        "src": "assets/vehicle-galleries/benefactor-dubsta/04-scene-04.webp",
+        "width": 1022,
+        "height": 574,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Dubsta-GTAVI-Videos-RaulBautista.png?9804c"
+      }
+    ],
+    "Benefactor Spritz": [
+      {
+        "src": "assets/vehicle-galleries/benefactor-spritz/01-scene-01.webp",
+        "width": 1534,
+        "height": 862,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/UnnamedBenefactorVan-GTAVI-AnExtendedLook-2.png?fdc4c"
+      },
+      {
+        "src": "assets/vehicle-galleries/benefactor-spritz/02-scene-02.webp",
+        "width": 1050,
+        "height": 590,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/UnnamedBenefactorVan-GTAVI-AnExtendedLook.png?b5be5"
+      }
+    ],
+    "Bravado Bison 3800": [
+      {
+        "src": "assets/vehicle-galleries/bravado-bison-3800/01-scene-01.webp",
+        "width": 1768,
+        "height": 994,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Bison3800-GTAVI-Trailer2.png?d4734"
+      }
+    ],
+    "Bravado Gauntlet Interceptor": [
+      {
+        "src": "assets/vehicle-galleries/bravado-gauntlet-interceptor/01-scene-01.webp",
+        "width": 1296,
+        "height": 728,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/GauntletInterceptor-GTAVI-Trailer1.png?a6ab6"
+      },
+      {
+        "src": "assets/vehicle-galleries/bravado-gauntlet-interceptor/02-scene-02.webp",
+        "width": 1244,
+        "height": 700,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/GauntletInterceptor-GTAVI-AnExtendedLook-VBPD-1.png?8b9b3"
+      }
+    ],
+    "Brute Police Riot": [
+      {
+        "src": "assets/vehicle-galleries/brute-police-riot/01-scene-01.webp",
+        "width": 1708,
+        "height": 960,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/PoliceRiot-GTAVI-Trailer2-1.png?bb05c"
+      },
+      {
+        "src": "assets/vehicle-galleries/brute-police-riot/02-scene-02.webp",
+        "width": 1296,
+        "height": 730,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/PoliceRiot-GTAVI-Trailer2.png?7d1fe"
+      }
+    ],
+    "Buckingham Windsor Drop": [
+      {
+        "src": "assets/vehicle-galleries/buckingham-windsor-drop/01-scene-01.webp",
+        "width": 1264,
+        "height": 712,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/WindsorDrop-GTAVI-LaunchTrailer.png?ad3cc"
+      }
+    ],
+    "Declasse Granger 3600LX": [
+      {
+        "src": "assets/vehicle-galleries/declasse-granger-3600lx/01-scene-01.webp",
+        "width": 1158,
+        "height": 652,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Granger3600LX-GTAVI-Trailer1.png?16f7a"
+      },
+      {
+        "src": "assets/vehicle-galleries/declasse-granger-3600lx/02-scene-02.webp",
+        "width": 1004,
+        "height": 564,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Granger3600LX-GTAVI-AnExtendedLook-2.png?8e1b6"
+      }
+    ],
+    "Dundreary Landstalker XL": [
+      {
+        "src": "assets/vehicle-galleries/dundreary-landstalker-xl/01-scene-01.webp",
+        "width": 1854,
+        "height": 1044,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/LandstalkerXL-GTAVI-Videos-RaulBautista.png?b2539"
+      },
+      {
+        "src": "assets/vehicle-galleries/dundreary-landstalker-xl/02-scene-02.webp",
+        "width": 1536,
+        "height": 854,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/LandstalkerXL-GTAVI-AnExtendedLook.png?d94ef"
+      }
+    ],
+    "Emperor Vectre": [
+      {
+        "src": "assets/vehicle-galleries/emperor-vectre/01-scene-01.webp",
+        "width": 1150,
+        "height": 646,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Vectre-GTAVI-AnExtendedLook.png?d070f"
+      }
+    ],
+    "Maibatsu Manchez": [
+      {
+        "src": "assets/vehicle-galleries/maibatsu-manchez/01-scene-01.webp",
+        "width": 1850,
+        "height": 1040,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Manchez-GTAVI-OfficialScreenshot-MountKalaga01.png?09da0"
+      },
+      {
+        "src": "assets/vehicle-galleries/maibatsu-manchez/02-scene-02.webp",
+        "width": 1250,
+        "height": 702,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Manchez-GTAVI-OfficialScreenshot-UltimateEdition-PTTStore.png?63f6e"
+      }
+    ],
+    "Obey Tailgater S": [
+      {
+        "src": "assets/vehicle-galleries/obey-tailgater-s/01-scene-01.webp",
+        "width": 1536,
+        "height": 868,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/TailgaterS-GTAVI-Postcard-Ambrosia.png?431e7"
+      },
+      {
+        "src": "assets/vehicle-galleries/obey-tailgater-s/02-scene-02.webp",
+        "width": 1122,
+        "height": 630,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/TailgaterS-GTAVI-AnExtendedLook-1.png?ce546"
+      }
+    ],
+    "Ocelot Jugular": [
+      {
+        "src": "assets/vehicle-galleries/ocelot-jugular/01-scene-01.webp",
+        "width": 1536,
+        "height": 864,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Jugular-GTAVI-AnExtendedLook-1.png?615a3"
+      },
+      {
+        "src": "assets/vehicle-galleries/ocelot-jugular/02-scene-02.webp",
+        "width": 1536,
+        "height": 860,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Jugular-GTAVI-AnExtendedLook-3.png?69fdc"
+      }
+    ],
+    "Pegassi Vitello": [
+      {
+        "src": "assets/vehicle-galleries/pegassi-vitello/01-scene-01.webp",
+        "width": 1056,
+        "height": 594,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/UnnamedPegassiSportsCar-GTAVI-Trailer1.png?ea534"
+      },
+      {
+        "src": "assets/vehicle-galleries/pegassi-vitello/02-promo-01.webp",
+        "width": 1066,
+        "height": 600,
+        "angle": "宣传物料",
+        "original": "https://gta.wiki/images/UnnamedPegassiSportsCar-GTAVI-CoverArt.png?17cda"
+      }
+    ],
+    "Vapid Aleutian": [
+      {
+        "src": "assets/vehicle-galleries/vapid-aleutian/01-scene-01.webp",
+        "width": 1536,
+        "height": 864,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Aleutian-GTAVI-AnExtendedLook.png?65e77"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-aleutian/02-scene-02.webp",
+        "width": 1280,
+        "height": 718,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Aleutian-GTAVI-Postcard-Ambrosia.png?970b0"
+      }
+    ],
+    "Vapid Reclaimer": [
+      {
+        "src": "assets/vehicle-galleries/vapid-reclaimer/01-scene-01.webp",
+        "width": 1110,
+        "height": 624,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Reclaimer-GTAVI-LaunchTrailer.png?33be2"
+      },
+      {
+        "src": "assets/vehicle-galleries/vapid-reclaimer/02-scene-02.webp",
+        "width": 1024,
+        "height": 576,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Reclaimer-GTAVI-AnExtendedLook.png?d3fb4"
+      }
+    ],
+    "Western Nightblade": [
+      {
+        "src": "assets/vehicle-galleries/western-nightblade/01-scene-01.webp",
+        "width": 1232,
+        "height": 694,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/Nightblade-GTAVI-OfficialScreenshot-UltimateEdition-ElectricFang01.png?63f6e"
+      }
+    ],
+    "Willard Transient": [
+      {
+        "src": "assets/vehicle-galleries/willard-transient/01-scene-01.webp",
+        "width": 1170,
+        "height": 658,
+        "angle": "场景实拍",
+        "original": "https://gta.wiki/images/UnnamedWillardSedan-GTAVI-AnExtendedLook.png?8a002"
+      }
+    ]
   }
 }

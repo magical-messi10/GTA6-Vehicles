@@ -79,8 +79,7 @@
       }
     }
 
-    function createDrawerImage(vehicle) {
-      const photo = ctx.catalog.getVehiclePhoto(vehicle);
+    function createDrawerImage(vehicle, photo = ctx.catalog.getVehiclePhoto(vehicle)) {
       if (!photo) return null;
       const image = new Image(photo.width, photo.height);
       image.alt = U.vehicleDisplayName(vehicle) + "外观";
@@ -338,7 +337,8 @@
       const capture = (node, clip) => {
         if (!node) return null;
         const rect = node.getBoundingClientRect();
-        return { clone: node.cloneNode(true), rect, clip, opacity: Number(getComputedStyle(node).opacity) };
+        return { clone: node.cloneNode(true), rect, clip, scrollLeft: node.scrollLeft,
+          opacity: Number(getComputedStyle(node).opacity) };
       };
       const old = [capture(title, title.parentElement.getBoundingClientRect()), hasPhoto ? capture(photo, region) : null];
       // A quick reversal can take back the outgoing card from its current position.
@@ -385,6 +385,7 @@
           });
           layer.append(clone);
           document.body.append(layer);
+          clone.scrollLeft = old.scrollLeft;
           copies[index] = clone;
           overlays.push(layer);
           motions.push(clone.animate([
@@ -425,7 +426,10 @@
       const isFastSwitch = switching && !auto && step !== 0 && (now - lastDrawerSwitchAt < 200);
       if (switching && !auto) lastDrawerSwitchAt = now;
       if (!docked && !switching && !trigger?.isConnected) return;
-      const image = nearbyDrawerPhotos.get(id) || createDrawerImage(v);
+      const galleryPhotos = ctx.vehicleGalleries[id];
+      const image = galleryPhotos?.length
+        ? createDrawerImage(v, galleryPhotos[0])
+        : nearbyDrawerPhotos.get(id) || createDrawerImage(v);
       const request = fromPager && switching && image && !image.complete ? { id } : null;
       drawerRequest = request;
       const photoReady = image?.decode().then(() => true, () => false);
@@ -524,7 +528,17 @@
         });
       }
       let photoFigure = null;
-      if (image) {
+      if (galleryPhotos?.length) {
+        const name = U.vehicleDisplayName(v);
+        const gallery = GTA_APP.modules.createVehicleGallery(galleryPhotos, image, {
+          name,
+          caption: [name, U.displayPrototype(v)].filter(Boolean).join(" · "),
+          tone: ctx.cardPhotoTones[v.nameEn]?.[0],
+          reducedMotion: ctx.reducedMotion
+        });
+        body.prepend(gallery);
+        photoFigure = gallery.querySelector(".vehicle-photo");
+      } else if (image) {
         const figure = document.createElement("figure");
         figure.className = "vehicle-photo";
         figure.style.aspectRatio = `${image.width} / ${image.height}`;
@@ -588,7 +602,7 @@
         }
       }
       if (motionFrame) playPagerHandoff(motionFrame, body, title, photoFigure, step, previousId);
-      if (!switching && !auto && docked) ctx.motion.revealGroup(Array.from(body.children).filter(panel => !panel.matches(".vehicle-photo")), 3);
+      if (!switching && !auto && docked) ctx.motion.revealGroup(Array.from(body.children).filter(panel => !panel.matches(".vehicle-photo, .vehicle-gallery")), 3);
     }
 
     function syncInspectorMode() {
@@ -692,6 +706,7 @@
     const lightboxImg = document.getElementById("lightboxImage");
     const lightboxCaption = document.getElementById("lightboxCaption");
     const lightboxClose = document.getElementById("btnCloseLightbox");
+    const lightboxOriginal = document.getElementById("lightboxOriginal");
     let lightboxReturnFocus = null;
     let lightboxPrevInert = [];
     let lightboxFlight;
@@ -704,7 +719,7 @@
 
     function photoSourceFrame(image) {
       if (!image?.isConnected || !image.naturalWidth || !image.naturalHeight) return null;
-      const figure = image.parentElement;
+      const figure = image.closest(".vehicle-photo");
       const bounds = document.getElementById("drawerBody").getBoundingClientRect();
       const box = image.getBoundingClientRect();
       const frame = figure.getBoundingClientRect();
@@ -713,13 +728,14 @@
       const right = Math.min(box.right, frame.right, bounds.right, innerWidth);
       const bottom = Math.min(box.bottom, frame.bottom, bounds.bottom, innerHeight);
       if (right - left < 2 || bottom - top < 2) return null;
-      const scale = Math.max(box.width / image.naturalWidth, box.height / image.naturalHeight);
+      const fit = getComputedStyle(image).objectFit;
+      const scale = (fit === "contain" ? Math.min : Math.max)(box.width / image.naturalWidth, box.height / image.naturalHeight);
       const width = image.naturalWidth * scale;
       const height = image.naturalHeight * scale;
       const x = box.left + (box.width - width) / 2;
       const y = box.top + (box.height - height) / 2;
       const radius = parseFloat(getComputedStyle(figure).borderTopLeftRadius) || 0;
-      return { x, y, width, height, crop: [top - y, x + width - right, y + height - bottom, left - x], radius,
+      return { x, y, width, height, crop: [top - y, x + width - right, y + height - bottom, left - x].map(value => Math.max(0, value)), radius,
         visible: { left, top, right, bottom } };
     }
 
@@ -817,6 +833,10 @@
       const caption = sourceImg.dataset.caption || sourceImg.alt || "";
       lightboxCaption.textContent = caption;
       lightboxCaption.hidden = !caption;
+      const original = sourceImg.dataset.original;
+      lightboxOriginal.hidden = !original;
+      if (original) lightboxOriginal.href = original;
+      else lightboxOriginal.removeAttribute("href");
       if (!reopening) {
         lightboxPrevInert = ["appTopbar", "workspaceStage"].map(id => {
           const node = document.getElementById(id);
@@ -858,6 +878,13 @@
         stopLightboxFlight();
         lightboxDismissTimer = setTimeout(settleLightbox, 145);
       }
+    }
+
+    function cycleLightboxFocus(event) {
+      event.preventDefault();
+      if (lightboxClosing || lightboxOriginal.hidden) return;
+      const target = document.activeElement === lightboxOriginal ? lightboxClose : lightboxOriginal;
+      target.focus({ preventScroll: true });
     }
 
     function bindDrawerEvents() {
@@ -942,12 +969,12 @@
       }
 
       document.getElementById("drawerBody")?.addEventListener("click", event => {
-        const img = event.target.closest(".vehicle-photo.is-ready img");
+        const img = event.target.closest(".vehicle-photo.is-ready img, .gallery-slide.is-ready img");
         if (img) openLightbox(img);
       });
       document.getElementById("drawerBody")?.addEventListener("keydown", event => {
         if (event.key !== "Enter" && event.key !== " ") return;
-        const img = event.target.closest(".vehicle-photo.is-ready img");
+        const img = event.target.closest(".vehicle-photo.is-ready img, .gallery-slide.is-ready img");
         if (!img) return;
         event.preventDefault();
         openLightbox(img);
@@ -988,6 +1015,7 @@
       bindDrawerEvents,
       isLightboxOpen,
       closeLightbox,
+      cycleLightboxFocus,
       getSheet: () => detailSheet,
       getBackdrop: () => detailScrim,
       getSpring: () => detailSpring,
