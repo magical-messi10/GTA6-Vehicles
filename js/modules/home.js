@@ -4,12 +4,12 @@
   const GTA_APP = (window.GTA_APP = window.GTA_APP || {});
 
   const VICE_MARQUES = [
-    { key: "grotti", en: "Grotti", zh: "古罗帝", real: "Ferrari", color: "#4c5fca", logo: "assets/logos/game/grotti.webp?v=20261127h" },
-    { key: "vapid", en: "Vapid", zh: "威皮", real: "Ford", color: "#813dbb", logo: "assets/logos/game/vapid.webp?v=20261127h" },
-    { key: "declasse", en: "Declasse", zh: "绝致", real: "Chevrolet", color: "#cc46a0", logo: "assets/logos/game/declasse.webp?v=20261127h" },
-    { key: "bravado", en: "Bravado", zh: "冒险家", real: "Dodge", color: "#f76685", warm: true, logo: "assets/logos/game/bravado.webp?v=20261127h" },
-    { key: "pfister", en: "Pfister", zh: "菲斯特", real: "Porsche", color: "#ff885f", warm: true, logo: "assets/logos/game/pfister.webp?v=20261127h" },
-    { key: "ubermacht", en: "Übermacht", zh: "绝品", real: "BMW", color: "#ffa948", warm: true, logo: "assets/logos/game/ubermacht.webp?v=20261127h" }
+    { key: "grotti", en: "Grotti", zh: "古罗帝", real: "Ferrari", color: "#4c5fca", colorLogo: true, logo: "assets/logos/vi/game/grotti.webp" },
+    { key: "vapid", en: "Vapid", zh: "威皮", real: "Ford", color: "#813dbb", colorLogo: true, logo: "assets/logos/game/vapid.webp" },
+    { key: "declasse", en: "Declasse", zh: "绝致", real: "Chevrolet", color: "#cc46a0", colorLogo: true, logo: "assets/logos/vi/game/declasse.webp" },
+    { key: "bravado", en: "Bravado", zh: "冒险家", real: "Dodge", color: "#f76685", warm: true, colorLogo: true, logo: "assets/logos/vi/game/bravado.webp" },
+    { key: "pfister", en: "Pfister", zh: "菲斯特", real: "Porsche", color: "#ff885f", warm: true, colorLogo: true, logo: "assets/logos/game/pfister.webp" },
+    { key: "ubermacht", en: "Übermacht", zh: "绝品", real: "BMW", color: "#ffa948", warm: true, logo: "assets/logos/vi/game/ubermacht.png" }
   ];
 
   const COUNTY_POSTCARDS = [
@@ -649,7 +649,7 @@
         return `<div class="marque-swatch">
           <button type="button" class="marque-chip${toneClass}" style="--chip-color:${m.color}" data-jump-brand="${m.key}" aria-label="在速查中筛选 ${m.zh}（${m.en}）">
             <span class="marque-chip-wordmark${longCls}">${m.en.toUpperCase()}</span>
-            <span class="marque-chip-crest"><img class="marque-emblem-hero" src="${m.logo}" alt="${m.zh}" loading="lazy" decoding="async"></span>
+            <span class="marque-chip-crest"><img class="marque-emblem-hero${m.colorLogo ? "" : " is-monochrome"}" src="${m.logo}" alt="${m.zh}" loading="lazy" decoding="async"></span>
           </button>
           <div class="marque-meta-below"><span class="marque-meta-zh">${m.zh}</span><span class="marque-meta-real">${m.real}</span></div>
         </div>`;

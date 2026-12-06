@@ -8,7 +8,7 @@ async function startVehicleIndex() {
   const [rawDataset, media, brandsData] = await Promise.all([
     U.loadData("./data/vehicles.json?v=20261127d"),
     U.loadData("./data/vehicle-media.json?v=20261127p"),
-    U.loadData("./data/brands.json?v=20261127h")
+    U.loadData("./data/brands.json?v=20261206-logo")
   ]);
 
   const vehicles = rawDataset.vehicles || [];

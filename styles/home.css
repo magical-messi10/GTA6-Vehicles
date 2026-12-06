@@ -981,6 +981,10 @@ body:not(.is-home-view) #view-home {
   transition: transform 280ms var(--ease-out), filter 260ms ease;
 }
 
+.marque-chip.is-warm .marque-emblem-hero.is-monochrome {
+  filter: brightness(.22);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .marque-chip:hover,
   .marque-chip:focus-visible {
@@ -1809,17 +1813,8 @@ body:not(.is-home-view) #view-home {
   --art-current-filter: var(--art-dark-filter, none);
 }
 
-.brands-poster-grid .marque-chip .emblem.has-art:is(.g-maibatsu, .g-dinka) {
-  --art-current: var(--art);
-  --art-current-filter: brightness(0) invert(1);
-}
-
-.brands-poster-grid .marque-chip.is-warm .emblem.has-art:is(.g-maibatsu, .g-dinka) {
-  --art-current-filter: brightness(0) invert(0.1);
-}
-
-.brands-poster-grid .marque-chip .emblem.has-art.g-declasse {
-  --art-current-filter: grayscale(1) contrast(1.28);
+.brands-poster-grid .marque-chip.is-warm .emblem[class*=" g-"].has-art {
+  --art-current-filter: var(--art-light-filter);
 }
 
 .brands-poster-grid .marque-chip-foot {

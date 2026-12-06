@@ -1,46 +1,53 @@
-/* V4.5 optical calibration. Source and review decisions are recorded in assets/logos/v45/attribution. */
-.emblem.g-vapid{--art:url("../assets/logos/game/vapid.webp?v=20261127h");--art-w:70.08%;--art-h:76%;--art-inline-ratio:1.2098;--art-inline-h:86%}
-.emblem.g-declasse{--art:url("../assets/logos/game/declasse.webp?v=20261127h");--art-w:48.04%;--art-h:77.73%;--art-inline-ratio:0.8153;--art-inline-h:86%}
-.emblem.g-bravado{--art:url("../assets/logos/game/bravado.webp?v=20261127h");--art-w:40.02%;--art-h:64.283%;--art-inline-ratio:0.6403;--art-inline-h:64.283%}
-.emblem.g-maibatsu{--art:url("../assets/logos/v45/game/maibatsu.webp?v=20261127h");--art-w:96%;--art-h:81.11%;--art-inline-ratio:1.5528;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/maibatsu.webp?v=20261127h")}
-.emblem.g-karin{--art:url("../assets/logos/game/karin.webp?v=20261127h");--art-w:57.82%;--art-h:92.51%;--art-inline-ratio:0.8246;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/karin.webp?v=20261127h");--art-dark-h:92%}
-.emblem.g-albany{--art:url("../assets/logos/game/albany.webp?v=20261127h");--art-w:26.19%;--art-h:80.46%;--art-inline-ratio:0.4271;--art-inline-h:86%;--art-dark-filter:brightness(1.85)}
-.emblem.g-dinka{--art:url("../assets/logos/v45/game/dinka.webp?v=20261127h");--art-w:79.01%;--art-h:92.7%;--art-inline-ratio:1.1267;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/dinka.webp?v=20261127h")}
-.emblem.g-pegassi{--art:url("../assets/logos/game/pegassi.webp?v=20261127h");--art-w:37.74%;--art-h:76%;--art-inline-ratio:0.6514;--art-inline-h:86%;--art-dark-filter:invert(1)}
-.emblem.g-western{--art:url("../assets/logos/v45/game/western.webp?v=20261127h");--art-w:79.01%;--art-h:92%;--art-inline-ratio:1.1267;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/western.webp?v=20261127h")}
-.emblem.g-ubermacht{--art:url("../assets/logos/game/ubermacht.webp?v=20261127h");--art-w:55.68%;--art-h:89.1%;--art-inline-ratio:0.82;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/ubermacht.webp?v=20261127h")}
-.emblem.g-benefactor{--art:url("../assets/logos/v45/light/game/benefactor.webp?v=20261127h");--art-w:72.87%;--art-h:92%;--art-inline-ratio:1.0392;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/benefactor.webp?v=20261127h")}
-.emblem.g-invetero{--art:url("../assets/logos/game/invetero.webp?v=20261127h");--art-w:90.96%;--art-h:76%;--art-inline-ratio:1.5702;--art-inline-h:86%}
-.emblem.g-willard{--art:url("../assets/logos/game/willard.webp?v=20261127h");--art-w:63.76%;--art-h:91.24%;--art-inline-ratio:0.9168;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/willard.webp?v=20261127h")}
-.emblem.g-bf{--art:url("../assets/logos/game/bf.webp?v=20261127h");--art-w:47.24%;--art-h:76%;--art-inline-ratio:0.8154;--art-inline-h:86%}
-.emblem.g-canis{--art:url("../assets/logos/game/canis.webp?v=20261127h");--art-w:60.53%;--art-h:93.61%;--art-inline-ratio:0.8488;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/canis.webp?v=20261127h");--art-dark-w:59.52%;--art-dark-h:92%}
-.emblem.g-hvy{--art:url("../assets/logos/v45/light/game/hvy.webp?v=20261127h");--art-w:96%;--art-h:68.7%;--art-inline-ratio:1.65;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/hvy.webp?v=20261127h")}
-.emblem.g-nagasaki{--art:url("../assets/logos/game/nagasaki.webp?v=20261127h");--art-w:61.61%;--art-h:92.55%;--art-inline-ratio:0.8786;--art-inline-h:86%}
-.emblem.g-pfister{--art:url("../assets/logos/game/pfister.webp?v=20261127h");--art-w:44.53%;--art-h:76%;--art-inline-ratio:0.7687;--art-inline-h:86%}
-.emblem.g-brute{--art:url("../assets/logos/game/brute.webp?v=20261127h");--art-w:96%;--art-h:52.32%;--art-inline-ratio:1.65;--art-inline-h:86%}
-.emblem.g-dundreary{--art:url("../assets/logos/v45/light/game/dundreary.webp?v=20261127h");--art-w:57.5%;--art-h:92%;--art-inline-ratio:0.82;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/dundreary.webp?v=20261127h")}
-.emblem.g-grotti{--art:url("../assets/logos/game/grotti.webp?v=20261127h");--art-w:36.94%;--art-h:76%;--art-inline-ratio:0.6378;--art-inline-h:86%}
-.emblem.g-mtl{--art:url("../assets/logos/v45/light/game/mtl.webp?v=20261127h");--art-w:84.74%;--art-h:76%;--art-inline-ratio:1.4629;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/mtl.webp?v=20261127h")}
-.emblem.g-progen{--art:url("../assets/logos/v45/game/progen.webp?v=20261127h");--art-w:91.59%;--art-h:92%;--art-inline-ratio:1.2989;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/progen.webp?v=20261127h");--art-light-filter:brightness(.73)}
-.emblem.g-annis{--art:url("../assets/logos/v45/light/game/annis.webp?v=20261127h");--art-w:47.5%;--art-h:76%;--art-inline-ratio:0.82;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/annis.webp?v=20261127h")}
-.emblem.g-imponte{--art:url("../assets/logos/v45/light/game/imponte.webp?v=20261127h");--art-w:40.54%;--art-h:92%;--art-inline-ratio:0.5782;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/imponte.webp?v=20261127h")}
-.emblem.g-jobuilt{--art:url("../assets/logos/game/jobuilt.webp?v=20261127h");--art-w:96%;--art-h:83.63%;--art-inline-ratio:1.5061;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/jobuilt.webp?v=20261127h")}
-.emblem.g-obey{--art:url("../assets/logos/v45/game/obey.webp?v=20261127h");--art-w:96%;--art-h:43.52%;--art-inline-ratio:1.65;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/obey.webp?v=20261127h")}
-.emblem.g-principe{--art:url("../assets/logos/game/principe.webp?v=20261127h");--art-w:41.273%;--art-h:69.002%;--art-inline-ratio:0.6604;--art-inline-h:69.002%;--art-light-filter:invert(1)}
-.emblem.g-schyster{--art:url("../assets/logos/game/schyster.webp?v=20261127n");--art-w:49.2%;--art-h:76%;--art-inline-ratio:0.8493;--art-inline-h:86%}
-.emblem.g-buckingham{--art:url("../assets/logos/v45/game/buckingham.webp?v=20261127h");--art-w:28.5%;--art-h:76%;--art-inline-ratio:0.492;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/buckingham.webp?v=20261127h")}
-.emblem.g-emperor{--art:url("../assets/logos/v45/game/emperor.webp?v=20261127h");--art-w:57.9%;--art-h:92%;--art-inline-ratio:0.8257;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/emperor.webp?v=20261127h")}
-.emblem.g-gallivanter{--art:url("../assets/logos/v45/game/gallivanter.svg?v=20261127h");--art-w:70.01%;--art-h:81.39%;--art-inline-ratio:1.1286;--art-inline-h:86%;--art-dark:url("../assets/logos/game/gallivanter.svg?v=20261127h")}
-.emblem.g-libertycitycycles{--art:url("../assets/logos/v45/game/libertycitycycles.webp?v=20261127h");--art-w:47.5%;--art-h:76%;--art-inline-ratio:0.82;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/libertycitycycles.webp?v=20261127h")}
-.emblem.g-ocelot{--art:url("../assets/logos/v45/light/game/ocelot.webp?v=20261127h");--art-w:57.61%;--art-h:92%;--art-inline-ratio:0.8216;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/ocelot.webp?v=20261127h")}
-.emblem.g-classique{--art:url("../assets/logos/game/classique.webp?v=20261127h");--art-w:66.77%;--art-h:92%;--art-inline-ratio:0.9523;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/classique.webp?v=20261127h")}
-.emblem.g-coil{--art:url("../assets/logos/game/coil.webp?v=20261127h");--art-w:37.84%;--art-h:76.48%;--art-inline-ratio:0.6492;--art-inline-h:86%;--art-dark-filter:brightness(1.28)}
-.emblem.g-fathom{--art:url("../assets/logos/v45/game/fathom.webp?v=20261127n");--art-w:57.82%;--art-h:93.03%;--art-inline-ratio:0.82;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/fathom.webp?v=20261127h");--art-dark-w:57.5%;--art-dark-h:92%}
-.emblem.g-jacksheepe{--art:url("../assets/logos/v45/game/jacksheepe.webp?v=20261127h");--art-w:65.39%;--art-h:92%;--art-inline-ratio:0.9111;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/jacksheepe.webp?v=20261127h")}
-.emblem.g-lampadati{--art:url("../assets/logos/game/lampadati.webp?v=20261127h");--art-w:57.65%;--art-h:76.87%;--art-inline-ratio:0.984;--art-inline-h:86%}
-.emblem.g-mammoth{--art:url("../assets/logos/v45/game/mammoth.svg?v=20261127h");--art-w:58.37%;--art-h:76%;--art-inline-ratio:1.0076;--art-inline-h:86%;--art-dark:url("../assets/logos/game/mammoth.svg?v=20261127h")}
-.emblem.g-truffade{--art:url("../assets/logos/game/truffade.webp?v=20261127h");--art-w:90.96%;--art-h:76%;--art-inline-ratio:1.5702;--art-inline-h:86%;--art-dark-filter:brightness(1.85)}
-.emblem.g-zirconium{--art:url("../assets/logos/v45/game/zirconium.webp?v=20261127h");--art-w:50.07%;--art-h:93.03%;--art-inline-ratio:0.714;--art-inline-h:86%;--art-dark:url("../assets/logos/v45/dark/game/zirconium.webp?v=20261127h")}
+/* Brand image sources are listed in assets/logos/vi and assets/logos/v45/attribution. */
+/* GTA VI brand icons. Color variants keep their original colors across surfaces. */
+:where(.emblem[class*=" g-"].has-art){--art-w:58%;--art-h:92%;--art-inline-ratio:1;--art-inline-h:86%;--art-light-filter:brightness(.22)}
+:is(#brandBrowser, #brandSheet) .emblem[class*=" g-"].has-art {
+  --art-current-filter: var(--game-index-filter, var(--art-light-filter));
+}
+@media (width <= 720px) {
+  :is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"] { --game-index-filter: none; }
+}
+.emblem.g-vapid{--art:url("../assets/logos/game/vapid.webp");--art-w:74%;--art-h:66%;--art-inline-ratio:1.8;--art-inline-h:86%;--art-light-filter:none}
+.emblem.g-declasse{--art:url("../assets/logos/vi/game/declasse.webp");--art-w:60%;--art-h:81%;--art-inline-ratio:1.18;--art-inline-h:86%;--art-light-filter:none}
+.emblem.g-bravado{--art:url("../assets/logos/vi/game/bravado.webp");--art-w:50%;--art-h:83%;--art-inline-ratio:0.96;--art-inline-h:86%;--art-light-filter:none}
+.emblem.g-maibatsu{--art:url("../assets/logos/vi/game/maibatsu.webp");--art-w:84%;--art-h:73%;--art-inline-ratio:1.85;--art-inline-h:86%;--art-light-filter:none}
+.emblem.g-karin{--art:url("../assets/logos/vi/game/karin.webp");--art-w:51%;--art-h:82%;--art-inline-ratio:1;--art-inline-h:86%;--art-light-filter:none}
+.emblem.g-albany{--art:url("../assets/logos/vi/game/albany.webp");--art-w:50%;--art-h:82%;--art-inline-ratio:0.98;--art-inline-h:86%;--art-light-filter:none}
+.emblem.g-dinka{--art:url("../assets/logos/vi/game/dinka.webp");--art-w:88%;--art-h:44%;--art-inline-ratio:1.9;--art-inline-h:86%;--art-light-filter:none}
+.emblem.g-pegassi{--art:url("../assets/logos/vi/game/pegassi.webp");--art-w:44%;--art-h:85%;--art-inline-ratio:0.83;--art-inline-h:86%;--art-light-filter:none}
+.emblem.g-western{--art:url("../assets/logos/vi/game/western.webp");--art-w:92%;--art-h:37%;--art-inline-ratio:1.9;--art-inline-h:86%;--art-light-filter:none}
+.emblem.g-ubermacht{--art:url("../assets/logos/vi/game/ubermacht.png")}
+.emblem.g-benefactor{--art:url("../assets/logos/vi/game/benefactor.png")}
+.emblem.g-invetero{--art:url("../assets/logos/vi/game/invetero.webp");--art-w:67%;--art-h:85%;--art-inline-ratio:1.27;--art-inline-h:86%;--art-light-filter:none}
+.emblem.g-willard{--art:url("../assets/logos/vi/game/willard.webp");--art-w:48%;--art-h:81%;--art-inline-ratio:0.94;--art-inline-h:86%;--art-light-filter:none}
+.emblem.g-bf{--art:url("../assets/logos/vi/game/bf.png")}
+.emblem.g-canis{--art:url("../assets/logos/game/canis.webp");--art-w:52%;--art-h:81%;--art-inline-ratio:1.02;--art-inline-h:86%;--art-light-filter:none}
+.emblem.g-hvy{--art:url("../assets/logos/vi/game/hvy.png")}
+.emblem.g-nagasaki{--art:url("../assets/logos/game/nagasaki.webp");--art-w:51%;--art-h:81%;--art-inline-ratio:1;--art-inline-h:86%;--art-light-filter:none}
+.emblem.g-pfister{--art:url("../assets/logos/game/pfister.webp");--art-w:49%;--art-h:83%;--art-inline-ratio:0.94;--art-inline-h:86%;--art-light-filter:none}
+.emblem.g-brute{--art:url("../assets/logos/vi/game/brute.png")}
+.emblem.g-dundreary{--art:url("../assets/logos/vi/game/dundreary.png")}
+.emblem.g-grotti{--art:url("../assets/logos/vi/game/grotti.webp");--art-w:37.5%;--art-h:76%;--art-inline-ratio:0.651;--art-inline-h:86%;--art-light-filter:none}
+.emblem.g-mtl{--art:url("../assets/logos/vi/game/mtl.png")}
+.emblem.g-progen{--art:url("../assets/logos/vi/game/progen.png")}
+.emblem.g-annis{--art:url("../assets/logos/vi/game/annis.png")}
+.emblem.g-imponte{--art:url("../assets/logos/vi/game/imponte.webp");--art-w:37%;--art-h:84%;--art-inline-ratio:0.7;--art-inline-h:86%;--art-light-filter:none}
+.emblem.g-jobuilt{--art:url("../assets/logos/vi/game/jobuilt.png")}
+.emblem.g-obey{--art:url("../assets/logos/vi/game/obey.png")}
+.emblem.g-principe{--art:url("../assets/logos/vi/game/principe.webp");--art-w:50%;--art-h:79%;--art-inline-ratio:1.02;--art-inline-h:86%;--art-light-filter:none}
+.emblem.g-schyster{--art:url("../assets/logos/vi/game/schyster.png")}
+.emblem.g-buckingham{--art:url("../assets/logos/vi/game/buckingham.png")}
+.emblem.g-emperor{--art:url("../assets/logos/vi/game/emperor.png")}
+.emblem.g-gallivanter{--art:url("../assets/logos/vi/game/gallivanter.png")}
+.emblem.g-libertycitycycles{--art:url("../assets/logos/vi/game/libertycitycycles.png")}
+.emblem.g-ocelot{--art:url("../assets/logos/vi/game/ocelot.png")}
+.emblem.g-classique{--art:url("../assets/logos/vi/game/classique.png")}
+.emblem.g-coil{--art:url("../assets/logos/vi/game/coil.webp");--art-w:47%;--art-h:81%;--art-inline-ratio:0.92;--art-inline-h:86%;--art-light-filter:none}
+.emblem.g-fathom{--art:url("../assets/logos/vi/game/fathom.png")}
+.emblem.g-jacksheepe{--art:url("../assets/logos/vi/game/jacksheepe.webp");--art-w:50%;--art-h:82%;--art-inline-ratio:0.98;--art-inline-h:86%;--art-light-filter:none}
+.emblem.g-lampadati{--art:url("../assets/logos/vi/game/lampadati.png")}
+.emblem.g-mammoth{--art:url("../assets/logos/vi/game/mammoth.webp");--art-w:92%;--art-h:29%;--art-inline-ratio:1.9;--art-inline-h:86%;--art-light-filter:none}
+.emblem.g-truffade{--art:url("../assets/logos/vi/game/truffade.webp");--art-w:54%;--art-h:63%;--art-inline-ratio:1.38;--art-inline-h:86%;--art-light-filter:none}
 .emblem.r-ford{--art:url("../assets/logos/real/ford-blue-oval.svg?v=20261127h");--art-w:83.334%;--art-h:50%;--art-inline-ratio:1.33334;--art-inline-h:50%}
 .emblem.r-chevrolet{--art:url("../assets/logos/real/chevrolet.svg?v=20261127h");--art-w:96%;--art-h:49%;--art-inline-ratio:1.65;--art-inline-h:86%;--art-dark-filter:brightness(0) invert(.86)}
 .emblem.r-dodge{--art:url("../assets/logos/real/dodge.svg?v=20261127h");--art-w:96%;--art-h:42%;--art-inline-ratio:1.424;--art-inline-h:24.92%;--art-dark:url("../assets/logos/real/dodge-sunset.svg?v=20261127h")}
