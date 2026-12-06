@@ -355,10 +355,11 @@
       "src": "assets/vehicles/82-canis-crawler.webp"
     },
     "'82 Imponte Ruiner": {
-      "width": 1200,
-      "height": 667,
+      "width": 832,
+      "height": 468,
       "credit": "GTABase",
-      "src": "assets/vehicles/82-imponte-ruiner.webp"
+      "src": "assets/vehicles/82-imponte-ruiner.webp",
+      "source": "https://www.gtabase.com/gta-6/vehicles/ruiner"
     },
     "'82 Maibatsu Caddy": {
       "width": 832,
@@ -469,11 +470,11 @@
       "src": "assets/vehicles/95-bravado-bison-900.webp"
     },
     "'95 Bravado Bison 900 (Lifted)": {
-      "width": 1200,
-      "height": 675,
-      "credit": "GTA 6 Intel",
+      "width": 832,
+      "height": 464,
+      "credit": "Viced.gg",
       "src": "assets/vehicles/95-bravado-bison-900-lifted.webp",
-      "thumb": "assets/vehicles/thumb/95-bravado-bison-900-lifted.webp"
+      "source": "https://viced.gg/vehicles/cars/bravado-bison-900-95-monster"
     },
     "'95 Declasse Impaler SZ": {
       "width": 832,
@@ -482,11 +483,11 @@
       "src": "assets/vehicles/95-declasse-impaler-sz.webp"
     },
     "'95 Grotti Cheetah": {
-      "width": 1200,
-      "height": 577,
-      "credit": "GTABase",
+      "width": 832,
+      "height": 464,
+      "credit": "Viced.gg",
       "src": "assets/vehicles/95-grotti-cheetah.webp",
-      "thumb": "assets/vehicles/thumb/95-grotti-cheetah.webp"
+      "source": "https://viced.gg/vehicles/cars/grotti-cheetah-95"
     },
     "'95 Willard Trotter": {
       "width": 832,
@@ -498,13 +499,15 @@
       "width": 832,
       "height": 468,
       "credit": "GTABase",
-      "src": "assets/vehicles/96-pegassi-infernus.webp"
+      "src": "assets/vehicles/96-pegassi-infernus.webp",
+      "source": "https://www.gtabase.com/vehicles/gta-6/infernus-classic"
     },
     "'97 Interstate Benson": {
       "width": 832,
       "height": 468,
-      "credit": "GTABase",
-      "src": "assets/vehicles/97-interstate-benson.webp"
+      "credit": "GTA Wiki",
+      "src": "assets/vehicles/97-interstate-benson.webp",
+      "source": "https://gta.wiki/images/Benson1997-GTAVI-FrontQuarter-BoxTruck.png?2d449"
     },
     "'98 Declasse Burrito": {
       "width": 832,
@@ -826,15 +829,17 @@
     },
     "Interstate Ambulance": {
       "width": 832,
-      "height": 467,
-      "credit": "GTABase",
-      "src": "assets/vehicles/interstate-ambulance.webp"
+      "height": 468,
+      "credit": "GTA Wiki",
+      "src": "assets/vehicles/interstate-ambulance.webp",
+      "source": "https://gta.wiki/images/Ambulance-GTAVI-FrontQuarter.png?20198"
     },
     "Invetero Coquette D10": {
-      "width": 1200,
-      "height": 675,
-      "credit": "GTA 6 Motors",
-      "src": "assets/vehicles/invetero-coquette-d10.webp"
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/invetero-coquette-d10.webp",
+      "source": "https://www.gtabase.com/gta-6/vehicles/coquette-d10"
     },
     "Karin Asterope GZ": {
       "width": 832,
@@ -910,9 +915,10 @@
     },
     "Obey 8F Drafter": {
       "width": 832,
-      "height": 468,
-      "credit": "GTABase",
-      "src": "assets/vehicles/obey-8f-drafter.webp"
+      "height": 464,
+      "credit": "Viced.gg",
+      "src": "assets/vehicles/obey-8f-drafter.webp",
+      "source": "https://viced.gg/vehicles/cars/obey-8f-drafter"
     },
     "Obey Tailgater S": {
       "width": 832,
@@ -1086,7 +1092,8 @@
       "width": 832,
       "height": 468,
       "credit": "GTABase",
-      "src": "assets/vehicles/vapid-montagne.webp"
+      "src": "assets/vehicles/vapid-montagne.webp",
+      "source": "https://www.gtabase.com/vehicles/gta-6/ford-explorer-6th-gen"
     },
     "Vapid Montagne Pickup": {
       "width": 832,
@@ -1113,10 +1120,11 @@
       "src": "assets/vehicles/vapid-riata.webp"
     },
     "Vapid Rumpo": {
-      "width": 608,
-      "height": 408,
+      "width": 832,
+      "height": 468,
       "credit": "GTABase",
-      "src": "assets/vehicles/vapid-rumpo.webp"
+      "src": "assets/vehicles/vapid-rumpo.webp",
+      "source": "https://www.gtabase.com/fr/gta-6/vehicules/rumpo"
     },
     "Vapid Sandking XL": {
       "width": 832,
@@ -1174,9 +1182,10 @@
     },
     "Whiffler Airport Bus": {
       "width": 832,
-      "height": 468,
-      "credit": "GTABase",
-      "src": "assets/vehicles/whiffler-airport-bus.webp"
+      "height": 464,
+      "credit": "Viced.gg",
+      "src": "assets/vehicles/whiffler-airport-bus.webp",
+      "source": "https://viced.gg/vehicles/cars/whiffler-airport-bus"
     },
     "Willard Transient": {
       "width": 832,
@@ -1233,10 +1242,11 @@
       "src": "assets/vehicles/hvy-bulldozer.webp"
     },
     "Cartright Biff": {
-      "width": 625,
+      "width": 832,
       "height": 468,
-      "credit": "GTABase",
-      "src": "assets/vehicles/cartright-biff.webp"
+      "credit": "GTA Wiki",
+      "src": "assets/vehicles/cartright-biff.webp",
+      "source": "https://gta.wiki/images/Biff-GTAVI-FrontQuarter-DumpTruck.png?1d3eb"
     },
     "MTL Pumper": {
       "width": 832,
@@ -1313,8 +1323,9 @@
     "MTL Packer": {
       "width": 832,
       "height": 468,
-      "credit": "GTABase",
-      "src": "assets/vehicles/mtl-packer.webp"
+      "credit": "GTA Wiki",
+      "src": "assets/vehicles/mtl-packer.webp",
+      "source": "https://gta.wiki/images/Packer-GTAVI-FrontQuarter.png?bd5a9"
     },
     "JoBuilt Rubble": {
       "width": 512,
@@ -1323,10 +1334,11 @@
       "src": "assets/vehicles/jobuilt-rubble.webp"
     },
     "Vapid Stanier G2 Taxi": {
-      "width": 203,
-      "height": 115,
-      "credit": "user_upload (IMG_6290.jpeg)",
-      "src": "assets/vehicles/vapid-stanier-g2-taxi.webp"
+      "width": 832,
+      "height": 464,
+      "credit": "Viced.gg",
+      "src": "assets/vehicles/vapid-stanier-g2-taxi.webp",
+      "source": "https://viced.gg/vehicles/cars/vapid-stanier-g2-taxi"
     },
     "Invetero Coquette D10 Pursuit": {
       "width": 832,
@@ -1336,9 +1348,10 @@
     },
     "Dinka Verus Lifeguard": {
       "width": 832,
-      "height": 468,
-      "credit": "GTABase",
-      "src": "assets/vehicles/dinka-verus-lifeguard.webp"
+      "height": 464,
+      "credit": "Viced.gg",
+      "src": "assets/vehicles/dinka-verus-lifeguard.webp",
+      "source": "https://viced.gg/vehicles/cars/dinka-verus-lifeguard"
     },
     "Lampadati Komoda": {
       "width": 1200,
@@ -1375,14 +1388,16 @@
     "Bravado Buffalo STX Pursuit": {
       "width": 832,
       "height": 468,
-      "credit": "GTA 6 Motors",
-      "src": "assets/vehicles/bravado-buffalo-stx-pursuit.webp"
+      "credit": "GTA Wiki",
+      "src": "assets/vehicles/bravado-buffalo-stx-pursuit.webp",
+      "source": "https://gta.wiki/images/PoliceBuffalo2019-GTAVI-FrontQuarter.png?9393f"
     },
     "Bravado Gauntlet Interceptor": {
-      "width": 1152,
-      "height": 648,
-      "credit": "GTA 6 Motors",
-      "src": "assets/vehicles/bravado-gauntlet-interceptor.webp"
+      "width": 830,
+      "height": 468,
+      "credit": "GTA Wiki",
+      "src": "assets/vehicles/bravado-gauntlet-interceptor.webp",
+      "source": "https://gta.wiki/images/GauntletInterceptor-GTAVI-AnExtendedLook-VBPD-1.png?8b9b3"
     },
     "Zirconium Stratum": {
       "width": 640,
@@ -1418,15 +1433,17 @@
     },
     "Dundreary Landstalker XL Police": {
       "width": 832,
-      "height": 468,
-      "credit": "GTABase",
-      "src": "assets/vehicles/dundreary-landstalker-xl-police.webp"
+      "height": 464,
+      "credit": "Viced.gg",
+      "src": "assets/vehicles/dundreary-landstalker-xl-police.webp",
+      "source": "https://viced.gg/vehicles/cars/dundreary-landstalker-xl-police"
     },
     "Vapid Police Lowline (Interceptor)": {
       "width": 832,
-      "height": 468,
-      "credit": "GTABase",
-      "src": "assets/vehicles/vapid-police-lowline-interceptor.webp"
+      "height": 464,
+      "credit": "Viced.gg",
+      "src": "assets/vehicles/vapid-police-lowline-interceptor.webp",
+      "source": "https://viced.gg/vehicles/cars/vapid-lowline-police"
     },
     "Tuff Immortal BMX": {
       "width": 832,
@@ -1453,11 +1470,11 @@
       "src": "assets/vehicles/shrimp-and-save-shifter.webp"
     },
     "'90 Annis Venturas BLVD Elegy": {
-      "width": 1200,
-      "height": 678,
-      "credit": "GTABase",
+      "width": 832,
+      "height": 464,
+      "credit": "Viced.gg",
       "src": "assets/vehicles/90-annis-venturas-blvd-elegy.webp",
-      "thumb": "assets/vehicles/thumb/90-annis-venturas-blvd-elegy.webp"
+      "source": "https://viced.gg/vehicles/cars/annis-venturas-blvd-elegy-90"
     },
     "Beach Candy Bobcat": {
       "width": 832,
@@ -1654,20 +1671,23 @@
     "Vapid Police Montagne": {
       "width": 832,
       "height": 468,
-      "credit": "GTABase",
-      "src": "assets/vehicles/vapid-police-montagne.webp"
+      "credit": "GTA Wiki",
+      "src": "assets/vehicles/vapid-police-montagne.webp",
+      "source": "https://gta.wiki/images/PoliceMontagne-GTAVI-FrontQuarter.png?9393f"
     },
     "Vapid Police Stanier G2": {
-      "width": 420,
-      "height": 220,
-      "credit": "GTA Playbook",
-      "src": "assets/vehicles/vapid-police-stanier-g2.webp"
+      "width": 832,
+      "height": 468,
+      "credit": "GTA Wiki",
+      "src": "assets/vehicles/vapid-police-stanier-g2.webp",
+      "source": "https://gta.wiki/images/PoliceStanierG2-GTAVI-FrontQuarter.png?9393f"
     },
     "Declasse Police Granger": {
       "width": 832,
-      "height": 467,
-      "credit": "GTABase",
-      "src": "assets/vehicles/declasse-police-granger.webp"
+      "height": 464,
+      "credit": "Viced.gg",
+      "src": "assets/vehicles/declasse-police-granger.webp",
+      "source": "https://viced.gg/vehicles/cars/declasse-granger-police"
     },
     "Nagasaki Blazer Lifeguard": {
       "width": 960,
@@ -1698,6 +1718,69 @@
       "height": 468,
       "credit": "GTABase",
       "src": "assets/vehicles/mtl-dump.webp"
+    },
+    "Reynolds Revival Kit Car": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/reynolds-revival-kit-car.webp",
+      "source": "https://www.gtabase.com/gta-6/vehicles/revival-kit-car"
+    },
+    "Grotti Preziosa Cheetah": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/grotti-preziosa-cheetah.webp",
+      "source": "https://www.gtabase.com/gta-6/vehicles/preziosa-cheetah"
+    },
+    "Declasse Endurance Mamba GT": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/declasse-endurance-mamba-gt.webp",
+      "source": "https://www.gtabase.com/gta-6/vehicles/endurance-mamba-gt"
+    },
+    "Schyster Born Free Deviant": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/schyster-born-free-deviant.webp",
+      "source": "https://www.gtabase.com/gta-6/vehicles/born-free-deviant"
+    },
+    "Sirius Axanthic Transgressor": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/sirius-axanthic-transgressor.webp",
+      "source": "https://www.gtabase.com/gta-6/vehicles/axanthic-transgressor"
+    },
+    "Ocelot Bloodless Jugular": {
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/ocelot-bloodless-jugular.webp",
+      "source": "https://www.gtabase.com/gta-6/vehicles/bloodless-jugular"
+    },
+    "Karin Allander Taxi": {
+      "width": 832,
+      "height": 464,
+      "credit": "Viced.gg",
+      "src": "assets/vehicles/karin-allander-taxi.webp",
+      "source": "https://viced.gg/vehicles/cars/karin-allander-taxi"
+    },
+    "Karin Vivanite Taxi": {
+      "width": 832,
+      "height": 464,
+      "credit": "Viced.gg",
+      "src": "assets/vehicles/karin-vivanite-taxi.webp",
+      "source": "https://viced.gg/vehicles/cars/karin-vivanite-taxi"
+    },
+    "VCIA Metromule": {
+      "width": 832,
+      "height": 464,
+      "credit": "Viced.gg",
+      "src": "assets/vehicles/vcia-metromule.webp",
+      "source": "https://viced.gg/vehicles/cars/vcia-metromule"
     }
   },
   "tones": {
