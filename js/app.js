@@ -8,7 +8,7 @@ async function startVehicleIndex() {
   const [rawDataset, media, brandsData] = await Promise.all([
     U.loadData("./data/vehicles.json?v=20261127d"),
     U.loadData("./data/vehicle-media.json?v=20261207-card-photos"),
-    U.loadData("./data/brands.json?v=20261206-logo")
+    U.loadData("./data/brands.json?v=20261206-brand-directory")
   ]);
 
   const vehicles = rawDataset.vehicles || [];
@@ -898,13 +898,16 @@ async function startVehicleIndex() {
 
     ctx.compare.bindCompareEvents();
 
-    document.addEventListener("pointerdown", () => {
-      document.documentElement.removeAttribute("data-kb");
-    }, { passive: true, capture: true });
+    const markPointerFocus = () => { document.documentElement.dataset.focusInput = "pointer"; };
+    const restoreNativeFocus = () => { delete document.documentElement.dataset.focusInput; };
+    document.addEventListener("pointerdown", markPointerFocus, { passive: true, capture: true });
+    document.addEventListener("click", event => {
+      // Some touch activations reach the dialog as a synthesized mouse click.
+      if (event.pointerType || event.detail > 0) markPointerFocus();
+      else if (event.isTrusted) restoreNativeFocus();
+    }, { capture: true });
     document.addEventListener("keydown", event => {
-      if (event.key === "Tab" || event.key.startsWith("Arrow") || event.key === "Home" || event.key === "End" || event.key === "Escape") {
-        document.documentElement.setAttribute("data-kb", "");
-      }
+      if (!["Shift", "Control", "Alt", "Meta"].includes(event.key)) restoreNativeFocus();
     }, { capture: true });
 
     const appScrollEl = document.getElementById("appScroll");
@@ -1183,12 +1186,17 @@ async function startVehicleIndex() {
         searchTrackEl.style.setProperty("--workspace-search-top", top + "px");
         searchTrackEl.style.setProperty("--workspace-search-width", frame.width + "px");
         searchInput.tabIndex = 0;
+        document.body.classList.toggle("va-scrolled", appScrollEl.scrollTop > 4);
         syncBrandVisibility(bar);
       };
 
       const syncDock = () => {
         vaRaf = 0;
-        if (document.body.classList.contains("is-portal-view") || ctx.garage.isActive() || overlayOpen()) return;
+        if (document.body.classList.contains("is-portal-view") || overlayOpen()) return;
+        if (ctx.garage.isActive()) {
+          document.body.classList.toggle("va-scrolled", appScrollEl.scrollTop > 4);
+          return;
+        }
         if (ctx.desktopWorkbench.matches) { desktopSearchLayout(topbar.getBoundingClientRect()); return; }
         const hero = heroRect();
         const bar = topbar.getBoundingClientRect();
@@ -1216,7 +1224,11 @@ async function startVehicleIndex() {
       };
 
       const restoreDockState = () => {
-        if (document.body.classList.contains("is-portal-view") || ctx.garage.isActive() || overlayOpen()) return;
+        if (document.body.classList.contains("is-portal-view") || overlayOpen()) return;
+        if (ctx.garage.isActive()) {
+          document.body.classList.toggle("va-scrolled", appScrollEl.scrollTop > 4);
+          return;
+        }
         const bar = topbar.getBoundingClientRect();
         if (ctx.desktopWorkbench.matches) {
           settleUndocked();

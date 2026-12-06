@@ -345,6 +345,11 @@
     }
 
     function syncFavoriteCount() {
+      const countEl = document.getElementById("personalGarageCount");
+      if (countEl) {
+        const favCount = ctx.vehicles.filter(v => isFavorite(ctx.state.garage[v.id])).length;
+        countEl.textContent = favCount > 0 ? String(favCount) : "";
+      }
       ctx.garage?.render();
     }
 

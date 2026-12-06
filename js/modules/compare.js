@@ -796,9 +796,17 @@
       });
     }
 
+    function clearAll() {
+      ctx.state.compareIds = [];
+      pickerSlots.fill(null);
+      ctx.state.baselineId = null;
+      syncComparison();
+    }
+
     return {
       hideCompareNotice,
       toggleCompare,
+      clearAll,
       syncComparison,
       renderComparison,
       openCompareModal,

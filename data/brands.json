@@ -168,6 +168,82 @@
       "libertycitycycles": {
         "id": "g-libertycitycycles",
         "local": true
+      },
+      "ascot": {
+        "id": "g-ascot",
+        "local": true
+      },
+      "cartright": {
+        "id": "g-cartright",
+        "local": true
+      },
+      "delperro": {
+        "id": "g-delperro",
+        "local": true
+      },
+      "endurex": {
+        "id": "g-endurex",
+        "local": true
+      },
+      "granforma": {
+        "id": "g-granforma",
+        "local": true
+      },
+      "hauners": {
+        "id": "g-hauners",
+        "local": true
+      },
+      "interstate": {
+        "id": "g-interstate",
+        "local": true
+      },
+      "mercan": {
+        "id": "g-mercan",
+        "local": true
+      },
+      "osprey": {
+        "id": "g-osprey",
+        "local": true
+      },
+      "piccia": {
+        "id": "g-piccia",
+        "local": true
+      },
+      "reynolds": {
+        "id": "g-reynolds",
+        "local": true
+      },
+      "shifte": {
+        "id": "g-shifte",
+        "local": true
+      },
+      "sirius": {
+        "id": "g-sirius",
+        "local": true
+      },
+      "stanley": {
+        "id": "g-stanley",
+        "local": true
+      },
+      "taci": {
+        "id": "g-taci",
+        "local": true
+      },
+      "tuff": {
+        "id": "g-tuff",
+        "local": true
+      },
+      "vcia": {
+        "id": "g-vcia",
+        "local": true
+      },
+      "walter": {
+        "id": "g-walter",
+        "local": true
+      },
+      "whiffler": {
+        "id": "g-whiffler",
+        "local": true
       }
     },
     "real": {

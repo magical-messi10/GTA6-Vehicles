@@ -6,19 +6,19 @@
 <meta name="theme-color" content="#111222">
 <title>GTA 6 车辆速查</title>
 
-<link rel="stylesheet" href="styles/base.css?v=detail-view-motion-20261205">
+<link rel="stylesheet" href="styles/base.css?v=20261207-focus">
 <link rel="stylesheet" href="styles/motion.css?v=detail-view-motion-20261205">
-<link rel="stylesheet" href="styles/brand-logos.css?v=20261206-color2">
-<link rel="stylesheet" href="styles/navigation.css?v=20261203j">
-<link rel="stylesheet" href="styles/va02.css?v=lookup-motion2-20261204">
+<link rel="stylesheet" href="styles/brand-logos.css?v=20261206-brand-directory">
+<link rel="stylesheet" href="styles/navigation.css?v=20261207-focus">
+<link rel="stylesheet" href="styles/va02.css?v=20261207-focus">
 <link rel="stylesheet" href="styles/home.css?v=20261206-color">
-<link rel="stylesheet" href="styles/workspace.css?v=workspace-20261206">
+<link rel="stylesheet" href="styles/workspace.css?v=20261207-focus">
 <link rel="stylesheet" href="styles/vehicle-gallery.css?v=20261206">
 <link rel="preload" href="assets/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/noto-sans-sc-400-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="data/vehicles.json?v=20261127d" as="fetch" crossorigin>
 <link rel="preload" href="data/vehicle-media.json?v=20261207-card-photos" as="fetch" crossorigin>
-<link rel="preload" href="data/brands.json?v=20261206-logo" as="fetch" crossorigin>
+<link rel="preload" href="data/brands.json?v=20261206-brand-directory" as="fetch" crossorigin>
 </head>
 <body class="va-mode-d is-home-view is-portal-view">
 <script>(function(){var h=location.hash.slice(1),b=document.body;var t=document.querySelector('meta[name="theme-color"]');if(location.search||h==="lookup"){t.content="#f1f0ee";b.classList.remove("is-home-view","is-portal-view");}else if(h==="brands"||h==="prototypes"||h==="modshops"){if(h==="prototypes")t.content="#f4f1ec";b.classList.remove("is-home-view");}})();</script>
@@ -238,7 +238,7 @@
 <!-- 顶部导航栏 -->
 <header class="topbar" id="appTopbar">
   <div class="topbar-inner" id="topbarStage">
-    <button type="button" class="brand-logo" id="brandHome" aria-label="返回品牌索引" title="返回品牌索引"><svg class="brand-badge" viewBox="0 0 64 48" aria-hidden="true" focusable="false"><path d="M3 3 H19.7 L24.4 13.4 L29.2 3 H61 V45 H45 V4.7 L24.4 45 Z" fill="currentColor"/></svg></button>
+    <button type="button" class="brand-logo" id="brandHome" aria-label="返回品牌索引"><svg class="brand-badge" viewBox="0 0 64 48" aria-hidden="true" focusable="false"><path d="M3 3 H19.7 L24.4 13.4 L29.2 3 H61 V45 H45 V4.7 L24.4 45 Z" fill="currentColor"/></svg></button>
 
     <div class="search-track" id="searchTrack">
       <div class="search-wrap search-content" id="searchContent">
@@ -252,7 +252,7 @@
     </div>
 
     <div class="topbar-utilities" id="actionsSlot">
-      <button type="button" class="top-action" id="btnCompareResults" aria-label="车辆对比" aria-haspopup="dialog" aria-controls="compareModalBackdrop" title="车辆对比"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5 7 17.5 10.5 6.5"/><path d="M20.2 8.2A2.9 2.3 0 0 0 17 6.5c-1.8 0-3.2.95-3.2 2.4 0 3.1 6.7 2.1 6.7 5.6 0 1.65-1.5 3-3.5 3-1.65 0-2.9-.75-3.35-1.8"/></svg><span id="resultCompareCount" hidden>0</span></button>
+      <button type="button" class="top-action" id="btnCompareResults" aria-label="车辆对比" aria-haspopup="dialog" aria-controls="compareModalBackdrop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5 7 17.5 10.5 6.5"/><path d="M20.2 8.2A2.9 2.3 0 0 0 17 6.5c-1.8 0-3.2.95-3.2 2.4 0 3.1 6.7 2.1 6.7 5.6 0 1.65-1.5 3-3.5 3-1.65 0-2.9-.75-3.35-1.8"/></svg><span id="resultCompareCount" hidden>0</span></button>
       <a href="#garage" id="personalTrigger" class="top-action garage-link" data-open-garage>我的车库</a><button type="button" id="siteMenuTrigger" class="top-action" aria-label="专题与设置" aria-haspopup="dialog" aria-controls="personalDrawer" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
     </div>
 
@@ -270,10 +270,16 @@
       <button type="button" id="btnClosePersonal" aria-label="关闭专题与设置" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
     </header>
     <div class="personal-actions">
-      <a href="#garage" data-open-garage class="personal-action mobile-garage-link">我的车库</a>
+      <a href="#garage" data-open-garage class="personal-action personal-garage-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1V21l-6-4-6 4z"/></svg>
+        <span>我的车库</span>
+        <span class="personal-count" id="personalGarageCount"></span>
+        <svg class="personal-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </a>
       <button type="button" id="btnPersonalHome" class="personal-action">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
         <span>返回封面主页</span>
+        <span class="personal-count" aria-hidden="true"></span>
         <svg class="personal-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
     </div>
@@ -329,9 +335,17 @@
         <p>车图主要整理自 GTABase、Gameta 等公开资料，另有少量其他来源和玩家提供的图片。标有「参考图」的图片用于对照外观，可能来自其他 GTA 作品或社区资料。游戏、品牌标识和图片的权利归各自权利人所有。</p>
         <h3>车辆数据</h3>
         <p>车辆数据综合参考 GTABase、IGN、Gameta 等资料。现实原型和参考价供对照，游戏数值可能随版本变化。</p>
-        <p class="personal-shortcuts-hint">快捷操作：<kbd>/</kbd> 或 <kbd>Ctrl+K</kbd> 搜索 · 详情内 <kbd>←</kbd>/<kbd>→</kbd> 翻页 · <kbd>F</kbd> 收藏 · <kbd>C</kbd> 对比</p>
       </div>
     </details>
+    <div class="personal-shortcuts-card" aria-label="快捷操作说明">
+      <span class="personal-atlas-title">快捷操作</span>
+      <ul class="personal-shortcuts-list">
+        <li><span>快速搜索</span><span><kbd>/</kbd> <kbd>Ctrl+K</kbd></span></li>
+        <li><span>收藏当前车辆</span><span><kbd>F</kbd></span></li>
+        <li><span>加入 / 移出对比</span><span><kbd>C</kbd></span></li>
+        <li><span>详情内切换车辆</span><span><kbd>←</kbd> <kbd>→</kbd></span></li>
+      </ul>
+    </div>
   </div>
 </dialog>
 <!-- 主内容区 -->
@@ -465,7 +479,18 @@
   </section>
 </main>
 <section id="garageView" class="garage-view" aria-labelledby="garageTitle" hidden>
-  <header class="garage-heading"><a href="#lookup" data-garage-return>返回速查</a><h1 id="garageTitle" tabindex="-1">我的车库</h1></header>
+  <header class="garage-heading">
+    <div class="garage-heading-nav">
+      <a href="#lookup" class="garage-return-btn" data-garage-return>返回速查</a>
+    </div>
+    <div class="garage-heading-main">
+      <div>
+        <span class="garage-kicker">个人载具档案</span>
+        <h1 id="garageTitle" tabindex="-1">我的车库</h1>
+      </div>
+      <div class="garage-summary" id="garageSummary" aria-label="车库概览"></div>
+    </div>
+  </header>
   <div id="garageContents"></div>
 </section>
 </div>
@@ -484,10 +509,10 @@
   <header class="drawer-header">
     <div class="drawer-header-title" id="drawerHeaderTitle">载具详情</div>
     <div class="drawer-actions" aria-label="车辆操作" role="group">
-      <button type="button" class="btn favorite-control" id="favoriteToggle" aria-pressed="false" aria-label="收藏" title="收藏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1V21l-6-4-6 4z"/></svg><span>收藏</span></button>
-      <button type="button" class="btn" id="drawerCompareBtn" aria-pressed="false" aria-label="加入对比" title="加入对比"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5 7 17.5 10.5 6.5"/><path d="M20.2 8.2A2.9 2.3 0 0 0 17 6.5c-1.8 0-3.2.95-3.2 2.4 0 3.1 6.7 2.1 6.7 5.6 0 1.65-1.5 3-3.5 3-1.65 0-2.9-.75-3.35-1.8"/></svg><span>加入对比</span></button>
+      <button type="button" class="btn favorite-control" id="favoriteToggle" aria-pressed="false" aria-label="收藏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1V21l-6-4-6 4z"/></svg><span>收藏</span></button>
+      <button type="button" class="btn" id="drawerCompareBtn" aria-pressed="false" aria-label="加入对比"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5 7 17.5 10.5 6.5"/><path d="M20.2 8.2A2.9 2.3 0 0 0 17 6.5c-1.8 0-3.2.95-3.2 2.4 0 3.1 6.7 2.1 6.7 5.6 0 1.65-1.5 3-3.5 3-1.65 0-2.9-.75-3.35-1.8"/></svg><span>加入对比</span></button>
       <button type="button" class="btn btn-ghost" id="btnShowDrawerCompare" hidden>对比</button>
-      <button type="button" class="btn btn-ghost close-layer" id="btnCloseDrawer" aria-label="关闭详情" title="关闭详情"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      <button type="button" class="btn btn-ghost close-layer" id="btnCloseDrawer" aria-label="关闭详情"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     </div>
   </header>
   <div class="drawer-body" id="drawerBody"></div>
@@ -646,6 +671,6 @@
 <script src="js/modules/home.js?v=20261206-color2"></script>
 <script src="js/modules/lookup-palette.js?v=20261203q"></script>
 <script src="js/modules/garage.js?v=workspace-20261206"></script>
-<script src="js/app.js?v=20261207-card-photos"></script>
+<script src="js/app.js?v=20261207-focus"></script>
 </body>
 </html>

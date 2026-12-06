@@ -419,27 +419,34 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   inset: 0 0 auto auto;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 6px;
   min-height: 44px;
   padding-inline: 6px;
   list-style: none;
-  color: var(--lookup-accent-ink);
-  font-size: 13px;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
   cursor: pointer;
 }
 
 #lookupPalette > summary::-webkit-details-marker { display: none; }
 
-#lookupPalette > summary::after {
+#lookupPalette > summary::after,
+#personalDrawer .personal-sources > summary::after {
   content: "";
   width: 6px;
   height: 6px;
+  flex: none;
+  margin-right: 4px;
   border: solid currentColor;
-  border-width: 0 1px 1px 0;
+  border-width: 0 1.5px 1.5px 0;
   transform: translateY(-2px) rotate(45deg);
+  transition: transform var(--dur-ui) var(--ease-out);
 }
 
-#lookupPalette[open] > summary::after {
+#lookupPalette[open] > summary::after,
+#personalDrawer .personal-sources[open] > summary::after {
   transform: translateY(2px) rotate(225deg);
 }
 
@@ -1095,9 +1102,9 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 
 #detailDrawer .drawer-actions button[aria-pressed="true"],
 #detailDrawer #vehiclePager button[aria-pressed="true"] {
-  background: var(--lookup-selection);
-  color: var(--paper-cream);
-  box-shadow: none;
+  background: transparent;
+  color: var(--lookup-accent-ink);
+  box-shadow: inset 0 -2px 0 var(--lookup-accent);
 }
 
 #detailDrawer .vehicle-photo {
@@ -1312,12 +1319,24 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   background: var(--lookup-corner-glow, none) no-repeat, var(--paper-ground);
 }
 
-#personalDrawer * {
+#personalDrawer {
   color: var(--ink);
 }
 
 #personalDrawer .personal-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding-inline: 6px;
+  background: var(--surface-wash);
   color: var(--lookup-accent-ink);
+  font: 700 12px/1 var(--font-outfit);
+}
+
+#personalDrawer .personal-count:empty {
+  display: none;
 }
 
 #searchOverlay:not(.is-visible) {
@@ -1404,7 +1423,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   background: var(--bg-surface-3);
 }
 
-.search-row:focus-visible {
+.search-row:focus-visible:where(html:not([data-focus-input="pointer"]) *) {
   outline: 2px solid var(--lookup-accent);
   outline-offset: -2px;
   background: var(--surface-chip);
@@ -1491,13 +1510,13 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 
 .personal-atlas-section {
   display: grid;
-  gap: 8px;
-  padding: 12px 0 8px;
-  border-top: 1px solid var(--line-structural);
+  gap: 10px;
+  padding: 16px 0 14px;
+  border-top: 1px solid var(--line-hairline);
 }
 
 .personal-atlas-title {
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--muted);
@@ -1506,20 +1525,21 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 .personal-atlas-links {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  gap: 8px;
 }
 
 .personal-atlas-btn {
   min-height: 44px;
-  padding: 6px 8px;
+  padding: 8px 6px;
   border: 1px solid var(--line-structural);
-  background: transparent;
+  background: var(--paper-ground);
   color: var(--ink);
   font: inherit;
   font-size: 13px;
   font-weight: 600;
+  text-align: center;
   cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
 .personal-atlas-btn:hover {
@@ -1528,21 +1548,39 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   color: var(--lookup-accent-ink);
 }
 
-.personal-shortcuts-hint {
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px dashed var(--line-structural);
-  font-size: 12px;
-  color: var(--muted);
+.personal-shortcuts-card {
+  margin-top: auto;
+  padding: 12px;
+  background: var(--paper-ground);
+  border: 1px solid var(--line-hairline);
+  display: grid;
+  gap: 8px;
 }
 
-.personal-shortcuts-hint kbd {
+.personal-shortcuts-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.personal-shortcuts-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+.personal-shortcuts-list kbd {
   display: inline-block;
-  padding: 1px 5px;
-  margin-inline: 2px;
+  padding: 2px 6px;
+  margin-inline-start: 3px;
   background: var(--paper-canvas);
   border: 1px solid var(--line-structural);
-  font: 600 11px var(--font-outfit);
+  font: 600 11px/1.2 var(--font-outfit);
   color: var(--ink);
 }
 
@@ -2386,9 +2424,20 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  #brandDirectoryToggle:hover,
+  #brandDirectoryToggle:hover {
+    background: transparent;
+    color: var(--lookup-accent-ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
   :is(#brandBrowser, #brandSheet) .brand-choice:not([aria-pressed="true"]):hover {
-    background: var(--surface-chip);
+    background: transparent;
+    color: var(--lookup-accent-ink);
+    box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--lookup-accent) 42%, transparent);
+  }
+
+  :is(#brandBrowser, #brandSheet) .brand-choice:not([aria-pressed="true"]):hover .brand-primary {
     color: var(--lookup-accent-ink);
   }
 
@@ -2400,15 +2449,30 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   #appMain .expand-switch .stat-toggle:not([aria-pressed="true"]):hover,
   #appMain .display-options:not([open]) > summary:hover,
   #appMain :is(.mobile-filter-trigger, .mobile-sort-trigger):hover,
+  #appMain .view-btn:not(.active):hover,
   #appMain .filter-option:not(:disabled):not([aria-pressed="true"]):hover,
   #filterDrawer .filter-option:not(:disabled):not([aria-pressed="true"]):hover,
   #sortDrawer .sort-choices input:not(:checked) + span:hover,
-  #detailDrawer .drawer-actions button:not([aria-pressed="true"]):hover,
   .floating-expand-btn:not([aria-pressed="true"]):hover,
   #btnResetFilters:hover,
-  #compareModalBackdrop #btnToggleComparePicker[aria-expanded="false"]:hover {
-    background: var(--surface-chip);
+  #compareModalBackdrop #btnToggleComparePicker[aria-expanded="false"]:hover,
+  #appMain .filter-row-status:not(:disabled):hover {
+    background: transparent;
     color: var(--lookup-accent-ink);
+    box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--lookup-accent) 42%, transparent);
+  }
+
+  #detailDrawer .drawer-actions button:not([aria-pressed="true"]):hover,
+  #detailDrawer #vehiclePager button:not(:disabled):hover,
+  #compareModalBackdrop .compare-head-actions .btn:hover,
+  #compareModalBackdrop .close-layer:hover {
+    background: transparent;
+    color: var(--lookup-accent-ink);
+  }
+
+  #detailDrawer .drawer-actions button:not([aria-pressed="true"]):hover svg,
+  #compareModalBackdrop .close-layer:hover svg {
+    transform: scale(1.08);
   }
 
   #activeFilterChips button:hover {
@@ -2420,7 +2484,8 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   }
 
   #searchOverlay .history-chip:hover::before {
-    background: var(--surface-wash);
+    border-color: var(--lookup-accent);
+    background: transparent;
   }
 
   #compareModalBackdrop .compare-switch:hover {

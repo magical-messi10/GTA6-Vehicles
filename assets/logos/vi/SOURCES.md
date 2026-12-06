@@ -49,4 +49,23 @@
 | Lampadati | GTA VI 单色品牌图标 | [GTA Wiki 文件页](https://gta.wiki/w/File:Lampadati-Preview-GTAVI-Logo.png) |
 | Mammoth | 彩色 · 橙色字标 | [VI 彩色招牌](https://six.mics.dev/interior-art/img/dd7b383c2471.webp?v=1)，取橙色 Mammoth 字标 |
 | Truffade | 彩色 | [VI 车辆贴纸](https://six.mics.dev/vehicle-decals/img/1c6d870cd656.webp?v=2)，取金色双 T |
+| Ascot | GTA VI 单色品牌图标 | [GTA Wiki 文件页](https://gta.wiki/w/File:Ascot-Preview-GTAVI-Logo.png) |
+| Cartright | GTA VI 单色品牌图标 | [GTA Wiki 文件页](https://gta.wiki/w/File:Cartright-Preview-GTAVI-Logo.png) |
+| Del Perro | GTA VI 单色品牌图标 | [GTA Wiki 文件页](https://gta.wiki/w/File:DelPerro-Preview-GTAVI-Logo.png) |
+| Endurex | GTA VI 单色品牌图标 | [GTA Wiki 文件页](https://gta.wiki/w/File:Endurex-Preview-GTAVI-Logo.png) |
+| Granforma | GTA VI 单色品牌图标 | [GTA Wiki 文件页](https://gta.wiki/w/File:Granforma-Preview-GTAVI-Logo.png) |
+| Hauners | GTA VI 单色品牌图标 | [GTA Wiki 文件页](https://gta.wiki/w/File:Hauners-Preview-GTAVI-Logo.png) |
+| Interstate | 彩色 · 橙色方形徽 | [VI 车辆贴图](https://six.mics.dev/vehicle-decals/img/cddc08e17574.webp?v=2) |
+| Mer-Can | GTA VI 单色品牌图标 | [GTA Wiki 文件页](https://gta.wiki/w/File:Mer-Can-Preview-GTAVI-Logo.png) |
+| Osprey | GTA VI 单色品牌图标 | [GTA Wiki 文件页](https://gta.wiki/w/File:Osprey-Preview-GTAVI-Logo.png) |
+| Piccia | GTA VI 单色品牌图标 | [GTA Wiki 文件页](https://gta.wiki/w/File:Piccia-Preview-GTAVI-Logo.png) |
+| Reynolds | GTA VI 单色品牌图标 | [GTA Wiki 文件页](https://gta.wiki/w/File:Reynolds-Preview-GTAVI-Logo.png) |
+| Shift-E | GTA VI 单色品牌图标 | [GTA Wiki 文件页](https://gta.wiki/w/File:Shift-E-Preview-GTAVI-Logo.png) |
+| Sirius | GTA VI 单色品牌图标 | [GTA Wiki 文件页](https://gta.wiki/w/File:Sirius-Preview-GTAVI-Logo.png) |
+| Stanley | GTA VI 单色品牌图标 | [GTA Wiki 文件页](https://gta.wiki/w/File:Stanley-Preview-GTAVI-Logo.png) |
+| Taci | GTA VI 单色品牌图标 | [GTA Wiki 文件页](https://gta.wiki/w/File:Taci-Preview-GTAVI-Logo.png) |
+| Tuff | GTA VI 单色品牌图标 | [GTA Wiki 文件页](https://gta.wiki/w/File:Tuff-Preview-GTAVI-Logo.png) |
+| VCIA | 彩色 · 机场青绿色字标 | [VI 机场欢迎海报](https://six.mics.dev/interior-art/img/2266d7f5dc62.webp?v=1) |
+| Walter | GTA VI 单色品牌图标 | [GTA Wiki 文件页](https://gta.wiki/w/File:Walter-Preview-GTAVI-Logo.png) |
+| Whiffler | GTA VI 单色品牌图标 | [GTA Wiki 文件页](https://gta.wiki/w/File:Whiffler-Preview-GTAVI-Logo.png) |
 | Zirconium | 使用品牌字母缩写 | [车型记录](https://www.gtabase.com/fr/veicules/gta-6/journey)有车辆信息，尚缺可辨认的 VI 版徽标 |

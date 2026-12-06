@@ -8,6 +8,7 @@
     const root = document.getElementById("garageView");
     const contents = document.getElementById("garageContents");
     const title = document.getElementById("garageTitle");
+    const summary = document.getElementById("garageSummary");
     const scroller = document.getElementById("appScroll");
     const snapshotKey = "vice.lookup-return";
     let lookup;
@@ -18,7 +19,63 @@
     const comparison = () => ctx.state.compareIds.map(id => ctx.runtime.VEHICLE_MAP[id]).filter(Boolean);
     const list = () => [...new Set([...favorites(), ...comparison()])];
 
-    function vehicleMarkup(vehicle, section, lead = false) {
+    function formatTotalEstimate(saved) {
+      let sum = 0;
+      let priced = 0;
+      for (const v of saved) {
+        if (typeof v.realPriceMin === "number" && Number.isFinite(v.realPriceMin)) {
+          sum += v.realPriceMin;
+          priced++;
+        }
+      }
+      if (!priced) return "—";
+      const rounded = Number(sum.toFixed(2)).toFixed(2).replace(/\.00$/, "").replace(/(\.\d)0$/, "$1");
+      return rounded + " 万";
+    }
+
+    function favoriteCardMarkup(vehicle, inCompare) {
+      const id = U.escHtml(vehicle.id);
+      const name = U.vehicleNameMarkup(vehicle.nameZh || vehicle.nameEn);
+      const plainName = U.escHtml(U.vehicleDisplayName(vehicle));
+      const photo = ctx.catalog.getVehiclePhoto(vehicle);
+      const emblem = ctx.runtime.emblem("game", vehicle.gameBrandKey);
+      const preservePhoto = ["Vapid Rumpo", "Cartright Biff", "Vapid Dominator GTX"].includes(vehicle.nameEn);
+      const isStudio = Boolean(photo) && !preservePhoto && !photo.reference;
+      const imgCls = [preservePhoto ? "photo-contain" : "", isStudio ? "is-studio" : ""].filter(Boolean).join(" ");
+      const asset = photo ? '<img src="' + U.escHtml(photo.thumb || photo.src) + '" alt="" width="' + photo.width +
+        '" height="' + photo.height + '"' + (imgCls ? ' class="' + imgCls + '"' : "") + ' loading="lazy" decoding="async">' : "";
+      const prototype = U.displayPrototype(vehicle) || "原型未知";
+      const clsText = U.vehicleClassification(vehicle) || "未分类";
+      const priceText = U.fmtRealPrice(vehicle) || "暂无报价";
+      const compareLabel = inCompare ? "已在对比" : "加入对比";
+      const compareGlyph = inCompare ? U.compareSelectedGlyph : U.compareGlyph;
+      return '<article class="garage-card">' +
+        '<button type="button" class="garage-card-main" data-garage-open="' + id + '">' +
+          '<span class="garage-art">' + asset + '<span class="garage-art-fallback" aria-hidden="true">' + emblem + '</span></span>' +
+          '<span class="garage-card-body">' +
+            '<span class="garage-card-title">' + emblem + '<strong>' + name + '</strong></span>' +
+            '<span class="garage-card-proto">' + U.escHtml(prototype) + '</span>' +
+            '<span class="garage-card-meta"><span>' + U.escHtml(clsText) + '</span><strong>' + U.escHtml(priceText) + '</strong></span>' +
+          '</span>' +
+        '</button>' +
+        '<div class="garage-card-actions">' +
+          '<button type="button" class="garage-card-compare" data-garage-toggle-compare="' + id + '" aria-pressed="' + inCompare + '">' +
+            compareGlyph + '<span>' + compareLabel + '</span>' +
+          '</button>' +
+          '<button type="button" class="garage-remove" data-garage-remove="favorite" data-vehicle="' + id +
+          '" aria-label="取消收藏 ' + plainName + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>' +
+        '</div>' +
+      '</article>';
+    }
+
+    function compareSlotMarkup(vehicle, index) {
+      const num = "0" + (index + 1);
+      if (!vehicle) {
+        return '<button type="button" class="garage-slot garage-slot-empty" data-garage-compare>' +
+          '<span class="garage-slot-index">' + num + '</span>' +
+          '<span class="garage-slot-hint">空槽位 · 点击选车</span>' +
+        '</button>';
+      }
       const id = U.escHtml(vehicle.id);
       const name = U.vehicleNameMarkup(vehicle.nameZh || vehicle.nameEn);
       const plainName = U.escHtml(U.vehicleDisplayName(vehicle));
@@ -26,15 +83,16 @@
       const emblem = ctx.runtime.emblem("game", vehicle.gameBrandKey);
       const asset = photo ? '<img src="' + U.escHtml(photo.thumb || photo.src) + '" alt="" width="' + photo.width +
         '" height="' + photo.height + '" loading="lazy" decoding="async">' : "";
-      const prototype = U.displayPrototype(vehicle);
-      const meta = section === "favorite" && prototype ? '<small>' + U.escHtml(prototype) + '</small>' : "";
-      const action = section === "favorite" ? "取消收藏" : "移出对比";
-      return '<article class="garage-vehicle' + (lead ? ' garage-vehicle-lead' : '') + '">' +
-        '<button type="button" class="garage-car" data-garage-open="' + id + '"><span class="garage-art">' + asset +
-        '<span class="garage-art-fallback" aria-hidden="true">' + emblem + '</span></span>' +
-        '<span class="garage-car-copy"><strong>' + name + '</strong>' + meta + '</span></button>' +
-        '<button type="button" class="garage-remove" data-garage-remove="' + section + '" data-vehicle="' + id +
-        '" aria-label="' + action + ' ' + plainName + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></article>';
+      const sub = U.fmtRealPrice(vehicle) || U.displayPrototype(vehicle) || U.vehicleClassification(vehicle) || "";
+      return '<div class="garage-slot garage-slot-filled">' +
+        '<span class="garage-slot-index">' + num + '</span>' +
+        '<button type="button" class="garage-slot-car" data-garage-open="' + id + '">' +
+          '<span class="garage-slot-thumb">' + asset + '<span class="garage-art-fallback" aria-hidden="true">' + emblem + '</span></span>' +
+          '<span class="garage-slot-copy"><strong>' + name + '</strong>' + (sub ? '<small>' + U.escHtml(sub) + '</small>' : "") + '</span>' +
+        '</button>' +
+        '<button type="button" class="garage-remove" data-garage-remove="compare" data-vehicle="' + id +
+        '" aria-label="移出对比 ' + plainName + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>' +
+      '</div>';
     }
 
     function render() {
@@ -44,20 +102,49 @@
       const signature = JSON.stringify([saved.map(v => v.id), selected.map(v => v.id)]);
       if (signature === rendered) return;
       rendered = signature;
+      if (summary) {
+        summary.innerHTML =
+          '<div class="garage-stat"><span>收藏车辆</span><strong>' + saved.length + '</strong></div>' +
+          '<div class="garage-stat"><span>对比槽位</span><strong>' + selected.length + ' / 4</strong></div>' +
+          '<div class="garage-stat"><span>参考总估值</span><strong>' + U.escHtml(formatTotalEstimate(saved)) + '</strong></div>';
+      }
       const focused = contents.contains(document.activeElement) && document.activeElement;
-      const left = saved.length ? '<section class="garage-favorites" aria-labelledby="garageFavoritesTitle"><h2 id="garageFavoritesTitle">收藏车辆</h2>' +
-        '<div class="garage-favorite-list">' + saved.map((v, i) => vehicleMarkup(v, "favorite", i === 0)).join("") + '</div></section>' : "";
-      const right = selected.length ? '<section class="garage-comparison" aria-labelledby="garageCompareTitle"><div class="garage-section-head">' +
-        '<h2 id="garageCompareTitle">当前对比</h2><button type="button" data-garage-compare>' + (selected.length > 1 ? "继续对比" : "添加对比车辆") +
-        '</button></div><div class="garage-compare-grid">' + selected.map(v => vehicleMarkup(v, "compare")).join("") + '</div></section>' : "";
-      const empty = !saved.length && !selected.length ? '<div class="garage-empty"><span aria-hidden="true">☆</span><div><h2>还没有收藏车辆</h2>' +
-        '<p>收藏的车辆会出现在这里。</p><a class="garage-primary" href="#lookup" data-garage-return>去查车</a></div></div>' : "";
-      contents.innerHTML = '<div class="garage-columns' + (saved.length && selected.length ? ' garage-columns-split' : '') + '">' +
-        left + right + empty + '</div>' + (!selected.length ? '<button class="garage-choose" type="button" data-garage-compare>选择对比车辆</button>' : "");
+      const compareSet = new Set(selected.map(v => v.id));
+      const leftBody = saved.length
+        ? '<div class="garage-favorite-grid">' + saved.map(v => favoriteCardMarkup(v, compareSet.has(v.id))).join("") + '</div>'
+        : '<div class="garage-empty">' +
+            '<svg class="garage-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 4.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1V21l-6-4-6 4z"/></svg>' +
+            '<div><h3>还没有收藏车辆</h3><p>在速查页打开任意车辆详情并点击书签图标，车辆就会收录到你的个人车库。</p>' +
+            '<a class="garage-primary" href="#lookup" data-garage-return>去速查选车</a></div>' +
+          '</div>';
+      const left = '<section class="garage-favorites" aria-labelledby="garageFavoritesTitle">' +
+        '<div class="garage-section-head"><h2 id="garageFavoritesTitle">收藏车辆 <span class="garage-section-count">' + saved.length + '</span></h2></div>' +
+        leftBody +
+      '</section>';
+      const slots = Array.from({ length: 4 }, (_, i) => compareSlotMarkup(selected[i] || null, i)).join("");
+      const ctaLabel = selected.length >= 2
+        ? "开始同屏对比 (" + selected.length + " 辆)"
+        : selected.length === 1
+          ? "再选 1 辆即可对比"
+          : "选择对比车辆";
+      const right = '<aside class="garage-comparison" aria-labelledby="garageCompareTitle">' +
+        '<div class="garage-section-head">' +
+          '<h2 id="garageCompareTitle">对比工作台 <span class="garage-section-count">' + selected.length + ' / 4</span></h2>' +
+          (selected.length ? '<button type="button" class="garage-clear-btn" data-garage-clear-compare>清空</button>' : "") +
+        '</div>' +
+        '<div class="garage-slots">' + slots + '</div>' +
+        '<button type="button" class="garage-compare-cta' + (selected.length >= 2 ? " is-ready" : "") + '" data-garage-compare>' + ctaLabel + '</button>' +
+        (selected.length < 2 ? '<p class="garage-compare-note">支持同时对比最多 4 辆载具的性能、评级与参考价</p>' : "") +
+      '</aside>';
+      contents.innerHTML = '<div class="garage-columns">' + left + right + '</div>';
       if (focused) {
         const target = focused.dataset.garageOpen
           ? contents.querySelector('[data-garage-open="' + CSS.escape(focused.dataset.garageOpen) + '"]')
-          : focused.hasAttribute("data-garage-compare") ? contents.querySelector("[data-garage-compare]") : null;
+          : focused.dataset.garageToggleCompare
+            ? contents.querySelector('[data-garage-toggle-compare="' + CSS.escape(focused.dataset.garageToggleCompare) + '"]')
+            : focused.hasAttribute("data-garage-compare")
+              ? contents.querySelector("[data-garage-compare]")
+              : null;
         (target || title).focus({ preventScroll: true });
       }
     }
@@ -131,6 +218,10 @@
           ctx.catalog.syncGarageBadge(target.dataset.vehicle);
           if (ctx.state.activeDrawerId) ctx.drawer.updateFavoriteButton();
           ctx.runtime.syncFavoriteCount();
+        } else if (target.dataset.garageToggleCompare) {
+          ctx.compare.toggleCompare(target.dataset.garageToggleCompare);
+        } else if (target.hasAttribute("data-garage-clear-compare")) {
+          ctx.compare.clearAll();
         } else if (target.dataset.garageRemove === "compare") {
           ctx.compare.toggleCompare(target.dataset.vehicle);
         } else if (target.hasAttribute("data-garage-compare")) {
@@ -138,7 +229,7 @@
         }
       });
       contents.addEventListener("error", event => {
-        if (event.target.matches(".garage-art img")) event.target.hidden = true;
+        if (event.target.matches(".garage-art img, .garage-slot-thumb img")) event.target.hidden = true;
       }, true);
       window.addEventListener("storage", event => {
         if (event.storageArea !== localStorage) return;
