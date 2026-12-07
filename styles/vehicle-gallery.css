@@ -18,6 +18,24 @@
   touch-action: pan-y pinch-zoom;
 }
 
+.gallery-track { display: contents; }
+
+@media (max-width: 1099px) {
+  #detailDrawer .gallery-viewport,
+  .drawer-pager-copy-clip .gallery-viewport {
+    overflow: hidden;
+    overflow: clip;
+    scroll-snap-type: none;
+  }
+  .gallery-track {
+    display: flex;
+    flex: 0 0 100%;
+    min-width: 0;
+  }
+  .gallery-viewport:is(.is-dragging, .is-animating) .gallery-track { will-change: transform; }
+  .gallery-track .gallery-slide img { transition: none; }
+}
+
 .gallery-viewport::-webkit-scrollbar {
   display: none;
 }

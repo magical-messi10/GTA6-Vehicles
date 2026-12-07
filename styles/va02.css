@@ -207,7 +207,7 @@ body:not(.is-portal-view) :is(#appScroll, #searchOverlay) {
   opacity: 0;
 }
 
-/* Shared warm paper for the docked rail; the search overlay owns its tint. */
+/* Opaque docked rail on desktop; the mobile dock retains its original glass. */
 #appTopbar::before {
   bottom: -1px;
   background: var(--paper-ground);
@@ -222,6 +222,34 @@ body:is(.s1-catch, .va-scrolled):not(.search-overlay-open) #appTopbar::before {
 body.is-garage-view.va-scrolled #appTopbar::before {
   bottom: 0;
   border-bottom: 1px solid var(--line-hairline);
+}
+
+@media (max-width: 1099px) {
+  #appTopbar::before {
+    inset: 0;
+    background: transparent;
+    -webkit-mask-image: linear-gradient(#000 28%, rgb(0 0 0 / .45) 62%, transparent 94%);
+    mask-image: linear-gradient(#000 28%, rgb(0 0 0 / .45) 62%, transparent 94%);
+  }
+  #appTopbar::after {
+    display: block;
+    -webkit-mask-image: linear-gradient(#000 40%, rgb(0 0 0 / .4) 76%, transparent);
+    mask-image: linear-gradient(#000 40%, rgb(0 0 0 / .4) 76%, transparent);
+  }
+  body.is-garage-view.va-scrolled #appTopbar::before { border-bottom: 0; }
+  body:is(.s1-catch, .va-scrolled):not(.search-overlay-open):has(#searchInput:focus) #appTopbar::before {
+    opacity: 0;
+  }
+  body:is(.s1-catch, .va-scrolled):not(.search-overlay-open):not(:has(#searchInput:focus)) #appTopbar::before {
+    -webkit-backdrop-filter: blur(22px) saturate(1.2);
+    backdrop-filter: blur(22px) saturate(1.2);
+  }
+  body:is(.s1-catch, .va-scrolled):not(.search-overlay-open):not(:has(#searchInput:focus)) #appTopbar::after {
+    opacity: 1;
+    bottom: -18px;
+    -webkit-backdrop-filter: blur(8px) saturate(1.1);
+    backdrop-filter: blur(8px) saturate(1.1);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -336,6 +364,21 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   /* iOS Safari zooms the viewport when a focused input is under 16px */
   .topbar .search-input { font-size: 16px; }
   .topbar .search-input::placeholder { font-size: 13px; }
+}
+
+@media (max-width: 359px) {
+  .topbar .search-input { padding-inline-start: 28px; }
+  .topbar .search-input:placeholder-shown { padding-inline-end: 0; }
+  .topbar .search-input::placeholder,
+  .e01-dock-small,
+  .e01-flight-small { font-size: 12px; }
+  .topbar .search-icon { inset-inline-start: 4px; }
+}
+
+@media (max-width: 335px) {
+  .topbar .search-input::placeholder,
+  .e01-dock-small,
+  .e01-flight-small { font-size: 11.5px; }
 }
 
 /* ==========================================================================

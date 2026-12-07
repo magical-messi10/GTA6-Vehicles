@@ -9,11 +9,11 @@
 <link rel="stylesheet" href="styles/base.css?v=20261207-compare-fullscreen">
 <link rel="stylesheet" href="styles/motion.css?v=20261207-flow">
 <link rel="stylesheet" href="styles/brand-logos.css?v=20261207-ink">
-<link rel="stylesheet" href="styles/navigation.css?v=20261207-ink">
-<link rel="stylesheet" href="styles/va02.css?v=20261207-card-inset-fullscreen">
-<link rel="stylesheet" href="styles/home.css?v=20261207-ink">
-<link rel="stylesheet" href="styles/workspace.css?v=20261207-card-anchor">
-<link rel="stylesheet" href="styles/vehicle-gallery.css?v=20261206">
+<link rel="stylesheet" href="styles/navigation.css?v=20261207-compare-label">
+<link rel="stylesheet" href="styles/va02.css?v=20261207-mobile-prompt">
+<link rel="stylesheet" href="styles/home.css?v=20261207-cover-material">
+<link rel="stylesheet" href="styles/workspace.css?v=20261207-garage-menu">
+<link rel="stylesheet" href="styles/vehicle-gallery.css?v=20261207-rail">
 <link rel="preload" href="assets/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/noto-sans-sc-400-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="data/vehicles.json?v=20261127d" as="fetch" crossorigin>
@@ -252,8 +252,8 @@
     </div>
 
     <div class="topbar-utilities" id="actionsSlot">
-      <button type="button" class="top-action" id="btnCompareResults" aria-label="车辆对比" aria-haspopup="dialog" aria-controls="compareModalBackdrop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5 7 17.5 10.5 6.5"/><path d="M20.2 8.2A2.9 2.3 0 0 0 17 6.5c-1.8 0-3.2.95-3.2 2.4 0 3.1 6.7 2.1 6.7 5.6 0 1.65-1.5 3-3.5 3-1.65 0-2.9-.75-3.35-1.8"/></svg><span id="resultCompareCount" hidden>0</span></button>
-      <a href="#garage" id="personalTrigger" class="top-action garage-link" data-open-garage aria-label="我的车库" title="我的车库"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13M7 21v-9h10v9M7 16h10M7 19h10"/></svg><span class="garage-link-label">我的车库</span></a><button type="button" id="siteMenuTrigger" class="top-action" aria-label="专题与设置" aria-haspopup="dialog" aria-controls="personalDrawer" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
+      <button type="button" class="top-action" id="btnCompareResults" aria-label="车辆对比" aria-haspopup="dialog" aria-controls="compareModalBackdrop"><span class="compare-entry-label">对比</span><span id="resultCompareCount" hidden>0</span></button>
+      <a href="#garage" id="personalTrigger" class="top-action garage-link" data-open-garage aria-label="我的车库" title="我的车库"><span class="garage-link-label">我的车库</span></a><button type="button" id="siteMenuTrigger" class="top-action" aria-label="专题与设置" aria-haspopup="dialog" aria-controls="personalDrawer" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
     </div>
 
     <div class="cancel-slot" id="cancelSlot">
@@ -669,14 +669,14 @@
 <script src="js/modules/catalog.js?v=card-depth-layout-20261205"></script>
 <script src="js/modules/catalog-transition.js?v=brand-handoff-retained-20261205"></script>
 <script src="js/modules/compare.js?v=20261207-ink"></script>
-<script src="js/modules/vehicle-gallery.js?v=20261206"></script>
+<script src="js/modules/vehicle-gallery.js?v=20261207-rail"></script>
 <script src="js/modules/detail-drawer.js?v=20261207-flow"></script>
-<script src="js/modules/search-overlay.js?v=20261207-flow"></script>
+<script src="js/modules/search-overlay.js?v=20261207-prompt"></script>
 <script src="js/modules/overlays.js?v=workspace-20261205"></script>
 <script src="js/modules/atlas.js?v=20261202b"></script>
 <script src="js/modules/home.js?v=20261206-color2"></script>
 <script src="js/modules/lookup-palette.js?v=20261203q"></script>
 <script src="js/modules/garage.js?v=20261207-flow"></script>
-<script src="js/app.js?v=20261207-flow"></script>
+<script src="js/app.js?v=20261207-prompt"></script>
 </body>
 </html>

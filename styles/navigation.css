@@ -244,6 +244,17 @@ body.search-overlay-open .app-scroll {
   justify-content: center;
   gap: 3px;
 }
+.compare-entry-label {
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  #btnCompareResults { padding-inline: 4px; }
+  .compare-entry-label { font-size: 13px; }
+}
+
 #resultCompareCount {
   position: static;
   align-self: flex-start;

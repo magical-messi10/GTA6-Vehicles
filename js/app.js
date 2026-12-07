@@ -535,6 +535,9 @@ async function startVehicleIndex() {
     ctx.overlays.bindPersonalEvents(personalPanel);
     ctx.garage.bind();
     const compactLookup = matchMedia("(max-width: 720px)");
+    const narrowSearch = matchMedia("(max-width: 379px)");
+    ctx.searchPlaceholder = () => ctx.desktopWorkbench.matches ? "搜索车辆、品牌或现实原型"
+      : narrowSearch.matches ? "车名/品牌/原型" : "车名/品牌/现实原型";
     const stackedConditions = matchMedia("(width < 650px)");
     const toolbar = document.getElementById("resultToolbar");
     const conditions = document.querySelector("#appMain .active-filters");
@@ -544,7 +547,8 @@ async function startVehicleIndex() {
     const sources = personalPanel.querySelector(".personal-sources");
     ctx.syncLookupPresentation = () => {
       const compact = compactLookup.matches;
-      searchInput.placeholder = compact ? "车名/品牌/原型" : "搜索车辆、品牌或现实原型";
+      if (ctx.searchOverlay) ctx.searchOverlay.syncSearchScope();
+      else searchInput.placeholder = ctx.searchPlaceholder();
       const active = document.activeElement;
       const conditionFocused = conditions.contains(active);
       if (stackedConditions.matches && conditions.parentElement === tools) toolbar.after(conditions);
@@ -560,6 +564,8 @@ async function startVehicleIndex() {
       palette.querySelector("summary").textContent = inlinePalette ? "配色试调" : "外观设置";
     };
     compactLookup.addEventListener("change", ctx.syncLookupPresentation);
+    narrowSearch.addEventListener("change", ctx.syncLookupPresentation);
+    ctx.desktopWorkbench.addEventListener("change", ctx.syncLookupPresentation);
     stackedConditions.addEventListener("change", ctx.syncLookupPresentation);
     ctx.syncLookupPresentation();
 
@@ -964,7 +970,7 @@ async function startVehicleIndex() {
         const icon = searchContentEl.querySelector(".search-icon");
         const availableLeft = Math.max(track.left, brand.right + 4);
         const availableRight = Math.min(track.right, actions.left - 4);
-        const width = Math.min(144, Math.max(1, availableRight - availableLeft));
+        const width = Math.min(184, Math.max(1, availableRight - availableLeft));
         const left = availableLeft;
         const desktop = ctx.desktopWorkbench.matches;
         slot = {

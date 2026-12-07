@@ -83,7 +83,6 @@ body:not(.is-portal-view) {
   }
 }
 
-#appTopbar .garage-link > svg { display: none; }
 #appTopbar .garage-link {
   width: auto;
   display: inline-flex;
@@ -100,6 +99,9 @@ body:not(.is-portal-view) {
     color: var(--lookup-accent-ink);
     transform: translateY(-1px);
   }
+}
+@media (max-width: 1099px) {
+  #appTopbar .garage-link { display: none; }
 }
 body.is-garage-view :is(#vaIntro, #appMain, #searchTrack, #floatingExpandDock) { display: none; }
 body.is-garage-view #brandHome { visibility: visible; }
@@ -736,9 +738,6 @@ body.is-garage-view #brandHome .brand-badge { opacity: 1; transform: none; }
 }
 
 @media (max-width: 720px) {
-  #appTopbar .garage-link { padding-inline: 0; }
-  #appTopbar .garage-link-label { display: none; }
-  #appTopbar .garage-link > svg { display: block; }
   #appTopbar .topbar-utilities { gap: 0; }
   .search-row-year { display: none; }
 

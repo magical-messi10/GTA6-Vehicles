@@ -44,7 +44,7 @@
 
     function syncSearchScope() {
       const { limited, label } = ctx.filters.searchScope();
-      searchInput.placeholder = limited ? label : "搜索车辆、品牌或现实原型";
+      searchInput.placeholder = ctx.desktopWorkbench.matches && limited ? label : ctx.searchPlaceholder();
       searchInput.setAttribute("aria-label", limited ? label : "搜索全部车辆、品牌或现实原型");
       searchScopeLabel.textContent = label;
       searchAllVehicles.hidden = !limited;
