@@ -501,9 +501,9 @@
           const homeNav = document.getElementById("homeNav");
           const entryBtn = document.getElementById("heroEntryTrigger");
           const entryBot = entryBtn ? entryBtn.getBoundingClientRect().bottom : (vh * 0.52 - y);
-          const pastHero = entryBtn ? entryBot < 64 : y > vh * 0.52;
+          const navBottom = homeNav?.getBoundingClientRect().bottom ?? 54;
+          const pastHero = entryBtn ? entryBot < navBottom + 10 : y > vh * 0.52;
           if (homeNav) {
-            const navBottom = homeNav.getBoundingClientRect().bottom;
             const paper = document.getElementById("section-marques")?.getBoundingClientRect();
             const overPaper = Boolean(paper && paper.top <= navBottom && paper.bottom > navBottom);
             homeNav.classList.toggle("is-past-hero", pastHero);
@@ -763,9 +763,10 @@
             return;
           }
           const head = el.querySelector(".band-head");
+          const navBottom = document.getElementById("homeNav")?.getBoundingClientRect().bottom ?? 54;
           const targetTop = head
-            ? Math.max(0, head.getBoundingClientRect().top + window.scrollY - 76)
-            : Math.max(0, el.getBoundingClientRect().top + window.scrollY - 54);
+            ? Math.max(0, head.getBoundingClientRect().top + window.scrollY - navBottom - 22)
+            : Math.max(0, el.getBoundingClientRect().top + window.scrollY - navBottom);
           window.scrollTo({ top: targetTop, behavior });
         });
       });

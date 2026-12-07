@@ -190,12 +190,10 @@ body:not(.is-home-view) #view-home {
 
 .home-nav {
   --home-nav-ground: var(--night-elevated);
-  --home-nav-tint: color-mix(in srgb, var(--night-elevated) 34%, transparent);
 }
 
 .home-nav.is-paper-nav {
   --home-nav-ground: var(--paper-ground);
-  --home-nav-tint: transparent;
 }
 
 .home-nav::before {
@@ -209,23 +207,10 @@ body:not(.is-home-view) #view-home {
 }
 
 @media (max-width: 1099px) {
-  .home-nav::before {
-    background: var(--home-nav-tint);
-    -webkit-backdrop-filter: blur(22px) saturate(1.2);
-    backdrop-filter: blur(22px) saturate(1.2);
-    -webkit-mask-image: linear-gradient(#000 28%, rgb(0 0 0 / .45) 62%, transparent 94%);
-    mask-image: linear-gradient(#000 28%, rgb(0 0 0 / .45) 62%, transparent 94%);
-  }
-  .home-nav::after {
-    content: "";
-    position: absolute;
-    inset: 0 0 -18px;
-    z-index: -1;
-    pointer-events: none;
-    -webkit-backdrop-filter: blur(8px) saturate(1.1);
-    backdrop-filter: blur(8px) saturate(1.1);
-    -webkit-mask-image: linear-gradient(#000 40%, rgb(0 0 0 / .4) 76%, transparent);
-    mask-image: linear-gradient(#000 40%, rgb(0 0 0 / .4) 76%, transparent);
+  #view-home { --home-safe-top: env(safe-area-inset-top, 0px); }
+  .home-nav {
+    height: calc(54px + var(--home-safe-top));
+    padding-block-start: var(--home-safe-top);
   }
 }
 
@@ -343,7 +328,7 @@ body:not(.is-home-view) #view-home {
   position: relative;
   isolation: isolate;
   min-height: 100svh;
-  padding: calc(54px + clamp(18px, 3vh, 36px)) var(--gutter) clamp(32px, 5vh, 54px);
+  padding: calc(54px + var(--home-safe-top, 0px) + clamp(18px, 3vh, 36px)) var(--gutter) clamp(32px, 5vh, 54px);
   display: grid;
   place-items: center;
   background: var(--night-grad);
@@ -1460,7 +1445,7 @@ body:not(.is-home-view) #view-home {
 
 @media (max-width: 760px) {
   .home-nav {
-    padding: 0 12px;
+    padding-inline: 12px;
     gap: 6px;
   }
 
@@ -1478,7 +1463,7 @@ body:not(.is-home-view) #view-home {
   }
 
   .hero-stage {
-    padding: 58px 16px calc(36px + env(safe-area-inset-bottom, 0px));
+    padding: calc(58px + var(--home-safe-top, 0px)) 16px calc(36px + env(safe-area-inset-bottom, 0px));
     min-height: 600px;
     height: 100svh;
     max-height: 880px;
