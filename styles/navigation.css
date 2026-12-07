@@ -93,7 +93,12 @@ body.search-overlay-open .app-scroll {
   background: transparent;
   color: inherit;
   cursor: pointer;
-  transition: background-color var(--dur-ui) var(--ease-out), scale var(--dur-press) var(--ease-out);
+  transition: color var(--dur-ui) var(--ease-out), transform var(--dur-ui) var(--ease-out), scale var(--dur-press) var(--ease-out);
+}
+
+.topbar :is(.brand-logo, .top-action, .search-clear) svg,
+#btnClosePersonal svg {
+  transition: transform var(--dur-ui) var(--ease-out);
 }
 
 .topbar .brand-badge { display: block; width: 29px; height: 22px; }
@@ -267,8 +272,7 @@ body.search-overlay-open .app-scroll {
   overflow: auto;
   overscroll-behavior: contain;
   border: 0;
-  border-inline-start: 1px solid var(--nav-glint);
-  border-top: 2px solid var(--lookup-accent);
+
   border-radius: var(--nav-radius) 0 0 var(--nav-radius);
   background: var(--nav-panel);
   color: var(--nav-ink);
@@ -326,6 +330,7 @@ body.search-overlay-open .app-scroll {
 }
 
 .personal-action + .personal-action { margin-top: 4px; }
+.personal-action > svg:first-child { width: 21px; height: 21px; }
 .personal-action .personal-chevron { width: 16px; height: 16px; }
 .personal-count { display: inline-block; overflow: clip; font: 600 16px var(--font-outfit); font-variant-numeric: tabular-nums; }
 .personal-action { position: relative; }
@@ -348,13 +353,11 @@ body.search-overlay-open .app-scroll {
 @media (hover: hover) {
   .topbar :is(.brand-logo, .top-action, .search-clear):hover,
   #btnClosePersonal:hover {
-    background: transparent;
     color: var(--lookup-accent-ink);
   }
   .topbar :is(.brand-logo, .top-action, .search-clear):hover svg,
   #btnClosePersonal:hover svg { transform: scale(1.06); }
   .personal-action:hover {
-    background: color-mix(in srgb, var(--lookup-accent) 5%, transparent);
     color: var(--lookup-accent-ink);
   }
   .personal-action:hover::before { transform: scaleY(1); }

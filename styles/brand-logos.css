@@ -4,8 +4,8 @@
 :is(#brandBrowser, #brandSheet) .emblem[class*=" g-"].has-art {
   --art-current-filter: var(--game-index-filter, var(--art-light-filter));
 }
-@media (width <= 720px) {
-  :is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"] { --game-index-filter: none; }
+:is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"] .emblem[class*=" g-"].has-art {
+  --game-index-filter: var(--art-dark-filter, none);
 }
 .emblem.g-vapid{--art:url("../assets/logos/game/vapid.webp");--art-w:74%;--art-h:66%;--art-inline-ratio:1.8;--art-inline-h:86%;--art-light-filter:none}
 .emblem.g-declasse{--art:url("../assets/logos/vi/game/declasse.webp");--art-w:60%;--art-h:81%;--art-inline-ratio:1.18;--art-inline-h:86%;--art-light-filter:none}

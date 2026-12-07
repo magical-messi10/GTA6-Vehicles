@@ -55,9 +55,23 @@
       }
     }
 
+    let desktopExit = null;
+
     function setDesktopInspectorOpen(open) {
       if (!open) stopPagerHandoff();
       const docked = ctx.desktopWorkbench.matches;
+      if (!open && docked && desktopInspectorClosed && desktopExit) return;
+      let returningPose;
+      if (open && desktopExit) {
+        const paint = getComputedStyle(detailSheet);
+        returningPose = { opacity: paint.opacity, transform: paint.transform };
+        desktopExit.cancel();
+        desktopExit = null;
+        detailSheet.classList.remove("is-desktop-inspector-leaving");
+        detailSheet.style.removeProperty("--inspector-exit-width");
+      }
+      const exitingWidth = docked && !open && !desktopInspectorClosed && !ctx.reducedMotion.matches &&
+        !document.body.classList.contains("is-garage-view") ? detailSheet.getBoundingClientRect().width : 0;
       const anchor = docked ? ctx.filters.captureScrollAnchor() : null;
       const scroller = document.getElementById("appScroll");
       const shouldFlip = docked && ctx.state.view === "cards" && !ctx.reducedMotion.matches && desktopInspectorClosed === open;
@@ -66,6 +80,10 @@
         : null;
       desktopInspectorClosed = !open;
       const stage = document.getElementById("workspaceStage");
+      if (exitingWidth) {
+        detailSheet.style.setProperty("--inspector-exit-width", exitingWidth + "px");
+        detailSheet.classList.add("is-desktop-inspector-leaving");
+      }
       stage.classList.toggle("is-inspector-closed", desktopInspectorClosed);
       if (docked) {
         detailSheet.inert = desktopInspectorClosed;
@@ -73,7 +91,26 @@
         if (desktopInspectorClosed) syncInspectedCard(null);
         if (anchor) ctx.filters.restoreScrollAnchor(anchor);
         if (shouldFlip && prevRects?.size) {
-          ctx.motion.playFlip(document.querySelectorAll("#contentRoot .lookup-card"), prevRects, { keyOf: el => el.dataset.cardKey, viewportEl: scroller, maxItems: 20 });
+          ctx.motion.playFlip(document.querySelectorAll("#contentRoot .lookup-card"), prevRects, {
+            keyOf: el => el.dataset.cardKey, viewportEl: scroller, maxItems: 20, duration: 260, scaleSize: true
+          });
+        }
+        if (exitingWidth) {
+          const exit = detailSheet.animate([
+            { transform: "translateX(0)", opacity: 1 },
+            { transform: "translateX(36px)", opacity: 0 }
+          ], { duration: 235, easing: "cubic-bezier(.45,0,.22,1)", fill: "both" });
+          desktopExit = exit;
+          exit.finished.catch(() => {}).then(() => {
+            if (desktopExit !== exit) return;
+            desktopExit = null;
+            detailSheet.classList.remove("is-desktop-inspector-leaving");
+            detailSheet.style.removeProperty("--inspector-exit-width");
+            exit.cancel();
+          });
+        } else if (returningPose && !ctx.reducedMotion.matches) {
+          detailSheet.animate([returningPose, { transform: "none", opacity: 1 }],
+            { duration: 185, easing: "cubic-bezier(.16,1,.3,1)" });
         }
         ctx.syncUrlState();
       }
@@ -167,10 +204,12 @@
       const selected = U.isFavorite(ctx.state.garage[ctx.state.activeDrawerId]);
       button.setAttribute("aria-pressed", String(selected));
       button.querySelector("span").textContent = selected ? "已收藏" : "收藏";
+      button.title = selected ? "已收藏" : "收藏";
       button.setAttribute("aria-label", selected ? "取消收藏" : "收藏");
       if (pagerBtn) {
         pagerBtn.setAttribute("aria-pressed", String(selected));
         pagerBtn.setAttribute("aria-label", selected ? "取消收藏" : "收藏");
+        pagerBtn.title = button.title;
       }
     }
 
@@ -182,10 +221,12 @@
       btn.innerHTML = svg + "<span>" + (selected ? "已加入对比" : "加入对比") + "</span>";
       btn.setAttribute("aria-pressed", String(selected));
       btn.setAttribute("aria-label", selected ? "从对比移除此车" : "加入对比");
+      btn.title = selected ? "已加入对比" : "加入对比";
       if (pagerBtn) {
         pagerBtn.innerHTML = svg;
         pagerBtn.setAttribute("aria-pressed", String(selected));
         pagerBtn.setAttribute("aria-label", selected ? "从对比移除此车" : "加入对比");
+        pagerBtn.title = btn.title;
       }
       const openBtn = document.getElementById("btnShowDrawerCompare");
       openBtn.hidden = ctx.state.compareIds.length < 2;

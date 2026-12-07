@@ -22,8 +22,11 @@
   display: none;
 }
 
-#detailDrawer .gallery-viewport.is-dragging {
+#detailDrawer .gallery-viewport:is(.is-dragging, .is-animating) {
   scroll-snap-type: none;
+}
+
+#detailDrawer .gallery-viewport.is-dragging {
   cursor: grabbing;
 }
 

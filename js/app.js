@@ -360,6 +360,10 @@ async function startVehicleIndex() {
     function settleResults() {
       playCatalogLayout(before, scroller);
     }
+    const main = document.getElementById("appMain");
+    const keepSearchDock = ctx.desktopWorkbench.matches && Boolean(ctx.state.search.trim()) &&
+      (main.classList.contains("is-desktop-query") || scroller.scrollTop > 4);
+    main.classList.toggle("is-desktop-query", keepSearchDock);
     const filtered = ctx.filters.getFilteredVehicles();
     lastFilteredCount = filtered.length;
     const filteredActive = ctx.filters.hasActiveFilters();
@@ -389,6 +393,7 @@ async function startVehicleIndex() {
     ctx.filters.syncFilterOptions(filtered.length);
 
     ctx.filters.renderActiveFilters();
+    ctx.searchOverlay?.syncSearchScope();
     document.getElementById("btnResetFilters").hidden = !ctx.filters.hasActiveFilters();
 
     const focusedCompareId = root.contains(document.activeElement) ? document.activeElement.dataset.compareId : null;
@@ -422,10 +427,12 @@ async function startVehicleIndex() {
           <h3>没有找到符合条件的载具</h3>
           <p>换个关键词，或清除部分筛选条件。</p>
           ${recentKey ? '<button type="button" class="btn btn-cyan" id="emptyUndoFilterBtn">移除最近的筛选</button>' : ""}
+          ${ctx.desktopWorkbench.matches && ctx.state.search.trim() && ctx.filters.searchScope().limited ? '<button type="button" class="btn btn-cyan" id="searchAllEmptyBtn">清除筛选，搜全部</button>' : ""}
           <button type="button" class="btn" id="emptyResetBtn">重置全部筛选</button>
         </div>
       `;
       document.getElementById("emptyResetBtn").addEventListener("click", ctx.filters.resetFiltersAndFocusResults);
+      document.getElementById("searchAllEmptyBtn")?.addEventListener("click", ctx.searchOverlay.searchAcrossCatalog);
       document.getElementById("emptyUndoFilterBtn")?.addEventListener("click", () => {
         Array.from(document.querySelectorAll("#activeFilterChips button"))
           .find(chip => chip.dataset.filterKey === recentKey)?.click();
@@ -919,6 +926,7 @@ async function startVehicleIndex() {
       const brandEl = document.getElementById("brandHome");
       const actionsEl = document.getElementById("actionsSlot");
       const lookupTitle = document.querySelector("#vaIntro h1");
+      const toolbarEl = document.getElementById("resultToolbar");
       const ENTER_EDGE = 6;   // hero bottom within 6px of the topbar line -> dock
       const EXIT_EDGE = 18;   // hero bottom 18px below the line -> release (12px hysteresis)
       const clamp01 = v => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -1182,12 +1190,19 @@ async function startVehicleIndex() {
       const desktopSearchLayout = bar => {
         const frame = heroRect();
         const top = Math.max((bar.height - frame.height) / 2, frame.top - bar.top);
+        const scrolled = appScrollEl.scrollTop > 4;
         searchTrackEl.style.setProperty("--workspace-search-left", frame.left - bar.left + "px");
         searchTrackEl.style.setProperty("--workspace-search-top", top + "px");
         searchTrackEl.style.setProperty("--workspace-search-width", frame.width + "px");
         searchInput.tabIndex = 0;
-        document.body.classList.toggle("va-scrolled", appScrollEl.scrollTop > 4);
-        syncBrandVisibility(bar);
+        document.body.classList.toggle("va-scrolled", scrolled);
+        document.body.classList.toggle("va-toolbar-stuck", scrolled && !!toolbarEl && toolbarEl.getBoundingClientRect().top <= bar.bottom + 1);
+        if (lookupTitle) {
+          const passed = lookupTitle.getBoundingClientRect().top <= bar.bottom - 4;
+          topbar.classList.toggle("has-passed-title", passed);
+        } else {
+          syncBrandVisibility(bar);
+        }
       };
 
       const syncDock = () => {
@@ -1195,9 +1210,11 @@ async function startVehicleIndex() {
         if (document.body.classList.contains("is-portal-view") || overlayOpen()) return;
         if (ctx.garage.isActive()) {
           document.body.classList.toggle("va-scrolled", appScrollEl.scrollTop > 4);
+          document.body.classList.remove("va-toolbar-stuck");
           return;
         }
         if (ctx.desktopWorkbench.matches) { desktopSearchLayout(topbar.getBoundingClientRect()); return; }
+        document.body.classList.remove("va-toolbar-stuck");
         const hero = heroRect();
         const bar = topbar.getBoundingClientRect();
         const line = bar.bottom;
@@ -1227,6 +1244,7 @@ async function startVehicleIndex() {
         if (document.body.classList.contains("is-portal-view") || overlayOpen()) return;
         if (ctx.garage.isActive()) {
           document.body.classList.toggle("va-scrolled", appScrollEl.scrollTop > 4);
+          document.body.classList.remove("va-toolbar-stuck");
           return;
         }
         const bar = topbar.getBoundingClientRect();
@@ -1235,6 +1253,7 @@ async function startVehicleIndex() {
           desktopSearchLayout(bar);
           return;
         }
+        document.body.classList.remove("va-toolbar-stuck");
         const line = bar.bottom;
         const wasDocked = phase === "s1" || phase === "out";
         syncBrandVisibility(bar);

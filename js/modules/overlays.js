@@ -389,9 +389,12 @@
       const rect = button.getBoundingClientRect();
       const popRect = glossaryPopover.getBoundingClientRect();
       const left = Math.max(12, Math.min(window.innerWidth - popRect.width - 12, rect.left - 8));
-      const top = rect.bottom + 8 + popRect.height <= window.innerHeight - 12
+      const below = rect.bottom + 8 + popRect.height <= window.innerHeight - 12;
+      const top = below
         ? rect.bottom + 8
         : Math.max(12, rect.top - popRect.height - 8);
+      glossaryPopover.dataset.side = below ? "bottom" : "top";
+      glossaryPopover.style.transformOrigin = Math.round(Math.max(12, Math.min(popRect.width - 12, rect.left + rect.width / 2 - left))) + "px " + (below ? "0%" : "100%");
       glossaryPopover.style.left = left + "px";
       glossaryPopover.style.top = top + "px";
     }

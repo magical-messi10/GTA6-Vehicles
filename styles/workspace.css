@@ -9,6 +9,15 @@ body:not(.is-portal-view) {
   padding-inline-start: max(var(--workspace-gutter), env(safe-area-inset-left));
   padding-inline-end: max(var(--workspace-gutter), env(safe-area-inset-right));
 }
+.garage-view:not([hidden]) {
+  transition: transform var(--dur-ui) var(--ease-out), opacity 220ms var(--ease-out);
+}
+@starting-style {
+  .garage-view:not([hidden]) {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
 @media (width > 720px) {
   #vaIntro, #appMain.lookup-layout {
     max-width: none;
@@ -52,6 +61,29 @@ body:not(.is-portal-view) {
   min-height: 44px;
 }
 @media (width > 720px) { #appTopbar .topbar-utilities { gap: 8px; } }
+@media (min-width: 1100px) {
+  .workspace-stage.is-inspector-closed #detailDrawer.is-desktop-inspector-leaving {
+    display: flex;
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: var(--inspector-exit-width);
+    height: 100%;
+    z-index: 35;
+    pointer-events: none;
+    transition: none;
+  }
+  #appMain .lookup-card.is-inspected .result-card-main {
+    background: var(--lookup-selection);
+  }
+  #appMain .lookup-card.is-inspected .result-card-main :is(.result-card-name, .card-en, .card-foot, .card-foot *) {
+    color: var(--paper-cream);
+  }
+  #appMain.is-desktop-query #contentRoot {
+    min-block-size: max(0px, calc(100dvh - var(--nav-inset, 54px)));
+  }
+}
+
+#appTopbar .garage-link > svg { display: none; }
 #appTopbar .garage-link {
   width: auto;
   display: inline-flex;
@@ -65,7 +97,8 @@ body:not(.is-portal-view) {
 }
 @media (hover: hover) {
   #appTopbar .garage-link:hover {
-    box-shadow: inset 0 -2px 0 var(--lookup-accent);
+    color: var(--lookup-accent-ink);
+    transform: translateY(-1px);
   }
 }
 body.is-garage-view :is(#vaIntro, #appMain, #searchTrack, #floatingExpandDock) { display: none; }
@@ -91,10 +124,6 @@ body.is-garage-view #brandHome .brand-badge { opacity: 1; transform: none; }
   padding-bottom: 10px;
 }
 #appMain .lookup-card.is-inspected { box-shadow: none; }
-#appMain .lookup-card.is-inspected .result-card-name {
-  border-inline-start: 3px solid var(--lookup-accent-ink);
-  padding-inline-start: 7px;
-}
 #appMain .result-card-main:focus-visible { outline: 2px solid var(--lookup-accent-ink); outline-offset: 3px; }
 #compareSearch:focus { border-color: var(--line-control); outline: 2px solid var(--lookup-accent-ink); outline-offset: 0; }
 #detailDrawer .drawer-actions :is(#favoriteToggle, #drawerCompareBtn, #btnCloseDrawer) { box-shadow: none; border-color: transparent; }
@@ -455,6 +484,7 @@ body.is-garage-view #brandHome .brand-badge { opacity: 1; transform: none; }
   padding: 28px 24px;
   background: var(--paper-canvas);
   border: 1px solid var(--line-structural);
+  animation: catalog-reveal var(--dur-ui) var(--ease-out) both;
 }
 .garage-empty-icon {
   width: 28px;
@@ -488,14 +518,10 @@ body.is-garage-view #brandHome .brand-badge { opacity: 1; transform: none; }
   .garage-slot-car:hover strong { color: var(--lookup-accent-ink); }
   .garage-card-compare:hover { color: var(--lookup-accent-ink); }
   .garage-remove:hover { color: var(--loss-ink); }
-  .garage-clear-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .garage-clear-btn:hover { opacity: .76; }
   .garage-compare-cta:not(.is-ready):hover {
     border-color: var(--lookup-accent);
     color: var(--lookup-accent-ink);
-  }
-  .garage-compare-cta.is-ready:hover,
-  .garage-primary:hover {
-    background: color-mix(in oklab, var(--lookup-selection) 84%, var(--ink-primary));
   }
 }
 
@@ -509,9 +535,10 @@ body.is-garage-view #brandHome .brand-badge { opacity: 1; transform: none; }
     gap: var(--workspace-gap);
   }
   #vaIntro { min-height: calc(125px + var(--nav-inset)); padding-block: calc(var(--nav-inset) + 12px) 20px; }
-  #vaIntro .lookup-lockup-title { margin: 0; }
+  #vaIntro .lookup-lockup-title { margin: 0; transition: opacity 140ms var(--ease-out); }
+  body:has(#appTopbar.has-passed-title) #vaIntro .lookup-lockup-title { opacity: 0; }
   #vaIntro .lookup-lockup { width: min(135px, 100%); height: auto; }
-  #vaHeroSearch { visibility: hidden; }
+  #vaHeroSearch { visibility: hidden; width: min(100%, 560px); }
   #appTopbar .topbar-inner { position: static; }
   body:not(.is-garage-view) #appTopbar #searchTrack {
     position: absolute;
@@ -523,20 +550,58 @@ body.is-garage-view #brandHome .brand-badge { opacity: 1; transform: none; }
     opacity: 1;
     overflow: visible;
     border-bottom: 1px solid var(--line-control);
+    transition: border-color 160ms var(--ease-out);
   }
-  #appTopbar #searchTrack:focus-within { border-bottom-color: var(--lookup-accent-ink); }
+  body:not(.is-garage-view) #appTopbar #searchTrack:focus-within { border-bottom-color: var(--lookup-accent-ink); }
+  body.va-scrolled:not(.is-garage-view) #appTopbar #searchTrack { border-bottom-color: transparent; }
   #appTopbar #searchContent { pointer-events: auto; inset-inline: 0; }
   #appTopbar #searchInput { border: 0; box-shadow: none; font-size: 1rem; }
   #appTopbar #searchInput::placeholder { font-size: inherit; }
   #appTopbar #searchInput:focus { outline: 0; }
   #appTopbar #searchTrack:where(html:not([data-focus-input="pointer"]) *):has(#searchInput:focus-visible) { outline: 2px solid var(--lookup-accent-ink); outline-offset: 2px; }
   #appTopbar .topbar-utilities { margin-inline-start: auto; }
+  #appMain .toolbar {
+    background: transparent;
+    border-bottom: 1px solid transparent;
+    padding-block: 8px 12px;
+    margin-block: 0 14px;
+    transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+  }
+  body.va-toolbar-stuck #appMain .toolbar {
+    background: var(--paper-ground);
+    border-bottom-color: var(--line-hairline);
+  }
+  #appMain #resultToolbar .view-switch .view-btn { gap: 0; }
   #appMain .lookup-sidebar { padding: 0 14px 10px 0; }
   #brandBrowser .brand-page { gap: 2px 6px; }
   #brandBrowser .brand-page .brand-choice { padding: 4px 2px; min-height: 56px; }
   #brandBrowser .brand-page .emblem { --logo-height: 34px; height: 34px; }
-  #appMain .cards-grid { grid-template-columns: repeat(auto-fit, minmax(min(205px, 100%), 1fr)); gap: 22px 16px; }
+  #appMain .cards-grid { grid-template-columns: repeat(auto-fill, minmax(min(194px, 100%), 1fr)); gap: 22px 16px; }
   .workspace-stage.is-inspector-closed #appMain .cards-grid { grid-template-columns: repeat(auto-fill, minmax(min(232px, 100%), 1fr)); }
+  .workspace-stage:not(.is-inspector-closed) #detailDrawer {
+    transition: transform var(--dur-ui) var(--ease-out), opacity 220ms var(--ease-out);
+  }
+  @starting-style {
+    .workspace-stage:not(.is-inspector-closed) #detailDrawer {
+      opacity: 0;
+      transform: translateX(18px);
+    }
+  }
+  #activeFilterChips > button[data-filter="search"] { display: none; }
+  #appMain .active-filters:not(:has(#activeFilterChips > button:not([data-filter="search"]))) { display: none; }
+  #appMain .result-tools:not(:has(#activeFilterChips > button:not([data-filter="search"]))) { --workspace-tools-row: 1; }
+  #appMain .result-tools:has(#activeFilterChips > button:is([data-filter="game"], [data-filter="real"])):not(:has(#activeFilterChips > button:not([data-filter="game"], [data-filter="real"], [data-filter="search"]))) {
+    --workspace-tools-row: 1;
+  }
+  #appMain .result-tools:has(#activeFilterChips > button:is([data-filter="game"], [data-filter="real"])):not(:has(#activeFilterChips > button:not([data-filter="game"], [data-filter="real"], [data-filter="search"]))) > .active-filters {
+    grid-column: 2;
+    align-self: center;
+    min-height: 0;
+    margin: 0;
+  }
+  #appMain .result-tools:has(#activeFilterChips > button:is([data-filter="game"], [data-filter="real"])):not(:has(#activeFilterChips > button:not([data-filter="game"], [data-filter="real"], [data-filter="search"]))) #btnResetFilters {
+    display: none;
+  }
   #detailDrawer::before { display: none; }
 }
 @media (min-width: 721px) and (max-width: 1099px) {
@@ -554,12 +619,6 @@ body.is-garage-view #brandHome .brand-badge { opacity: 1; transform: none; }
 @media (max-width: 720px) {
   body:not(.is-portal-view) { --workspace-gutter: 18px; }
   #filterDrawer .filter-drawer-body .filter-option { min-height: 48px; }
-  #filterDrawer .filter-option[aria-pressed="true"] {
-    background: var(--bg-surface-3);
-    color: var(--lookup-accent-ink);
-    font-weight: 650;
-  }
-  #filterDrawer .filter-option[aria-pressed="true"]::after { content: "✓"; margin-inline-start: 4px; }
   #filterDrawer .filter-drawer-foot { padding-block-end: max(12px, env(safe-area-inset-bottom)); }
   #filterDrawer .filter-drawer-apply { min-height: 50px; }
   .garage-view { padding-block-start: 12px; }
@@ -569,26 +628,14 @@ body.is-garage-view #brandHome .brand-badge { opacity: 1; transform: none; }
   .garage-columns { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .garage-comparison { position: static; }
 }
-@media (width > 720px) {
-  :is(#brandBrowser, #brandSheet) .brand-mode::before,
-  :is(#brandBrowser, #brandSheet) .brand-mode-light { display: none; }
-  :is(#brandBrowser, #brandSheet) [data-brand-mode][aria-pressed="true"] { color: var(--ink); box-shadow: inset 0 -2px currentColor; }
-  :is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"] { background: transparent; color: var(--ink); }
-  :is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"] .brand-primary {
-    color: var(--ink);
-    font-weight: 750;
-    text-decoration: underline 2px var(--lookup-accent-ink);
-    text-underline-offset: 4px;
-  }
-  :is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"] .brand-secondary { color: var(--ink-muted); }
-  :is(#brandBrowser, #brandSheet) :is([data-brand-mode], .brand-choice):focus-visible { outline-color: var(--lookup-accent-ink); }
-}
+
 
 @media (forced-colors: active) {
   #compareSearch:focus, #appTopbar #searchTrack:has(#searchInput:focus-visible),
   #appMain .result-card-main:focus-visible { outline-color: Highlight; }
-  #appMain .lookup-card.is-inspected .result-card-name { border-inline-start-color: Highlight; }
-  :is(#brandBrowser, #brandSheet) [data-brand-mode][aria-pressed="true"] { border-block-end: 2px solid Highlight; }
+  #appMain .lookup-card.is-inspected { outline: 2px solid Highlight; outline-offset: -2px; }
+  :is(#brandBrowser, #brandSheet) :is([data-brand-mode], .brand-choice)[aria-pressed="true"],
+  #compareModalBackdrop .compare-switch[aria-pressed="true"] { border: 1px solid Highlight; }
 }
 
 @media (min-width: 650px) {
@@ -689,7 +736,10 @@ body.is-garage-view #brandHome .brand-badge { opacity: 1; transform: none; }
 }
 
 @media (max-width: 720px) {
-  body:not(.is-garage-view) #appTopbar .garage-link { display: none; }
+  #appTopbar .garage-link { padding-inline: 0; }
+  #appTopbar .garage-link-label { display: none; }
+  #appTopbar .garage-link > svg { display: block; }
+  #appTopbar .topbar-utilities { gap: 0; }
   .search-row-year { display: none; }
 
   /* Keep the four result commands in their original row as conditions wrap below. */
@@ -764,8 +814,64 @@ body.is-garage-view #brandHome .brand-badge { opacity: 1; transform: none; }
   #appMain .brand-rail .brand-choice .emblem { --logo-height: 24px; }
 }
 
+#searchOverlay .search-scope-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0 12px;
+  min-height: 44px;
+  margin-block-end: 6px;
+  color: var(--ink-muted);
+  font-size: .875rem;
+}
+#searchOverlay #searchAllVehicles {
+  min-height: 44px;
+  color: var(--lookup-accent-ink);
+}
+#searchOverlay #searchAllVehicles[hidden] { display: none; }
+#searchOverlay #searchAllVehicles.is-empty-action {
+  display: inline-flex;
+  align-items: center;
+  margin-block-start: 4px;
+}
+#searchOverlay #searchAllVehicles.is-empty-action[hidden] { display: none; }
+#searchOverlay #searchEmpty:not([hidden]) {
+  text-align: start;
+  display: grid;
+  justify-items: start;
+  padding: 14px 0;
+}
+#searchOverlay #searchEmpty p { margin: 0; }
+
+.garage-stat.garage-stat-action { text-align: start; color: inherit; }
+.garage-stat-action strong::after { content: " ↗" / ""; font-size: .72em; color: var(--lookup-accent-ink); }
+
+#detailDrawer :is(#favoriteToggle, #drawerCompareBtn)[aria-pressed="true"],
+#detailDrawer #vehiclePager .pager-vehicle-actions .pager-action[aria-pressed="true"] {
+  color: var(--lookup-accent-ink);
+  background: var(--bg-surface-3);
+}
+@media (width < 1100px) {
+  #detailDrawer #vehiclePager {
+    grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr);
+  }
+  #vehiclePager .pager-vehicle-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding-inline: 4px;
+    background: var(--paper-ground);
+    border-radius: 5px;
+  }
+}
 @media (min-width: 1100px) {
-  #workspaceStage:not(.is-inspector-closed) #vaHeroSearch {
-    width: min(100%, 560px);
+  #vehiclePager .pager-vehicle-actions { display: none; }
+}
+
+@media (forced-colors: active) {
+  #detailDrawer :is(#favoriteToggle, #drawerCompareBtn, #pagerFavBtn, #pagerCompareBtn)[aria-pressed="true"] {
+    outline: 1px solid Highlight;
+    outline-offset: -2px;
   }
 }

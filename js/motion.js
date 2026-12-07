@@ -453,7 +453,7 @@
   function playFlip(items, prevRects, {
     keyOf = item => item.dataset.id, viewportEl, maxItems = 20, duration = panel, ordered = false,
     enter = ui, enterDelay = 0, enterOpacity = .75, enterY = 8, fallback,
-    layoutEasing = easeSnap, maxDistance = Infinity, retainVelocity = false
+    layoutEasing = easeSnap, maxDistance = Infinity, retainVelocity = false, scaleSize = false
   } = {}) {
     if (reduced.matches || !items || !prevRects) return;
     for (const { item, rect: last } of visibleFlipItems(items, viewportEl, maxItems, ordered)) {
@@ -464,14 +464,17 @@
         const dx = first.left - last.left;
         const dy = first.top - last.top;
         const distance = Math.hypot(dx, dy);
-        if (distance <= maxDistance && (distance > 0.5 || first.opacity < .99 ||
+        const sx = scaleSize && last.width ? first.width / last.width : 1;
+        const sy = scaleSize && last.height ? first.height / last.height : 1;
+        const resized = Math.abs(sx - 1) + Math.abs(sy - 1) > .01;
+        if (distance <= maxDistance && (distance > 0.5 || resized || first.opacity < .99 ||
             (retainVelocity && Math.hypot(first.vx || 0, first.vy || 0) > .01))) {
-          anim = retainVelocity
+          anim = retainVelocity && !resized
             ? moveLayout(item, { x: dx, y: dy, vx: first.vx, vy: first.vy, duration })
             : item.animate(
             [
-              { transform: `translate3d(${dx}px, ${dy}px, 0)`, opacity: first.opacity },
-              { transform: "none", opacity: 1 }
+              { transform: `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`, transformOrigin: "top left", opacity: first.opacity },
+              { transform: "none", transformOrigin: "top left", opacity: 1 }
             ],
             { duration, easing: layoutEasing }
           );

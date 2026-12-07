@@ -99,6 +99,13 @@
   z-index: 4;
   pointer-events: none;
 }
+.compare-photo-flight {
+  position: fixed;
+  z-index: 5;
+  pointer-events: none;
+  object-fit: cover;
+  transform-origin: top left;
+}
 .compare-name-flight {
   z-index: 5;
   overflow-wrap: anywhere;

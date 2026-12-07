@@ -20,7 +20,8 @@
     function getFilteredVehicles(options = {}) {
       const ignoreBrandMode = typeof options === "string" ? options : (options.ignoreBrandMode || "");
       const excludeDim = typeof options === "object" && options ? (options.excludeDim || "") : "";
-      const tokens = U.normalizeText(ctx.state.search).trim().split(/\s+/).filter(Boolean);
+      const query = typeof options === "object" ? (options.query ?? ctx.state.search) : ctx.state.search;
+      const tokens = U.normalizeText(query).trim().split(/\s+/).filter(Boolean);
 
       const list = ctx.vehicles.filter(function (v) {
         if (ctx.state.favoritesOnly && !U.isFavorite(ctx.state.garage[v.id])) return false;
@@ -97,9 +98,17 @@
     }
 
     function hasActiveFilters() {
-      return Boolean(
-        ctx.state.search.trim() || ctx.state.brandFilters[ctx.state.brandMode] || advancedFilterCount()
-      );
+      return Boolean(ctx.state.search.trim() || ctx.state.brandFilters[ctx.state.brandMode] || advancedFilterCount());
+    }
+
+    function searchScope() {
+      const mode = ctx.state.brandMode;
+      const key = ctx.state.brandFilters[mode];
+      const brand = key ? ctx.brands.modes[mode].brands.get(key)?.primary : "";
+      if (ctx.state.favoritesOnly) return { limited: true, label: "在收藏中搜索" };
+      if (brand && !advancedFilterCount()) return { limited: true, label: `在「${brand}」中搜索` };
+      if (key || advancedFilterCount()) return { limited: true, label: "在当前筛选中搜索" };
+      return { limited: false, label: "搜索全部车辆" };
     }
 
     function syncFilterOptions(resultCount) {
@@ -156,17 +165,18 @@
       }
     }
 
-    function resetFilters({ flip = true } = {}) {
-      ctx.state.search = "";
+    function resetFilters({ flip = true, search = "", inputValue = search, includeFavorites = false } = {}) {
+      ctx.state.search = search;
+      if (includeFavorites) ctx.state.favoritesOnly = false;
       ctx.state.domains.clear();
       ctx.state.types.clear();
       ctx.state.brandFilters = { game: "", real: "" };
       ctx.state.trackers.clear();
 
-      document.getElementById("searchInput").value = "";
+      document.getElementById("searchInput").value = inputValue;
       const resetClearBtn = document.getElementById("searchClear");
-      resetClearBtn.classList.remove("show");
-      resetClearBtn.hidden = true;
+      resetClearBtn.classList.toggle("show", Boolean(inputValue));
+      resetClearBtn.hidden = !inputValue;
       document.querySelectorAll(".filter-options").forEach(row => { row.scrollLeft = 0; });
       ctx.renderMain({ flip, reason: "reset" });
     }
@@ -321,6 +331,7 @@
     return {
       VALID_FILTER_SETS,
       getFilteredVehicles,
+      searchScope,
       initFilterControls,
       syncFilterOptions,
       bindFilterOptions,

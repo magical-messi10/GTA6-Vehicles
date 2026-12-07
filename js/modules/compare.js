@@ -46,6 +46,48 @@
     let restoreCandidateList;
     let comparisonMembers = "";
     let restoringFocus = false;
+    const columnFlights = new Map();
+
+    function captureCompareColumns(header, scroller, ids) {
+      const snapshot = new Map();
+      if (ctx.reducedMotion.matches || scroller.hidden) return snapshot;
+      const viewport = scroller.getBoundingClientRect();
+      const headers = [...header.querySelectorAll(".vehicle-heading")];
+      const candidates = headers.filter(th => ids.includes(th.querySelector("[data-base-id]")?.dataset.baseId));
+      const axisRight = header.querySelector(".axis-heading")?.getBoundingClientRect().right ?? viewport.left;
+      if (comparisonPosition && !ids.includes(comparisonPosition.column)) {
+        const next = candidates.find(th => th.getBoundingClientRect().right > axisRight + 1);
+        if (next) {
+          comparisonPosition.column = next.querySelector("[data-base-id]").dataset.baseId;
+          comparisonPosition.columnOffset = next.getBoundingClientRect().left - axisRight;
+        }
+      }
+      for (const node of candidates) snapshot.set(node, node.getBoundingClientRect().left);
+      for (const row of scroller.querySelectorAll("tr[data-compare-row]:not([hidden])")) {
+        const r = row.getBoundingClientRect();
+        if (r.bottom < viewport.top || r.top > viewport.bottom) continue;
+        for (const node of row.querySelectorAll("[data-vehicle-id]")) {
+          if (ids.includes(node.dataset.vehicleId)) snapshot.set(node, node.getBoundingClientRect().left);
+        }
+      }
+      for (const motion of columnFlights.values()) motion.cancel();
+      columnFlights.clear();
+      return snapshot;
+    }
+
+    function playCompareColumns(snapshot) {
+      for (const [node, x] of snapshot) {
+        if (!node.isConnected || !node.getClientRects().length) continue;
+        const dx = x - node.getBoundingClientRect().left;
+        if (Math.abs(dx) < 1) continue;
+        const flight = node.animate([{ translate: dx + "px 0" }, { translate: "0 0" }],
+          { duration: 230, easing: "cubic-bezier(.16,1,.3,1)" });
+        columnFlights.set(node, flight);
+        flight.finished.catch(() => {}).then(() => {
+          if (columnFlights.get(node) === flight) columnFlights.delete(node);
+        });
+      }
+    }
 
     function rememberComparison() {
       const scroller = document.getElementById("compareModalBody");
@@ -201,7 +243,7 @@
         const selected = ctx.state.compareIds.includes(button.dataset.pick);
         if (button.getAttribute("aria-pressed") !== String(selected)) {
           button.setAttribute("aria-pressed", String(selected));
-          button.querySelector("i").textContent = selected ? "✓" : "+";
+          button.querySelector("i").textContent = selected ? "" : "+";
         }
         button.disabled = !selected && ctx.state.compareIds.length === 4;
       }
@@ -294,9 +336,11 @@
         const v = ctx.runtime.VEHICLE_MAP[id];
         const name = U.escHtml(U.vehicleDisplayName(v));
         const isBase = id === base.id;
-        const brandMark = v.gameBrandKey !== U.unlabeledBrand ? ctx.runtime.emblem("game", v.gameBrandKey) : "";
+        const picture = ctx.catalog.getVehiclePhoto(v) ? compareThumbnail(v) :
+          v.gameBrandKey !== U.unlabeledBrand ? ctx.runtime.emblem("game", v.gameBrandKey) : compareThumbnail(v);
+        const model = v.nameEn.replace(/^((?:['’]\d{2}\s+)?)(\S+\s+)/, "$1");
         return `<th scope="col" class="vehicle-heading"><button type="button" class="baseline-button" data-base-id="${U.escHtml(id)}" aria-pressed="${isBase}" aria-label="${name}，${isBase ? "当前基准车" : "设为基准车"}">
-        <span class="compare-head-card">${brandMark}<span class="compare-head-text"><strong>${U.vehicleNameMarkup(v.nameZh || v.nameEn)}</strong><span class="baseline-label">${isBase ? "基准车" : "设为基准"}</span></span></span></button><button type="button" class="compare-remove" data-drop="${U.escHtml(id)}" aria-label="移除 ${name}">×</button></th>`;
+        <span class="compare-head-card">${picture}<span class="compare-head-text"><strong>${U.vehicleNameMarkup(v.nameZh || v.nameEn)}</strong><small class="compare-model" aria-hidden="true" title="${U.escHtml(v.nameEn)}">${U.escHtml(model)}</small><span class="baseline-label">${isBase ? "基准车" : "设为基准"}</span></span></span></button><button type="button" class="compare-remove" data-drop="${U.escHtml(id)}" aria-label="移除 ${name}">×</button></th>`;
       }).join("");
       const groups = comparisonGroups.map(group => {
         let visibleRows = 0;
@@ -347,12 +391,22 @@
       const newBody = markupNode(`<table class="compare-table" style="--vehicle-columns:${ids.length}"><caption class="visually-hidden">车辆指标与相对基准车的差值，性能条刻度线表示基准分</caption>${columnLayout}<thead class="visually-hidden"><tr><th scope="col">项目</th>${names}</tr></thead>${groups}</table>`);
       const oldHeader = header.firstElementChild;
       const oldBody = table.firstElementChild;
+      const snapshot = oldHeader && oldBody ? captureCompareColumns(header, scroller, ids) : null;
+      const baseChanged = Boolean(oldHeader?.querySelector("[data-base-id][aria-pressed=true]") &&
+        oldHeader.querySelector("[data-base-id][aria-pressed=true]").dataset.baseId !== base.id);
       if (oldHeader && oldBody) {
+        const previousIds = new Set(Array.from(oldHeader.querySelectorAll("[data-base-id]"), el => el.dataset.baseId));
+        const addedIds = new Set(ids.filter(id => !previousIds.has(id)));
         for (const [current, next] of [[oldHeader, newHeader], [oldBody, newBody]]) {
           current.style.setProperty("--vehicle-columns", ids.length);
           current.querySelector("colgroup").replaceWith(next.querySelector("colgroup"));
         }
         reconcileChildren(oldHeader.rows[0], [...newHeader.rows[0].cells], cell => cell.querySelector("[data-base-id]")?.dataset.baseId);
+        if (addedIds.size) {
+          for (const th of oldHeader.rows[0].cells) {
+            if (addedIds.has(th.querySelector("[data-base-id]")?.dataset.baseId)) animateComparePart(th, 5);
+          }
+        }
         oldBody.tHead.replaceWith(newBody.tHead);
         [...oldBody.tBodies].forEach((group, index) => {
           const incomingGroup = newBody.tBodies[index];
@@ -367,25 +421,31 @@
             if (incoming.hasAttribute("data-same-row")) row.dataset.sameRow = "true";
             reconcileChildren(row, [...incoming.cells], cell => cell.dataset.vehicleId,
               (cell, next) => { cell.className = next.className; });
+            if (addedIds.size && !row.hidden) {
+              for (const cell of row.cells) {
+                if (addedIds.has(cell.dataset.vehicleId)) animateComparePart(cell, 4);
+              }
+            }
           });
         });
       } else {
         header.replaceChildren(newHeader);
         table.replaceChildren(newBody);
       }
-      syncComparisonBaseline();
+      syncComparisonBaseline(snapshot?.size && baseChanged ? 115 : 0);
       restoreComparison();
       syncCompareViewport();
+      if (snapshot) playCompareColumns(snapshot);
     }
 
-    function animateComparePart(node, y = 3) {
+    function animateComparePart(node, y = 3, delay = 0) {
       if (!ctx.reducedMotion.matches) {
         node.animate([{ opacity: .68, translate: `0 ${y}px` }, { opacity: 1, translate: "none" }],
-          { duration: 180, easing: "cubic-bezier(.16,1,.3,1)" });
+          { duration: 180, delay, fill: delay ? "backwards" : "none", easing: "cubic-bezier(.16,1,.3,1)" });
       }
     }
 
-    function syncComparisonBaseline() {
+    function syncComparisonBaseline(delay = 0) {
       const base = ctx.runtime.VEHICLE_MAP[ctx.state.baselineId];
       const header = document.getElementById("comparisonHeader");
       for (const button of header.querySelectorAll("[data-base-id]")) {
@@ -422,7 +482,7 @@
             if (delta?.outerHTML !== nextDelta.outerHTML) {
               if (delta) delta.replaceWith(nextDelta);
               else cell.querySelector(".metric-values").append(nextDelta);
-              animateComparePart(nextDelta);
+              animateComparePart(nextDelta, 2, delay);
             }
             if (row.kind === "score") {
               const left = scorePercent(benchmark) + "%";
@@ -449,7 +509,8 @@
             rect.bottom < viewport.top || rect.top > viewport.bottom) continue;
         const id = choosing ? node.closest("[data-slot-id]").dataset.slotId : node.closest("[data-base-id]").dataset.baseId;
         const style = getComputedStyle(node);
-        visible.set(id, { node, rect, font: style.font, color: style.color, vx: 0, vy: 0 });
+        const picture = node.closest(choosing ? "[data-slot-id]" : ".compare-head-card")?.querySelector("img");
+        visible.set(id, { node, rect, picture, pictureRect: picture?.getBoundingClientRect(), font: style.font, color: style.color, vx: 0, vy: 0 });
       }
       return visible;
     }
@@ -475,13 +536,34 @@
       const fading = ghost.animate([{ opacity: 1 }, { opacity: 0 }], {
         delay: duration - 30, duration: 30, fill: "forwards"
       });
+      let pictureGhost, pictureMotion, pictureReveal;
+      if (source.picture?.complete && source.picture.naturalWidth && source.pictureRect && target.picture) {
+        const a = source.pictureRect, b = target.pictureRect;
+        if (a.width && b.width) {
+          pictureGhost = source.picture.cloneNode();
+          pictureGhost.className = "compare-photo-flight";
+          pictureGhost.setAttribute("aria-hidden", "true");
+          Object.assign(pictureGhost.style, {
+            left: b.left + "px", top: b.top + "px", width: b.width + "px", height: b.height + "px"
+          });
+          modal.append(pictureGhost);
+          pictureMotion = pictureGhost.animate([
+            { transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})` },
+            { transform: "none" }
+          ], { duration, easing: "cubic-bezier(.16,1,.3,1)", fill: "both" });
+          pictureReveal = target.picture.animate([{ opacity: 0 }, { opacity: 1 }], { delay: duration - 28, duration: 28, fill: "backwards" });
+        }
+      }
       const flight = {
-        node: ghost, motion, font: source.font, color: source.color,
+        node: ghost, motion, picture: target.picture, font: source.font, color: source.color,
         stop() {
           ghost.remove();
           motion.cancel();
           appearing.cancel();
           fading.cancel();
+          pictureGhost?.remove();
+          pictureMotion?.cancel();
+          pictureReveal?.cancel();
           if (nameFlights.get(id) === flight) nameFlights.delete(id);
         }
       };
@@ -542,7 +624,7 @@
       const targets = visibleCompareNames(open ? picker : header, open);
       const pairs = [...targets].filter(([id]) => before.has(id));
       const cross = pairs.length > 1 && before.get(pairs[0][0]).rect.left >= before.get(pairs[1][0]).rect.left;
-      for (const [id, target] of pairs.slice(0, cross || ctx.state.compareIds.length > 2 ? 1 : 2)) {
+      for (const [id, target] of pairs.slice(0, cross ? 1 : 2)) {
         flyCompareName(id, before.get(id), target, modal, 290);
       }
       const easing = "cubic-bezier(.16,1,.3,1)";

@@ -49,7 +49,7 @@
       const priceText = U.fmtRealPrice(vehicle) || "暂无报价";
       const compareLabel = inCompare ? "已在对比" : "加入对比";
       const compareGlyph = inCompare ? U.compareSelectedGlyph : U.compareGlyph;
-      return '<article class="garage-card">' +
+      return '<article class="garage-card" data-garage-card-id="' + id + '">' +
         '<button type="button" class="garage-card-main" data-garage-open="' + id + '">' +
           '<span class="garage-art">' + asset + '<span class="garage-art-fallback" aria-hidden="true">' + emblem + '</span></span>' +
           '<span class="garage-card-body">' +
@@ -103,11 +103,24 @@
       if (signature === rendered) return;
       rendered = signature;
       if (summary) {
-        summary.innerHTML =
-          '<div class="garage-stat"><span>收藏车辆</span><strong>' + saved.length + '</strong></div>' +
-          '<div class="garage-stat"><span>对比槽位</span><strong>' + selected.length + ' / 4</strong></div>' +
-          '<div class="garage-stat"><span>参考总估值</span><strong>' + U.escHtml(formatTotalEstimate(saved)) + '</strong></div>';
+        const values = [String(saved.length), selected.length + " / 4", formatTotalEstimate(saved)];
+        const existingStats = summary.querySelectorAll(".garage-stat strong");
+        if (existingStats.length === 3 && ctx.motion?.rollText) {
+          values.forEach((val, idx) => ctx.motion.rollText(existingStats[idx], val));
+        } else {
+          summary.innerHTML =
+            '<div class="garage-stat"><span>收藏车辆</span><strong>' + values[0] + '</strong></div>' +
+            '<button type="button" class="garage-stat garage-stat-action" data-garage-compare><span>对比槽位</span><strong>' + values[1] + '</strong></button>' +
+            '<div class="garage-stat"><span>参考总估值</span><strong>' + U.escHtml(values[2]) + '</strong></div>';
+        }
       }
+      const prevCards = rendered && !ctx.reducedMotion?.matches && ctx.motion?.captureFlip
+        ? ctx.motion.captureFlip(contents.querySelectorAll(".garage-card"), {
+            keyOf: el => el.dataset.garageCardId,
+            viewportEl: scroller,
+            maxItems: 24
+          })
+        : null;
       const focused = contents.contains(document.activeElement) && document.activeElement;
       const compareSet = new Set(selected.map(v => v.id));
       const leftBody = saved.length
@@ -137,6 +150,12 @@
         (selected.length < 2 ? '<p class="garage-compare-note">支持同时对比最多 4 辆载具的性能、评级与参考价</p>' : "") +
       '</aside>';
       contents.innerHTML = '<div class="garage-columns">' + left + right + '</div>';
+      if (prevCards?.size && ctx.motion?.playFlip) {
+        ctx.motion.playFlip(contents.querySelectorAll(".garage-card"), prevCards, {
+          keyOf: el => el.dataset.garageCardId,
+          duration: 280
+        });
+      }
       if (focused) {
         const target = focused.dataset.garageOpen
           ? contents.querySelector('[data-garage-open="' + CSS.escape(focused.dataset.garageOpen) + '"]')
@@ -177,6 +196,7 @@
       root.hidden = true;
     }
 
+    let returnMotion;
     function restoreLookup() {
       ctx.renderMain({ reason: "garage-return" });
       if (lookup?.vehicle && ctx.desktopWorkbench.matches && ctx.runtime.VEHICLE_MAP[lookup.vehicle]) {
@@ -185,6 +205,19 @@
       }
       scroller.scrollTop = lookup?.top || 0;
       ctx.syncLookupLayout?.();
+      returnMotion?.cancel();
+      if (!ctx.reducedMotion.matches) {
+        const catalog = document.getElementById("appMain");
+        const first = catalog.getBoundingClientRect();
+        const viewport = scroller.getBoundingClientRect();
+        const top = Math.max(0, viewport.top - first.top);
+        const bottom = Math.max(0, first.bottom - viewport.bottom);
+        const inset = (x) => `inset(${top + x}px 0 ${bottom}px)`;
+        returnMotion = catalog.animate([
+          { clipPath: inset(12), opacity: .58 },
+          { clipPath: inset(0), opacity: 1 }
+        ], { duration: 210, easing: "cubic-bezier(.16,1,.3,1)" });
+      }
       const trigger = document.getElementById("personalTrigger");
       (trigger.getClientRects().length ? trigger : document.getElementById("siteMenuTrigger")).focus({ preventScroll: true });
     }

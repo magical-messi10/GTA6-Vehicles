@@ -28,6 +28,37 @@
     const searchResultCountTitle = document.getElementById("searchResultCountTitle");
     const searchResultGrid = document.getElementById("searchResultGrid");
     const searchEmpty = document.getElementById("searchEmpty");
+    const searchScopeLabel = document.getElementById("searchScopeLabel");
+    const searchAllVehicles = document.getElementById("searchAllVehicles");
+    const searchScopeAction = document.getElementById("searchScopeAction");
+    let searchPlaneMotion;
+
+    function setSearchEmptyLayout(empty) {
+      const slot = empty ? searchEmpty : searchScopeAction;
+      if (searchAllVehicles.parentElement !== slot) slot.append(searchAllVehicles);
+      searchAllVehicles.classList.toggle("is-empty-action", empty);
+      document.getElementById("searchEmptyMessage").textContent = ctx.filters.searchScope().limited
+        ? "当前筛选范围内没有匹配的载具。"
+        : "未找到匹配载具，试试其他车名、品牌或原型";
+    }
+
+    function syncSearchScope() {
+      const { limited, label } = ctx.filters.searchScope();
+      searchInput.placeholder = limited ? label : "搜索车辆、品牌或现实原型";
+      searchInput.setAttribute("aria-label", limited ? label : "搜索全部车辆、品牌或现实原型");
+      searchScopeLabel.textContent = label;
+      searchAllVehicles.hidden = !limited;
+    }
+
+    function searchAcrossCatalog() {
+      const query = searchInput.value;
+      const desktop = ctx.desktopWorkbench.matches;
+      ctx.filters.resetFilters({ flip: false, search: desktop ? query : "", inputValue: query, includeFavorites: true });
+      syncSearchScope();
+      if (!desktop) renderSearchResults(true);
+      searchInput.focus({ preventScroll: true });
+    }
+    searchAllVehicles.addEventListener("click", searchAcrossCatalog);
     const appScrollEl = document.getElementById("appScroll");
     const appMainEl = document.getElementById("appMain");
     const vaHero = document.getElementById("vaHeroSearch");
@@ -203,6 +234,9 @@
     };
 
     const showSearchIdle = () => {
+      syncSearchScope();
+      setSearchEmptyLayout(false);
+      searchPlaneMotion?.cancel();
       searchIdle.hidden = false;
       searchResults.hidden = true;
       searchEmpty.hidden = true;
@@ -218,10 +252,10 @@
         lastRenderedQuery = "";
         return;
       }
-      const tokens = U.normalizeText(trimmed).split(" ").filter(Boolean);
-      const matches = tokens.length
-        ? ctx.vehicles.filter(v => U.matchesText(tokens, v._searchNorm, v._searchCompact))
-        : [];
+      const matches = U.normalizeText(trimmed).trim() ? ctx.filters.getFilteredVehicles({ query: trimmed }) : [];
+      const empty = matches.length === 0;
+      const changedPlane = !searchIdle.hidden || empty !== !searchEmpty.hidden;
+      setSearchEmptyLayout(empty);
       searchIdle.hidden = true;
       if (matches.length === 0) {
         searchResults.hidden = true;
@@ -235,6 +269,14 @@
           bindSearchRow(acquireRowEntry(resultPool, idx), v, idx < 8)
         );
         searchResultGrid.replaceChildren(...nodes);
+      }
+      if (changedPlane) {
+        searchPlaneMotion?.cancel();
+        if (!ctx.reducedMotion.matches) {
+          searchPlaneMotion = (empty ? searchEmpty : searchResults).animate([
+            { opacity: .58, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }
+          ], { duration: 150, easing: "cubic-bezier(.16,1,.3,1)" });
+        }
       }
       if (forceScrollReset || raw !== lastRenderedQuery) {
         searchScroll.scrollTop = 0;
@@ -891,6 +933,8 @@
       close: closeSearch,
       recordViewed,
       syncBookmark,
+      syncSearchScope,
+      searchAcrossCatalog,
       onDesktopEnter,
       handleInput: (q) => {
         syncSearchClearUI(q.length > 0);
