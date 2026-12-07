@@ -208,10 +208,16 @@ body:not(.is-home-view) #view-home {
 
 @media (max-width: 1099px) {
   #view-home { --home-safe-top: env(safe-area-inset-top, 0px); }
-  .home-nav {
+  #view-home::before { z-index: 119; }
+  #view-home .home-nav {
     height: calc(54px + var(--home-safe-top));
     padding-block-start: var(--home-safe-top);
+    /* Safari can extend a fixed edge color into the status area. Paint it
+       on the fixed box itself, not on a child under the grain overlay. */
+    background-color: var(--home-nav-ground);
+    transition: background-color 180ms ease;
   }
+  #view-home .home-nav::before { content: none; }
 }
 
 .home-nav-brand {
