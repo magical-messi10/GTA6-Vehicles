@@ -201,9 +201,9 @@
     }
 
     function compareThumbnail(vehicle) {
-      const photo = ctx.catalog.getVehiclePhoto(vehicle);
+      const photo = ctx.catalog.getVehicleThumbnail(vehicle);
       return photo
-        ? '<img src="' + U.escHtml(photo.src) + '" alt="" loading="lazy" decoding="async" draggable="false">'
+        ? '<img src="' + U.escHtml(photo.src) + '"' + (photo.transparent ? ' class="vehicle-mini-cutout"' : '') + ' alt="" loading="lazy" decoding="async" draggable="false">'
         : '<span class="compare-no-photo" aria-hidden="true"></span>';
     }
 

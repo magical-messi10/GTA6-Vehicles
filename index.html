@@ -10,13 +10,14 @@
 <link rel="stylesheet" href="styles/motion.css?v=20261208-perf">
 <link rel="stylesheet" href="styles/brand-logos.css?v=20261207-ink">
 <link rel="stylesheet" href="styles/navigation.css?v=20261207-compare-label">
-<link rel="stylesheet" href="styles/va02.css?v=20261208-perf">
+<link rel="stylesheet" href="styles/va02.css?v=20261208-thumbnail-fit">
 <link rel="stylesheet" href="styles/home.css?v=20261207-home-acrylic">
-<link rel="stylesheet" href="styles/workspace.css?v=20261208-perf">
+<link rel="stylesheet" href="styles/workspace.css?v=20261208-filter-chip-scope">
+<link rel="stylesheet" href="styles/catalog-tuning.css?v=20261208-tuning">
 <link rel="preload" href="assets/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/noto-sans-sc-400-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="data/vehicles.json?v=20261127d" as="fetch" crossorigin>
-<link rel="preload" href="data/vehicle-media.json?v=20261208-studio-sources" as="fetch" crossorigin>
+<link rel="preload" href="data/vehicle-media.json?v=20261208-embedded-shadow" as="fetch" crossorigin>
 <link rel="preload" href="data/brands.json?v=20261206-brand-directory" as="fetch" crossorigin>
 </head>
 <body class="va-mode-d is-home-view is-portal-view">
@@ -283,6 +284,12 @@
         <span class="personal-count" id="personalGarageCount"></span>
         <svg class="personal-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </a>
+      <button type="button" id="btnCatalogTuning" class="personal-action" aria-haspopup="dialog" aria-controls="catalogTuning">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 7h18M3 17h18M8 4v6M16 14v6"/></svg>
+        <span>卡片调校</span>
+        <span class="personal-count" aria-hidden="true"></span>
+        <svg class="personal-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
       <button type="button" id="btnPersonalHome" class="personal-action">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
         <span>返回封面主页</span>
@@ -626,6 +633,16 @@
 
 <div id="compareNotice" class="compare-notice" hidden><span id="compareNoticeText" role="status"></span><button type="button" id="btnCompareNotice">查看对比</button></div>
 <div id="toast" class="toast" role="status"></div>
+<dialog id="catalogTuning" aria-labelledby="catalogTuningTitle">
+  <form class="catalog-tuning-form">
+    <div class="catalog-tuning-head">
+      <div><h2 id="catalogTuningTitle">卡片调校</h2><p id="catalogTuningProfile"></p></div>
+      <button class="catalog-tuning-close" type="submit" autofocus>完成</button>
+    </div>
+    <div id="catalogTuningFields" class="catalog-tuning-fields"></div>
+    <div class="catalog-tuning-foot"><span>实时预览，可继续滚动查看车卡</span><button type="button" data-tune-reset>恢复默认</button></div>
+  </form>
+</dialog>
 
 
 
@@ -636,17 +653,18 @@
 <script src="js/e04-card-motion.js?v=20261128b"></script>
 <script src="js/modules/utils.js?v=20261208-perf"></script>
 <script src="js/modules/brands.js?v=20261208-perf"></script>
-<script src="js/modules/filters.js?v=20261207-consistency"></script>
-<script src="js/modules/catalog.js?v=20261208-perf"></script>
-<script src="js/modules/catalog-transition.js?v=20261208-perf"></script>
-<script src="js/modules/compare.js?v=20261208-perf"></script>
-<script src="js/modules/vehicle-gallery.js?v=20261208-perf"></script>
-<script src="js/modules/detail-drawer.js?v=20261208-perf"></script>
-<script src="js/modules/search-overlay.js?v=20261208-perf"></script>
+<script src="js/modules/filters.js?v=20261208-filter-chip-scope"></script>
+<script src="js/modules/catalog.js?v=20261208-tuning"></script>
+<script src="js/modules/catalog-tuning.js?v=20261208-tuning"></script>
+<script src="js/modules/catalog-transition.js?v=20261208-brand-shared-path"></script>
+<script src="js/modules/compare.js?v=20261208-thumbnail-fit"></script>
+<script src="js/modules/vehicle-gallery.js?v=20261208-detail-curation"></script>
+<script src="js/modules/detail-drawer.js?v=20261208-detail-curation"></script>
+<script src="js/modules/search-overlay.js?v=20261208-thumbnail-fit"></script>
 <script src="js/modules/overlays.js?v=workspace-20261205"></script>
 <script src="js/modules/atlas.js?v=20261202b"></script>
 <script src="js/modules/home.js?v=20261207-solid-safe-top"></script>
-<script src="js/modules/garage.js?v=20261208-perf"></script>
-<script src="js/app.js?v=20261208-studio-sources"></script>
+<script src="js/modules/garage.js?v=20261208-thumbnail-fit"></script>
+<script src="js/app.js?v=20261208-tuning"></script>
 </body>
 </html>

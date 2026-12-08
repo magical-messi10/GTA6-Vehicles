@@ -121,7 +121,7 @@
 
     function getPrimaryDrawerPhoto(vehicle) {
       if (!vehicle) return null;
-      return ctx.vehicleGalleries[vehicle.id]?.[0] || ctx.catalog.getVehiclePhoto(vehicle);
+      return ctx.vehicleGalleries[vehicle.id]?.[0] || (ctx.detailPhotoOmissions?.has(vehicle.id) ? null : ctx.catalog.getVehiclePhoto(vehicle));
     }
 
     function createDrawerImage(vehicle, photo = ctx.catalog.getVehiclePhoto(vehicle), { fetchPriority = "" } = {}) {

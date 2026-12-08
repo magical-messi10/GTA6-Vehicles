@@ -572,21 +572,6 @@ body.is-garage-view #brandHome .brand-badge { opacity: 1; transform: none; }
       transform: translateX(22px);
     }
   }
-  #activeFilterChips > button[data-filter="search"] { display: none; }
-  #appMain .active-filters:not(:has(#activeFilterChips > button:not([data-filter="search"]))) { display: none; }
-  #appMain .result-tools:not(:has(#activeFilterChips > button:not([data-filter="search"]))) { --workspace-tools-row: 1; }
-  #appMain .result-tools:has(#activeFilterChips > button:is([data-filter="game"], [data-filter="real"])):not(:has(#activeFilterChips > button:not([data-filter="game"], [data-filter="real"], [data-filter="search"]))) {
-    --workspace-tools-row: 1;
-  }
-  #appMain .result-tools:has(#activeFilterChips > button:is([data-filter="game"], [data-filter="real"])):not(:has(#activeFilterChips > button:not([data-filter="game"], [data-filter="real"], [data-filter="search"]))) > .active-filters {
-    grid-column: 2;
-    align-self: center;
-    min-height: 0;
-    margin: 0;
-  }
-  #appMain .result-tools:has(#activeFilterChips > button:is([data-filter="game"], [data-filter="real"])):not(:has(#activeFilterChips > button:not([data-filter="game"], [data-filter="real"], [data-filter="search"]))) #btnResetFilters {
-    display: none;
-  }
   #detailDrawer::before { display: none; }
 }
 @media (min-width: 721px) and (max-width: 1099px) {
@@ -624,24 +609,14 @@ body.is-garage-view #brandHome .brand-badge { opacity: 1; transform: none; }
 }
 
 @media (min-width: 650px) {
-  /* Keep a single brand condition in the toolbar; longer filter sets get their own row. */
+  /* Give active advanced filters their own row only when present. */
   #appMain .result-tools {
     --workspace-tools-row: 2;
     display: grid;
     grid-template-columns: auto auto minmax(0, 1fr) auto auto;
   }
-  #appMain .result-tools:not(:has(.active-filters button[data-filter])),
-  #appMain .result-tools:has(#activeFilterChips > button:is([data-filter="game"], [data-filter="real"]):only-child) {
-    --workspace-tools-row: 1;
-  }
+  #appMain .result-tools:not(:has(#activeFilterChips > button)) { --workspace-tools-row: 1; }
   #appMain .result-tools > .active-filters { grid-column: 1 / -1; grid-row: 1; margin: 0; }
-  #appMain .result-tools:has(#activeFilterChips > button:is([data-filter="game"], [data-filter="real"]):only-child) > .active-filters {
-    grid-column: 2;
-    align-self: center;
-    min-height: 0;
-    margin: 0;
-  }
-  #appMain .result-tools:has(#activeFilterChips > button:is([data-filter="game"], [data-filter="real"]):only-child) #btnResetFilters { display: none; }
   #appMain #resultToolbar .result-tools > .expand-switch { grid-area: var(--workspace-tools-row) / 1; }
   #appMain #resultToolbar .result-tools > .view-switch { grid-area: var(--workspace-tools-row) / 4; }
   #appMain #resultToolbar .result-tools > .mobile-filter-trigger { grid-area: var(--workspace-tools-row) / 3; justify-self: end; }
@@ -855,6 +830,16 @@ body.is-garage-view #brandHome .brand-badge { opacity: 1; transform: none; }
     outline: 1px solid Highlight;
     outline-offset: -2px;
   }
+}
+
+/* Transparent thumbnails share the card asset without a separate photo tile. */
+:is(.search-row-thumb, .garage-art, .garage-slot-thumb):has(> img.vehicle-mini-cutout:not([hidden])),
+#compareModalBackdrop :is(.picked-car, #compareCandidates, .compare-head-card) img.vehicle-mini-cutout {
+  background: transparent;
+}
+:is(.search-row-thumb, .garage-art, .garage-slot-thumb) > img.vehicle-mini-cutout,
+#compareModalBackdrop :is(.picked-car, #compareCandidates, .compare-head-card) img.vehicle-mini-cutout {
+  object-fit: contain;
 }
 
 /* Detail Drawer Vehicle Gallery */

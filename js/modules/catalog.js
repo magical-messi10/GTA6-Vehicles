@@ -38,6 +38,13 @@
       return ctx.vehiclePhotoIndex[vehicle.nameEn];
     }
 
+    function getVehicleThumbnail(vehicle) {
+      const photo = getVehiclePhoto(vehicle);
+      if (!photo) return null;
+      const { cutout, thumb, src, width, height, reference } = photo;
+      return { src: cutout || thumb || src, width, height, reference, transparent: Boolean(cutout) };
+    }
+
     function galleryLogoObserverForViewport() {
       if (!("IntersectionObserver" in window)) return null;
       galleryLogoObserver ||= new IntersectionObserver(entries => {
@@ -101,14 +108,40 @@
       button.setAttribute("aria-describedby", refs.join(" "));
     }
 
+    // Position the visible vehicle, not the full transparent canvas.
+    function cutoutLayout(bounds) {
+      if (!bounds || bounds.length !== 6 || !bounds.every(Number.isFinite)) return null;
+      const [w, h, x1, y1, x2, y2] = bounds;
+      if (!(w > 0 && h > 0 && x1 >= 0 && y1 >= 0 && x2 > x1 && y2 > y1 && x2 < w && y2 < h)) return null;
+      const aspect = 2.1;
+      const baseline = .88;
+      const bodyWidth = (x2 - x1 + 1) / w;
+      const bodyHeight = (y2 - y1 + 1) / w;
+      const scale = Math.min(bodyWidth < .43 ? 1.17 : 1.13, .72 / bodyWidth, .73 / (aspect * bodyHeight));
+      const pct = n => (n * 100).toFixed(3) + "%";
+      const left = .5 - scale * (x1 + x2 + 1) / (2 * w);
+      const top = baseline - scale * (y2 + 1) * aspect / w;
+      return "--cutout-width:" + pct(scale) + ";--cutout-height:" + pct(scale * h * aspect / w) + ";--cutout-left:" + pct(left) +
+        ";--cutout-top:" + pct(top) +
+        ";--cutout-tune-base:" + pct(Math.min(bodyWidth < .43 ? 1.17 : 1.13, .72 / bodyWidth)) +
+        ";--cutout-tune-limit:" + pct(.79 / bodyHeight) +
+        ";--cutout-tune-center:" + pct(-(x1 + x2 + 1) / (2 * w)) +
+        ";--cutout-tune-tail:" + pct(1 - (y2 + 1) / h);
+    }
+
+
+
     function cardPhoto(v) {
       const photo = getVehiclePhoto(v);
-      const preservePhoto = ["Vapid Rumpo", "Cartright Biff", "Vapid Dominator GTX"].includes(v.nameEn);
+      const cutout = photo?.cutout;
+      const framing = cutout && cutoutLayout(photo.cutoutBounds);
+      const embeddedShadow = cutout?.startsWith("assets/vehicles/cutouts-shadow-preview/");
+      const preservePhoto = Boolean(cutout) || ["Vapid Rumpo", "Cartright Biff", "Vapid Dominator GTX"].includes(v.nameEn);
       const isStudio = Boolean(photo) && !preservePhoto && !photo.reference;
       const imgClasses = [preservePhoto ? "photo-contain" : "", isStudio ? "is-studio" : ""].filter(Boolean).join(" ");
-      const visual = photo ? `<img width="${photo.width}" height="${photo.height}"${imgClasses ? ` class="${imgClasses}"` : ""} data-src="${U.escHtml(photo.thumb || photo.src)}" decoding="async" draggable="false" alt="">`
+      const visual = photo ? `<img width="${photo.width}" height="${photo.height}"${imgClasses ? ` class="${imgClasses}"` : ""} data-src="${U.escHtml(cutout || photo.thumb || photo.src)}" decoding="async" draggable="false" alt="">`
         : '<span class="card-photo-empty">暂无车图</span>';
-      return `<span class="card-visual">\n      ${visual}\n    </span>`;
+      return `<span class="card-visual${cutout ? " has-cutout" : ""}${framing ? " has-catalog-framing" : ""}${embeddedShadow ? " has-embedded-shadow" : ""}"${framing ? ' style="' + framing + '"' : ''}>\n      ${visual}\n    </span>`;
     }
 
     function prototypeRows(v, compact = false) {
@@ -242,6 +275,13 @@
     </div>`;
     }
 
+    function cardTitleMarkup(name) {
+      // A short year/edition note should move to the next line as a unit.
+      return U.vehicleNameMarkup(name).replace(
+        /[（(]<span class="vehicle-model-year" lang="en">&#39;[0-9]{2}<\/span>[，,][^（）()<>]{1,8}[）)]$/u,
+        note => '<span class="catalog-edition-note">' + note + '</span>');
+    }
+
     function cardMarkup(v, groupKey = "flat", showCornerBrand = true) {
       const name = U.escHtml(U.vehicleDisplayName(v));
       const suffix = encodeURIComponent(groupKey) + "-" + v.rowNum;
@@ -256,7 +296,7 @@
       const isReference = getVehiclePhoto(v)?.reference;
       const descriptions = [v.nameZh && englishId, pricesId, favorite && "favorite-" + suffix].filter(Boolean).join(" ");
       return `<article class="lookup-card" data-id="${U.escHtml(v.id)}" data-card-key="${U.escHtml(cardKey)}"${paint}>
-      ${cardFaceMarkup({ suffix, name, descriptions, visual: cardPhoto(v, showCornerBrand), title: U.vehicleNameMarkup(v.nameZh || v.nameEn),
+      ${cardFaceMarkup({ suffix, name, descriptions, visual: cardPhoto(v, showCornerBrand), title: cardTitleMarkup(v.nameZh || v.nameEn),
         english: v.nameZh ? U.vehicleNameMarkup(v.nameEn) : "", isReference, facts, favorite })}
       <div class="card-panels" hidden></div>
     </article>`;
@@ -767,6 +807,7 @@
       settleVisibleCardExpansions,
       warmOtherBrandCards,
       getVehiclePhoto,
+      getVehicleThumbnail,
       prototypeRows,
       cardFaceMarkup,
       renderCardsView,

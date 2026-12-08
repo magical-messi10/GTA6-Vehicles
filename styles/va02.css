@@ -852,6 +852,89 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   mask-image: none;
 }
 
+#appMain .card-visual.has-cutout {
+  background: transparent;
+}
+
+/* Keep the vehicle stage and its caption distinct, without increasing grid density. */
+#appMain #contentRoot .cards-grid { column-gap: 40px; row-gap: 48px; }
+@media (min-width: 721px), (max-width: 340px) {
+  #appMain #contentRoot .cards-grid > .lookup-card {
+    width: 100%;
+    max-width: 240px;
+    justify-self: center;
+  }
+}
+@media (min-width: 1240px) {
+  .workspace-stage.is-inspector-closed #appMain #contentRoot .cards-grid > .lookup-card { max-width: 208px; }
+}
+@media (max-width: 1099px) {
+  #appMain #contentRoot .cards-grid { column-gap: 32px; row-gap: 40px; }
+}
+@media (max-width: 720px) {
+  #appMain #contentRoot .cards-grid { column-gap: 36px; row-gap: 36px; }
+}
+#appMain #contentRoot .lookup-card .card-visual,
+#appMain #contentRoot .lookup-card .card-visual::before,
+#appMain #contentRoot .lookup-card .card-visual > :is(.card-photo-empty, img:not(.photo-contain)) {
+  aspect-ratio: 2.1;
+}
+#appMain .card-visual.has-catalog-framing { display: block; }
+#appMain .card-visual.has-catalog-framing::before { content: none; }
+/* Let the baked shadow breathe beyond the image stage, inside the card. */
+#appMain .card-visual.has-embedded-shadow { overflow: visible; }
+#appMain .card-visual.has-catalog-framing > img {
+  position: absolute;
+  z-index: 1;
+  left: var(--cutout-left);
+  top: var(--cutout-top);
+  width: var(--cutout-width);
+  height: var(--cutout-height);
+  max-width: none;
+  aspect-ratio: auto;
+}
+#appMain #contentRoot .lookup-card .card-copy {
+  --catalog-name-size: 15px;
+  --catalog-meta-size: 12px;
+  padding: 16px 12px 9px;
+  gap: 0;
+}
+#appMain #contentRoot .lookup-card .car-words { gap: 4px; }
+#appMain #contentRoot .lookup-card .result-card-name {
+  font-size: var(--catalog-name-size);
+  font-weight: 620;
+  line-height: 1.28;
+  letter-spacing: -.01em;
+  white-space: normal;
+  line-break: strict;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+#appMain #contentRoot .lookup-card .catalog-edition-note { white-space: nowrap; }
+#appMain #contentRoot .lookup-card .card-en {
+  font-size: var(--catalog-meta-size);
+  line-height: 1.35;
+}
+#appMain #contentRoot .lookup-card .card-foot { margin-top: 6px; }
+#appMain #contentRoot .lookup-card .card-facts .prototype-line {
+  gap: 5px;
+  font-size: var(--catalog-meta-size);
+  font-weight: 400;
+  line-height: 1.35;
+  align-items: flex-start;
+}
+#appMain #contentRoot .lookup-card .card-facts .prototype-line > .emblem {
+  --logo-height: 14px;
+  margin-block-start: 1px;
+  opacity: .83;
+}
+@media (max-width: 720px) {
+  #appMain #contentRoot .lookup-card .card-copy {
+    --catalog-name-size: 14px;
+    padding: 12px 8px 8px;
+  }
+}
+
 #appMain .card-visual img.photo-contain {
   object-fit: contain;
 }
@@ -1076,13 +1159,23 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   max-height: 200px;
 }
 
-#detailDrawer .vehicle-photo > img {
-  object-fit: cover;
-  transform: none;
+#detailDrawer .vehicle-photo:not(.gallery-viewport),
+.drawer-pager-copy-clip .vehicle-photo:not(.gallery-viewport) {
+  max-height: clamp(200px, 40svh, 320px);
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 }
 
-#detailDrawer .vehicle-photo > img.photo-contain {
+#detailDrawer .vehicle-photo.is-ready:not(.gallery-viewport),
+.drawer-pager-copy-clip .vehicle-photo.is-ready:not(.gallery-viewport) {
+  background: transparent;
+}
+
+#detailDrawer .vehicle-photo > img,
+.drawer-pager-copy-clip .vehicle-photo > img {
+  min-width: 0;
+  min-height: 0;
   object-fit: contain;
+  transform: none;
 }
 
 #detailDrawer .prototype-price,

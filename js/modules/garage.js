@@ -37,12 +37,12 @@
       const id = U.escHtml(vehicle.id);
       const name = U.vehicleNameMarkup(vehicle.nameZh || vehicle.nameEn);
       const plainName = U.escHtml(U.vehicleDisplayName(vehicle));
-      const photo = ctx.catalog.getVehiclePhoto(vehicle);
+      const photo = ctx.catalog.getVehicleThumbnail(vehicle);
       const emblem = ctx.runtime.emblem("game", vehicle.gameBrandKey);
       const preservePhoto = ["Vapid Rumpo", "Cartright Biff", "Vapid Dominator GTX"].includes(vehicle.nameEn);
-      const isStudio = Boolean(photo) && !preservePhoto && !photo.reference;
-      const imgCls = [preservePhoto ? "photo-contain" : "", isStudio ? "is-studio" : ""].filter(Boolean).join(" ");
-      const asset = photo ? '<img src="' + U.escHtml(photo.thumb || photo.src) + '" alt="" width="' + photo.width +
+      const isStudio = Boolean(photo) && !photo.transparent && !preservePhoto && !photo.reference;
+      const imgCls = [photo?.transparent ? "vehicle-mini-cutout" : "", preservePhoto ? "photo-contain" : "", isStudio ? "is-studio" : ""].filter(Boolean).join(" ");
+      const asset = photo ? '<img src="' + U.escHtml(photo.src) + '" alt="" width="' + photo.width +
         '" height="' + photo.height + '"' + (imgCls ? ' class="' + imgCls + '"' : "") + ' loading="lazy" decoding="async">' : "";
       const prototype = U.displayPrototype(vehicle) || "原型未知";
       const clsText = U.vehicleClassification(vehicle) || "未分类";
@@ -79,10 +79,10 @@
       const id = U.escHtml(vehicle.id);
       const name = U.vehicleNameMarkup(vehicle.nameZh || vehicle.nameEn);
       const plainName = U.escHtml(U.vehicleDisplayName(vehicle));
-      const photo = ctx.catalog.getVehiclePhoto(vehicle);
+      const photo = ctx.catalog.getVehicleThumbnail(vehicle);
       const emblem = ctx.runtime.emblem("game", vehicle.gameBrandKey);
-      const asset = photo ? '<img src="' + U.escHtml(photo.thumb || photo.src) + '" alt="" width="' + photo.width +
-        '" height="' + photo.height + '" loading="lazy" decoding="async">' : "";
+      const asset = photo ? '<img src="' + U.escHtml(photo.src) + '" alt="" width="' + photo.width +
+        '" height="' + photo.height + '"' + (photo.transparent ? ' class="vehicle-mini-cutout"' : '') + ' loading="lazy" decoding="async">' : "";
       const sub = U.fmtRealPrice(vehicle) || U.displayPrototype(vehicle) || U.vehicleClassification(vehicle) || "";
       return '<div class="garage-slot garage-slot-filled">' +
         '<span class="garage-slot-index">' + num + '</span>' +

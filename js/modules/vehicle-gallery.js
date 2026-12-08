@@ -65,8 +65,8 @@
       image.tabIndex = -1;
       image.setAttribute("role", "button");
       image.setAttribute("aria-label", "放大查看 " + alt);
-      image.dataset.caption = [caption, photo.angle, "GTA Wiki"].filter(Boolean).join(" · ");
-      image.dataset.original = photo.original;
+      image.dataset.caption = [caption, photo.angle, photo.credit || "GTA Wiki"].filter(Boolean).join(" · ");
+      if (photo.original) image.dataset.original = photo.original; else delete image.dataset.original;
       if (index > 0) {
         image.decoding = "async";
         image.fetchPriority = index === 1 && phone.matches ? "auto" : "low";

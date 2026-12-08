@@ -163,10 +163,7 @@
       }
 
       const badge = document.getElementById("mobileFilterCount");
-      const activeBrandCount = ctx.state.brandFilters[ctx.state.brandMode] ? 1 : 0;
-      const searchCount = ctx.state.search.trim() ? 1 : 0;
-      const favCount = ctx.state.favoritesOnly ? 1 : 0;
-      const activeCount = advancedFilterCount() + activeBrandCount + searchCount + favCount;
+      const activeCount = advancedFilterCount();
       const matched = resultCount ?? getFilteredVehicles().length;
       badge.hidden = activeCount === 0;
       badge.textContent = String(activeCount);
@@ -205,8 +202,18 @@
       ctx.renderMain({ flip, reason: "reset" });
     }
 
-    function resetFiltersAndFocusResults() {
-      resetFilters();
+    function clearAdvancedFilters({ flip = true } = {}) {
+      if (!advancedFilterCount()) return;
+      ctx.state.domains.clear();
+      ctx.state.types.clear();
+      ctx.state.trackers.clear();
+      document.querySelectorAll(".filter-options").forEach(row => { row.scrollLeft = 0; });
+      ctx.renderMain({ flip, reason: "filter" });
+    }
+
+    function resetFiltersAndFocusResults({ advancedOnly = false } = {}) {
+      if (advancedOnly) clearAdvancedFilters();
+      else resetFilters();
       const toolbar = document.getElementById("resultToolbar");
       toolbar.focus({ preventScroll: true });
       toolbar.scrollIntoView({ block: "start" });
@@ -244,7 +251,7 @@
       document.getElementById("btnCloseFilterDrawer").addEventListener("click", () => ctx.overlays.closeOverlay());
       ctx.overlays.bindSheetBackdrop("filterDrawer");
       document.getElementById("btnFilterDrawerApply").addEventListener("click", () => ctx.overlays.closeOverlay());
-      document.getElementById("btnFilterDrawerReset").addEventListener("click", () => resetFilters({ flip: ctx.overlays.getOpenLayer() !== "filterDrawer" }));
+      document.getElementById("btnFilterDrawerReset").addEventListener("click", () => clearAdvancedFilters({ flip: ctx.overlays.getOpenLayer() !== "filterDrawer" }));
       syncFilterDrawerMode();
       ctx.desktopWorkbench.addEventListener("change", syncFilterDrawerMode);
 
@@ -277,11 +284,6 @@
 
     function renderActiveFilters() {
       const chips = [];
-      if (ctx.state.favoritesOnly) chips.push(["favorites", "", "我的收藏"]);
-      if (ctx.state.search.trim()) chips.push(["search", "", ctx.state.search.trim()]);
-      const mode = ctx.state.brandMode;
-      const key = ctx.state.brandFilters[mode];
-      if (key) chips.push([mode, key, ctx.brands.modes[mode].brands.get(key)?.primary || key]);
       for (const value of ctx.state.types) chips.push(["type", value, value]);
       for (const value of ctx.state.trackers) chips.push(["tracker", value, "追踪器：" + value]);
       for (const value of ctx.state.domains) chips.push(["domain", value, value === "无" ? "无领域" : value]);
@@ -314,8 +316,7 @@
     }
 
     function getRecentFilterKey() {
-      const keys = recentFilters.filter(k => !k.startsWith("favorites:"));
-      return keys.at(-1);
+      return recentFilters.at(-1);
     }
 
     function captureScrollAnchor() {
@@ -360,6 +361,7 @@
       syncFilterOptions,
       bindFilterOptions,
       hasActiveFilters,
+      advancedFilterCount,
       renderActiveFilters,
       getRecentFilterKey,
       resetFilters,

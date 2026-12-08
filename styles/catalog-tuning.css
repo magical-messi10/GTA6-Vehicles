@@ -1,0 +1,92 @@
+/* Optional catalog tuning: no change to untouched profiles. */
+#appMain #contentRoot .cards-grid {
+  column-gap: var(--tune-col, 40px);
+  row-gap: var(--tune-row, 48px);
+}
+@media (max-width: 1099px) {
+  #appMain #contentRoot .cards-grid { column-gap: var(--tune-col, 32px); row-gap: var(--tune-row, 40px); }
+}
+@media (max-width: 720px) {
+  #appMain #contentRoot .cards-grid { column-gap: var(--tune-col, 36px); row-gap: var(--tune-row, 36px); }
+}
+#appMain[data-tune-width] #contentRoot .cards-grid > .lookup-card {
+  width: 100%;
+  max-width: min(100%, calc(var(--tune-width, 1) * var(--tune-base-card, 100%)));
+  justify-self: center;
+}
+@media (min-width: 721px), (max-width: 340px) {
+  #appMain[data-tune-width] #contentRoot .cards-grid > .lookup-card { --tune-base-card: 240px; }
+}
+@media (min-width: 1240px) {
+  .workspace-stage.is-inspector-closed #appMain[data-tune-width] #contentRoot .cards-grid > .lookup-card { --tune-base-card: 208px; }
+}
+#appMain[data-tune-image] #contentRoot .lookup-card .card-visual,
+#appMain[data-tune-image] #contentRoot .lookup-card .card-visual::before,
+#appMain[data-tune-image] #contentRoot .lookup-card .card-visual > :is(.card-photo-empty, img:not(.photo-contain)) {
+  aspect-ratio: var(--tune-ratio, 2.1);
+}
+#appMain[data-tune-image] #contentRoot .card-visual.has-catalog-framing > img {
+  left: 50%;
+  top: auto;
+  bottom: 12%;
+  width: min(calc(var(--cutout-tune-base) * var(--tune-car, 1)), calc(var(--cutout-tune-limit) / var(--tune-ratio, 2.1)));
+  height: auto;
+  translate: var(--cutout-tune-center) var(--cutout-tune-tail);
+}
+#appMain[data-tune-image] #contentRoot .card-visual:not(.has-catalog-framing) > img {
+  object-fit: contain;
+  scale: min(var(--tune-car, 1), 1);
+}
+#appMain #contentRoot .lookup-card .card-copy {
+  --catalog-name-size: var(--tune-title, 15px);
+  --catalog-meta-size: var(--tune-meta, 12px);
+  padding-block-start: var(--tune-caption, 16px);
+}
+#appMain #contentRoot .lookup-card .car-words { gap: var(--tune-textgap, 4px); }
+#appMain #contentRoot .lookup-card .card-foot { margin-top: calc(var(--tune-textgap, 4px) + 2px); }
+@media (max-width: 720px) {
+  #appMain #contentRoot .lookup-card .card-copy {
+    --catalog-name-size: var(--tune-title, 14px);
+    padding-block-start: var(--tune-caption, 12px);
+  }
+}
+
+#catalogTuning {
+  position: fixed;
+  z-index: 130;
+  inset: auto max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) auto;
+  margin: 0;
+  width: min(420px, calc(100vw - 28px));
+  max-width: none;
+  max-height: min(56dvh, 490px);
+  overflow: auto;
+  color: var(--ink, #20202c);
+  background: var(--paper-ground, #f3f2f0);
+  border: 0;
+  border-radius: 12px;
+  padding: 0;
+  box-shadow: 0 12px 42px rgb(24 20 35 / .22);
+}
+#catalogTuning:not([open]),
+body:is(.is-portal-view, .is-garage-view, .search-overlay-open) #catalogTuning { display: none; }
+.catalog-tuning-form { padding: 14px 16px 12px; }
+.catalog-tuning-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.catalog-tuning-head h2 { margin: 0 0 3px; font-size: 17px; line-height: 1.2; }
+.catalog-tuning-head p { margin: 0; color: var(--muted, #565263); font-size: 11px; }
+.catalog-tuning-close { min-width: 38px; min-height: 36px; padding: 6px; color: inherit; background: transparent; border: 0; }
+.catalog-tuning-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px 16px; margin: 12px 0 4px; }
+.catalog-tuning-field { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; font-size: 12px; line-height: 1.3; gap: 0 5px; }
+.catalog-tuning-field > output { color: var(--muted, #565263); font-variant-numeric: tabular-nums; }
+.catalog-tuning-field > input {
+  grid-column: 1 / -1; display: block; width: 100%; margin: 0; height: 24px;
+  accent-color: var(--lookup-accent, #403b57); touch-action: pan-y;
+}
+.catalog-tuning-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--muted, #565263); font-size: 11px; }
+.catalog-tuning-foot > button { min-height: 34px; padding: 5px 0; color: inherit; border: 0; background: transparent; white-space: nowrap; font: inherit; }
+.catalog-tuning-foot > button:disabled { opacity: .48; }
+@media (max-width: 720px) {
+  #catalogTuning { inset-inline: 10px; bottom: max(8px, env(safe-area-inset-bottom)); width: auto; max-height: 46dvh; }
+  .catalog-tuning-form { padding: 10px 13px 8px; }
+  .catalog-tuning-fields { gap: 4px 12px; margin-top: 7px; }
+}
+

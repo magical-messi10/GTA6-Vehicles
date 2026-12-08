@@ -99,16 +99,17 @@
     const resultPool = [];
 
     const bindThumbnail = (imgEl, emptyEl, v, eager, deferPhoto, entry) => {
-      const photo = ctx.catalog.getVehiclePhoto(v);
+      const photo = ctx.catalog.getVehicleThumbnail(v);
       if (photo?.src) {
         const preservePhoto = ["Vapid Rumpo", "Cartright Biff", "Vapid Dominator GTX"].includes(v.nameEn);
-        const isStudio = !preservePhoto && !photo.reference;
+        const isStudio = !photo.transparent && !preservePhoto && !photo.reference;
         imgEl.width = photo.width;
         imgEl.height = photo.height;
         imgEl.classList.toggle("photo-contain", preservePhoto);
         imgEl.classList.toggle("is-studio", isStudio);
+        imgEl.classList.toggle("vehicle-mini-cutout", photo.transparent);
         imgEl.loading = eager ? "eager" : "lazy";
-        const source = photo.thumb || photo.src;
+        const source = photo.src;
         if (entry) entry.pendingPhoto = "";
         if (imgEl.getAttribute("src") !== source) {
           if (deferPhoto && entry) {
@@ -123,7 +124,7 @@
       } else {
         if (entry) entry.pendingPhoto = "";
         imgEl.removeAttribute("src");
-        imgEl.classList.remove("photo-contain", "is-studio");
+        imgEl.classList.remove("photo-contain", "is-studio", "vehicle-mini-cutout");
         imgEl.hidden = true;
         if (emptyEl) emptyEl.hidden = false;
       }

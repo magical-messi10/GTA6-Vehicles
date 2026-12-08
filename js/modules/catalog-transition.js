@@ -9,12 +9,22 @@
     let stop = null;
     let stillVisible = null;
     let depthSlots = [];
-    const retainedFlights = new Map();
+    let liveDepthFlights = new Map();
+
+    function captureLiveDepth() {
+      const poses = new Map();
+      for (const [item, { motion, sample }] of liveDepthFlights) {
+        poses.set(item, sample(Number(motion.currentTime) || 0));
+        motion.cancel();
+      }
+      liveDepthFlights.clear();
+      return poses;
+    }
 
     function capture(before) {
-      const mode = document.querySelector("#brandBrowser [data-brand-mode][aria-pressed='true']")?.dataset.brandMode;
+      const mode = ctx.state.brandMode;
       before.brandMode = mode;
-      before.brandKey = mode ? document.querySelector(`#activeFilterChips [data-filter="${mode}"]`)?.dataset.value || "" : "";
+      before.brandKey = mode ? (ctx.state.brandFilters[mode] || "") : "";
       // If loading is still holding the old row, that is the row the user sees.
       const held = stillVisible;
       before.depthSlots = depthSlots.map(slot => ({
@@ -31,16 +41,6 @@
       }));
       clear();
       before.covered = held;
-    }
-
-    function captureRetained() {
-      const poses = new Map();
-      for (const [item, { motion, sample }] of retainedFlights) {
-        poses.set(item, sample(Number(motion.currentTime) || 0));
-        motion.cancel();
-      }
-      retainedFlights.clear();
-      return poses;
     }
 
     function clear() {
@@ -84,11 +84,6 @@
 
     const stillPose = { y: 0, scale: 1, vy: 0, vs: 0 };
 
-    function cardFrame(item) {
-      const { left, top, width, height } = item.getBoundingClientRect();
-      return { item, left, top, width, height };
-    }
-
     function sweptBounds(first, last, extraY = 0) {
       return {
         left: Math.min(first.left, last.left),
@@ -125,40 +120,14 @@
       };
     }
 
-    function flyFace(face, target, duration) {
+    function flyFace(face, target, duration, startTime) {
       const sample = flight(face.pose, target, duration);
-      const count = Math.max(4, Math.ceil(duration / 16));
+      const count = Math.ceil(duration / 8);
       const frames = Array.from({ length: count + 1 }, (_, index) => drawPose(sample(duration * index / count)));
       face.sample = sample;
       face.motion = face.node.animate(frames, { duration, fill: "both" });
+      if (startTime != null) face.motion.startTime = startTime;
       return face.motion;
-    }
-
-    function playRetainedFace(item, start, strength) {
-      const handoff = 60;
-      const duration = 235;
-      const retreat = flight(start, { y: 0, scale: 1 - .04 * strength }, 105);
-      const settle = flight({ ...stillPose, scale: 1 - .025 * strength }, stillPose, duration - handoff);
-      const sample = ms => ms < handoff ? retreat(ms) : settle(ms - handoff);
-      // Keep depth within the live card's footprint while FLIP moves its position.
-      const frames = [];
-      for (const [curve, offset, length] of [[retreat, 0, handoff], [settle, handoff, duration - handoff]]) {
-        const steps = Math.max(3, Math.ceil(length / 16));
-        for (let i = 0; i <= steps; i++) {
-          const time = length * i / steps;
-          frames.push({
-            scale: String(Math.min(1, curve(time).scale)),
-            transformOrigin: "50% 100%",
-            offset: (offset + time) / duration
-          });
-        }
-      }
-      const motion = item.animate(frames, { duration });
-      retainedFlights.set(item, { motion, sample });
-      motion.onfinish = () => {
-        if (retainedFlights.get(item)?.motion === motion) retainedFlights.delete(item);
-      };
-      return motion;
     }
 
     function playDepthCards(before, cards, outgoing, cardMatches, cardRects, layer, origin, motions, finish) {
@@ -166,16 +135,18 @@
       const firstTop = cardRects.values().next().value?.top;
       const slots = [];
       const plans = new Map();
+      const strengthFor = rect => Math.abs(rect.top - firstTop) < 24 ? 1 : .55;
+      const backPose = strength => ({ y: -3 * strength, scale: 1 - .04 * strength });
       const timers = [];
       let live = true;
       let resizeObserver;
       const schedule = (fn, time) => timers.push(setTimeout(fn, time));
       const clearSlots = () => {
         live = false;
-        retainedFlights.clear();
         resizeObserver?.disconnect();
         timers.forEach(clearTimeout);
         for (const slot of slots) slot.card.item.classList.remove("catalog-depth-live");
+        liveDepthFlights.clear();
       };
 
       function addFace(slot, frame, pose, opacity = 1) {
@@ -187,9 +158,9 @@
         return face;
       }
 
-      const maxSlots = ctx.desktopWorkbench.matches ? 8 : 4;
-      for (const item of cards.slice(0, maxSlots)) {
-        const card = cardFrame(item);
+      for (const item of cards.slice(0, 12)) {
+        const { left, top, width, height } = cardRects.get(item);
+        const card = { item, left, top, width, height };
         const ready = ctx.catalog.prepareHandoffPhoto(item);
         const previous = [...unused].filter(frame => Math.abs(frame.left - card.left) < 8)
           .sort((a, b) => Math.abs(a.top - card.top) - Math.abs(b.top - card.top))[0];
@@ -199,11 +170,11 @@
         const rear = prior?.faces[0];
         const oldFrame = rear?.frame || previous;
         const oldTop = oldFrame.top + (rear?.pose.y || 0);
-        const strength = Math.abs(card.top - firstTop) < 24 ? 1 : .55;
+        const strength = strengthFor(card);
         plans.set(item, {
           card, ready, prior, previous, strength, faces: [],
           oldBounds: sweptBounds({ ...oldFrame, top: oldTop }, oldFrame, -3 * strength),
-          newBounds: sweptBounds(card, card, 10 * strength)
+          newBounds: sweptBounds(card, card, -3 * strength)
         });
       }
 
@@ -228,14 +199,29 @@
         }
       } while (removed);
 
-      const previouslyVisible = new Set(Array.from(before.cards.values(), frame => frame.item.dataset.id));
-      for (const [item, source] of cardMatches) {
-        if (plans.has(item) || (!source && !previouslyVisible.has(item.dataset.id))) continue;
-        const strength = Math.abs(cardRects.get(item).top - firstTop) < 24 ? 1 : .55;
-        const start = before.retainedPoses.get(source?.item || item) || stillPose;
-        motions.push(playRetainedFace(item, start, strength));
+      // Both branches share a depth trajectory. The live branch uses
+      // transform for the local y-offset, separate from FLIP's layout translate.
+      const liveCards = [];
+      const retreatTime = document.timeline.currentTime;
+      function flyLive(item, start, target, duration, startTime) {
+        const sample = flight(start, target, duration);
+        const count = Math.ceil(duration / 8);
+        const frames = Array.from({ length: count + 1 }, (_, i) => {
+          const pose = sample(duration * i / count);
+          return { transform: "translateY(" + pose.y + "px)", scale: String(pose.scale), transformOrigin: "50% 100%" };
+        });
+        const motion = item.animate(frames, { duration, fill: "both" });
+        if (startTime != null) motion.startTime = startTime;
+        liveDepthFlights.set(item, { motion, sample });
+        motions.push(motion);
       }
-
+      for (const [item, rect] of cardRects) {
+        if (plans.has(item)) continue;
+        const source = cardMatches.get(item);
+        const start = before.liveDepth?.get(source?.item || item) || stillPose;
+        flyLive(item, start, backPose(strengthFor(rect)), 105, retreatTime);
+        liveCards.push(item);
+      }
       for (const [item, slot] of plans) {
         const { card, prior, previous } = slot;
         slots.push(slot);
@@ -243,18 +229,15 @@
         if (prior?.faces.length) {
           for (const face of prior.faces) addFace(slot, face.frame, face.pose, face.opacity);
         } else {
-          addFace(slot, previous, before.retainedPoses.get(previous.item) || stillPose);
+          // When the two cards occupy the same slot, keep the shared shell's
+          // height stable while metadata changes underneath the photo.
+          const inPlace = Math.abs(previous.top - card.top) < 1 && Math.abs(previous.width - card.width) < 1;
+          const frame = inPlace ? { ...previous, height: card.height } : previous;
+          addFace(slot, frame, before.liveDepth?.get(previous.item) || stillPose);
         }
-        const rear = slot.faces[0];
-        const restingRear = { y: -3 * slot.strength, scale: 1 - .04 * slot.strength };
-        if (slot.faces.length === 1 && rear.frame.item.dataset.id !== card.item.dataset.id) {
-          motions.push(flyFace(rear, restingRear, 105));
-        }
-      }
-
-      if (!slots.length) {
-        schedule(finish, retainedFlights.size ? 255 : 215);
-        return clearSlots;
+        const rear = slot.faces.find(face => Number(face.node.style.opacity) > .5) || slot.faces[0];
+        slot.rear = rear;
+        motions.push(flyFace(rear, backPose(slot.strength), 105, retreatTime));
       }
 
       // A later panel expansion or line wrap invalidates the viewport snapshots.
@@ -277,36 +260,33 @@
 
       depthSlots = slots;
       const start = performance.now();
-      const waiting = [];
-      const reveal = slot => {
-        const { card, faces, strength } = slot;
-        const carried = faces.find(face => face.frame.item.dataset.id === card.item.dataset.id);
-        const front = carried || addFace(slot, card, { ...stillPose, y: 10 * strength, scale: 1 - .025 * strength });
-        const duration = carried ? 235 : Math.max(185, 285 - (performance.now() - start));
-        // Switch the whole face in one paint. A visible strip of the rear
-        // photo behind the moving front would read as a wipe.
-        for (const face of faces) face.node.style.opacity = face === front ? "1" : "0";
-        motions.push(flyFace(front, { y: card.top - front.frame.top, scale: 1 }, duration));
-        return duration;
-      };
-      let latest = 0;
-      const carried = slot => slot.faces.some(face => face.frame.item.dataset.id === slot.card.item.dataset.id);
-      const pending = slots.filter(slot => !carried(slot));
-      for (const slot of slots) {
-        if (carried(slot)) latest = Math.max(latest, reveal(slot));
-        else if (slot.strength === 1) waiting.push(slot.ready);
-      }
-      if (!pending.length) {
-        schedule(finish, latest + 20);
-        return clearSlots;
-      }
+      const waiting = slots.filter(slot => slot.strength === 1 &&
+        !slot.faces.some(face => face.frame.item.dataset.id === slot.card.item.dataset.id)).map(slot => slot.ready);
       let revealed = false;
       const show = () => {
         if (!live || revealed) return;
         revealed = true;
-        let duration = latest;
-        for (const slot of pending) duration = Math.max(duration, reveal(slot));
-        schedule(finish, duration + 20);
+        const settle = Math.max(200, 300 - (performance.now() - start));
+        const handoffTime = document.timeline.currentTime;
+        const lives = liveCards.map(item => ({ item, ...liveDepthFlights.get(item) }));
+        const faces = slots.map(slot => ({
+          slot, pose: slot.rear.sample(Number(slot.rear.motion.currentTime) || 0)
+        }));
+        for (const { item, motion, sample } of lives) {
+          const pose = sample(Number(motion.currentTime) || 0);
+          motion.cancel();
+          flyLive(item, pose, stillPose, settle, handoffTime);
+        }
+        for (const { slot, pose } of faces) {
+          const { card, rear } = slot;
+          const front = rear.frame.item.dataset.id === card.item.dataset.id &&
+            Math.abs(rear.frame.top - card.top) < 1 && Math.abs(rear.frame.height - card.height) < 1
+            ? rear : addFace(slot, card, pose);
+          front.pose = pose;
+          for (const face of slot.faces) face.node.style.opacity = face === front ? "1" : "0";
+          motions.push(flyFace(front, stillPose, settle, handoffTime));
+        }
+        schedule(finish, settle + 20);
       };
       schedule(show, 200);
       Promise.allSettled(waiting).then(() => {
@@ -421,7 +401,7 @@
       });
     }
 
-    return { capture, captureRetained, play, clear, usesBrandHandoff };
+    return { capture, captureLiveDepth, play, clear, usesBrandHandoff };
   }
 
   GTA_APP.modules.createCatalogTransition = createCatalogTransition;

@@ -7,7 +7,7 @@ async function startVehicleIndex() {
 
   const [rawDataset, media, brandsData] = await Promise.all([
     U.loadData("./data/vehicles.json?v=20261127d"),
-    U.loadData("./data/vehicle-media.json?v=20261208-studio-sources"),
+    U.loadData("./data/vehicle-media.json?v=20261208-embedded-shadow"),
     U.loadData("./data/brands.json?v=20261206-brand-directory")
   ]);
 
@@ -21,6 +21,7 @@ async function startVehicleIndex() {
     vehicles,
     vehiclePhotoIndex: media.photos,
     vehicleGalleries: media.galleries || {},
+    detailPhotoOmissions: new Set(media.detailPhotoOmissions || []),
     cardPhotoTones: media.tones,
     brandArt: brandsData.art,
     logoOpticalMeta: brandsData.optical,
@@ -112,12 +113,12 @@ async function startVehicleIndex() {
     chipExit?.remove();
     chipExit = null;
     const viewportEl = document.getElementById("appScroll");
-    const retainedPoses = catalogTransition.captureRetained();
+    const liveDepth = catalogTransition.captureLiveDepth();
     const parts = Object.fromEntries(Object.entries(catalogMotionParts).map(([name, options]) => {
       const items = document.querySelectorAll(options.selector);
       return [name, ctx.motion.captureFlip(items, { ...options, viewportEl })];
     }));
-    parts.retainedPoses = retainedPoses;
+    parts.liveDepth = liveDepth;
     if (parts.chips.size) {
       parts.chipNodes = new Map(Array.from(document.querySelectorAll(catalogMotionParts.chips.selector), el => [el.dataset.filterKey, el]));
     }
@@ -144,7 +145,7 @@ async function startVehicleIndex() {
     const layoutEasing = getEaseOut();
     const chipItems = document.querySelectorAll(catalogMotionParts.chips.selector);
     const noChips = before.chips.size && !chipItems.length;
-    const duration = noChips ? 300 : before.uniqueCards ? 360 : 340;
+    const duration = noChips ? 300 : catalogTransition.usesBrandHandoff(before) ? 300 : 340;
     const cards = new Map();
     const cardRects = new Map();
     const headings = new Map();
@@ -402,7 +403,7 @@ async function startVehicleIndex() {
 
     ctx.filters.renderActiveFilters();
     ctx.searchOverlay?.syncSearchScope();
-    document.getElementById("btnResetFilters").hidden = !ctx.filters.hasActiveFilters();
+    document.getElementById("btnResetFilters").hidden = ctx.filters.advancedFilterCount() === 0;
 
     const focusedCompareId = root.contains(document.activeElement) ? document.activeElement.dataset.compareId : null;
     const restoreCompareFocus = () => {
@@ -553,6 +554,7 @@ async function startVehicleIndex() {
     searchInput.addEventListener("focus", () => { ctx.drawer.clearRequest(); });
     const personalPanel = document.getElementById("personalDrawer");
     ctx.overlays.bindPersonalEvents(personalPanel);
+    M.bindCatalogTuning(ctx);
     ctx.garage.bind();
     const narrowSearch = matchMedia("(max-width: 379px)");
     ctx.searchPlaceholder = () => ctx.desktopWorkbench.matches ? "搜索车辆、品牌或现实原型"
@@ -601,18 +603,6 @@ async function startVehicleIndex() {
       if (!chip) return;
       const index = Array.from(chips.children).indexOf(chip);
       switch (chip.dataset.filter) {
-        case "favorites":
-          ctx.state.favoritesOnly = false;
-          break;
-        case "search":
-          ctx.state.search = "";
-          searchInput.value = "";
-          syncSearchClearUI(false);
-          break;
-        case "game":
-        case "real":
-          ctx.state.brandFilters[chip.dataset.filter] = "";
-          break;
         case "domain":
           ctx.state.domains.delete(chip.dataset.value);
           break;
@@ -765,7 +755,7 @@ async function startVehicleIndex() {
     ctx.filters.bindFilterOptions();
     ctx.overlays.bindSortDrawer();
 
-    document.getElementById("btnResetFilters").addEventListener("click", ctx.filters.resetFiltersAndFocusResults);
+    document.getElementById("btnResetFilters").addEventListener("click", () => ctx.filters.resetFiltersAndFocusResults({ advancedOnly: true }));
 
     const expandSwitch = document.getElementById("expandSwitch");
     const floatingExpandDock = document.getElementById("floatingExpandDock");
