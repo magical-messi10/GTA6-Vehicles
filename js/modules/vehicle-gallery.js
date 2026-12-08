@@ -3,7 +3,7 @@
 (function () {
   const GTA_APP = (window.GTA_APP = window.GTA_APP || {});
 
-  function createVehicleGallery(photos, firstImage, { name, caption, tone, reducedMotion, previewSrc = "", previewContain = false }) {
+  function createVehicleGallery(photos, firstImage, { name, caption, tone, reducedMotion }) {
     const gallery = document.createElement("div");
     gallery.className = "vehicle-gallery";
     gallery.setAttribute("role", "group");
@@ -64,18 +64,6 @@
         image.src = photo.src;
       }
       const alreadyReady = image.complete && image.naturalWidth > 0;
-      let preview = null;
-      if (index === 0 && !alreadyReady && previewSrc && previewSrc !== photo.src) {
-        preview = document.createElement("img");
-        preview.className = previewContain ? "drawer-photo-preview photo-contain" : "drawer-photo-preview";
-        preview.src = previewSrc;
-        preview.alt = "";
-        preview.draggable = false;
-        preview.decoding = "sync";
-        preview.setAttribute("aria-hidden", "true");
-        slide.classList.add("has-preview");
-        slide.append(preview);
-      }
       if (alreadyReady) {
         slide.classList.add("is-ready");
         if (index === active) image.tabIndex = 0;
@@ -86,26 +74,12 @@
         status.textContent = "车图载入中";
         slide.append(image, status);
         image.decode().then(() => {
-          slide.classList.remove("has-preview");
           slide.classList.add("is-ready");
           status.remove();
           if (index === active) image.tabIndex = 0;
-          if (preview) {
-            if (reducedMotion?.matches) preview.remove();
-            else setTimeout(() => {
-              if (preview.isConnected) preview.remove();
-            }, 260);
-          }
         }, () => {
-          if (preview && preview.complete && preview.naturalWidth > 0) {
-            status.remove();
-            image.setAttribute("aria-hidden", "true");
-          } else {
-            slide.classList.remove("has-preview");
-            preview?.remove();
-            status.textContent = "车图暂不可用";
-            image.setAttribute("aria-hidden", "true");
-          }
+          status.textContent = "车图暂不可用";
+          image.setAttribute("aria-hidden", "true");
         });
       }
       track.append(slide);

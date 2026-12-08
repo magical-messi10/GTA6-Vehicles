@@ -469,6 +469,8 @@ async function startVehicleIndex() {
     }
     syncFloatingExpandDock();
     syncUrlState();
+    if (ctx.state.view === "cards" && !ctx.garage.isActive()) ctx.drawer.scheduleVisibleWarm?.(650);
+    else ctx.drawer.cancelVisibleWarm?.();
   }
 
   ctx.syncUrlState = syncUrlState;
@@ -1280,6 +1282,7 @@ async function startVehicleIndex() {
         scheduleDockSync();
       };
 
+      let scrollWarmTimer = 0;
       appScrollEl.addEventListener("scroll", () => {
         const now = performance.now();
         const top = appScrollEl.scrollTop;
@@ -1287,6 +1290,9 @@ async function startVehicleIndex() {
         lastScrollTop = top;
         lastScrollTs = now;
         scheduleDockSync();
+        ctx.drawer.cancelVisibleWarm?.();
+        clearTimeout(scrollWarmTimer);
+        scrollWarmTimer = setTimeout(() => ctx.drawer.scheduleVisibleWarm?.(120), 550);
       }, { passive: true });
 
       ctx.desktopWorkbench.addEventListener("change", restoreDockState);
@@ -1336,6 +1342,7 @@ async function startVehicleIndex() {
         syncView();
         syncExpandButtonsUI();
         restoreDockState();
+        ctx.drawer.scheduleVisibleWarm?.(650);
       };
     } else {
       ctx.syncLookupLayout = () => {
@@ -1343,6 +1350,7 @@ async function startVehicleIndex() {
         ctx.catalog.warmOtherBrandCards();
         syncView();
         syncExpandButtonsUI();
+        ctx.drawer.scheduleVisibleWarm?.(650);
       };
     }
   }

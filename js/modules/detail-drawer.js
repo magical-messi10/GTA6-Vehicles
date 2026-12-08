@@ -135,26 +135,133 @@
       return image;
     }
 
-    function warmVehiclePhoto(id) {
+    let idleWarmTimer = 0;
+    let idleWarmRunId = 0;
+    let idleLoadPending = false;
+    const ric = window.requestIdleCallback || (cb => setTimeout(() => cb({ didTimeout: true, timeRemaining: () => 16 }), 32));
+    const cic = window.cancelIdleCallback || clearTimeout;
+    let idleWarmRic = 0;
+
+    function warmVehiclePhoto(id, { userIntent = true } = {}) {
+      if (userIntent) cancelVisibleWarm();
       const vehicle = ctx.runtime.VEHICLE_MAP[id];
       const photo = getPrimaryDrawerPhoto(vehicle);
-      if (!vehicle || !photo?.src) return;
+      if (!vehicle || !photo?.src) return null;
       const nearby = nearbyDrawerPhotos.get(id);
-      if (nearby && nearby.getAttribute("src") === photo.src) return;
+      if (nearby && nearby.getAttribute("src") === photo.src) return nearby;
       const existing = warmedPhotos.get(id);
       if (existing && existing.getAttribute("src") === photo.src) {
         warmedPhotos.delete(id);
         warmedPhotos.set(id, existing);
-        return;
+        return existing;
       }
       const image = createDrawerImage(vehicle, photo, { fetchPriority: "low" });
-      if (!image) return;
+      if (!image) return null;
       image.decode?.().catch(() => {});
       warmedPhotos.set(id, image);
       if (warmedPhotos.size > MAX_WARMED_PHOTOS) {
         const oldestKey = warmedPhotos.keys().next().value;
         if (oldestKey !== undefined) warmedPhotos.delete(oldestKey);
       }
+      return image;
+    }
+
+    function canRunIdleWarm() {
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (conn?.saveData || /^(slow-2g|2g)$/i.test(conn?.effectiveType || "")) return false;
+      if (document.hidden || ctx.state.view !== "cards") return false;
+      const cls = document.body.classList;
+      if (cls.contains("is-portal-view") || cls.contains("is-garage-view") || cls.contains("search-overlay-open")) return false;
+      if (ctx.overlays.getOpenLayer() === "detailDrawer") return false;
+      if (ctx.desktopWorkbench.matches && !desktopInspectorClosed) return false;
+      return true;
+    }
+
+    function cancelVisibleWarm() {
+      clearTimeout(idleWarmTimer);
+      idleWarmTimer = 0;
+      if (idleWarmRic) {
+        cic(idleWarmRic);
+        idleWarmRic = 0;
+      }
+      idleWarmRunId++;
+    }
+
+    function runVisibleWarmSweep(runId, retry = 0) {
+      if (runId !== idleWarmRunId || !canRunIdleWarm()) return;
+      const scroller = document.getElementById("appScroll");
+      const root = document.getElementById("contentRoot");
+      if (!scroller || !root) return;
+      const viewRect = scroller.getBoundingClientRect();
+      const cards = Array.from(root.querySelectorAll(".lookup-card[data-id]"));
+      const visible = [];
+      for (const card of cards) {
+        const rect = card.getBoundingClientRect();
+        if (rect.bottom <= viewRect.top) continue;
+        if (rect.top >= viewRect.bottom) break;
+        visible.push(card);
+      }
+      if (!visible.length) return;
+      const pendingVisibleThumb = visible.some(card => {
+        const img = card.querySelector(".card-visual img");
+        return img && img.hasAttribute("src") && !img.complete;
+      });
+      if (pendingVisibleThumb && retry < 3) {
+        idleWarmTimer = setTimeout(() => {
+          idleWarmRic = ric(() => runVisibleWarmSweep(runId, retry + 1), { timeout: 1200 });
+        }, 420);
+        return;
+      }
+      const limit = ctx.desktopWorkbench.matches ? 4 : 2;
+      const queue = [];
+      const seen = new Set();
+      for (const card of visible) {
+        const id = card.dataset.id;
+        if (!id || seen.has(id) || !ctx.vehicleGalleries[id]?.length) continue;
+        seen.add(id);
+        const targetSrc = ctx.vehicleGalleries[id][0]?.src;
+        const cached = nearbyDrawerPhotos.get(id) || warmedPhotos.get(id);
+        if (cached && cached.getAttribute("src") === targetSrc) continue;
+        queue.push(id);
+        if (queue.length >= limit) break;
+      }
+      let index = 0;
+      function next() {
+        if (runId !== idleWarmRunId || !canRunIdleWarm() || index >= queue.length) return;
+        const image = warmVehiclePhoto(queue[index++], { userIntent: false });
+        if (!image) { next(); return; }
+        const ready = image.complete ? Promise.resolve() : Promise.race([
+          image.decode?.().catch(() => {}) || Promise.resolve(),
+          new Promise(resolve => setTimeout(resolve, 1600))
+        ]);
+        ready.then(() => {
+          if (runId !== idleWarmRunId || index >= queue.length) return;
+          idleWarmTimer = setTimeout(() => {
+            idleWarmRic = ric(next, { timeout: 1200 });
+          }, 120);
+        });
+      }
+      next();
+    }
+
+    function scheduleVisibleWarm(delayMs = 650) {
+      cancelVisibleWarm();
+      if (!canRunIdleWarm()) return;
+      const runId = ++idleWarmRunId;
+      if (document.readyState !== "complete") {
+        if (!idleLoadPending) {
+          idleLoadPending = true;
+          window.addEventListener("load", () => {
+            idleLoadPending = false;
+            scheduleVisibleWarm(delayMs);
+          }, { once: true });
+        }
+        return;
+      }
+      idleWarmTimer = setTimeout(() => {
+        if (runId !== idleWarmRunId) return;
+        idleWarmRic = ric(() => runVisibleWarmSweep(runId), { timeout: 1500 });
+      }, delayMs);
     }
 
     function warmDrawerNeighbors(list, index) {
@@ -503,8 +610,7 @@
       if (switching && !auto) lastDrawerSwitchAt = now;
       if (!docked && !switching && !trigger?.isConnected) return;
       const galleryPhotos = ctx.vehicleGalleries[id];
-      const fallbackPhoto = ctx.catalog.getVehiclePhoto(v);
-      const primaryPhoto = galleryPhotos?.length ? galleryPhotos[0] : fallbackPhoto;
+      const primaryPhoto = getPrimaryDrawerPhoto(v);
       const cached = nearbyDrawerPhotos.get(id) || warmedPhotos.get(id);
       const image = cached && primaryPhoto && cached.getAttribute("src") === primaryPhoto.src
         ? cached
@@ -610,14 +716,11 @@
       let photoFigure = null;
       if (galleryPhotos?.length) {
         const name = U.vehicleDisplayName(v);
-        const preserveContain = ["Vapid Rumpo", "Cartright Biff", "Vapid Dominator GTX"].includes(v.nameEn);
         const gallery = GTA_APP.modules.createVehicleGallery(galleryPhotos, image, {
           name,
           caption: [name, U.displayPrototype(v)].filter(Boolean).join(" · "),
           tone: ctx.cardPhotoTones[v.nameEn]?.[0],
-          reducedMotion: ctx.reducedMotion,
-          previewSrc: fallbackPhoto?.thumb || fallbackPhoto?.src || "",
-          previewContain: preserveContain
+          reducedMotion: ctx.reducedMotion
         });
         body.prepend(gallery);
         photoFigure = gallery.querySelector(".vehicle-photo");
@@ -1094,6 +1197,8 @@
       syncInspectorMode,
       openDrawer,
       warmVehiclePhoto,
+      scheduleVisibleWarm,
+      cancelVisibleWarm,
       updateFavoriteButton,
       updateDrawerCompareBtn,
       bindDrawerEvents,
@@ -1114,6 +1219,7 @@
         stopPagerHandoff();
       },
       clearNearbyPhotos: () => {
+        cancelVisibleWarm();
         nearbyDrawerPhotos.clear();
         warmedPhotos.clear();
       }
