@@ -45,6 +45,15 @@
       paintRail(x);
     }
 
+    const loadSlideCallbacks = [];
+
+    function ensureSlideLoaded(i) {
+      const fn = loadSlideCallbacks[i];
+      if (!fn) return;
+      loadSlideCallbacks[i] = null;
+      fn();
+    }
+
     photos.forEach((photo, index) => {
       const slide = document.createElement("div");
       slide.className = "gallery-slide";
@@ -61,9 +70,8 @@
       if (index > 0) {
         image.decoding = "async";
         image.fetchPriority = index === 1 && phone.matches ? "auto" : "low";
-        image.src = photo.src;
       }
-      const alreadyReady = image.complete && image.naturalWidth > 0;
+      const alreadyReady = index === 0 && image.complete && image.naturalWidth > 0;
       if (alreadyReady) {
         slide.classList.add("is-ready");
         if (index === active) image.tabIndex = 0;
@@ -73,18 +81,33 @@
         status.className = "drawer-photo-status";
         status.textContent = "车图载入中";
         slide.append(image, status);
-        image.decode().then(() => {
-          slide.classList.add("is-ready");
-          status.remove();
-          if (index === active) image.tabIndex = 0;
-        }, () => {
-          status.textContent = "车图暂不可用";
-          image.setAttribute("aria-hidden", "true");
-        });
+        const startDecode = () => {
+          if (index > 0 && !image.getAttribute("src")) image.src = photo.src;
+          image.decode().then(() => {
+            slide.classList.add("is-ready");
+            status.remove();
+            if (index === active) image.tabIndex = 0;
+          }, () => {
+            status.textContent = "车图暂不可用";
+            image.setAttribute("aria-hidden", "true");
+          });
+        };
+        if (index <= 1) {
+          startDecode();
+        } else {
+          loadSlideCallbacks[index] = startDecode;
+        }
       }
       track.append(slide);
       images.push(image);
     });
+
+    if (photos.length > 2) {
+      setTimeout(() => {
+        if (!gallery.isConnected) return;
+        for (let i = 2; i < photos.length; i++) ensureSlideLoaded(i);
+      }, 140);
+    }
 
     if (photos.length === 1) return gallery;
 
@@ -100,6 +123,8 @@
 
     function update(index) {
       if (index === active) return;
+      ensureSlideLoaded(index);
+      ensureSlideLoaded(index + 1);
       const restoreFocus = images[active] === document.activeElement;
       images[active].tabIndex = -1;
       images[active].parentElement.setAttribute("aria-hidden", "true");

@@ -981,6 +981,7 @@
     border: 0;
     border-radius: var(--curve-size);
     background: transparent;
+    contain: layout style;
     content-visibility: auto;
     contain-intrinsic-size: auto 310px;
     box-shadow: 0 14px 27px -17px rgba(35, 32, 52, .25), 0 3px 8px -6px rgba(38, 35, 54, .21);
@@ -995,7 +996,7 @@
     box-shadow: 0 11px 24px -14px rgba(0, 0, 0, .64), 0 3px 8px -6px rgba(0, 0, 0, .58);
   }
 
-  .car-line { position: relative; display: flex; flex: 1; min-width: 0; border-radius: inherit; container-type: inline-size; }
+  .car-line { position: relative; display: flex; flex: 1; min-width: 0; border-radius: inherit; }
 
   .result-card-main {
     display: flex;
@@ -1118,7 +1119,6 @@
     flex-direction: column;
     width: 100%;
     min-width: 0;
-    container-type: inline-size;
     padding: 9px 11px 10px;
     gap: 5px;
     background: var(--card-surface);

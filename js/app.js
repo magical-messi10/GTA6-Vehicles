@@ -102,6 +102,8 @@ async function startVehicleIndex() {
   };
   let chipExit;
   let chipNameChange;
+  let cachedEaseOut = "";
+  const getEaseOut = () => (cachedEaseOut ||= getComputedStyle(document.documentElement).getPropertyValue("--ease-out").trim());
   function captureCatalogLayout(crossMode = false, story = false) {
     chipNameChange?.();
     chipNameChange = null;
@@ -137,7 +139,7 @@ async function startVehicleIndex() {
     if (catalogTransition.usesBrandHandoff(before)) {
       ctx.catalog.settleVisibleCardExpansions(viewportEl);
     }
-    const layoutEasing = getComputedStyle(document.documentElement).getPropertyValue("--ease-out").trim();
+    const layoutEasing = getEaseOut();
     const chipItems = document.querySelectorAll(catalogMotionParts.chips.selector);
     const noChips = before.chips.size && !chipItems.length;
     const duration = noChips ? 300 : before.uniqueCards ? 360 : 340;
@@ -338,7 +340,7 @@ async function startVehicleIndex() {
     const motion = visual.animate([
       { transform: `translate3d(${dx}px, ${dy}px, 0) scale(${ratio})` },
       { transform: "translate3d(0, 0, 0) scale(1)" }
-    ], { duration: 340, easing: getComputedStyle(document.documentElement).getPropertyValue("--ease-out").trim(), fill: "both" });
+    ], { duration: 340, easing: getEaseOut(), fill: "both" });
     motion.onfinish = finish;
     viewNameFlight = { anchor, visual, finish };
     scroller.addEventListener("scroll", onScroll, { passive: true });
@@ -956,21 +958,19 @@ async function startVehicleIndex() {
       };
       const overlayOpen = () => document.body.classList.contains("search-overlay-open");
 
-      let phase = "s0";   // s0 | in | s1 | out
+      let phase = "s0";   // s0 | morph | s1
       let slot = null;
       let carrier = null;
       let vaRaf = 0;
-      let lastScrollTop = appScrollEl.scrollTop;
-      let lastScrollTs = performance.now();
-      let scrollVel = 0;
+      let dockProgress = 0;
 
       const heroRect = () => vaHero.getBoundingClientRect();
 
-      const syncBrandVisibility = bar => {
+      const syncBrandVisibility = (bar, docking = false) => {
         if (!lookupTitle) return;
         const visible = topbar.classList.contains("has-passed-title");
         const titlePassed = lookupTitle.getBoundingClientRect().bottom <= bar.top + (visible ? 16 : 6);
-        const searchIsDocking = heroRect().bottom <= bar.bottom + (visible ? EXIT_EDGE : ENTER_EDGE);
+        const searchIsDocking = docking || heroRect().bottom <= bar.bottom + (visible ? EXIT_EDGE : ENTER_EDGE);
         topbar.classList.toggle("has-passed-title", titlePassed && searchIsDocking);
       };
 
@@ -1073,12 +1073,12 @@ async function startVehicleIndex() {
       const paintDock = rawQ => {
         if (!carrier || !slot) return;
         const q = clamp01(rawQ);
+        dockProgress = q;
         const hero = heroRect();
         const size = seg(0, 0.92, q);
-        const pos = size;
         const x = lerp(hero.left, slot.left, size);
         const w = Math.max(1, lerp(hero.width, slot.width, size));
-        const y = lerp(Math.max(hero.top, slot.top), slot.top, pos);
+        const y = Math.max(slot.top, hero.top);
         const h = Math.max(1, lerp(hero.height, slot.height, size));
 
         carrier.box.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`;
@@ -1091,16 +1091,18 @@ async function startVehicleIndex() {
         carrier.icon.style.transform = `translate3d(${labelInset.toFixed(2)}px, ${(centerY - iconH / 2).toFixed(2)}px, 0) scale(${iconH / carrier.sourceIconH})`;
         const textInset = lerp(carrier.textOffset, slot.textPad, size);
         carrier.big.style.transform = `translate3d(${textInset.toFixed(2)}px, ${centerY.toFixed(2)}px, 0) translateY(-50%)`;
-        carrier.big.style.opacity = (1 - seg(0.28, 0.69, q)).toFixed(3);
+        carrier.big.style.opacity = (1 - seg(0.18, 0.64, q)).toFixed(3);
         const clippedWidth = Math.max(0, carrier.bigWidth + textInset + 6 - w);
         carrier.big.style.clipPath = `inset(0 ${clippedWidth.toFixed(2)}px 0 0)`;
-        const shortFade = seg(0.77, 0.92, q);
+        const shortFade = seg(0.28, 0.74, q);
         const shortY = lerp(centerY, slot.top + slot.height / 2 - y, shortFade);
         const shortX = lerp(textInset, slot.left + slot.textPad - x, shortFade);
         carrier.small.style.transform = `translate3d(${shortX.toFixed(2)}px, ${shortY.toFixed(2)}px, 0) translateY(-50%)`;
         carrier.small.style.opacity = shortFade.toFixed(3);
+
+        document.body.classList.toggle("s1-catch", q > 0.08);
         // Both magnifiers share the slot geometry once the size curve ends.
-        const handoff = seg(0.92, 0.98, q);
+        const handoff = seg(0.84, 0.99, q);
         carrier.el.style.opacity = String(1 - handoff);
         searchTrackEl.style.opacity = String(handoff);
         searchContentEl.style.pointerEvents = "none";
@@ -1130,13 +1132,12 @@ async function startVehicleIndex() {
         if (!tapOnSearch) return;
         event.preventDefault();
         event.stopImmediatePropagation();
-        if (phase === "s0") vaHero.click();
+        if (phase === "s0" || dockProgress < 0.35) vaHero.click();
         else searchInput.focus({ preventScroll: true });
       }, { capture: true });
 
       const settleDocked = () => {
-        dockSpring.stop();
-        dockSpring.setMotion(1, 0);
+        dockProgress = 1;
         phase = "s1";
         searchInput.tabIndex = 0;
         dropCarrier();
@@ -1150,77 +1151,66 @@ async function startVehicleIndex() {
       };
 
       const settleUndocked = () => {
-        dockSpring.stop();
-        dockSpring.setMotion(0, 0);
+        dockProgress = 0;
         phase = "s0";
         searchInput.tabIndex = -1;
         dropCarrier();
-        document.body.classList.remove("s1-catch", "s1-docked", "va-scrolled");
+        document.body.classList.remove("s1-catch", "s1-docked", "va-scrolled", "va-search-docked");
         searchTrackEl.style.removeProperty("opacity");
         searchContentEl.style.removeProperty("pointer-events");
         clearRestGeometry();
+        resetDesktopLayoutCache();
         vaHero.style.visibility = "";
       };
 
-      const dockSpring = ctx.motion.createContinuousSpring({
-        stiffness: 480,
-        damping: 38,
-        onUpdate: value => {
-          paintDock(value);
-          // The bar is visually final ~1px before the spring's analytical rest; settle and
-          // hand interaction over to the real bar instead of waiting out the long tail.
-          if (phase === "in" && value >= 0.999) settleDocked();
-          else if (phase === "out" && value <= 0.001) settleUndocked();
-        },
-        onRest: value => (value >= 0.5 ? settleDocked() : settleUndocked())
-      });
-
-      const enterDock = () => {
-        phase = "in";
-        searchInput.tabIndex = 0;
-        measureSlot();
-        applyRestGeometry();
-        vaHero.style.visibility = "hidden";
-        document.body.classList.add("s1-catch");
-        buildCarrier();
-        if (ctx.reducedMotion.matches) {
-          settleDocked();
-          return;
+      const enterMorph = q => {
+        if (phase !== "morph") {
+          phase = "morph";
+          searchInput.tabIndex = 0;
+          measureSlot();
+          applyRestGeometry();
+          document.body.classList.remove("s1-docked", "va-scrolled");
+          vaHero.style.visibility = "hidden";
+          buildCarrier();
         }
-        dockSpring.setParams(480, 38);
-        dockSpring.setMotion(0, Math.min(2.5, Math.max(0, scrollVel / 420)));
-        paintDock(0);
-        dockSpring.setTarget(1);
+        paintDock(q);
       };
 
-      const releaseDock = () => {
-        phase = "out";
-        if (!slot) measureSlot();
-        buildCarrier();
-        if (ctx.reducedMotion.matches) {
-          settleUndocked();
-          return;
-        }
-        paintDock(1);
-        dockSpring.setParams(520, 42);
-        dockSpring.setTarget(0);
-      };
+      let dLeft = "";
+      let dTop = "";
+      let dWidth = "";
+      let dScrolled = null;
+      let dDocked = null;
+      let dToolbarStuck = null;
+      let dPassedTitle = null;
+
+      function resetDesktopLayoutCache() {
+        dLeft = dTop = dWidth = "";
+        dScrolled = dDocked = dToolbarStuck = dPassedTitle = null;
+      }
 
       const desktopSearchLayout = bar => {
         const frame = heroRect();
-        const top = Math.max((bar.height - frame.height) / 2, frame.top - bar.top);
+        const dockedTop = (bar.height - frame.height) / 2;
+        const top = Math.max(dockedTop, frame.top - bar.top);
         const scrolled = appScrollEl.scrollTop > 4;
-        searchTrackEl.style.setProperty("--workspace-search-left", frame.left - bar.left + "px");
-        searchTrackEl.style.setProperty("--workspace-search-top", top + "px");
-        searchTrackEl.style.setProperty("--workspace-search-width", frame.width + "px");
-        searchInput.tabIndex = 0;
-        document.body.classList.toggle("va-scrolled", scrolled);
-        document.body.classList.toggle("va-toolbar-stuck", scrolled && !!toolbarEl && toolbarEl.getBoundingClientRect().top <= bar.bottom + 1);
+        const docked = top <= dockedTop + 4;
+        const nextLeft = (frame.left - bar.left).toFixed(1) + "px";
+        const nextTop = top.toFixed(2) + "px";
+        const nextWidth = frame.width.toFixed(1) + "px";
+        if (nextLeft !== dLeft) { searchTrackEl.style.setProperty("--workspace-search-left", dLeft = nextLeft); }
+        if (nextTop !== dTop) { searchTrackEl.style.setProperty("--workspace-search-y", dTop = nextTop); }
+        if (nextWidth !== dWidth) { searchTrackEl.style.setProperty("--workspace-search-width", dWidth = nextWidth); }
+        if (searchInput.tabIndex !== 0) searchInput.tabIndex = 0;
+        if (scrolled !== dScrolled) document.body.classList.toggle("va-scrolled", dScrolled = scrolled);
+        if (docked !== dDocked) document.body.classList.toggle("va-search-docked", dDocked = docked);
+        const stuck = scrolled && !!toolbarEl && toolbarEl.getBoundingClientRect().top <= bar.bottom + 1;
+        if (stuck !== dToolbarStuck) document.body.classList.toggle("va-toolbar-stuck", dToolbarStuck = stuck);
         if (lookupTitle) {
-          const passed = lookupTitle.getBoundingClientRect().top <= bar.bottom - 4;
-          topbar.classList.toggle("has-passed-title", passed);
+          const passed = lookupTitle.getBoundingClientRect().bottom <= bar.bottom + 8;
+          if (passed !== dPassedTitle) topbar.classList.toggle("has-passed-title", dPassedTitle = passed);
         } else {
-          syncBrandVisibility(bar);
+          syncBrandVisibility(bar, docked);
         }
       };
 
@@ -1228,42 +1218,44 @@ async function startVehicleIndex() {
         vaRaf = 0;
         if (document.body.classList.contains("is-portal-view") || overlayOpen()) return;
         if (ctx.garage.isActive()) {
+          resetDesktopLayoutCache();
           document.body.classList.toggle("va-scrolled", appScrollEl.scrollTop > 4);
-          document.body.classList.remove("va-toolbar-stuck");
+          document.body.classList.remove("va-toolbar-stuck", "va-search-docked");
           return;
         }
         if (ctx.desktopWorkbench.matches) { desktopSearchLayout(topbar.getBoundingClientRect()); return; }
-        document.body.classList.remove("va-toolbar-stuck");
+        document.body.classList.remove("va-toolbar-stuck", "va-search-docked");
         const hero = heroRect();
         const bar = topbar.getBoundingClientRect();
-        const line = bar.bottom;
-        syncBrandVisibility(bar);
-        if (phase === "s0") {
-          if (hero.bottom <= line + ENTER_EDGE) enterDock();
-        } else if (phase === "s1") {
-          if (hero.bottom >= line + EXIT_EDGE) releaseDock();
-        } else if (phase === "in") {
-          if (hero.bottom >= line + EXIT_EDGE) {
-            phase = "out";
-            dockSpring.setTarget(0);
-          }
-        } else if (phase === "out") {
-          if (hero.bottom <= line + ENTER_EDGE) {
-            phase = "in";
-            dockSpring.setTarget(1);
-          }
+        if (!slot) measureSlot();
+        const startY = slot.top + 48;
+        const endY = slot.top - 32;
+        const q = clamp01((startY - hero.top) / Math.max(1, startY - endY));
+        syncBrandVisibility(bar, q > 0.2);
+        if (q <= 0.005 || ctx.reducedMotion.matches && q < 0.5) {
+          if (phase !== "s0") settleUndocked();
+        } else if (q >= 0.995 || ctx.reducedMotion.matches && q >= 0.5) {
+          if (phase !== "s1") settleDocked();
+        } else {
+          enterMorph(q);
         }
       };
-      const scheduleDockSync = () => {
+      const scheduleDockSync = (immediate = false) => {
         if (document.body.classList.contains("is-portal-view")) return;
+        if (immediate) {
+          if (vaRaf) { cancelAnimationFrame(vaRaf); vaRaf = 0; }
+          syncDock();
+          return;
+        }
         if (!vaRaf) vaRaf = requestAnimationFrame(syncDock);
       };
 
       const restoreDockState = () => {
         if (document.body.classList.contains("is-portal-view") || overlayOpen()) return;
         if (ctx.garage.isActive()) {
+          resetDesktopLayoutCache();
           document.body.classList.toggle("va-scrolled", appScrollEl.scrollTop > 4);
-          document.body.classList.remove("va-toolbar-stuck");
+          document.body.classList.remove("va-toolbar-stuck", "va-search-docked");
           return;
         }
         const bar = topbar.getBoundingClientRect();
@@ -1272,24 +1264,15 @@ async function startVehicleIndex() {
           desktopSearchLayout(bar);
           return;
         }
-        document.body.classList.remove("va-toolbar-stuck");
-        const line = bar.bottom;
-        const wasDocked = phase === "s1" || phase === "out";
+        document.body.classList.remove("va-toolbar-stuck", "va-search-docked");
         syncBrandVisibility(bar);
         measureSlot();
-        if (heroRect().bottom < line + (wasDocked ? EXIT_EDGE : ENTER_EDGE)) settleDocked();
-        else settleUndocked();
-        scheduleDockSync();
+        syncDock();
       };
 
       let scrollWarmTimer = 0;
       appScrollEl.addEventListener("scroll", () => {
-        const now = performance.now();
-        const top = appScrollEl.scrollTop;
-        scrollVel = ((top - lastScrollTop) / Math.max(8, now - lastScrollTs)) * 1000;
-        lastScrollTop = top;
-        lastScrollTs = now;
-        scheduleDockSync();
+        scheduleDockSync(true);
         ctx.drawer.cancelVisibleWarm?.();
         clearTimeout(scrollWarmTimer);
         scrollWarmTimer = setTimeout(() => ctx.drawer.scheduleVisibleWarm?.(120), 550);
@@ -1303,10 +1286,9 @@ async function startVehicleIndex() {
           measureSlot();
           applyRestGeometry();
           if (carrier) {
-            const current = dockSpring.value;
             dropCarrier();
             buildCarrier();
-            paintDock(current);
+            paintDock(dockProgress);
           }
         }
         scheduleDockSync();
@@ -1323,7 +1305,6 @@ async function startVehicleIndex() {
               opacity: Number(label.style.opacity)
             }))
           };
-          dockSpring.stop();
           dropCarrier();
           document.body.classList.remove("s1-catch");
           searchTrackEl.style.removeProperty("opacity");

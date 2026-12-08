@@ -15,8 +15,8 @@
   const COMPARE_STORAGE_KEY = "gta6_compare_v1";
   const unlabeledBrand = "—";
 
-  const compareGlyph = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5 7 17.5 10.5 6.5"/><path d="M20.2 8.2A2.9 2.3 0 0 0 17 6.5c-1.8 0-3.2.95-3.2 2.4 0 3.1 6.7 2.1 6.7 5.6 0 1.65-1.5 3-3.5 3-1.65 0-2.9-.75-3.35-1.8"/></svg>';
-  const compareSelectedGlyph = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5 7 17.5 10.5 6.5"/><path d="M20.2 8.2A2.9 2.3 0 0 0 17 6.5c-1.8 0-3.2.95-3.2 2.4 0 3.1 6.7 2.1 6.7 5.6 0 1.65-1.5 3-3.5 3-1.65 0-2.9-.75-3.35-1.8"/></svg>';
+  const compareGlyph = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-compare"/></svg>';
+  const compareSelectedGlyph = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#icon-compare"/></svg>';
   const terrainGlyph = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1.4" y="1.4" width="15.2" height="15.2"/><path d="m2 13 4.6-6 3.1 4 2.6-5.3 3.7 6.2"/></svg>';
   const roadGlyph = '<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="1.4" y="1.4" width="15.2" height="15.2"/><path d="M5 16 7 2m6 14L11 2M9 4v3m0 2v3m0 2v2"/></svg>';
 

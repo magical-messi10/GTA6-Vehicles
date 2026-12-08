@@ -247,7 +247,7 @@ body.is-garage-view.va-scrolled #appTopbar::before {
 @media (prefers-reduced-motion: no-preference) {
   #appTopbar::before,
   #appTopbar::after {
-    transition: opacity 160ms var(--ease-out), bottom 200ms var(--ease-out);
+    transition: opacity 240ms var(--ease-out), bottom 240ms var(--ease-out);
   }
 }
 
@@ -258,7 +258,7 @@ body.is-garage-view.va-scrolled #appTopbar::before {
 
 #brandHome {
   visibility: hidden;
-  transition: visibility 0s 150ms;
+  transition: visibility 0s 220ms;
 }
 
 #appTopbar.has-passed-title #brandHome {
@@ -271,7 +271,7 @@ body.is-garage-view.va-scrolled #appTopbar::before {
   height: 22px;
   opacity: 0;
   transform: translateY(5px) scale(.94);
-  transition: opacity 150ms var(--ease-out), transform 220ms var(--ease-out);
+  transition: opacity 220ms var(--ease-out), transform 280ms var(--ease-out);
 }
 
 #appTopbar.has-passed-title .brand-badge {

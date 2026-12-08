@@ -15,6 +15,7 @@
     let cardPhotoObserver;
     let galleryLogoObserver;
 
+    const sectionRefs = new WeakMap();
     const expandedCardNodes = new Set();
     const pendingCardExpansions = new Set();
     let cardExpansionObserver;
@@ -24,9 +25,11 @@
     let tableTbody = null;
     let tableSortHeaders = null;
     let lastTableIdsKey = "";
+    let tableBuildRaf = 0;
+    let tableRenderId = 0;
     const tableRowNodes = new Map();
 
-    const cardFavGlyph = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1V21l-6-4-6 4z"/></svg>';
+    const cardFavGlyph = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#icon-bookmark"/></svg>';
 
     function getVehiclePhoto(vehicle) {
       return ctx.vehiclePhotoIndex[vehicle.nameEn];
@@ -413,6 +416,7 @@
         for (const group of groups) {
           const sectionKey = mode + ":" + group.key;
           let section = sections.get(sectionKey);
+          let refs = section && sectionRefs.get(section);
           if (!section) {
             section = document.createElement("section");
             section.className = "brand-group";
@@ -427,12 +431,13 @@
             const grid = document.createElement("div");
             grid.className = "cards-grid";
             section.append(head, grid);
+            refs = { countEl: head.querySelector(".brand-gallery-count"), grid };
+            sectionRefs.set(section, refs);
           } else {
             sections.delete(sectionKey);
           }
-          section.querySelector(".brand-gallery-count").textContent = group.vehicles.length + " 辆";
-          const grid = section.querySelector(".cards-grid");
-          remaining = hydrateCardsGrid(grid, group.vehicles, sectionKey, group.showCornerBrand, remaining);
+          refs.countEl.textContent = group.vehicles.length + " 辆";
+          remaining = hydrateCardsGrid(refs.grid, group.vehicles, sectionKey, group.showCornerBrand, remaining);
           ordered.push(section);
         }
         for (const stale of sections.values()) {
@@ -573,42 +578,89 @@
       });
     }
 
+    function syncTableRowState(v, compareSet, compareSync) {
+      const entry = tableRowNodes.get(v.id);
+      if (!entry) return null;
+      const badgeText = U.personalLabel(ctx.state.garage[v.id]);
+      if (entry.badgeText !== badgeText) {
+        updateGarageBadge(entry.mainWrap, badgeText);
+        entry.badgeText = badgeText;
+      }
+      if (compareSync && entry.compareBtn) {
+        const inCompare = compareSet.has(v.id);
+        if (entry.compareBtn.getAttribute("aria-pressed") !== String(inCompare)) {
+          compareSync(entry.compareBtn, v);
+        }
+      }
+      return entry;
+    }
+
+    function cancelTableBuild() {
+      if (tableBuildRaf) {
+        cancelAnimationFrame(tableBuildRaf);
+        tableBuildRaf = 0;
+      }
+      tableRenderId++;
+    }
+
     function renderTableView(root, list) {
       ensureTableShell();
+      cancelTableBuild();
+      const renderId = tableRenderId;
       for (const { field, label, th, btn } of tableSortHeaders) {
         const active = ctx.state.sortField === field;
         th.setAttribute("aria-sort", active ? (ctx.state.sortDir === "asc" ? "ascending" : "descending") : "none");
         btn.textContent = active ? label + (ctx.state.sortDir === "asc" ? " ↑" : " ↓") : label;
       }
-      createMissingTableRows(list);
       const compareSync = ctx.compare?.syncCompareButton;
-      const compareIds = ctx.state.compareIds;
+      const compareSet = new Set(ctx.state.compareIds);
       const idsKey = list.map(v => v.id).join("\0");
       const orderChanged = idsKey !== lastTableIdsKey;
-      const frag = orderChanged ? document.createDocumentFragment() : null;
-      for (const v of list) {
-        const entry = tableRowNodes.get(v.id);
-        const badgeText = U.personalLabel(ctx.state.garage[v.id]);
-        if (entry.badgeText !== badgeText) {
-          updateGarageBadge(entry.mainWrap, badgeText);
-          entry.badgeText = badgeText;
-        }
-        if (compareSync && entry.compareBtn) {
-          const inCompare = compareIds.includes(v.id);
-          if (entry.compareBtn.getAttribute("aria-pressed") !== String(inCompare)) {
-            compareSync(entry.compareBtn, v);
-          }
-        }
-        if (frag) frag.appendChild(entry.tr);
+      const isComplete = tableTbody.children.length === list.length && !orderChanged;
+
+      if (isComplete) {
+        for (const v of list) syncTableRowState(v, compareSet, compareSync);
+        if (tableWrap.parentElement !== root) root.replaceChildren(tableWrap);
+        return;
       }
-      if (frag) {
-        tableTbody.replaceChildren(frag);
-        lastTableIdsKey = idsKey;
+
+      const FIRST_BATCH = 42;
+      const CHUNK_SIZE = 125;
+      const firstSlice = list.slice(0, FIRST_BATCH);
+      createMissingTableRows(firstSlice);
+      const firstFrag = document.createDocumentFragment();
+      for (const v of firstSlice) {
+        const entry = syncTableRowState(v, compareSet, compareSync);
+        if (entry) firstFrag.appendChild(entry.tr);
       }
+      tableTbody.replaceChildren(firstFrag);
+      lastTableIdsKey = idsKey;
       if (tableWrap.parentElement !== root) root.replaceChildren(tableWrap);
+
+      if (list.length <= FIRST_BATCH) return;
+      let offset = FIRST_BATCH;
+      const appendChunk = () => {
+        tableBuildRaf = 0;
+        if (renderId !== tableRenderId || !tableTbody.isConnected) return;
+        const slice = list.slice(offset, offset + CHUNK_SIZE);
+        if (!slice.length) return;
+        createMissingTableRows(slice);
+        const latestCompareSync = ctx.compare?.syncCompareButton;
+        const latestCompareSet = new Set(ctx.state.compareIds);
+        const frag = document.createDocumentFragment();
+        for (const v of slice) {
+          const entry = syncTableRowState(v, latestCompareSet, latestCompareSync);
+          if (entry) frag.appendChild(entry.tr);
+        }
+        tableTbody.appendChild(frag);
+        offset += CHUNK_SIZE;
+        if (offset < list.length) tableBuildRaf = requestAnimationFrame(appendChunk);
+      };
+      tableBuildRaf = requestAnimationFrame(appendChunk);
     }
 
     function clearObservers() {
+      cancelTableBuild();
       cardPhotoObserver?.disconnect();
       cardExpansionObserver?.disconnect();
       pendingCardExpansions.clear();
