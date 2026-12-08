@@ -84,13 +84,36 @@
       renderFilterOptions("domainTabs", sortedDomains.map(([d]) => [d, d === "无" ? "无领域" : d]));
     }
 
-    function countDimensionMatches(dim, valueFn) {
-      const counts = new Map();
-      getFilteredVehicles({ excludeDim: dim }).forEach(v => {
-        const key = valueFn(v);
-        if (key) counts.set(key, (counts.get(key) || 0) + 1);
-      });
-      return counts;
+    function countAllDimensionMatches() {
+      const domainCounts = new Map();
+      const typeCounts = new Map();
+      const trackerCounts = new Map();
+      const tokens = U.normalizeText(ctx.state.search).trim().split(/\s+/).filter(Boolean);
+      const hasTokens = tokens.length > 0;
+      const domainSize = ctx.state.domains.size;
+      const typeSize = ctx.state.types.size;
+      const trackerSize = ctx.state.trackers.size;
+      const mode = ctx.state.brandMode;
+      const activeBrand = ctx.state.brandFilters[mode];
+
+      for (const v of ctx.vehicles) {
+        if (ctx.state.favoritesOnly && !U.isFavorite(ctx.state.garage[v.id])) continue;
+        if (hasTokens && !U.matchesText(tokens, v._searchNorm, v._searchCompact)) continue;
+        if (activeBrand) {
+          if (mode === "game" ? v.gameBrandKey !== activeBrand : !v.realBrandKeys.includes(activeBrand)) continue;
+        }
+        const dom = U.vehicleDomain(v);
+        const typ = v.type || "未分类";
+        const trk = v.tracker || "";
+        const domOk = domainSize === 0 || ctx.state.domains.has(dom);
+        const typOk = typeSize === 0 || ctx.state.types.has(typ);
+        const trkOk = trackerSize === 0 || (Boolean(trk) && ctx.state.trackers.has(trk));
+
+        if (domOk && trkOk) typeCounts.set(typ, (typeCounts.get(typ) || 0) + 1);
+        if (domOk && typOk && trk) trackerCounts.set(trk, (trackerCounts.get(trk) || 0) + 1);
+        if (typOk && trkOk) domainCounts.set(dom, (domainCounts.get(dom) || 0) + 1);
+      }
+      return { domainCounts, typeCounts, trackerCounts };
     }
 
     function advancedFilterCount() {
@@ -112,10 +135,11 @@
     }
 
     function syncFilterOptions(resultCount) {
+      const { domainCounts, typeCounts, trackerCounts } = countAllDimensionMatches();
       const dims = [
-        ["typeOptions", ctx.state.types, countDimensionMatches("types", v => v.type || "未分类"), "type"],
-        ["trackerOptions", ctx.state.trackers, countDimensionMatches("trackers", v => v.tracker || ""), "tracker"],
-        ["domainTabs", ctx.state.domains, countDimensionMatches("domains", v => U.vehicleDomain(v)), "domain"]
+        ["typeOptions", ctx.state.types, typeCounts, "type"],
+        ["trackerOptions", ctx.state.trackers, trackerCounts, "tracker"],
+        ["domainTabs", ctx.state.domains, domainCounts, "domain"]
       ];
       for (const [id, selectedSet, counts, groupKey] of dims) {
         document.getElementById(id).querySelectorAll("button").forEach(button => {

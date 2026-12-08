@@ -7,7 +7,7 @@ async function startVehicleIndex() {
 
   const [rawDataset, media, brandsData] = await Promise.all([
     U.loadData("./data/vehicles.json?v=20261127d"),
-    U.loadData("./data/vehicle-media.json?v=20261207-card-photos"),
+    U.loadData("./data/vehicle-media.json?v=20261208-studio-sources"),
     U.loadData("./data/brands.json?v=20261206-brand-directory")
   ]);
 
@@ -80,7 +80,9 @@ async function startVehicleIndex() {
       if (ctx.state.types.size) params.set("types", [...ctx.state.types].join(","));
       if (ctx.state.trackers.size) params.set("trackers", [...ctx.state.trackers].join(","));
       if (ctx.state.domains.size) params.set("domains", [...ctx.state.domains].join(","));
-      if (ctx.state.sortField !== "default") {
+      const keepSortInUrl = ctx.state.sortField !== "default" &&
+        (ctx.filters.hasActiveFilters() || ctx.state.favoritesOnly || ctx.state.view === "table");
+      if (keepSortInUrl) {
         params.set("sortField", ctx.state.sortField);
         params.set("sortDir", ctx.state.sortDir);
       }
@@ -366,6 +368,10 @@ async function startVehicleIndex() {
     const keepSearchDock = ctx.desktopWorkbench.matches && Boolean(ctx.state.search.trim()) &&
       (main.classList.contains("is-desktop-query") || scroller.scrollTop > 4);
     main.classList.toggle("is-desktop-query", keepSearchDock);
+    if (reason !== "sort" && ctx.state.view === "cards" && ctx.state.sortField !== "default" &&
+        !ctx.filters.hasActiveFilters() && !ctx.state.favoritesOnly) {
+      resetSortToDefault();
+    }
     const filtered = ctx.filters.getFilteredVehicles();
     lastFilteredCount = filtered.length;
     const filteredActive = ctx.filters.hasActiveFilters();
@@ -511,16 +517,18 @@ async function startVehicleIndex() {
         if (d !== "ALL" && ctx.filters.VALID_FILTER_SETS.domains.has(d)) ctx.state.domains.add(d);
       });
 
-      const sf = params.get("sortField");
-      const sortSel = document.getElementById("sortFieldSelect");
-      if (sf && Array.from(sortSel.options).some(opt => opt.value === sf)) {
-        ctx.state.sortField = sf;
-        sortSel.value = sf;
-      }
-      const sd = params.get("sortDir");
-      if (sd === "asc" || sd === "desc") ctx.state.sortDir = sd;
       const fav = params.get("favoritesOnly");
       if (fav === "1" || fav === "true") ctx.state.favoritesOnly = true;
+
+      const sf = params.get("sortField");
+      const sortSel = document.getElementById("sortFieldSelect");
+      if (sf && (ctx.filters.hasActiveFilters() || ctx.state.favoritesOnly) &&
+          Array.from(sortSel.options).some(opt => opt.value === sf)) {
+        ctx.state.sortField = sf;
+        sortSel.value = sf;
+        const sd = params.get("sortDir");
+        if (sd === "asc" || sd === "desc") ctx.state.sortDir = sd;
+      }
 
       const vParam = params.get("vehicle") || params.get("activeDrawerId");
       if (vParam && ctx.runtime.VEHICLE_MAP[vParam]) {
@@ -530,6 +538,14 @@ async function startVehicleIndex() {
     } catch {}
     suppressUrlSync = false;
     return urlVehicle;
+  }
+
+  function resetSortToDefault() {
+    ctx.state.sortField = "default";
+    ctx.state.sortDir = "desc";
+    const sortSel = document.getElementById("sortFieldSelect");
+    if (sortSel) sortSel.value = "default";
+    ctx.overlays?.updateSortButtonUI?.();
   }
 
   function bindEvents() {

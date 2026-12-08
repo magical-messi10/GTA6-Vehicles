@@ -16,6 +16,9 @@
     let galleryLogoObserver;
 
     const sectionRefs = new WeakMap();
+    const sectionCache = new Map();
+    let cardsBuildRaf = 0;
+    let cardsRenderId = 0;
     const expandedCardNodes = new Set();
     const pendingCardExpansions = new Set();
     let cardExpansionObserver;
@@ -400,7 +403,18 @@
       return remaining;
     }
 
+    function cancelCardsBuild() {
+      if (cardsBuildRaf) {
+        cancelAnimationFrame(cardsBuildRaf);
+        cardsBuildRaf = 0;
+      }
+      cardsRenderId++;
+    }
+
     function renderCardsView(root, list) {
+      cancelTableBuild();
+      cancelCardsBuild();
+      const renderId = cardsRenderId;
       cardExpansionObserver?.disconnect();
       galleryLogoObserver?.disconnect();
       pendingCardExpansions.clear();
@@ -408,14 +422,12 @@
       if (ctx.state.sortField === "default") {
         const groups = groupVehiclesByBrand(list);
         const mode = ctx.state.brandMode;
-        const sections = new Map(Array.from(brandGroupsRoot.children).map(el => [el.dataset.brandGroup, el]));
-        const ordered = [];
-        let remaining = eagerCount;
         const logos = galleryLogoObserverForViewport();
+        let remaining = eagerCount;
 
-        for (const group of groups) {
+        const mountGroup = group => {
           const sectionKey = mode + ":" + group.key;
-          let section = sections.get(sectionKey);
+          let section = sectionCache.get(sectionKey);
           let refs = section && sectionRefs.get(section);
           if (!section) {
             section = document.createElement("section");
@@ -431,28 +443,61 @@
             const grid = document.createElement("div");
             grid.className = "cards-grid";
             section.append(head, grid);
-            refs = { countEl: head.querySelector(".brand-gallery-count"), grid };
+            refs = { head, countEl: head.querySelector(".brand-gallery-count"), grid };
             sectionRefs.set(section, refs);
-          } else {
-            sections.delete(sectionKey);
+            sectionCache.set(sectionKey, section);
+          } else if (logos && remaining > 0) {
+            refs.head.classList.remove("is-logo-pending");
           }
           refs.countEl.textContent = group.vehicles.length + " 辆";
           remaining = hydrateCardsGrid(refs.grid, group.vehicles, sectionKey, group.showCornerBrand, remaining);
-          ordered.push(section);
-        }
-        for (const stale of sections.values()) {
-          stale.querySelectorAll(".card-visual > img").forEach(img => {
-            if (!img.hasAttribute("src")) cardPhotoObserver?.unobserve(img);
-          });
-          stale.remove();
-        }
-        ordered.forEach((section, index) => {
-          if (brandGroupsRoot.children[index] !== section) {
-            brandGroupsRoot.insertBefore(section, brandGroupsRoot.children[index] || null);
+          if (logos && refs.head.classList.contains("is-logo-pending")) logos.observe(refs.head);
+          return section;
+        };
+
+        const scrollerTop = document.getElementById("appScroll")?.scrollTop || 0;
+        let firstCount = groups.length;
+        if (groups.length > 3 && scrollerTop <= 140) {
+          let batchCards = 0;
+          firstCount = 0;
+          while (firstCount < groups.length && (firstCount < 2 || batchCards < 24)) {
+            batchCards += groups[firstCount].vehicles.length;
+            firstCount++;
           }
-        });
+        }
+
+        const firstSections = groups.slice(0, firstCount).map(mountGroup);
+        const samePrefix = brandGroupsRoot.children.length === firstSections.length &&
+          firstSections.every((sec, i) => brandGroupsRoot.children[i] === sec);
+        if (!samePrefix) {
+          for (const child of Array.from(brandGroupsRoot.children)) {
+            if (!firstSections.includes(child)) {
+              child.querySelectorAll(".card-visual > img").forEach(img => {
+                if (!img.hasAttribute("src")) cardPhotoObserver?.unobserve(img);
+              });
+            }
+          }
+          brandGroupsRoot.replaceChildren(...firstSections);
+        }
         if (brandGroupsRoot.parentElement !== root) root.replaceChildren(brandGroupsRoot);
-        if (logos) brandGroupsRoot.querySelectorAll(".is-logo-pending").forEach(head => logos.observe(head));
+
+        if (firstCount < groups.length) {
+          let offset = firstCount;
+          const CHUNK_GROUPS = 4;
+          const appendGroups = () => {
+            cardsBuildRaf = 0;
+            if (renderId !== cardsRenderId || !brandGroupsRoot.isConnected) return;
+            const end = Math.min(groups.length, offset + CHUNK_GROUPS);
+            const frag = document.createDocumentFragment();
+            for (let i = offset; i < end; i++) {
+              frag.appendChild(mountGroup(groups[i]));
+            }
+            brandGroupsRoot.appendChild(frag);
+            offset = end;
+            if (offset < groups.length) cardsBuildRaf = requestAnimationFrame(appendGroups);
+          };
+          cardsBuildRaf = requestAnimationFrame(appendGroups);
+        }
         return;
       }
 
@@ -661,6 +706,7 @@
 
     function clearObservers() {
       cancelTableBuild();
+      cancelCardsBuild();
       cardPhotoObserver?.disconnect();
       cardExpansionObserver?.disconnect();
       pendingCardExpansions.clear();

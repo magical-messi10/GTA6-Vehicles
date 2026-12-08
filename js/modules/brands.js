@@ -288,8 +288,9 @@
       let railFade;
       let directoryFlight;
       let outgoingRail;
+      let pendingBrandRaf = 0;
 
-      function applyBrandMode(mode) {
+      function commitBrandMode(mode) {
         const previous = ctx.state.brandMode;
         if (mode === previous) return;
         const layoutBefore = ctx.captureCatalogLayout(true, true);
@@ -350,6 +351,22 @@
         }
       }
 
+      function applyBrandMode(mode) {
+        if (pendingBrandRaf) {
+          cancelAnimationFrame(pendingBrandRaf);
+          pendingBrandRaf = 0;
+        }
+        // Paint mode pill switch immediately on Frame 0 before rebuilding cards.
+        document.querySelectorAll("[data-brand-mode]").forEach(button => {
+          button.setAttribute("aria-pressed", String(mode === button.dataset.brandMode));
+        });
+        if (mode === ctx.state.brandMode) return;
+        pendingBrandRaf = requestAnimationFrame(() => {
+          pendingBrandRaf = 0;
+          commitBrandMode(mode);
+        });
+      }
+
       function handleBrandClick(event) {
         const modeButton = event.target.closest("[data-brand-mode]");
         if (modeButton) {
@@ -360,23 +377,40 @@
         if (!chosen || chosen.disabled) return;
         const key = chosen.dataset.brandKey;
         const mode = ctx.state.brandMode;
+        const nextKey = chosen.getAttribute("aria-pressed") === "true" ? "" : key;
         const fromDirectory = all.contains(chosen);
-        const layoutBefore = ctx.captureCatalogLayout(false, true);
-        ctx.state.brandFilters[mode] = ctx.state.brandFilters[mode] === key ? "" : key;
-        if (ctx.overlays.getOpenLayer() === "brandSheet") {
+
+        // Paint logo selection state immediately on Frame 0 (GPU ::before opacity fade).
+        for (const tile of rail.querySelectorAll("[data-brand-key]")) {
+          tile.setAttribute("aria-pressed", String(tile.dataset.brandKey === nextKey));
+        }
+        for (const tile of all.querySelectorAll("[data-brand-key]")) {
+          tile.setAttribute("aria-pressed", String(tile.dataset.brandKey === nextKey));
+        }
+
+        if (pendingBrandRaf) {
+          cancelAnimationFrame(pendingBrandRaf);
+          pendingBrandRaf = 0;
+        }
+        pendingBrandRaf = requestAnimationFrame(() => {
+          pendingBrandRaf = 0;
+          const layoutBefore = ctx.captureCatalogLayout(false, true);
+          ctx.state.brandFilters[mode] = nextKey;
+          if (ctx.overlays.getOpenLayer() === "brandSheet") {
+            ctx.renderMain({ flip: true, reason: "brand", layoutBefore });
+            const replacement = rail.querySelector(`[data-brand-key="${CSS.escape(key)}"][aria-pressed="true"]`);
+            if (replacement) ctx.overlays.setReturnFocus(replacement);
+            ctx.overlays.closeOverlay();
+            return;
+          }
+          if (brandDirectoryOpen) {
+            if (fromDirectory) toggle.focus({ preventScroll: true });
+            directory.classList.add("is-layout-committing");
+            setDirectoryOpen(false);
+          }
           ctx.renderMain({ flip: true, reason: "brand", layoutBefore });
-          const replacement = rail.querySelector(`[data-brand-key="${CSS.escape(key)}"][aria-pressed="true"]`);
-          if (replacement) ctx.overlays.setReturnFocus(replacement);
-          ctx.overlays.closeOverlay();
-          return;
-        }
-        if (brandDirectoryOpen) {
-          if (fromDirectory) toggle.focus({ preventScroll: true });
-          directory.classList.add("is-layout-committing");
-          setDirectoryOpen(false);
-        }
-        ctx.renderMain({ flip: true, reason: "brand", layoutBefore });
-        directory.classList.remove("is-layout-committing");
+          directory.classList.remove("is-layout-committing");
+        });
       }
       document.getElementById("brandBrowser").addEventListener("click", handleBrandClick);
       sheet.addEventListener("click", handleBrandClick);

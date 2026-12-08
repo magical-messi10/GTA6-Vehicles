@@ -43,10 +43,11 @@
       "src": "assets/vehicles/ocelot-jugular.webp"
     },
     "Karin Contender": {
-      "width": 512,
-      "height": 256,
-      "credit": "Gameta",
-      "src": "assets/vehicles/karin-contender.webp"
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/studio-karin-contender.webp",
+      "original": "https://www.gtabase.com/images/gta-6/vehicles/pickups/vapid-contender.jpg"
     },
     "Karin Allander": {
       "width": 832,
@@ -79,10 +80,11 @@
       "src": "assets/vehicles/maibatsu-sanchez.webp"
     },
     "HVY Wastelander": {
-      "width": 512,
-      "height": 256,
-      "credit": "Gameta",
-      "src": "assets/vehicles/hvy-wastelander.webp"
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/studio-hvy-wastelander.webp",
+      "original": "https://www.gtabase.com/images/gta-6/vehicles/off-road/mtl-wastelander.jpg"
     },
     "Invetero Coquette": {
       "width": 832,
@@ -103,10 +105,11 @@
       "src": "assets/vehicles/07-bravado-buffalo.webp"
     },
     "'19 Bravado Buffalo": {
-      "width": 512,
-      "height": 256,
-      "credit": "Gameta",
-      "src": "assets/vehicles/19-bravado-buffalo.webp"
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/studio-19-bravado-buffalo.webp",
+      "original": "https://www.gtabase.com/images/gta-6/vehicles/sedans/buffalo-stx.jpg"
     },
     "'20 Declasse Impaler": {
       "width": 832,
@@ -343,10 +346,11 @@
       "src": "assets/vehicles/81-declasse-walton.webp"
     },
     "'81 Jobuilt Phantom Custom": {
-      "width": 512,
-      "height": 256,
-      "credit": "Gameta",
-      "src": "assets/vehicles/81-jobuilt-phantom-custom.webp"
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/studio-81-jobuilt-phantom-custom.webp",
+      "original": "https://www.gtabase.com/images/gta-6/vehicles/commercial/phantom-custom-81.jpg"
     },
     "'82 Canis Crawler": {
       "width": 832,
@@ -428,10 +432,11 @@
       "src": "assets/vehicles/88-pfister-comet.webp"
     },
     "'90 Annis Elegy": {
-      "width": 512,
-      "height": 256,
-      "credit": "Gameta",
-      "src": "assets/vehicles/90-annis-elegy.webp"
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/studio-90-annis-elegy.webp",
+      "original": "https://www.gtabase.com/images/gta-6/vehicles/coupes/annis-elegy-retro-custom.jpg"
     },
     "'90 Willard Lasso": {
       "width": 832,
@@ -534,10 +539,11 @@
       "src": "assets/vehicles/99-interstate-stockade.webp"
     },
     "'99 Jack Sheepe Fieldmaster": {
-      "width": 512,
-      "height": 256,
-      "credit": "Gameta",
-      "src": "assets/vehicles/99-jack-sheepe-fieldmaster.webp"
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/studio-99-jack-sheepe-fieldmaster.webp",
+      "original": "https://www.gtabase.com/images/gta-6/vehicles/industrial/fieldmaster-99.jpg"
     },
     "Albany Cavalcade XL": {
       "width": 832,
@@ -624,10 +630,11 @@
       "src": "assets/vehicles/bravado-bison.webp"
     },
     "Bravado Bison 1800": {
-      "width": 512,
-      "height": 256,
-      "credit": "Gameta",
-      "src": "assets/vehicles/bravado-bison-1800.webp"
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/studio-bravado-bison-1800.webp",
+      "original": "https://www.gtabase.com/images/gta-6/vehicles/pickups/bison-ii.jpg"
     },
     "Bravado Bison 3800": {
       "width": 832,
@@ -690,10 +697,11 @@
       "src": "assets/vehicles/buckingham-jubilee.webp"
     },
     "Buckingham Windsor Drop": {
-      "width": 512,
-      "height": 256,
-      "credit": "Gameta",
-      "src": "assets/vehicles/buckingham-windsor-drop.webp"
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/studio-buckingham-windsor-drop.webp",
+      "original": "https://www.gtabase.com/images/gta-6/vehicles/coupes/enus-windsor-drop.jpg"
     },
     "Canis Kamacho": {
       "width": 832,
@@ -780,10 +788,11 @@
       "src": "assets/vehicles/dundreary-landstalker-xl.webp"
     },
     "Emperor Sultan": {
-      "width": 512,
-      "height": 256,
-      "credit": "Gameta",
-      "src": "assets/vehicles/emperor-sultan.webp"
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/studio-emperor-sultan.webp",
+      "original": "https://www.gtabase.com/images/gta-6/vehicles/sports/karin-sultan.jpg"
     },
     "Emperor Vectre": {
       "width": 832,
@@ -1077,10 +1086,11 @@
       "src": "assets/vehicles/vapid-dominator-gt.webp"
     },
     "Vapid Lowline": {
-      "width": 512,
-      "height": 256,
-      "credit": "Gameta",
-      "src": "assets/vehicles/vapid-lowline.webp"
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/studio-vapid-lowline.webp",
+      "original": "https://www.gtabase.com/images/gta-6/vehicles/sedans/ford-taurus.jpg"
     },
     "Vapid Marshall": {
       "width": 832,
@@ -1114,10 +1124,11 @@
       "src": "assets/vehicles/vapid-reclaimer.webp"
     },
     "Vapid Riata": {
-      "width": 512,
-      "height": 256,
-      "credit": "Gameta",
-      "src": "assets/vehicles/vapid-riata.webp"
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/studio-vapid-riata.webp",
+      "original": "https://www.gtabase.com/images/gta-6/vehicles/pickups/riata.jpg"
     },
     "Vapid Rumpo": {
       "width": 832,
@@ -1139,16 +1150,18 @@
       "src": "assets/vehicles/vapid-sandking-xt.webp"
     },
     "Vapid Shifter": {
-      "width": 512,
-      "height": 256,
-      "credit": "Gameta",
-      "src": "assets/vehicles/vapid-shifter.webp"
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/studio-vapid-shifter.webp",
+      "original": "https://www.gtabase.com/images/gta-6/vehicles/vans/ford-transit-cargo-4th-gen.jpg"
     },
     "Vapid Shuttle": {
-      "width": 512,
-      "height": 256,
-      "credit": "Gameta",
-      "src": "assets/vehicles/vapid-shuttle.webp"
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/studio-vapid-shuttle.webp",
+      "original": "https://www.gtabase.com/images/gta-6/vehicles/vans/ford-transit-4th-gen.jpg"
     },
     "Vapid Speedo": {
       "width": 832,
@@ -1169,10 +1182,11 @@
       "src": "assets/vehicles/western-nightblade.webp"
     },
     "Western Sovereign 107": {
-      "width": 512,
-      "height": 256,
-      "credit": "Gameta",
-      "src": "assets/vehicles/western-sovereign-107.webp"
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/studio-western-sovereign-107.webp",
+      "original": "https://www.gtabase.com/images/gta-6/vehicles/motorcycles/western-sovereign.jpg"
     },
     "Western Zombie Bobber": {
       "width": 832,
@@ -1194,16 +1208,18 @@
       "src": "assets/vehicles/willard-transient.webp"
     },
     "Tuff BMX": {
-      "width": 512,
-      "height": 256,
-      "credit": "Gameta",
-      "src": "assets/vehicles/tuff-bmx.webp"
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/studio-tuff-bmx.webp",
+      "original": "https://www.gtabase.com/images/gta-6/vehicles/cycles/bmx.jpg"
     },
     "Walter Cruiser": {
-      "width": 512,
-      "height": 256,
-      "credit": "Gameta",
-      "src": "assets/vehicles/walter-cruiser.webp"
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/studio-walter-cruiser.webp",
+      "original": "https://www.gtabase.com/images/gta-6/vehicles/cycles/cruiser.jpg"
     },
     "Del Perro Erode": {
       "width": 832,
@@ -1212,28 +1228,32 @@
       "src": "assets/vehicles/del-perro-erode.webp"
     },
     "Del Perro Scorcher": {
-      "width": 512,
-      "height": 256,
-      "credit": "Gameta",
-      "src": "assets/vehicles/del-perro-scorcher.webp"
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/studio-del-perro-scorcher.webp",
+      "original": "https://www.gtabase.com/images/gta-6/vehicles/cycles/scorcher.jpg"
     },
     "Whiffler Dashound": {
-      "width": 512,
-      "height": 256,
-      "credit": "Gameta",
-      "src": "assets/vehicles/whiffler-dashound.webp"
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/studio-whiffler-dashound.webp",
+      "original": "https://www.gtabase.com/images/gta-6/vehicles/service/brute-dashound.jpg"
     },
     "Whiffler Bus": {
-      "width": 512,
-      "height": 256,
-      "credit": "Gameta",
-      "src": "assets/vehicles/whiffler-bus.webp"
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/studio-whiffler-bus.webp",
+      "original": "https://www.gtabase.com/images/gta-6/vehicles/service/bus.jpg"
     },
     "Brute Rental Bus": {
-      "width": 512,
-      "height": 256,
-      "credit": "Gameta",
-      "src": "assets/vehicles/brute-rental-bus.webp"
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/studio-brute-rental-bus.webp",
+      "original": "https://www.gtabase.com/images/gta-6/vehicles/service/rental-bus.jpg"
     },
     "HVY Bulldozer": {
       "width": 832,
@@ -1255,16 +1275,18 @@
       "src": "assets/vehicles/mtl-pumper.webp"
     },
     "Declasse D7700": {
-      "width": 512,
-      "height": 256,
-      "credit": "Gameta",
-      "src": "assets/vehicles/declasse-d7700.webp"
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/studio-declasse-d7700.webp",
+      "original": "https://www.gtabase.com/images/gta-6/vehicles/commercial/d7700.jpg"
     },
     "Lifta": {
-      "width": 512,
-      "height": 256,
-      "credit": "Gameta",
-      "src": "assets/vehicles/lifta.webp"
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/studio-lifta.webp",
+      "original": "https://www.gtabase.com/images/gta-6/vehicles/utility/hvy-forklift.jpg"
     },
     "Stanley Furrow TC 2350": {
       "width": 832,
@@ -1279,16 +1301,18 @@
       "src": "assets/vehicles/brute-ripley.webp"
     },
     "Vapid Guardian TX2": {
-      "width": 512,
-      "height": 256,
-      "credit": "Gameta",
-      "src": "assets/vehicles/vapid-guardian-tx2.webp"
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/studio-vapid-guardian-tx2.webp",
+      "original": "https://www.gtabase.com/images/gta-6/vehicles/commercial/guardian-tx2.jpg"
     },
     "Cartright Hauler": {
-      "width": 512,
-      "height": 256,
-      "credit": "Gameta",
-      "src": "assets/vehicles/cartright-hauler.webp"
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/studio-cartright-hauler.webp",
+      "original": "https://www.gtabase.com/images/gta-6/vehicles/commercial/jobuilt-hauler.jpg"
     },
     "HVY TH42 Telehandler": {
       "width": 832,
@@ -1303,22 +1327,25 @@
       "src": "assets/vehicles/hauners-rhino-tank.webp"
     },
     "Maibatsu Iota": {
-      "width": 512,
-      "height": 256,
-      "credit": "Gameta",
-      "src": "assets/vehicles/maibatsu-iota.webp"
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/studio-maibatsu-iota.webp",
+      "original": "https://www.gtabase.com/images/gta-6/vehicles/commercial/iota.jpg"
     },
     "JoBuilt MB2-10": {
-      "width": 512,
-      "height": 256,
-      "credit": "Gameta",
-      "src": "assets/vehicles/jobuilt-mb2-10.webp"
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/studio-jobuilt-mb2-10.webp",
+      "original": "https://www.gtabase.com/images/gta-6/vehicles/commercial/mb2-10.jpg"
     },
     "Maibatsu Mule": {
-      "width": 512,
-      "height": 256,
-      "credit": "Gameta",
-      "src": "assets/vehicles/maibatsu-mule.webp"
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/studio-maibatsu-mule.webp",
+      "original": "https://www.gtabase.com/images/gta-6/vehicles/commercial/maibatsu-mule.jpg"
     },
     "MTL Packer": {
       "width": 832,
@@ -1328,10 +1355,11 @@
       "source": "https://gta.wiki/images/Packer-GTAVI-FrontQuarter.png?bd5a9"
     },
     "JoBuilt Rubble": {
-      "width": 512,
-      "height": 256,
-      "credit": "Gameta",
-      "src": "assets/vehicles/jobuilt-rubble.webp"
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/studio-jobuilt-rubble.webp",
+      "original": "https://www.gtabase.com/images/gta-6/vehicles/commercial/jobuilt-rubble.jpg"
     },
     "Vapid Stanier G2 Taxi": {
       "width": 832,
@@ -1657,10 +1685,11 @@
       "src": "assets/vehicles/spiderweb-coquette.webp"
     },
     "Survivor Riata": {
-      "width": 512,
-      "height": 256,
-      "credit": "Gameta",
-      "src": "assets/vehicles/survivor-riata.webp"
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/studio-survivor-riata.webp",
+      "original": "https://www.gtabase.com/images/gta-6/vehicles/standouts/survivor-riata.jpg"
     },
     "Seafoam Picador": {
       "width": 832,
@@ -1702,10 +1731,11 @@
       "src": "assets/vehicles/walter-lombike.webp"
     },
     "Endurex Aerobike": {
-      "width": 512,
-      "height": 256,
-      "credit": "Gameta",
-      "src": "assets/vehicles/endurex-aerobike.webp"
+      "width": 832,
+      "height": 468,
+      "credit": "GTABase",
+      "src": "assets/vehicles/studio-endurex-aerobike.webp",
+      "original": "https://www.gtabase.com/images/gta-6/vehicles/cycles/aerobike.jpg"
     },
     "Hauners Ridgway": {
       "width": 832,

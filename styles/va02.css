@@ -554,7 +554,22 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 :is(#brandBrowser, #brandSheet) .brand-choice::before {
-  display: none;
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  pointer-events: none;
+  background: var(--lookup-selection);
+  border-radius: 0;
+  opacity: 0;
+  transform: none;
+  transition: opacity 150ms var(--ease-out);
+  will-change: opacity;
+}
+
+:is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"]::before {
+  opacity: 1;
 }
 
 :is(#brandBrowser, #brandSheet) [data-brand-mode] {
@@ -605,15 +620,17 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 :is(#brandBrowser, #brandSheet) .brand-choice {
+  position: relative;
+  isolation: isolate;
   border: 0;
-  transition: transform var(--dur-press) var(--ease-out), background-color 120ms var(--ease-out);
+  transition: transform var(--dur-press) var(--ease-out);
   box-shadow: none;
   background: transparent;
   color: var(--ink);
 }
 
 :is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"] {
-  background: var(--lookup-selection);
+  background: transparent;
   color: var(--paper-cream);
 }
 

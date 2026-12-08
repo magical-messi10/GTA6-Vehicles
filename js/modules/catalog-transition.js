@@ -127,7 +127,7 @@
 
     function flyFace(face, target, duration) {
       const sample = flight(face.pose, target, duration);
-      const count = Math.ceil(duration / 8);
+      const count = Math.max(4, Math.ceil(duration / 16));
       const frames = Array.from({ length: count + 1 }, (_, index) => drawPose(sample(duration * index / count)));
       face.sample = sample;
       face.motion = face.node.animate(frames, { duration, fill: "both" });
@@ -143,7 +143,7 @@
       // Keep depth within the live card's footprint while FLIP moves its position.
       const frames = [];
       for (const [curve, offset, length] of [[retreat, 0, handoff], [settle, handoff, duration - handoff]]) {
-        const steps = Math.ceil(length / 8);
+        const steps = Math.max(3, Math.ceil(length / 16));
         for (let i = 0; i <= steps; i++) {
           const time = length * i / steps;
           frames.push({
@@ -187,7 +187,8 @@
         return face;
       }
 
-      for (const item of cards.slice(0, 12)) {
+      const maxSlots = ctx.desktopWorkbench.matches ? 8 : 4;
+      for (const item of cards.slice(0, maxSlots)) {
         const card = cardFrame(item);
         const ready = ctx.catalog.prepareHandoffPhoto(item);
         const previous = [...unused].filter(frame => Math.abs(frame.left - card.left) < 8)
