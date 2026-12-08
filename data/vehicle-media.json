@@ -4611,11 +4611,19 @@
       ]
     },
     "Übermacht Sentinel Classic Cabrio": {
-      "width": 1200,
-      "height": 675,
-      "credit": "GTA 6 Intel",
-      "src": "assets/vehicles/ubermacht-sentinel-classic-cabrio.webp",
-      "thumb": "assets/vehicles/thumb/ubermacht-sentinel-classic-cabrio.webp"
+      "src": "assets/vehicle-galleries/ubermacht-sentinel-classic-cabrio/01-rockstar-front.webp",
+      "width": 1280,
+      "height": 720,
+      "credit": "Rockstar Games",
+      "cutout": "assets/vehicles/cutouts-source-verified/ubermacht-sentinel-classic-cabrio-front.webp",
+      "cutoutBounds": [
+        500,
+        330,
+        81,
+        26,
+        424,
+        309
+      ]
     },
     "Übermacht Apoc (Cabrio)": {
       "width": 832,
@@ -7021,6 +7029,13 @@
     ],
     "'55 Vapid Stanier": [
       {
+        "src": "assets/vehicle-galleries/55-vapid-stanier/06-rockstar-neon.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "霓虹街景",
+        "credit": "Rockstar Games"
+      },
+      {
         "src": "assets/vehicles/55-vapid-stanier.webp",
         "width": 512,
         "height": 256,
@@ -9126,10 +9141,58 @@
         "angle": "宣传物料",
         "original": "https://gta.wiki/images/UnnamedPegassiSportsCar-GTAVI-CoverArt.png?17cda"
       }
+    ],
+    "'95 Grotti Cheetah": [
+      {
+        "src": "assets/vehicle-galleries/95-grotti-cheetah/06-rockstar-sunset.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车头侧前方",
+        "credit": "Rockstar Games"
+      },
+      {
+        "src": "assets/vehicle-galleries/95-grotti-cheetah/07-rockstar-light-detail.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车灯特写",
+        "credit": "Rockstar Games"
+      },
+      {
+        "src": "assets/vehicle-galleries/95-grotti-cheetah/08-rockstar-rear-detail.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车尾细节",
+        "credit": "Rockstar Games"
+      }
+    ],
+    "Schyster Born Free Deviant": [
+      {
+        "src": "assets/vehicles/schyster-born-free-deviant.webp",
+        "width": 832,
+        "height": 468,
+        "angle": "棚拍图",
+        "credit": "GTABase"
+      },
+      {
+        "src": "assets/vehicle-galleries/schyster-born-free-deviant/06-rockstar-wyman-interior.webp",
+        "width": 1920,
+        "height": 1080,
+        "angle": "车身涂装与内饰",
+        "credit": "Rockstar Games"
+      }
+    ],
+    "Übermacht Sentinel Classic Cabrio": [
+      {
+        "src": "assets/vehicle-galleries/ubermacht-sentinel-classic-cabrio/01-rockstar-front.webp",
+        "width": 1280,
+        "height": 720,
+        "angle": "车头正面",
+        "credit": "Rockstar Games",
+        "original": "https://www.leonidakit.com/img/officiel/extended-look-sentinel-classic-front-1280.webp"
+      }
     ]
   },
   "detailPhotoOmissions": [
-    "Übermacht Sentinel Classic Cabrio",
     "Canis Terminus",
     "Vapid Dominator GTX",
     "Western Zombie Chopper",

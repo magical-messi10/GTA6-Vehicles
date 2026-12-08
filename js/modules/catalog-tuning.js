@@ -10,29 +10,22 @@
     const grid = document.getElementById("catalogTuningFields");
     const form = panel.querySelector("form");
     const narrow = matchMedia("(max-width: 720px)");
-    const wide = matchMedia("(min-width: 1240px)");
-    const tablet = matchMedia("(max-width: 1099px)");
     const key = "vice-index.catalog-tuning.v1";
     const fields = [
       // id, label, min, max, step, desktop default, phone default, unit
-      ["width", "卡片宽度", 68, 120, 1, 100, 100, "%"],
-      ["ratio", "图区宽高比", 140, 285, 5, 210, 210, "ratio"],
-      ["car", "车身大小", 65, 130, 1, 100, 100, "%"],
+      ["width", "卡片宽度", 68, 120, 1, 107, 72, "%"],
+      ["ratio", "图区宽高比", 140, 285, 5, 205, 190, "ratio"],
+      ["car", "车身大小", 65, 130, 1, 120, 130, "%"],
       ["title", "车名字号", 12, 22, 1, 15, 14, "px"],
       ["meta", "副文字号", 10, 17, 1, 12, 12, "px"],
-      ["caption", "车图到文字", 2, 38, 1, 16, 12, "px"],
-      ["textgap", "文字行间距", 0, 14, 1, 4, 4, "px"],
-      ["col", "列间距", 10, 72, 2, 40, 36, "px"],
-      ["row", "行间距", 10, 76, 2, 48, 36, "px"]
+      ["caption", "车图到文字", 2, 38, 1, 11, 13, "px"],
+      ["textgap", "文字行间距", 0, 14, 1, 4, 2, "px"],
+      ["col", "列间距", 10, 72, 2, 10, 10, "px"],
+      ["row", "行间距", 10, 76, 2, 50, 50, "px"]
     ];
     const controls = new Map();
     const profile = () => narrow.matches ? "phone" : "desktop";
-    const defaultsFor = field => {
-      if (narrow.matches) return field[6];
-      if (tablet.matches && field[0] === "col") return 32;
-      if (tablet.matches && field[0] === "row") return 40;
-      return field[5];
-    };
+    const defaultsFor = field => field[narrow.matches ? 6 : 5];
     const maximum = field => narrow.matches && field[0] === "width" ? 100 : field[3];
     const css = (n, unit) => unit === "px" ? n + "px" : String(n / 100);
     const labelValue = (n, unit) => unit === "ratio" ? (n / 100).toFixed(2) + "∶1" : n + unit;
@@ -42,6 +35,10 @@
       for (const name of ["phone", "desktop"]) for (const [id,,min,max] of fields) {
         const n = parsed?.[name]?.[id];
         if (Number.isFinite(n) && n >= min && n <= max) saved[name][id] = n;
+      }
+      for (const name of ["phone", "desktop"]) {
+        const align = parsed?.[name]?.align;
+        if (align === "left" || align === "center") saved[name].align = align;
       }
     } catch {}
     function save() {
@@ -53,16 +50,16 @@
       for (const field of fields) {
         const [id,,,,,,,unit] = field;
         const value = Math.min(chosen[id] ?? defaultsFor(field), maximum(field));
-        const overridden = chosen[id] !== undefined && value !== defaultsFor(field);
-        const prop = "--tune-" + id;
-        if (overridden) app.style.setProperty(prop, css(value, unit));
-        else app.style.removeProperty(prop);
+        app.style.setProperty("--tune-" + id, css(value, unit));
         const { input, output } = controls.get(id);
         input.max = maximum(field);
         input.value = value;
         output.value = labelValue(value, unit);
         input.setAttribute("aria-valuetext", output.value);
       }
+      const centered = chosen.align !== "left";
+      app.toggleAttribute("data-tune-center-caption", centered);
+      form.elements.catalogCaptionAlign.value = centered ? "center" : "left";
       app.toggleAttribute("data-tune-image", app.style.getPropertyValue("--tune-car") !== "" || app.style.getPropertyValue("--tune-ratio") !== "");
       app.toggleAttribute("data-tune-width", app.style.getPropertyValue("--tune-width") !== "");
       document.getElementById("catalogTuningProfile").textContent = (narrow.matches ? "手机布局" : "桌面布局") + " · 仅保存在此浏览器";
@@ -101,6 +98,13 @@
       apply();
     });
     grid.addEventListener("change", save);
+    form.addEventListener("change", event => {
+      if (event.target.name !== "catalogCaptionAlign") return;
+      if (event.target.value === "left") saved[profile()].align = "left";
+      else delete saved[profile()].align;
+      apply();
+      save();
+    });
     form.addEventListener("submit", event => { event.preventDefault(); panel.close(); });
     form.querySelector("[data-tune-reset]").addEventListener("click", () => {
       saved[profile()] = {};
@@ -120,7 +124,7 @@
         panel.close();
       }
     });
-    for (const rule of [narrow, tablet, wide]) rule.addEventListener("change", apply);
+    narrow.addEventListener("change", apply);
     trigger.addEventListener("click", async () => {
       if (menu.open) menu.close();
       if (!ctx.home.isLookupActive()) await ctx.home.transitionToLookup();

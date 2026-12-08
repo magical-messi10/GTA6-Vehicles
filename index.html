@@ -13,11 +13,11 @@
 <link rel="stylesheet" href="styles/va02.css?v=20261208-thumbnail-fit">
 <link rel="stylesheet" href="styles/home.css?v=20261207-home-acrylic">
 <link rel="stylesheet" href="styles/workspace.css?v=20261208-filter-chip-scope">
-<link rel="stylesheet" href="styles/catalog-tuning.css?v=20261208-tuning">
+<link rel="stylesheet" href="styles/catalog-tuning.css?v=20261208-caption-align">
 <link rel="preload" href="assets/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/noto-sans-sc-400-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="data/vehicles.json?v=20261127d" as="fetch" crossorigin>
-<link rel="preload" href="data/vehicle-media.json?v=20261208-embedded-shadow" as="fetch" crossorigin>
+<link rel="preload" href="data/vehicle-media.json?v=20261208-official-gallery" as="fetch" crossorigin>
 <link rel="preload" href="data/brands.json?v=20261206-brand-directory" as="fetch" crossorigin>
 </head>
 <body class="va-mode-d is-home-view is-portal-view">
@@ -640,6 +640,11 @@
       <button class="catalog-tuning-close" type="submit" autofocus>完成</button>
     </div>
     <div id="catalogTuningFields" class="catalog-tuning-fields"></div>
+    <fieldset class="catalog-tuning-align">
+      <legend>文字对齐</legend>
+      <label><input type="radio" name="catalogCaptionAlign" value="left">靠左</label>
+      <label><input type="radio" name="catalogCaptionAlign" value="center">居中</label>
+    </fieldset>
     <div class="catalog-tuning-foot"><span>实时预览，可继续滚动查看车卡</span><button type="button" data-tune-reset>恢复默认</button></div>
   </form>
 </dialog>
@@ -655,7 +660,7 @@
 <script src="js/modules/brands.js?v=20261208-perf"></script>
 <script src="js/modules/filters.js?v=20261208-filter-chip-scope"></script>
 <script src="js/modules/catalog.js?v=20261208-tuning"></script>
-<script src="js/modules/catalog-tuning.js?v=20261208-tuning"></script>
+<script src="js/modules/catalog-tuning.js?v=20261208-approved-defaults"></script>
 <script src="js/modules/catalog-transition.js?v=20261208-brand-shared-path"></script>
 <script src="js/modules/compare.js?v=20261208-thumbnail-fit"></script>
 <script src="js/modules/vehicle-gallery.js?v=20261208-detail-curation"></script>
