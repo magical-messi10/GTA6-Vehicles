@@ -3,7 +3,7 @@
 (function () {
   const GTA_APP = (window.GTA_APP = window.GTA_APP || {});
 
-  function createVehicleGallery(photos, firstImage, { name, caption, tone, reducedMotion }) {
+  function createVehicleGallery(photos, firstImage, { name, caption, tone, reducedMotion, previewSrc = "", previewContain = false }) {
     const gallery = document.createElement("div");
     gallery.className = "vehicle-gallery";
     gallery.setAttribute("role", "group");
@@ -21,8 +21,8 @@
     const images = [];
     const dots = [];
     let active = 0;
-    let pendingTarget = null;
-    let settleTimer = 0;
+    let wheel = null;
+    let wheelTimer = 0;
     let drag = null;
     let suppressClick = false;
     let suppressTimer = 0;
@@ -63,20 +63,53 @@
         image.fetchPriority = index === 1 && phone.matches ? "auto" : "low";
         image.src = photo.src;
       }
-      const status = document.createElement("span");
-      status.className = "drawer-photo-status";
-      status.textContent = "车图载入中";
-      slide.append(image, status);
+      const alreadyReady = image.complete && image.naturalWidth > 0;
+      let preview = null;
+      if (index === 0 && !alreadyReady && previewSrc && previewSrc !== photo.src) {
+        preview = document.createElement("img");
+        preview.className = previewContain ? "drawer-photo-preview photo-contain" : "drawer-photo-preview";
+        preview.src = previewSrc;
+        preview.alt = "";
+        preview.draggable = false;
+        preview.decoding = "sync";
+        preview.setAttribute("aria-hidden", "true");
+        slide.classList.add("has-preview");
+        slide.append(preview);
+      }
+      if (alreadyReady) {
+        slide.classList.add("is-ready");
+        if (index === active) image.tabIndex = 0;
+        slide.append(image);
+      } else {
+        const status = document.createElement("span");
+        status.className = "drawer-photo-status";
+        status.textContent = "车图载入中";
+        slide.append(image, status);
+        image.decode().then(() => {
+          slide.classList.remove("has-preview");
+          slide.classList.add("is-ready");
+          status.remove();
+          if (index === active) image.tabIndex = 0;
+          if (preview) {
+            if (reducedMotion?.matches) preview.remove();
+            else setTimeout(() => {
+              if (preview.isConnected) preview.remove();
+            }, 260);
+          }
+        }, () => {
+          if (preview && preview.complete && preview.naturalWidth > 0) {
+            status.remove();
+            image.setAttribute("aria-hidden", "true");
+          } else {
+            slide.classList.remove("has-preview");
+            preview?.remove();
+            status.textContent = "车图暂不可用";
+            image.setAttribute("aria-hidden", "true");
+          }
+        });
+      }
       track.append(slide);
       images.push(image);
-      image.decode().then(() => {
-        slide.classList.add("is-ready");
-        status.remove();
-        if (index === active) image.tabIndex = 0;
-      }, () => {
-        status.textContent = "车图暂不可用";
-        image.setAttribute("aria-hidden", "true");
-      });
     });
 
     if (photos.length === 1) return gallery;
@@ -88,8 +121,6 @@
     gallery.append(controls);
 
     function clearDragging() {
-      clearTimeout(settleTimer);
-      settleTimer = 0;
       viewport.classList.remove("is-dragging", "is-animating");
     }
 
@@ -106,60 +137,61 @@
       if (restoreFocus) (images[active].tabIndex === 0 ? images[active] : dots[active]).focus({ preventScroll: true });
     }
 
-    function finishProgrammaticScroll(index) {
-      if (pendingTarget !== index) return;
-      pendingTarget = null;
-      clearDragging();
-      update(index);
+    function clearWheel() {
+      clearTimeout(wheelTimer);
+      wheel = null;
     }
 
-    function goTo(index, animate) {
+    function paintDrag(x, width) {
+      const edge = Math.max(-(photos.length - 1) * width, Math.min(0, x));
+      paintRail(edge + Math.max(-24, Math.min(24, (x - edge) * .3)));
+    }
+
+    function releaseVelocity(gesture, event) {
+      // Average the last part of the drag, including a brief pause at release.
+      const samples = gesture.samples;
+      const last = samples[samples.length - 1];
+      if (event.timeStamp - last.t > 60) return 0;
+      const first = samples.find(sample => sample.t >= event.timeStamp - 100);
+      const span = first ? event.timeStamp - first.t : 0;
+      return span >= 22 ? (event.clientX - first.x) / span : 0;
+    }
+
+    function settleRail(from, to, velocity, changingSlide) {
+      const distance = to - from;
+      // Critically damped: preserve usable release momentum, never overshoot.
+      const omega = changingSlide ? .014 : .024;
+      const duration = Math.round(6 / omega);
+      const speed = Math.max(0, Math.min(omega, velocity / distance));
+      const progress = t => 1 - (1 + (omega - speed) * t) * Math.exp(-omega * t);
+      const end = progress(duration);
+      const segments = Math.ceil(duration / 12);
+      const frames = Array.from({ length: segments + 1 }, (_, step) => {
+        const fraction = step / segments;
+        return { transform: transform(from + distance * progress(duration * fraction) / end) };
+      });
+      return track.animate(frames, { duration, easing: "linear" });
+    }
+
+    function goTo(index, animate, velocity = 0) {
       index = clampIndex(index);
-      const targetLeft = index * viewport.clientWidth;
-      if (phone.matches) {
-        pendingTarget = null;
-        stopRail();
-        const from = railX;
-        const to = -targetLeft;
-        clearDragging();
-        paintRail(to);
-        update(index);
-        if (!animate || reducedMotion.matches || Math.abs(from - to) < 1) return;
-        viewport.classList.add("is-animating");
-        const motion = track.animate([{ transform: transform(from) }, { transform: transform(to) }], {
-          duration: Math.min(295, 155 + Math.abs(to - from) * .28),
-          easing: "cubic-bezier(.16,.78,.24,1)"
-        });
-        railMotion = motion;
-        motion.onfinish = () => {
-          if (railMotion !== motion) return;
-          railMotion = null;
-          clearDragging();
-        };
-        return;
-      }
-      if (!animate || reducedMotion.matches || Math.abs(viewport.scrollLeft - targetLeft) < 1) {
-        pendingTarget = null;
-        clearDragging();
-        viewport.scrollTo({ left: targetLeft, behavior: "instant" });
-        update(index);
-        return;
-      }
-      pendingTarget = index;
-      clearTimeout(settleTimer);
-      viewport.classList.remove("is-dragging");
+      clearWheel();
+      stopRail();
+      const from = railX;
+      const to = -index * viewport.clientWidth;
+      clearDragging();
+      paintRail(to);
+      const changingSlide = index !== active;
+      update(index);
+      if (!animate || reducedMotion.matches || Math.abs(from - to) < 1) return;
       viewport.classList.add("is-animating");
-      viewport.scrollTo({ left: targetLeft, behavior: "smooth" });
-      viewport.addEventListener("scrollend", () => finishProgrammaticScroll(index), { once: true });
-      settleTimer = setTimeout(() => {
-        if (pendingTarget === index) {
-          clearDragging();
-          if (Math.abs(viewport.scrollLeft - index * viewport.clientWidth) > 2) {
-            viewport.scrollTo({ left: index * viewport.clientWidth, behavior: "instant" });
-          }
-          finishProgrammaticScroll(index);
-        }
-      }, 500);
+      const motion = settleRail(from, to, velocity, changingSlide);
+      railMotion = motion;
+      motion.onfinish = () => {
+        if (railMotion !== motion) return;
+        railMotion = null;
+        clearDragging();
+      };
     }
 
     photos.forEach((photo, index) => {
@@ -172,27 +204,42 @@
       dots.push(dot);
     });
 
-    viewport.addEventListener("scroll", () => {
-      const width = viewport.clientWidth;
-      if (phone.matches || !width) return;
-      const idx = Math.max(0, Math.min(photos.length - 1, Math.round(viewport.scrollLeft / width)));
-      update(idx);
-    }, { passive: true });
+    // Horizontal trackpad/wheel input stays on the same rail; vertical scrolling
+    // is still owned by the surrounding drawer.
+    viewport.addEventListener("wheel", event => {
+      const horizontal = event.shiftKey && !event.deltaX ? event.deltaY : event.deltaX;
+      const vertical = event.shiftKey ? 0 : event.deltaY;
+      if (event.ctrlKey || drag || !horizontal || Math.abs(horizontal) <= Math.abs(vertical) || !event.cancelable) return;
+      event.preventDefault();
+      if (!wheel) {
+        stopRail();
+        clearDragging();
+        const width = Math.max(1, viewport.clientWidth);
+        wheel = { width, x: railX, index: clampIndex(Math.round(-railX / width)), delta: 0 };
+        viewport.classList.add("is-dragging");
+      }
+      const units = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? wheel.width : 1;
+      wheel.delta = Math.max(-wheel.width, Math.min(wheel.width, wheel.delta + horizontal * units));
+      paintDrag(wheel.x - wheel.delta, wheel.width);
+      clearTimeout(wheelTimer);
+      wheelTimer = setTimeout(() => {
+        if (!wheel) return;
+        const { index, delta, width } = wheel;
+        const step = Math.abs(delta) > Math.min(70, width * .24) ? Math.sign(delta) : 0;
+        goTo(index + step, true);
+      }, 105);
+    }, { passive: false });
 
     if ("ResizeObserver" in window) {
       let lastWidth = viewport.clientWidth;
-      let wasPhone = phone.matches;
       new ResizeObserver(() => {
         const width = viewport.clientWidth;
-        if (!width || (width === lastWidth && wasPhone === phone.matches)) return;
+        if (!width || width === lastWidth) return;
         lastWidth = width;
-        wasPhone = phone.matches;
+        const pointerId = drag?.id;
         drag = null;
-        const keep = pendingTarget ?? active;
-        stopRail();
-        if (wasPhone) viewport.scrollLeft = 0;
-        else track.style.removeProperty("transform");
-        goTo(keep, false);
+        if (pointerId != null && viewport.hasPointerCapture?.(pointerId)) viewport.releasePointerCapture(pointerId);
+        goTo(active, false);
       }).observe(viewport);
     }
 
@@ -201,8 +248,7 @@
       const step = event.key === "ArrowLeft" ? -1 : 1;
       event.preventDefault();
       event.stopPropagation();
-      const base = pendingTarget ?? active;
-      const index = Math.max(0, Math.min(base + step, photos.length - 1));
+      const index = clampIndex(active + step);
       goTo(index, false);
       if (controls.contains(event.target)) dots[index].focus({ preventScroll: true });
     });
@@ -212,16 +258,10 @@
       if (event.pointerType !== "touch") event.stopPropagation();
       clearTimeout(suppressTimer);
       suppressClick = false;
-      const follow = phone.matches;
+      if (wheel) goTo(wheel.index, false);
       const width = Math.max(1, viewport.clientWidth);
-      const startIndex = pendingTarget ?? active;
-      if (pendingTarget !== null) {
-        pendingTarget = null;
-        clearTimeout(settleTimer);
-        viewport.scrollTo({ left: viewport.scrollLeft, behavior: "instant" });
-      }
-      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, index: startIndex, start: event.timeStamp, moved: false,
-        follow, width, lastX: event.clientX, lastT: event.timeStamp, velocity: 0 };
+      drag = { id: event.pointerId, x: event.clientX, y: event.clientY, index: active, moved: false,
+        width, samples: [{ x: event.clientX, t: event.timeStamp }] };
     });
     viewport.addEventListener("pointermove", event => {
       if (drag?.id !== event.pointerId) return;
@@ -229,38 +269,29 @@
       if (!drag.moved) {
         const vertical = Math.abs(drag.y - event.clientY);
         if (Math.abs(delta) < 8 && vertical < 8) return;
-        if (vertical > Math.abs(delta) * (drag.follow ? 1 : 1.4)) {
+        if (vertical > Math.abs(delta)) {
           drag = null;
           return;
         }
-        if (drag.follow && vertical * 1.2 > Math.abs(delta)) return;
-        if (drag.follow) {
-          stopRail();
-          viewport.classList.remove("is-animating");
-          drag.index = clampIndex(Math.round(-railX / drag.width));
-          drag.left = railX;
-        } else drag.left = viewport.scrollLeft;
+        if (vertical * 1.2 > Math.abs(delta)) return;
+        stopRail();
+        viewport.classList.remove("is-animating");
+        drag.index = clampIndex(Math.round(-railX / drag.width));
+        drag.left = railX;
         drag.moved = true;
         viewport.setPointerCapture(event.pointerId);
         viewport.classList.add("is-dragging");
       }
-      if (!drag.follow) {
-        viewport.scrollLeft = drag.left + delta;
-        return;
-      }
       if (event.cancelable) event.preventDefault();
-      const elapsed = event.timeStamp - drag.lastT;
-      if (elapsed > 0) drag.velocity = (drag.lastX - event.clientX) / elapsed;
-      drag.lastX = event.clientX;
-      drag.lastT = event.timeStamp;
-      const end = -(photos.length - 1) * drag.width;
-      const x = drag.left - delta;
-      const edge = Math.max(end, Math.min(0, x));
-      paintRail(edge + Math.max(-24, Math.min(24, (x - edge) * .3)));
+      const samples = drag.samples;
+      samples.push({ x: event.clientX, t: event.timeStamp });
+      while (samples.length > 1 && samples[0].t < event.timeStamp - 100) samples.shift();
+      paintDrag(drag.left - delta, drag.width);
     });
     function finishDrag(event) {
       if (drag?.id !== event.pointerId) return;
-      const { x, index, start, moved, follow, width: dragWidth, lastT, velocity } = drag;
+      const gesture = drag;
+      const { x, index, moved, width } = gesture;
       drag = null;
       if (viewport.hasPointerCapture?.(event.pointerId)) {
         try { viewport.releasePointerCapture(event.pointerId); } catch {}
@@ -268,27 +299,14 @@
       if (!moved) return;
       suppressClick = true;
       clearTimeout(suppressTimer);
-      suppressTimer = setTimeout(() => { suppressClick = false; }, follow ? 260 : 120);
-      if (follow) {
-        const delta = x - event.clientX;
-        const flick = Math.abs(delta) >= 20 && event.timeStamp - lastT < 100 && Math.sign(velocity) === Math.sign(delta) && Math.abs(velocity) > .45;
-        const advance = Math.abs(delta) > Math.min(70, dragWidth * .24) || flick;
-        const target = event.type === "pointerup" && advance ? index + Math.sign(delta) : index;
-        goTo(target, true);
-        return;
-      }
-      const width = Math.max(1, viewport.clientWidth);
-      const nearest = Math.round(viewport.scrollLeft / width);
+      suppressTimer = setTimeout(() => { suppressClick = false; }, 260);
       const delta = x - event.clientX;
-      const distance = Math.abs(delta);
-      const flick = distance >= 18 && distance / Math.max(1, event.timeStamp - start) > .42;
-      const advance = distance > Math.min(52, width * .18) || flick;
-      let target = index;
-      if (event.type === "pointerup") {
-        if (Math.abs(nearest - index) >= 1) target = nearest;
-        else if (advance) target = index + Math.sign(delta);
-      }
-      goTo(target, true);
+      const released = event.type === "pointerup";
+      const velocity = released ? releaseVelocity(gesture, event) : 0;
+      const flick = Math.abs(delta) >= 40 && Math.sign(-velocity) === Math.sign(delta) && Math.abs(velocity) > .42;
+      const advance = Math.abs(delta) > Math.min(70, width * .24) || flick;
+      const target = released && advance ? index + Math.sign(delta) : index;
+      goTo(target, true, velocity);
     }
     viewport.addEventListener("pointerup", finishDrag);
     viewport.addEventListener("pointercancel", finishDrag);

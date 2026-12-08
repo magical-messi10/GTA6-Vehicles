@@ -6,42 +6,26 @@
 .drawer-pager-copy-clip .gallery-viewport {
   display: flex;
   max-height: none;
-  overflow-x: auto;
-  overflow-y: hidden;
+  overflow: hidden;
+  overflow: clip;
   aspect-ratio: 16 / 9;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  overscroll-behavior-x: contain;
 }
 
 #detailDrawer .vehicle-gallery:has(.gallery-dots) .gallery-viewport {
   touch-action: pan-y pinch-zoom;
 }
 
-.gallery-track { display: contents; }
+.gallery-track {
+  display: flex;
+  flex: 0 0 100%;
+  min-width: 0;
+}
+
+.gallery-viewport:is(.is-dragging, .is-animating) .gallery-track { will-change: transform; }
+.gallery-viewport:is(.is-dragging, .is-animating) .gallery-slide img { transition: none; }
 
 @media (max-width: 1099px) {
-  #detailDrawer .gallery-viewport,
-  .drawer-pager-copy-clip .gallery-viewport {
-    overflow: hidden;
-    overflow: clip;
-    scroll-snap-type: none;
-  }
-  .gallery-track {
-    display: flex;
-    flex: 0 0 100%;
-    min-width: 0;
-  }
-  .gallery-viewport:is(.is-dragging, .is-animating) .gallery-track { will-change: transform; }
   .gallery-track .gallery-slide img { transition: none; }
-}
-
-.gallery-viewport::-webkit-scrollbar {
-  display: none;
-}
-
-#detailDrawer .gallery-viewport:is(.is-dragging, .is-animating) {
-  scroll-snap-type: none;
 }
 
 #detailDrawer .gallery-viewport.is-dragging {
@@ -52,21 +36,42 @@
   position: relative;
   flex: 0 0 100%;
   min-width: 0;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
 }
 
 .gallery-slide img {
+  position: relative;
+  z-index: 1;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
   opacity: 0;
-  transition: opacity 150ms cubic-bezier(.23, 1, .32, 1);
+  transition: opacity 240ms cubic-bezier(.22, 1, .36, 1);
   user-select: none;
 }
 
-.gallery-slide.is-ready img {
+.gallery-slide > .drawer-photo-preview {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  object-fit: cover;
+  opacity: 1;
+  pointer-events: none;
+}
+
+.gallery-slide > .drawer-photo-preview.photo-contain {
+  object-fit: contain;
+}
+
+.gallery-slide > .drawer-photo-preview.is-hidden {
+  opacity: 0;
+}
+
+.gallery-slide.has-preview .drawer-photo-status {
+  display: none;
+}
+
+.gallery-slide.is-ready > img:not(.drawer-photo-preview) {
   cursor: zoom-in;
   opacity: 1;
 }
@@ -109,7 +114,7 @@
   background: currentColor;
   opacity: .35;
   transform: scale(.75);
-  transition: transform 180ms cubic-bezier(.23, 1, .32, 1), opacity 150ms ease-out;
+  transition: transform 240ms cubic-bezier(.22, 1, .36, 1), opacity 220ms ease-out;
 }
 
 .gallery-dots button[aria-current="true"]::before {

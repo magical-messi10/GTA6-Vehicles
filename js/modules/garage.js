@@ -261,6 +261,27 @@
           ctx.compare.openCompareModal(target);
         }
       });
+      let garageWarmTimer = 0;
+      contents.addEventListener("pointerover", event => {
+        if (event.pointerType === "touch") return;
+        const trigger = event.target.closest("[data-garage-open]");
+        if (!trigger || (event.relatedTarget && trigger.contains(event.relatedTarget))) return;
+        clearTimeout(garageWarmTimer);
+        garageWarmTimer = setTimeout(() => ctx.drawer.warmVehiclePhoto?.(trigger.dataset.garageOpen), 45);
+      });
+      contents.addEventListener("pointerout", event => {
+        const trigger = event.target.closest("[data-garage-open]");
+        if (trigger && (!event.relatedTarget || !trigger.contains(event.relatedTarget))) clearTimeout(garageWarmTimer);
+      });
+      contents.addEventListener("pointerdown", event => {
+        clearTimeout(garageWarmTimer);
+        const id = event.target.closest("[data-garage-open]")?.dataset.garageOpen;
+        if (id) ctx.drawer.warmVehiclePhoto?.(id);
+      }, { passive: true });
+      contents.addEventListener("focusin", event => {
+        const id = event.target.closest("[data-garage-open]")?.dataset.garageOpen;
+        if (id) ctx.drawer.warmVehiclePhoto?.(id);
+      });
       contents.addEventListener("error", event => {
         if (event.target.matches(".garage-art img, .garage-slot-thumb img")) event.target.hidden = true;
       }, true);

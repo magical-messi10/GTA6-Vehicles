@@ -149,16 +149,8 @@ body {
 }
 
 body:not(.is-portal-view) {
-  --lookup-selection: oklab(from var(--lookup-selection-base, #403b57) calc(l + (var(--lookup-selection-lightness, 48) - 48) * .0026) a b);
-  --lookup-paper-neutral: oklch(var(--lookup-paper-lightness, 95.5%) .003 83);
-  --lookup-paper-cool: oklch(var(--lookup-paper-lightness, 95.5%) .025 262);
-  --lookup-paper-warm: oklch(var(--lookup-paper-lightness, 95.5%) .038 83);
-  /* 50% keeps the saved paper color. Either half blends toward its own endpoint. */
-  --lookup-paper-cool-mix: max(0%, calc(100% - 2 * var(--lookup-paper-warmth, 50%)));
-  --lookup-paper-warm-mix: max(0%, calc(2 * var(--lookup-paper-warmth, 50%) - 100%));
-  --paper-ground: color-mix(in oklab,
-    color-mix(in oklab, var(--lookup-paper-neutral), var(--lookup-paper-cool) var(--lookup-paper-cool-mix)),
-    var(--lookup-paper-warm) var(--lookup-paper-warm-mix));
+  --lookup-selection: #403b57;
+  --paper-ground: oklch(95.5% .003 83);
   --paper-canvas: color-mix(in oklab, var(--paper-ground), white 36%);
   --surface-inset: color-mix(in oklab, var(--paper-ground), var(--ink-muted) 9%);
   --surface-wash: color-mix(in oklab, var(--paper-canvas), var(--lookup-selection) 10%);
@@ -451,25 +443,6 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   min-width: 0;
 }
 
-#lookupPalette > summary {
-  position: absolute;
-  inset: 0 0 auto auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  min-height: 44px;
-  padding-inline: 6px;
-  list-style: none;
-  color: var(--ink);
-  font-size: 13.5px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-#lookupPalette > summary::-webkit-details-marker { display: none; }
-
-#lookupPalette > summary::after,
 #personalDrawer .personal-sources > summary::after {
   content: "";
   width: 6px;
@@ -482,82 +455,8 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   transition: transform var(--dur-ui) var(--ease-out);
 }
 
-#lookupPalette[open] > summary::after,
 #personalDrawer .personal-sources[open] > summary::after {
   transform: translateY(2px) rotate(225deg);
-}
-
-.lookup-palette-panel {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
-  gap: 6px 16px;
-  max-width: 660px;
-  margin-top: 14px;
-  padding: 12px 14px 4px;
-  background: var(--paper-canvas);
-}
-
-.lookup-palette-control {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  color: var(--ink);
-  font-size: 13px;
-}
-
-.lookup-palette-control output {
-  color: var(--lookup-accent-ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.lookup-palette-control label[for="paletteSelectionTone"]::after {
-  content: "";
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  margin-inline-start: 8px;
-  background: var(--lookup-selection);
-  vertical-align: -1px;
-}
-
-.lookup-palette-control input {
-  grid-column: 1 / -1;
-  width: 100%;
-  height: 44px;
-  margin: 0;
-  accent-color: var(--lookup-accent-ink);
-  cursor: pointer;
-}
-
-.lookup-palette-control select {
-  grid-column: 1 / -1;
-  width: 100%;
-  min-height: 44px;
-  margin-block: 4px;
-  padding-inline: 8px;
-  border: 1px solid var(--line-structural);
-  border-radius: 0;
-  background: var(--paper-canvas);
-  color: var(--ink);
-  font: inherit;
-}
-
-#resetLookupPalette {
-  grid-column: 1 / -1;
-  justify-self: end;
-  min-height: 44px;
-  padding-inline: 6px;
-  background: transparent;
-  border: 0;
-  color: var(--lookup-accent-ink);
-  font: inherit;
-  font-size: 13px;
-  cursor: pointer;
-}
-
-#lookupPalette :is(summary, input, select, button):focus-visible {
-  outline: 2px solid var(--lookup-accent);
-  outline-offset: 2px;
 }
 
 #vaHeroSearch {

@@ -20,6 +20,12 @@
     let cardExpansionObserver;
     let cardExpansionFrame = 0;
 
+    let tableWrap = null;
+    let tableTbody = null;
+    let tableSortHeaders = null;
+    let lastTableIdsKey = "";
+    const tableRowNodes = new Map();
+
     const cardFavGlyph = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1V21l-6-4-6 4z"/></svg>';
 
     function getVehiclePhoto(vehicle) {
@@ -472,71 +478,134 @@
           updateCardStatusIcon(card.status, card.favorite);
         }
       }
-      const row = Array.from(document.querySelectorAll("#contentRoot tr[data-id]")).find(item => item.dataset.id === id);
-      const tableTarget = row?.querySelector(".table-car-main");
-      if (tableTarget) updateGarageBadge(tableTarget, personal);
+      const tableEntry = tableRowNodes.get(id);
+      if (tableEntry && tableEntry.badgeText !== personal) {
+        updateGarageBadge(tableEntry.mainWrap, personal);
+        tableEntry.badgeText = personal;
+      }
       ctx.searchOverlay?.syncBookmark(id);
     }
 
-    function renderTableView(root, list) {
-      const sortArrow = function (col) {
-        if (ctx.state.sortField !== col) return "";
-        return ctx.state.sortDir === "asc" ? " ↑" : " ↓";
-      };
-      const rowsHtml = list.map(function (v) {
-        const g = ctx.state.garage[v.id];
-        const mainName = v.nameZh || v.nameEn;
-        const subName = v.nameZh ? v.nameEn : v.brand;
-        const priceStr = U.fmtRealPrice(v);
-        const trackerHtml = v.tracker
-          ? `<span class="tracker-chip ${U.trackerClass(v.tracker)}">${U.escHtml(v.tracker)}</span>`
-          : `<span class="cell-null">--</span>`;
+    const TABLE_SORT_COLS = [
+      ["realPriceMin", "现实价"],
+      ["sellValue", "出售价值"],
+      ["regFee", "登记成本"],
+      ["ratingOnRoad", "柏油路"],
+      ["ratingOffRoad", "越野"]
+    ];
 
-        return `
-        <tr data-id="${U.escHtml(v.id)}">
-          <td class="col-name">
-            <div class="table-car-main">
-              <button type="button" class="table-car-link">${ctx.runtime.emblem("game", v.gameBrandKey)}<span>${U.vehicleNameMarkup(mainName)}</span></button>
-              ${U.personalLabel(g) ? `<small class="garage-badge">${U.personalLabel(g)}</small>` : ""}
-            </div>
-            <div class="table-car-sub">${U.vehicleNameMarkup(subName)}</div>
-          </td>
-          <td class="col-proto">${ctx.runtime.prototypeText(v)}</td>
-          <td class="col-price">${priceStr ? U.escHtml(priceStr) : '<span class="cell-null">--</span>'}</td>
-          <td class="col-left">${U.escHtml(v.brand)}</td>
-          <td class="col-left">${U.escHtml(U.vehicleClassification(v) || "--")}</td>
-          <td class="col-left">${trackerHtml}</td>
-          <td>${U.saleLabel(v) ? U.escHtml(U.saleLabel(v)) : '<span class="cell-null">--</span>'}</td>
-          <td>${U.registrationLabel(v) ? U.escHtml(U.registrationLabel(v)) : '<span class="cell-null">--</span>'}</td>
-          <td>${v.ratingOnRoad !== null ? v.ratingOnRoad : '<span class="cell-null">--</span>'}</td>
-          <td>${v.ratingOffRoad !== null ? v.ratingOffRoad : '<span class="cell-null">--</span>'}</td>
-          <td>${ctx.runtime.compareButton(v)}</td>
-        </tr>
-      `;
-      }).join("");
-
-      root.innerHTML = `
-      <div class="table-wrap" tabindex="0" aria-label="车辆数据表，可以横向滚动">
+    function ensureTableShell() {
+      if (tableWrap) return;
+      const sortHead = (field, label) =>
+        `<th aria-sort="none"><button type="button" class="rank-sort" data-sort-col="${field}" data-base-label="${label}">${label}</button></th>`;
+      const tpl = document.createElement("template");
+      tpl.innerHTML = `<div class="table-wrap" tabindex="0" aria-label="车辆数据表，可以横向滚动">
         <table class="rank-table">
           <thead>
             <tr>
               <th class="col-name">载具</th>
               <th class="col-left">现实原型</th>
-              <th aria-sort="${ctx.state.sortField === "realPriceMin" ? (ctx.state.sortDir === "asc" ? "ascending" : "descending") : "none"}"><button type="button" class="rank-sort" data-sort-col="realPriceMin">现实价${sortArrow("realPriceMin")}</button></th>
+              ${sortHead("realPriceMin", "现实价")}
               <th class="col-left">品牌</th>
               <th class="col-left">类型 / 领域</th>
               <th class="col-left">追踪器</th>
-              <th aria-sort="${ctx.state.sortField === "sellValue" ? (ctx.state.sortDir === "asc" ? "ascending" : "descending") : "none"}"><button type="button" class="rank-sort" data-sort-col="sellValue">出售价值${sortArrow("sellValue")}</button></th>
-              <th aria-sort="${ctx.state.sortField === "regFee" ? (ctx.state.sortDir === "asc" ? "ascending" : "descending") : "none"}"><button type="button" class="rank-sort" data-sort-col="regFee">登记成本${sortArrow("regFee")}</button></th>
-              <th aria-sort="${ctx.state.sortField === "ratingOnRoad" ? (ctx.state.sortDir === "asc" ? "ascending" : "descending") : "none"}"><button type="button" class="rank-sort" data-sort-col="ratingOnRoad">柏油路${sortArrow("ratingOnRoad")}</button></th>
-              <th aria-sort="${ctx.state.sortField === "ratingOffRoad" ? (ctx.state.sortDir === "asc" ? "ascending" : "descending") : "none"}"><button type="button" class="rank-sort" data-sort-col="ratingOffRoad">越野${sortArrow("ratingOffRoad")}</button></th>
+              ${sortHead("sellValue", "出售价值")}
+              ${sortHead("regFee", "登记成本")}
+              ${sortHead("ratingOnRoad", "柏油路")}
+              ${sortHead("ratingOffRoad", "越野")}
               <th>对比</th>
             </tr>
           </thead>
-          <tbody>${rowsHtml}</tbody>
+          <tbody></tbody>
         </table>
-      </div>
-    `;
+      </div>`;
+      tableWrap = tpl.content.firstElementChild;
+      tableTbody = tableWrap.querySelector("tbody");
+      tableSortHeaders = TABLE_SORT_COLS.map(([field, label]) => {
+        const btn = tableWrap.querySelector(`.rank-sort[data-sort-col="${field}"]`);
+        return { field, label, th: btn.parentElement, btn };
+      });
+    }
+
+    function tableRowMarkup(v) {
+      const g = ctx.state.garage[v.id];
+      const mainName = v.nameZh || v.nameEn;
+      const subName = v.nameZh ? v.nameEn : v.brand;
+      const priceStr = U.fmtRealPrice(v);
+      const trackerHtml = v.tracker
+        ? `<span class="tracker-chip ${U.trackerClass(v.tracker)}">${U.escHtml(v.tracker)}</span>`
+        : `<span class="cell-null">--</span>`;
+      return `<tr data-id="${U.escHtml(v.id)}">
+        <td class="col-name">
+          <div class="table-car-main">
+            <button type="button" class="table-car-link">${ctx.runtime.emblem("game", v.gameBrandKey)}<span>${U.vehicleNameMarkup(mainName)}</span></button>
+            ${U.personalLabel(g) ? `<small class="garage-badge">${U.personalLabel(g)}</small>` : ""}
+          </div>
+          <div class="table-car-sub">${U.vehicleNameMarkup(subName)}</div>
+        </td>
+        <td class="col-proto">${ctx.runtime.prototypeText(v)}</td>
+        <td class="col-price">${priceStr ? U.escHtml(priceStr) : '<span class="cell-null">--</span>'}</td>
+        <td class="col-left">${U.escHtml(v.brand)}</td>
+        <td class="col-left">${U.escHtml(U.vehicleClassification(v) || "--")}</td>
+        <td class="col-left">${trackerHtml}</td>
+        <td>${U.saleLabel(v) ? U.escHtml(U.saleLabel(v)) : '<span class="cell-null">--</span>'}</td>
+        <td>${U.registrationLabel(v) ? U.escHtml(U.registrationLabel(v)) : '<span class="cell-null">--</span>'}</td>
+        <td>${v.ratingOnRoad !== null ? v.ratingOnRoad : '<span class="cell-null">--</span>'}</td>
+        <td>${v.ratingOffRoad !== null ? v.ratingOffRoad : '<span class="cell-null">--</span>'}</td>
+        <td>${ctx.runtime.compareButton(v)}</td>
+      </tr>`;
+    }
+
+    function createMissingTableRows(list) {
+      const missing = list.filter(v => !tableRowNodes.has(v.id));
+      if (!missing.length) return;
+      const tpl = document.createElement("template");
+      tpl.innerHTML = `<table><tbody>${missing.map(tableRowMarkup).join("")}</tbody></table>`;
+      const rows = tpl.content.querySelector("tbody").children;
+      missing.forEach((v, idx) => {
+        const tr = rows[idx];
+        tableRowNodes.set(v.id, {
+          tr,
+          mainWrap: tr.querySelector(".table-car-main"),
+          badgeText: U.personalLabel(ctx.state.garage[v.id]),
+          compareBtn: tr.querySelector("[data-compare-id]")
+        });
+      });
+    }
+
+    function renderTableView(root, list) {
+      ensureTableShell();
+      for (const { field, label, th, btn } of tableSortHeaders) {
+        const active = ctx.state.sortField === field;
+        th.setAttribute("aria-sort", active ? (ctx.state.sortDir === "asc" ? "ascending" : "descending") : "none");
+        btn.textContent = active ? label + (ctx.state.sortDir === "asc" ? " ↑" : " ↓") : label;
+      }
+      createMissingTableRows(list);
+      const compareSync = ctx.compare?.syncCompareButton;
+      const compareIds = ctx.state.compareIds;
+      const idsKey = list.map(v => v.id).join("\0");
+      const orderChanged = idsKey !== lastTableIdsKey;
+      const frag = orderChanged ? document.createDocumentFragment() : null;
+      for (const v of list) {
+        const entry = tableRowNodes.get(v.id);
+        const badgeText = U.personalLabel(ctx.state.garage[v.id]);
+        if (entry.badgeText !== badgeText) {
+          updateGarageBadge(entry.mainWrap, badgeText);
+          entry.badgeText = badgeText;
+        }
+        if (compareSync && entry.compareBtn) {
+          const inCompare = compareIds.includes(v.id);
+          if (entry.compareBtn.getAttribute("aria-pressed") !== String(inCompare)) {
+            compareSync(entry.compareBtn, v);
+          }
+        }
+        if (frag) frag.appendChild(entry.tr);
+      }
+      if (frag) {
+        tableTbody.replaceChildren(frag);
+        lastTableIdsKey = idsKey;
+      }
+      if (tableWrap.parentElement !== root) root.replaceChildren(tableWrap);
     }
 
     function clearObservers() {

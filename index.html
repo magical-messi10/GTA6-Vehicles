@@ -10,10 +10,10 @@
 <link rel="stylesheet" href="styles/motion.css?v=20261207-flow">
 <link rel="stylesheet" href="styles/brand-logos.css?v=20261207-ink">
 <link rel="stylesheet" href="styles/navigation.css?v=20261207-compare-label">
-<link rel="stylesheet" href="styles/va02.css?v=20261207-mobile-prompt">
-<link rel="stylesheet" href="styles/home.css?v=20261207-safari-solid-edge">
-<link rel="stylesheet" href="styles/workspace.css?v=20261207-garage-menu">
-<link rel="stylesheet" href="styles/vehicle-gallery.css?v=20261207-rail">
+<link rel="stylesheet" href="styles/va02.css?v=20261207-fixed-palette">
+<link rel="stylesheet" href="styles/home.css?v=20261207-home-acrylic">
+<link rel="stylesheet" href="styles/workspace.css?v=20261207-fixed-palette">
+<link rel="stylesheet" href="styles/vehicle-gallery.css?v=20261207-unified-rail">
 <link rel="preload" href="assets/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/noto-sans-sc-400-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="data/vehicles.json?v=20261127d" as="fetch" crossorigin>
@@ -51,17 +51,18 @@
       <button type="button" class="home-nav-entry" data-action="enter-lookup" aria-label="进入车辆速查"><span class="home-nav-shortcut" aria-hidden="true"><kbd class="entry-key">F</kbd> ·</span> 速查 <svg class="entry-arrow" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
     </div>
   </nav>
+  <div class="home-nav-safe-cap" aria-hidden="true"></div>
 
   <section class="hero-stage" id="heroStage" aria-label="罪城载具封面与速查入口">
     <div class="cover-wrap">
       <div class="cover-sway">
         <div class="cover-stage" id="heroCollage">
           <div class="hero-shards-layer">
-            <div class="geo-shard tile-cheetah is-entering"><div class="geo-shard-cut"><img src="assets/site/home/hero_cheetah_front.webp" alt="’95 古罗帝 猎豹" fetchpriority="high" decoding="async"></div><span class="hero-spot-pill">’95 古罗帝 猎豹</span></div>
-            <div class="geo-shard tile-ganado is-entering"><div class="geo-shard-cut"><img src="assets/site/home/hero_sirius.webp" alt="’67 Sirius Transgressor" decoding="async"></div><span class="hero-spot-pill">’67 Sirius Transgressor</span></div>
-            <div class="geo-shard tile-stanier is-entering"><div class="geo-shard-cut"><img src="assets/site/home/hero_canis.webp" alt="卡尼斯 卡马乔" decoding="async"></div><span class="hero-spot-pill">卡尼斯 卡马乔</span></div>
-            <div class="geo-shard tile-rideout is-entering"><div class="geo-shard-cut"><img src="assets/site/home/hero_racer36.webp" alt="’64 绝致 曼巴 GT" decoding="async"></div><span class="hero-spot-pill">’64 绝致 曼巴 GT</span></div>
-            <div class="geo-shard tile-pursuit is-entering"><div class="geo-shard-cut"><img src="assets/site/home/hero_buggy.webp" alt="’67 威皮 公路霸者巴吉版" decoding="async"></div><span class="hero-spot-pill">’67 威皮 公路霸者巴吉版</span></div>
+            <div class="geo-shard tile-cheetah is-entering"><div class="geo-shard-cut"><img src="assets/site/home/hero_cheetah_front.webp" alt="’95 古罗帝 猎豹" loading="lazy" fetchpriority="high" decoding="async"></div><span class="hero-spot-pill">’95 古罗帝 猎豹</span></div>
+            <div class="geo-shard tile-ganado is-entering"><div class="geo-shard-cut"><img src="assets/site/home/hero_sirius.webp" alt="’67 Sirius Transgressor" loading="lazy" decoding="async"></div><span class="hero-spot-pill">’67 Sirius Transgressor</span></div>
+            <div class="geo-shard tile-stanier is-entering"><div class="geo-shard-cut"><img src="assets/site/home/hero_canis.webp" alt="卡尼斯 卡马乔" loading="lazy" decoding="async"></div><span class="hero-spot-pill">卡尼斯 卡马乔</span></div>
+            <div class="geo-shard tile-rideout is-entering"><div class="geo-shard-cut"><img src="assets/site/home/hero_racer36.webp" alt="’64 绝致 曼巴 GT" loading="lazy" decoding="async"></div><span class="hero-spot-pill">’64 绝致 曼巴 GT</span></div>
+            <div class="geo-shard tile-pursuit is-entering"><div class="geo-shard-cut"><img src="assets/site/home/hero_buggy.webp" alt="’67 威皮 公路霸者巴吉版" loading="lazy" decoding="async"></div><span class="hero-spot-pill">’67 威皮 公路霸者巴吉版</span></div>
           </div>
 
         </div>
@@ -291,42 +292,6 @@
         <button type="button" class="personal-atlas-btn" data-atlas-jump="modshops">改装点</button>
       </div>
     </div>
-    <details id="lookupPalette">
-      <summary>外观设置</summary>
-      <div class="lookup-palette-panel">
-        <div class="lookup-palette-control">
-          <label for="paletteSelectionTone">选中态色调</label>
-          <select id="paletteSelectionTone" name="tone">
-            <option value="#403b57" selected>灰靛紫 · #403B57</option>
-            <optgroup label="暮夜梅紫炭">
-              <option value="#473049">暮夜梅紫炭 · #473049</option>
-              <option value="#3d2a42">深暮夜梅紫炭 · #3D2A42</option>
-            </optgroup>
-            <optgroup label="烟熏玫瑰炭">
-              <option value="#473342">烟熏玫瑰炭 · #473342</option>
-              <option value="#3f2e3c">深烟熏玫瑰炭 · #3F2E3C</option>
-            </optgroup>
-            <optgroup label="黑曜玫瑰墨">
-              <option value="#46323c">黑曜玫瑰墨 · #46323C</option>
-              <option value="#3d2b35">深黑曜玫瑰墨 · #3D2B35</option>
-            </optgroup>
-          </select>
-        </div>
-        <div class="lookup-palette-control">
-          <label for="paletteSelection">选中态明度</label><output for="paletteSelection">48%</output>
-          <input id="paletteSelection" name="selection" type="range" min="0" max="100" value="48">
-        </div>
-        <div class="lookup-palette-control">
-          <label for="paletteWarmth">纸底暖度</label><output for="paletteWarmth">50%</output>
-          <input id="paletteWarmth" name="warmth" type="range" min="0" max="100" value="50">
-        </div>
-        <div class="lookup-palette-control">
-          <label for="paletteLightness">纸底明度</label><output for="paletteLightness">95.5%</output>
-          <input id="paletteLightness" name="lightness" type="range" min="92" max="99" step="0.1" value="95.5">
-        </div>
-        <button type="button" id="resetLookupPalette">恢复默认</button>
-      </div>
-    </details>
     <details class="personal-sources">
       <summary>资料与图片来源</summary>
       <div>
@@ -669,14 +634,13 @@
 <script src="js/modules/catalog.js?v=card-depth-layout-20261205"></script>
 <script src="js/modules/catalog-transition.js?v=brand-handoff-retained-20261205"></script>
 <script src="js/modules/compare.js?v=20261207-ink"></script>
-<script src="js/modules/vehicle-gallery.js?v=20261207-rail"></script>
+<script src="js/modules/vehicle-gallery.js?v=20261207-unified-rail"></script>
 <script src="js/modules/detail-drawer.js?v=20261207-flow"></script>
 <script src="js/modules/search-overlay.js?v=20261207-prompt"></script>
 <script src="js/modules/overlays.js?v=workspace-20261205"></script>
 <script src="js/modules/atlas.js?v=20261202b"></script>
 <script src="js/modules/home.js?v=20261207-solid-safe-top"></script>
-<script src="js/modules/lookup-palette.js?v=20261203q"></script>
 <script src="js/modules/garage.js?v=20261207-flow"></script>
-<script src="js/app.js?v=20261207-prompt"></script>
+<script src="js/app.js?v=20261207-fixed-palette"></script>
 </body>
 </html>

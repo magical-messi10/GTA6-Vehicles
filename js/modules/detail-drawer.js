@@ -92,14 +92,14 @@
         if (anchor) ctx.filters.restoreScrollAnchor(anchor);
         if (shouldFlip && prevRects?.size) {
           ctx.motion.playFlip(document.querySelectorAll("#contentRoot .lookup-card"), prevRects, {
-            keyOf: el => el.dataset.cardKey, viewportEl: scroller, maxItems: 20, duration: 260, scaleSize: true
+            keyOf: el => el.dataset.cardKey, viewportEl: scroller, maxItems: 20, duration: 340, scaleSize: true
           });
         }
         if (exitingWidth) {
           const exit = detailSheet.animate([
             { transform: "translateX(0)", opacity: 1 },
             { transform: "translateX(36px)", opacity: 0 }
-          ], { duration: 235, easing: "cubic-bezier(.45,0,.22,1)", fill: "both" });
+          ], { duration: 300, easing: "cubic-bezier(.32, .72, 0, 1)", fill: "both" });
           desktopExit = exit;
           exit.finished.catch(() => {}).then(() => {
             if (desktopExit !== exit) return;
@@ -110,19 +110,51 @@
           });
         } else if (returningPose && !ctx.reducedMotion.matches) {
           detailSheet.animate([returningPose, { transform: "none", opacity: 1 }],
-            { duration: 185, easing: "cubic-bezier(.16,1,.3,1)" });
+            { duration: 260, easing: "cubic-bezier(.16,1,.3,1)" });
         }
         ctx.syncUrlState();
       }
     }
 
-    function createDrawerImage(vehicle, photo = ctx.catalog.getVehiclePhoto(vehicle)) {
+    const warmedPhotos = new Map();
+    const MAX_WARMED_PHOTOS = 24;
+
+    function getPrimaryDrawerPhoto(vehicle) {
+      if (!vehicle) return null;
+      return ctx.vehicleGalleries[vehicle.id]?.[0] || ctx.catalog.getVehiclePhoto(vehicle);
+    }
+
+    function createDrawerImage(vehicle, photo = ctx.catalog.getVehiclePhoto(vehicle), { fetchPriority = "" } = {}) {
       if (!photo) return null;
       const image = new Image(photo.width, photo.height);
       image.alt = U.vehicleDisplayName(vehicle) + "外观";
       image.draggable = false;
+      image.decoding = "async";
+      if (fetchPriority) image.fetchPriority = fetchPriority;
       image.src = photo.src;
       return image;
+    }
+
+    function warmVehiclePhoto(id) {
+      const vehicle = ctx.runtime.VEHICLE_MAP[id];
+      const photo = getPrimaryDrawerPhoto(vehicle);
+      if (!vehicle || !photo?.src) return;
+      const nearby = nearbyDrawerPhotos.get(id);
+      if (nearby && nearby.getAttribute("src") === photo.src) return;
+      const existing = warmedPhotos.get(id);
+      if (existing && existing.getAttribute("src") === photo.src) {
+        warmedPhotos.delete(id);
+        warmedPhotos.set(id, existing);
+        return;
+      }
+      const image = createDrawerImage(vehicle, photo, { fetchPriority: "low" });
+      if (!image) return;
+      image.decode?.().catch(() => {});
+      warmedPhotos.set(id, image);
+      if (warmedPhotos.size > MAX_WARMED_PHOTOS) {
+        const oldestKey = warmedPhotos.keys().next().value;
+        if (oldestKey !== undefined) warmedPhotos.delete(oldestKey);
+      }
     }
 
     function warmDrawerNeighbors(list, index) {
@@ -131,9 +163,12 @@
         list[(index - 1 + list.length) % list.length],
         list[(index + 1) % list.length]
       ]);
-      nearbyDrawerPhotos = new Map(Array.from(neighbors, vehicle =>
-        [vehicle.id, nearbyDrawerPhotos.get(vehicle.id) || createDrawerImage(vehicle)]
-      ));
+      nearbyDrawerPhotos = new Map(Array.from(neighbors, vehicle => {
+        const photo = getPrimaryDrawerPhoto(vehicle);
+        const existing = nearbyDrawerPhotos.get(vehicle.id) || warmedPhotos.get(vehicle.id);
+        const reusable = existing && photo && existing.getAttribute("src") === photo.src ? existing : null;
+        return [vehicle.id, reusable || createDrawerImage(vehicle, photo, { fetchPriority: "low" })];
+      }));
     }
 
     function updateDockedPager(list, id, step = 0) {
@@ -432,7 +467,7 @@
           motions.push(clone.animate([
             { transform: "translateX(0)", opacity: old.opacity },
             { transform: `translateX(${-distance * direction}px)`, opacity: 0 }
-          ], { duration: 115, easing, fill: "both" }));
+          ], { duration: 165, easing, fill: "both" }));
         }
         if (!node || (index === 1 && !isDrawerPhotoVisible(node, body.getBoundingClientRect()))) continue;
         const from = frame.returning[index];
@@ -441,7 +476,7 @@
         motions.push(node.animate([
           { transform: `translateX(${delta}px)`, opacity },
           { transform: "translateX(0)", opacity: 1 }
-        ], { duration: 245, delay: opacity ? 0 : 40, easing, fill: "both" }));
+        ], { duration: 310, delay: opacity ? 0 : 48, easing, fill: "both" }));
       }
       pagerHandoff = { id: previousId, copies, finish };
       body.addEventListener("scroll", cancelOnScroll, { passive: true });
@@ -468,9 +503,13 @@
       if (switching && !auto) lastDrawerSwitchAt = now;
       if (!docked && !switching && !trigger?.isConnected) return;
       const galleryPhotos = ctx.vehicleGalleries[id];
-      const image = galleryPhotos?.length
-        ? createDrawerImage(v, galleryPhotos[0])
-        : nearbyDrawerPhotos.get(id) || createDrawerImage(v);
+      const fallbackPhoto = ctx.catalog.getVehiclePhoto(v);
+      const primaryPhoto = galleryPhotos?.length ? galleryPhotos[0] : fallbackPhoto;
+      const cached = nearbyDrawerPhotos.get(id) || warmedPhotos.get(id);
+      const image = cached && primaryPhoto && cached.getAttribute("src") === primaryPhoto.src
+        ? cached
+        : createDrawerImage(v, primaryPhoto, { fetchPriority: "high" });
+      if (image) image.fetchPriority = "high";
       const request = fromPager && switching && image && !image.complete ? { id } : null;
       drawerRequest = request;
       const photoReady = image?.decode().then(() => true, () => false);
@@ -559,7 +598,7 @@
         oldBars.forEach((bar, index) => { bar.style.width = widths[index]; });
       }
       const domain = U.vehicleDomain(v);
-      if (domain && domain !== "无" && !modShopByDomain.size) {
+      if (domain && domain !== "无" && !modShopByDomain.size && (!docked || !desktopInspectorClosed)) {
         modShopRequest ||= U.loadData("./data/references.json?v=20261127d").then(({ modShops = [] }) => {
           modShopByDomain = new Map(modShops.filter(shop => shop.domain && shop.name).map(shop => [shop.domain, shop]));
         }).catch(() => { modShopRequest = undefined; });
@@ -571,11 +610,14 @@
       let photoFigure = null;
       if (galleryPhotos?.length) {
         const name = U.vehicleDisplayName(v);
+        const preserveContain = ["Vapid Rumpo", "Cartright Biff", "Vapid Dominator GTX"].includes(v.nameEn);
         const gallery = GTA_APP.modules.createVehicleGallery(galleryPhotos, image, {
           name,
           caption: [name, U.displayPrototype(v)].filter(Boolean).join(" · "),
           tone: ctx.cardPhotoTones[v.nameEn]?.[0],
-          reducedMotion: ctx.reducedMotion
+          reducedMotion: ctx.reducedMotion,
+          previewSrc: fallbackPhoto?.thumb || fallbackPhoto?.src || "",
+          previewContain: preserveContain
         });
         body.prepend(gallery);
         photoFigure = gallery.querySelector(".vehicle-photo");
@@ -618,7 +660,7 @@
       if (switching && !paging && !auto && !instant && !ctx.reducedMotion.matches) {
         const slideX = step !== 0 ? (step > 0 ? 1 : -1) * (isFastSwitch ? 4 : 10) : 0;
         const slideY = step === 0 ? 6 : 0;
-        const slideDur = isFastSwitch ? 140 : 240;
+        const slideDur = isFastSwitch ? 180 : 310;
         const slideOpts = { duration: slideDur, easing: "cubic-bezier(.16, 1, .3, 1)" };
         title.animate?.(
           [{ opacity: step ? 0.45 : 0.68, transform: `translate3d(${slideX}px, ${slideY}px, 0)` }, { opacity: 1, transform: "none" }],
@@ -895,7 +937,7 @@
       lightboxClose.focus({ preventScroll: true });
       if (!ctx.reducedMotion.matches && target && (source || lightboxFlight)) {
         sourceImg.classList.add("lightbox-source");
-        flyLightbox(target, reopening ? 245 : 350, source);
+        flyLightbox(target, reopening ? 280 : 380, source);
       } else {
         stopLightboxFlight();
       }
@@ -914,10 +956,10 @@
         settleLightbox();
       } else if (source && start &&
           (lightboxReturnFocus.currentSrc || lightboxReturnFocus.src) === lightboxImg.src) {
-        flyLightbox(source, lightboxFlight ? 225 : 270, start);
+        flyLightbox(source, lightboxFlight ? 260 : 310, start);
       } else {
         stopLightboxFlight();
-        lightboxDismissTimer = setTimeout(settleLightbox, 145);
+        lightboxDismissTimer = setTimeout(settleLightbox, 200);
       }
     }
 
@@ -1051,6 +1093,7 @@
       renderEmptyInspector,
       syncInspectorMode,
       openDrawer,
+      warmVehiclePhoto,
       updateFavoriteButton,
       updateDrawerCompareBtn,
       bindDrawerEvents,
@@ -1070,7 +1113,10 @@
         drawerRequest = null;
         stopPagerHandoff();
       },
-      clearNearbyPhotos: () => nearbyDrawerPhotos.clear()
+      clearNearbyPhotos: () => {
+        nearbyDrawerPhotos.clear();
+        warmedPhotos.clear();
+      }
     };
   }
 

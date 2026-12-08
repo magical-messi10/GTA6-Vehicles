@@ -2,10 +2,10 @@
   --ease-out: cubic-bezier(.16, 1, .3, 1);
   --ease-snap: cubic-bezier(.22, 1, .36, 1);
   --ease-back: cubic-bezier(.34, 1.56, .64, 1);
-  --dur-press: 90ms;
-  --dur-ui: 280ms;
-  --dur-panel: 380ms;
-  --dur-showcase: 680ms;
+  --dur-press: 110ms;
+  --dur-ui: 340ms;
+  --dur-panel: 440ms;
+  --dur-showcase: 740ms;
 }
 
 @keyframes roll {
@@ -154,9 +154,9 @@
 #detailDrawer .spec-performance.is-fast-switch .spec-meter i { transition-delay: 0ms; }
 .metric-delta.is-delta-flipped { animation: delta-flip-pulse 200ms var(--ease-back); }
 #personalDrawer[open] { animation: personal-arrive var(--dur-panel) var(--ease-out) both; }
-#personalDrawer[open].is-leaving { animation: personal-leave 200ms cubic-bezier(.4, 0, .78, .95) both; }
+#personalDrawer[open].is-leaving { animation: personal-leave 260ms cubic-bezier(.4, 0, .78, .95) both; }
 #personalDrawer[open]::backdrop { animation: scrim-arrive var(--dur-panel) var(--ease-out) both; }
-#personalDrawer[open].is-leaving::backdrop { animation: scrim-leave 200ms var(--ease-out) both; }
+#personalDrawer[open].is-leaving::backdrop { animation: scrim-leave 260ms var(--ease-out) both; }
 .compare-notice:not([hidden]) { animation: catalog-reveal var(--dur-ui) var(--ease-out) both; }
 ::view-transition-old(root) {
   animation: none;

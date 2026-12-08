@@ -328,9 +328,9 @@
         oldRail.inert = true;
         oldRail.setAttribute("aria-hidden", "true");
         rail.after(oldRail);
-        const flight = ctx.motion.moveLayout(oldRail, { ...outgoingPose, toX: -direction * distance, duration: 210 });
+        const flight = ctx.motion.moveLayout(oldRail, { ...outgoingPose, toX: -direction * distance, duration: 290 });
         const outgoingFade = oldRail.animate([{ opacity: oldOpacity }, { opacity: 0 }], {
-          duration: 88, easing: "ease-in-out", fill: "both"
+          duration: 125, easing: "ease-in-out", fill: "both"
         });
         outgoingRail = { node: oldRail, flight, fade: outgoingFade };
         flight.onfinish = () => {
@@ -339,14 +339,14 @@
           flight.cancel();
           if (outgoingRail?.node === oldRail) outgoingRail = null;
         };
-        const landing = ctx.motion.moveLayout(rail, { ...(returningPose || { x: direction * distance }), duration: 210 });
+        const landing = ctx.motion.moveLayout(rail, { ...(returningPose || { x: direction * distance }), duration: 290 });
         railFlight = landing;
         landing.onfinish = () => landing.cancel();
         railFade = rail.animate([{ opacity: returningOpacity }, { opacity: 1 }], {
-          delay: returningOpacity ? 0 : 52, duration: 138, easing: "ease-out", fill: "backwards"
+          delay: returningOpacity ? 0 : 68, duration: 185, easing: "ease-out", fill: "backwards"
         });
         if (brandDirectoryOpen) {
-          directoryFlight = all.animate([{ opacity: .72 }, { opacity: 1 }], { duration: 160, easing: "ease-out" });
+          directoryFlight = all.animate([{ opacity: .72 }, { opacity: 1 }], { duration: 220, easing: "ease-out" });
         }
       }
 

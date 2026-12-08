@@ -106,25 +106,6 @@ body:not(.is-portal-view) {
 body.is-garage-view :is(#vaIntro, #appMain, #searchTrack, #floatingExpandDock) { display: none; }
 body.is-garage-view #brandHome { visibility: visible; }
 body.is-garage-view #brandHome .brand-badge { opacity: 1; transform: none; }
-#personalDrawer #lookupPalette { position: static; margin-top: 2px; }
-#personalDrawer #lookupPalette > summary {
-  position: static;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 44px;
-  padding-inline: 0;
-  border-top: 1px solid var(--line-hairline);
-}
-#personalDrawer #lookupPalette .lookup-palette-panel {
-  position: static;
-  width: auto;
-  margin-block: 4px 12px;
-  box-shadow: none;
-  border: 1px solid var(--line-hairline);
-  padding-bottom: 10px;
-}
 #appMain .lookup-card.is-inspected { box-shadow: none; }
 #appMain .result-card-main:focus-visible { outline: 2px solid var(--lookup-accent-ink); outline-offset: 3px; }
 #compareSearch:focus { border-color: var(--line-control); outline: 2px solid var(--lookup-accent-ink); outline-offset: 0; }
@@ -137,6 +118,7 @@ body.is-garage-view #brandHome .brand-badge { opacity: 1; transform: none; }
 }
 #appMain .empty-state { border: 0; box-shadow: none; background: transparent; }
 #appMain .table-wrap { border: 0; box-shadow: none; width: 100%; max-width: 100%; }
+#appMain .rank-table tbody tr { content-visibility: auto; contain-intrinsic-size: auto 56px; }
 #appMain .rank-table :is(th, td):last-child {
   position: sticky;
   right: 0;
@@ -567,7 +549,7 @@ body.is-garage-view #brandHome .brand-badge { opacity: 1; transform: none; }
     border-bottom: 1px solid transparent;
     padding-block: 8px 12px;
     margin-block: 0 14px;
-    transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+    transition: background-color 220ms var(--ease-out), border-color 220ms var(--ease-out);
   }
   body.va-toolbar-stuck #appMain .toolbar {
     background: var(--paper-ground);
@@ -581,12 +563,12 @@ body.is-garage-view #brandHome .brand-badge { opacity: 1; transform: none; }
   #appMain .cards-grid { grid-template-columns: repeat(auto-fill, minmax(min(194px, 100%), 1fr)); gap: 22px 16px; }
   .workspace-stage.is-inspector-closed #appMain .cards-grid { grid-template-columns: repeat(auto-fill, minmax(min(232px, 100%), 1fr)); }
   .workspace-stage:not(.is-inspector-closed) #detailDrawer {
-    transition: transform var(--dur-ui) var(--ease-out), opacity 220ms var(--ease-out);
+    transition: transform var(--dur-ui) var(--ease-out), opacity 260ms var(--ease-out);
   }
   @starting-style {
     .workspace-stage:not(.is-inspector-closed) #detailDrawer {
       opacity: 0;
-      transform: translateX(18px);
+      transform: translateX(22px);
     }
   }
   #activeFilterChips > button[data-filter="search"] { display: none; }
@@ -803,7 +785,6 @@ body.is-garage-view #brandHome .brand-badge { opacity: 1; transform: none; }
   }
 
   #vaIntro .lookup-lockup-title { width: 106px; }
-  #vaIntro #lookupPalette > summary { inset: auto 0 0 auto; padding-inline: 0; min-height: 30px; }
 
   #appMain .brand-rail .brand-choice {
     min-height: 44px;

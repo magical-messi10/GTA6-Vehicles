@@ -140,7 +140,7 @@ async function startVehicleIndex() {
     const layoutEasing = getComputedStyle(document.documentElement).getPropertyValue("--ease-out").trim();
     const chipItems = document.querySelectorAll(catalogMotionParts.chips.selector);
     const noChips = before.chips.size && !chipItems.length;
-    const duration = noChips ? 240 : before.uniqueCards ? 300 : 280;
+    const duration = noChips ? 300 : before.uniqueCards ? 360 : 340;
     const cards = new Map();
     const cardRects = new Map();
     const headings = new Map();
@@ -150,10 +150,10 @@ async function startVehicleIndex() {
     if (firstBrandChip) {
       const chip = chipItems[0];
       const surface = chip.animate([{ opacity: 0 }, { opacity: 1 }], {
-        delay: 40, duration: 110, easing: layoutEasing, fill: "backwards"
+        delay: 48, duration: 170, easing: layoutEasing, fill: "backwards"
       });
       const label = chip.firstElementChild.animate([{ opacity: 0 }, { opacity: 1 }], {
-        delay: 65, duration: 110, easing: layoutEasing, fill: "backwards"
+        delay: 78, duration: 170, easing: layoutEasing, fill: "backwards"
       });
       chipNameChange = () => {
         surface.cancel();
@@ -208,7 +208,7 @@ async function startVehicleIndex() {
     const exit = layer.animate([
       { opacity: 1, clipPath: "inset(0)" },
       { opacity: 0, clipPath: "inset(0 0 100% 0)" }
-    ], { duration: 90, easing: layoutEasing });
+    ], { duration: 140, easing: layoutEasing });
     exit.onfinish = () => {
       layer.remove();
       if (chipExit === layer) chipExit = null;
@@ -229,14 +229,14 @@ async function startVehicleIndex() {
     frame.className = "catalog-chip-name";
     text.replaceWith(frame);
     frame.append(text, previous);
-    const oldFade = previous.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 74, fill: "both" });
+    const oldFade = previous.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 100, fill: "both" });
     const brandHandoff = catalogTransition.usesBrandHandoff(before);
     const frames = brandHandoff ? [{ opacity: 0 }, { opacity: 1 }] : [
       { opacity: 0, clipPath: "inset(0 0 100% 0)" },
       { opacity: 1, clipPath: "inset(0)" }
     ];
     const newFade = text.animate(frames, {
-      delay: brandHandoff ? 74 : 70, duration: brandHandoff ? 101 : 105, fill: "backwards", easing: "ease-out"
+      delay: brandHandoff ? 85 : 80, duration: brandHandoff ? 140 : 145, fill: "backwards", easing: "ease-out"
     });
     const restore = () => {
       oldFade.cancel();
@@ -338,7 +338,7 @@ async function startVehicleIndex() {
     const motion = visual.animate([
       { transform: `translate3d(${dx}px, ${dy}px, 0) scale(${ratio})` },
       { transform: "translate3d(0, 0, 0) scale(1)" }
-    ], { duration: 270, easing: getComputedStyle(document.documentElement).getPropertyValue("--ease-out").trim(), fill: "both" });
+    ], { duration: 340, easing: getComputedStyle(document.documentElement).getPropertyValue("--ease-out").trim(), fill: "both" });
     motion.onfinish = finish;
     viewNameFlight = { anchor, visual, finish };
     scroller.addEventListener("scroll", onScroll, { passive: true });
@@ -534,7 +534,6 @@ async function startVehicleIndex() {
     const personalPanel = document.getElementById("personalDrawer");
     ctx.overlays.bindPersonalEvents(personalPanel);
     ctx.garage.bind();
-    const compactLookup = matchMedia("(max-width: 720px)");
     const narrowSearch = matchMedia("(max-width: 379px)");
     ctx.searchPlaceholder = () => ctx.desktopWorkbench.matches ? "搜索车辆、品牌或现实原型"
       : narrowSearch.matches ? "车名/品牌/原型" : "车名/品牌/现实原型";
@@ -542,11 +541,7 @@ async function startVehicleIndex() {
     const toolbar = document.getElementById("resultToolbar");
     const conditions = document.querySelector("#appMain .active-filters");
     const tools = toolbar.querySelector(".result-tools");
-    const palette = document.getElementById("lookupPalette");
-    const introHeading = document.querySelector(".lookup-intro-heading");
-    const sources = personalPanel.querySelector(".personal-sources");
     ctx.syncLookupPresentation = () => {
-      const compact = compactLookup.matches;
       if (ctx.searchOverlay) ctx.searchOverlay.syncSearchScope();
       else searchInput.placeholder = ctx.searchPlaceholder();
       const active = document.activeElement;
@@ -554,16 +549,7 @@ async function startVehicleIndex() {
       if (stackedConditions.matches && conditions.parentElement === tools) toolbar.after(conditions);
       else if (!stackedConditions.matches && conditions.parentElement !== tools) tools.prepend(conditions);
       if (conditionFocused && active.isConnected && active !== document.activeElement) active.focus({ preventScroll: true });
-      const inlinePalette = compact && ctx.home.isLookupActive();
-      const parent = inlinePalette ? introHeading : sources.parentElement;
-      if (palette.parentElement !== parent) {
-        palette.open = false;
-        if (inlinePalette) introHeading.append(palette);
-        else sources.before(palette);
-      }
-      palette.querySelector("summary").textContent = inlinePalette ? "配色试调" : "外观设置";
     };
-    compactLookup.addEventListener("change", ctx.syncLookupPresentation);
     narrowSearch.addEventListener("change", ctx.syncLookupPresentation);
     ctx.desktopWorkbench.addEventListener("change", ctx.syncLookupPresentation);
     stackedConditions.addEventListener("change", ctx.syncLookupPresentation);
@@ -873,7 +859,32 @@ async function startVehicleIndex() {
       syncFloatingExpandDock();
     });
 
-    document.getElementById("contentRoot").addEventListener("click", function (e) {
+    const contentRoot = document.getElementById("contentRoot");
+    let hoverWarmTimer = 0;
+    const warmFromTrigger = trigger => {
+      const id = trigger?.closest("[data-id]")?.dataset.id;
+      if (id) ctx.drawer.warmVehiclePhoto?.(id);
+    };
+    contentRoot.addEventListener("pointerover", event => {
+      if (event.pointerType === "touch") return;
+      const trigger = event.target.closest(".result-card-main, .table-car-link");
+      if (!trigger || (event.relatedTarget && trigger.contains(event.relatedTarget))) return;
+      clearTimeout(hoverWarmTimer);
+      hoverWarmTimer = setTimeout(() => warmFromTrigger(trigger), 45);
+    });
+    contentRoot.addEventListener("pointerout", event => {
+      const trigger = event.target.closest(".result-card-main, .table-car-link");
+      if (trigger && (!event.relatedTarget || !trigger.contains(event.relatedTarget))) clearTimeout(hoverWarmTimer);
+    });
+    contentRoot.addEventListener("pointerdown", event => {
+      clearTimeout(hoverWarmTimer);
+      warmFromTrigger(event.target.closest(".result-card-main, .table-car-link"));
+    }, { passive: true });
+    contentRoot.addEventListener("focusin", event => {
+      warmFromTrigger(event.target.closest(".result-card-main, .table-car-link"));
+    });
+
+    contentRoot.addEventListener("click", function (e) {
       const cmpBtn = e.target.closest("[data-compare-id]");
       if (cmpBtn) {
         e.stopPropagation();

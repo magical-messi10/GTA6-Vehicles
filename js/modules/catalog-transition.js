@@ -381,14 +381,14 @@
 
       if (headings.length && oldHeading) {
         const heading = snapshot(layer, oldHeading, origin);
-        motions.push(heading.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 68, fill: "both" }));
+        motions.push(heading.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 100, fill: "both" }));
       }
       for (const heading of headings) {
         const frames = brandHandoff ? [{ opacity: 0 }, { opacity: 1 }] : [
           { opacity: 0, clipPath: "inset(0 0 100% 0)" },
           { opacity: 1, clipPath: "inset(0)" }
         ];
-        motions.push(heading.animate(frames, { delay: oldHeading ? 72 : 52, duration: brandHandoff ? 95 : 140, easing, fill: "backwards" }));
+        motions.push(heading.animate(frames, { delay: oldHeading ? 85 : 60, duration: brandHandoff ? 140 : 190, easing, fill: "backwards" }));
       }
       if (brandHandoff) {
         clearDepth = playDepthCards(before, cards, outgoing, cardMatches, cardRects, layer, origin, motions, finish);
@@ -396,7 +396,7 @@
         return;
       }
       if (!cards.length || !oldRow.length) {
-        timeout = setTimeout(finish, 215);
+        timeout = setTimeout(finish, 280);
         return;
       }
       const ghosts = oldRow.map(frame => snapshot(layer, frame, origin, "catalog-handoff-card"));
@@ -408,13 +408,13 @@
         const clip = direction === "right" ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)";
         for (const ghost of ghosts) {
           motions.push(ghost.animate([{ clipPath: "inset(0)" }, { clipPath: clip }], {
-            duration: 132, easing, fill: "both"
+            duration: 185, easing, fill: "both"
           }));
         }
-        timeout = setTimeout(finish, 215);
+        timeout = setTimeout(finish, 280);
       };
       // Even warm images get one short hold so the old row and new row read as one handoff.
-      timeout = setTimeout(reveal, 200);
+      timeout = setTimeout(reveal, 260);
       Promise.allSettled([...waiting, new Promise(resolve => setTimeout(resolve, 45))]).then(() => {
         if (stillVisible === oldRow) reveal();
       });

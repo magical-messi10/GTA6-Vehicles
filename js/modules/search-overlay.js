@@ -892,6 +892,14 @@
       if (document.activeElement === searchInput) searchInput.blur();
       ctx.drawer.openDrawer(id, trigger);
     };
+    const warmSearchCard = e => {
+      const id = e.target.closest(".search-row[data-id]")?.dataset.id;
+      if (id) ctx.drawer.warmVehiclePhoto?.(id);
+    };
+    recentViewedGrid.addEventListener("pointerdown", warmSearchCard, { passive: true });
+    searchResultGrid.addEventListener("pointerdown", warmSearchCard, { passive: true });
+    recentViewedGrid.addEventListener("focusin", warmSearchCard);
+    searchResultGrid.addEventListener("focusin", warmSearchCard);
     recentViewedGrid.addEventListener("click", handleSearchCardClick);
     searchResultGrid.addEventListener("click", handleSearchCardClick);
 

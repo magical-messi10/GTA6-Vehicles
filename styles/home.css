@@ -220,6 +220,55 @@ body:not(.is-home-view) #view-home {
   #view-home .home-nav::before { content: none; }
 }
 
+.home-nav-safe-cap { display: none; }
+
+/* Animate the existing palette through the tint, not between gradient images. */
+@property --vi-home-acrylic-tint {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #111222;
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (max-width: 1099px) {
+    /* Keep an actual, unfiltered fixed element at the viewport edge. Safari
+       samples it for the status area without sampling the glass below it. */
+    #view-home .home-nav-safe-cap {
+      display: block;
+      position: fixed;
+      inset: 0 0 auto;
+      height: max(6px, var(--home-safe-top));
+      z-index: 121;
+      pointer-events: none;
+      background-color: var(--night-elevated);
+      transition: background-color 180ms ease;
+    }
+    #view-home .home-nav.is-paper-nav + .home-nav-safe-cap {
+      background-color: var(--paper-ground);
+    }
+    #view-home .home-nav { background-color: transparent; }
+    #view-home .home-nav::before {
+      content: "";
+      inset: var(--home-safe-top) 0 0;
+      --vi-home-acrylic-tint: var(--home-nav-ground);
+      background: linear-gradient(
+        to bottom,
+        var(--vi-home-acrylic-tint) 12%,
+        color-mix(in srgb, var(--vi-home-acrylic-tint) 92%, transparent) 58%,
+        color-mix(in srgb, var(--vi-home-acrylic-tint) 87%, transparent)
+      );
+      -webkit-backdrop-filter: blur(8px) saturate(.92);
+      backdrop-filter: blur(8px) saturate(.92);
+      transition: --vi-home-acrylic-tint 180ms ease;
+    }
+  }
+  @media (max-width: 1099px) and (prefers-reduced-transparency: reduce) {
+    #view-home .home-nav-safe-cap { display: none; }
+    #view-home .home-nav { background-color: var(--home-nav-ground); }
+    #view-home .home-nav::before { content: none; }
+  }
+}
+
 .home-nav-brand {
   display: inline-flex;
   align-items: center;

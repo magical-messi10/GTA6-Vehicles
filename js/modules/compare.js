@@ -889,6 +889,7 @@
       hideCompareNotice,
       toggleCompare,
       clearAll,
+      syncCompareButton,
       syncComparison,
       renderComparison,
       openCompareModal,
