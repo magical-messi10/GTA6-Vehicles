@@ -200,11 +200,22 @@
       button.innerHTML = U.compareButtonContent(on);
     }
 
-    function compareThumbnail(vehicle) {
+    function compareThumbnail(vehicle, framed = false) {
       const photo = ctx.catalog.getVehicleThumbnail(vehicle);
-      return photo
-        ? '<img src="' + U.escHtml(photo.src) + '"' + (photo.transparent ? ' class="vehicle-mini-cutout"' : '') + ' alt="" loading="lazy" decoding="async" draggable="false">'
-        : '<span class="compare-no-photo" aria-hidden="true"></span>';
+      if (!photo) return '<span class="compare-no-photo" aria-hidden="true"></span>';
+      const picture = '<img src="' + U.escHtml(photo.src) + '"' + (photo.transparent ? ' class="vehicle-mini-cutout"' : '') + ' alt="" loading="lazy" decoding="async" draggable="false">';
+      if (!framed) return picture;
+      const bounds = photo.transparent && ctx.catalog.getVehiclePhoto(vehicle)?.cutoutBounds;
+      let crop = "";
+      if (bounds?.length === 6 && bounds.every(Number.isFinite)) {
+        const [w, h, x1, y1, x2, y2] = bounds;
+        if (w > 0 && h > 0 && x2 > x1 && y2 > y1) {
+          const pct = n => (100 * n).toFixed(3) + "%";
+          const scale = Math.min(.91 * w / (x2 - x1 + 1), .85 * w / (2 * (y2 - y1 + 1)));
+          crop = '--compare-art-width:' + pct(scale) + ';--compare-art-x:' + pct(-(x1 + x2 + 1) / (2 * w)) + ';--compare-art-y:' + pct(-(y1 + y2 + 1) / (2 * h));
+        }
+      }
+      return '<span class="compare-car-art' + (crop ? ' is-framed" style="' + crop : '') + '" aria-hidden="true">' + picture + '</span>';
     }
 
     function reconcileChildren(parent, incoming, keyOf, update = () => {}) {
@@ -236,7 +247,7 @@
       const choices = limited.map(v => {
         if (existing.has(v.id)) return existing.get(v.id);
         const prototype = U.displayPrototype(v);
-        return markupNode(`<button type="button" data-pick="${U.escHtml(v.id)}">${compareThumbnail(v)}<span><b>${U.vehicleNameMarkup(v.nameZh || v.nameEn)}</b><small>${prototype ? U.escHtml(prototype) : U.vehicleNameMarkup(v.nameEn)}</small></span><i aria-hidden="true"></i></button>`);
+        return markupNode(`<button type="button" data-pick="${U.escHtml(v.id)}">${compareThumbnail(v, true)}<span class="compare-candidate-copy"><b>${U.vehicleNameMarkup(v.nameZh || v.nameEn)}</b><small>${prototype ? U.escHtml(prototype) : U.vehicleNameMarkup(v.nameEn)}</small></span><i aria-hidden="true"></i></button>`);
       });
       reconcileChildren(list, choices, node => node.dataset.pick);
       for (const button of list.children) {
@@ -336,11 +347,10 @@
         const v = ctx.runtime.VEHICLE_MAP[id];
         const name = U.escHtml(U.vehicleDisplayName(v));
         const isBase = id === base.id;
-        const picture = ctx.catalog.getVehiclePhoto(v) ? compareThumbnail(v) :
+        const picture = ctx.catalog.getVehiclePhoto(v) ? compareThumbnail(v, true) :
           v.gameBrandKey !== U.unlabeledBrand ? ctx.runtime.emblem("game", v.gameBrandKey) : compareThumbnail(v);
-        const model = v.nameEn.replace(/^((?:['’]\d{2}\s+)?)(\S+\s+)/, "$1");
         return `<th scope="col" class="vehicle-heading"><button type="button" class="baseline-button" data-base-id="${U.escHtml(id)}" aria-pressed="${isBase}" aria-label="${name}，${isBase ? "当前基准车" : "设为基准车"}">
-        <span class="compare-head-card">${picture}<span class="compare-head-text"><strong>${U.vehicleNameMarkup(v.nameZh || v.nameEn)}</strong><small class="compare-model" aria-hidden="true" title="${U.escHtml(v.nameEn)}">${U.escHtml(model)}</small><span class="baseline-label">${isBase ? "基准车" : "设为基准"}</span></span></span></button><button type="button" class="compare-remove" data-drop="${U.escHtml(id)}" aria-label="移除 ${name}">×</button></th>`;
+        <span class="compare-head-card">${picture}<span class="compare-head-text"><strong>${U.vehicleNameMarkup(v.nameZh || v.nameEn)}</strong><span class="baseline-label">${isBase ? "基准车" : "设为基准"}</span></span></span></button><button type="button" class="compare-remove" data-drop="${U.escHtml(id)}" aria-label="移除 ${name}">×</button></th>`;
       }).join("");
       const groups = comparisonGroups.map(group => {
         let visibleRows = 0;
@@ -509,7 +519,7 @@
             rect.bottom < viewport.top || rect.top > viewport.bottom) continue;
         const id = choosing ? node.closest("[data-slot-id]").dataset.slotId : node.closest("[data-base-id]").dataset.baseId;
         const style = getComputedStyle(node);
-        const picture = node.closest(choosing ? "[data-slot-id]" : ".compare-head-card")?.querySelector("img");
+        const picture = node.closest(choosing ? "[data-slot-id]" : ".compare-head-card")?.querySelector(".compare-car-art, img");
         visible.set(id, { node, rect, picture, pictureRect: picture?.getBoundingClientRect(), font: style.font, color: style.color, vx: 0, vy: 0 });
       }
       return visible;
@@ -537,11 +547,12 @@
         delay: duration - 30, duration: 30, fill: "forwards"
       });
       let pictureGhost, pictureMotion, pictureReveal;
-      if (source.picture?.complete && source.picture.naturalWidth && source.pictureRect && target.picture) {
+      const sourceImage = source.picture?.matches("img") ? source.picture : source.picture?.querySelector("img");
+      if (sourceImage?.complete && sourceImage.naturalWidth && source.pictureRect && target.picture) {
         const a = source.pictureRect, b = target.pictureRect;
         if (a.width && b.width) {
-          pictureGhost = source.picture.cloneNode();
-          pictureGhost.className = "compare-photo-flight";
+          pictureGhost = source.picture.cloneNode(true);
+          pictureGhost.classList.add("compare-photo-flight");
           pictureGhost.setAttribute("aria-hidden", "true");
           Object.assign(pictureGhost.style, {
             left: b.left + "px", top: b.top + "px", width: b.width + "px", height: b.height + "px"

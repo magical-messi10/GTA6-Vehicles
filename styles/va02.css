@@ -974,6 +974,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 #appMain .card-performance {
+  container: card-performance / inline-size;
   background: transparent;
   color: var(--ink);
   border: 0;
@@ -990,17 +991,47 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   color: var(--muted);
 }
 
+#appMain .card-performance .ratings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 8px;
+  margin-top: 2px;
+}
+
 #appMain .card-performance .ratings > span {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 4px;
+  min-width: 0;
+  padding: 0;
+  white-space: nowrap;
   background: transparent;
-  border: 1px solid var(--line-hairline);
+  border: 0;
   box-shadow: none;
-  padding: 5px 8px;
+}
+
+/* Keep both scores on the same visual row, even on narrow cards. */
+@container card-performance (width < 144px) {
+  #appMain .card-performance .ratings > span {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  #appMain .card-performance .ratings > span:last-child { align-items: flex-end; }
 }
 
 #appMain .card-performance .meter-row > strong,
 #appMain .card-performance .ratings .rating-value {
   color: var(--ink);
 }
+
+/* Baseline comes from the number, not the first (SVG) item. */
+#appMain .card-performance .ratings .rating-value { align-items: baseline; }
+#appMain .card-performance .ratings .rating-value > svg { align-self: center; }
 
 #appMain .card-performance .meter-track {
   background: var(--line-hairline);
@@ -1802,29 +1833,59 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 #compareModalBackdrop .vehicle-heading .baseline-button {
   width: 100%;
   height: 100%;
-  min-height: 58px;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: flex-start;
-  padding: 10px 28px 10px 11px;
+  min-height: 96px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: stretch;
+  place-items: center;
+  padding: 9px 8px 10px;
+  text-align: center;
 }
 
 #compareModalBackdrop .compare-head-card {
-  display: flex;
-  align-items: center;
-  gap: 9px;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
   width: 100%;
   min-width: 0;
 }
 
-#compareModalBackdrop .compare-head-card > img,
+#compareModalBackdrop .compare-head-card > .compare-car-art,
 #compareModalBackdrop .compare-head-card > .compare-no-photo {
-  width: 34px;
-  height: 23px;
-  object-fit: cover;
+  width: 104px;
+  max-width: 100%;
+  aspect-ratio: 2 / 1;
+}
+
+#compareModalBackdrop .compare-car-art {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 2 / 1;
   flex: none;
 }
+
+#compareModalBackdrop .compare-car-art > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  aspect-ratio: auto;
+  object-fit: contain;
+  background: transparent;
+}
+
+#compareModalBackdrop .compare-car-art.is-framed > img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--compare-art-width);
+  height: auto;
+  translate: var(--compare-art-x) var(--compare-art-y);
+}
+
+#compareModalBackdrop .compare-car-art.compare-photo-flight { position: fixed; }
+
 #compareModalBackdrop .compare-head-card .emblem {
   --logo-height: 25px;
   background: transparent;
@@ -1849,12 +1910,10 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 #compareModalBackdrop .compare-head-text {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 4px;
+  align-items: center;
+  gap: 3px;
   min-width: 0;
-  min-height: 44px;
-  flex: 1;
+  width: 100%;
 }
 
 #compareModalBackdrop .baseline-button strong {
@@ -1871,21 +1930,6 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   overflow: hidden;
 }
 
-#compareModalBackdrop .baseline-button .compare-model {
-  color: var(--ink-muted);
-  font-size: 10px;
-  line-height: 1.15;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 100%;
-}
-@media (max-width: 720px) {
-  #compareModalBackdrop .vehicle-heading .baseline-button { padding-inline: 8px 20px; }
-  #compareModalBackdrop .compare-head-card { gap: 6px; }
-  #compareModalBackdrop .compare-head-card > img,
-  #compareModalBackdrop .compare-head-card > .compare-no-photo { width: 28px; height: 20px; }
-}
 #compareModalBackdrop .baseline-button .baseline-label {
   color: var(--ink-muted);
   font-size: 11px;
@@ -1899,7 +1943,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   font-weight: 700;
 }
 
-#compareModalBackdrop .vehicle-heading:has(.baseline-button[aria-pressed="true"]) :is(strong, .compare-model, .compare-remove) {
+#compareModalBackdrop .vehicle-heading:has(.baseline-button[aria-pressed="true"]) :is(strong, .compare-remove) {
   color: var(--paper-cream);
 }
 #compareModalBackdrop .baseline-button[aria-pressed="true"] .emblem.has-art {
@@ -2164,11 +2208,29 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 #compareCandidates button {
+  --compare-row-art: clamp(88px, 21vw, 108px);
+  display: grid;
+  grid-template-columns: var(--compare-row-art) minmax(0, 1fr) 16px;
+  align-items: center;
+  min-height: 60px;
+  gap: 11px;
+  padding: 6px 10px 6px 6px;
   border-radius: 0;
   background: transparent;
   color: var(--ink-primary);
   border: 0;
   border-top: 1px solid var(--line-hairline);
+}
+
+#compareCandidates :is(.compare-car-art, .compare-no-photo) { width: var(--compare-row-art); }
+#compareCandidates button > i {
+  margin: 0;
+  justify-self: end;
+}
+#compareCandidates .compare-candidate-copy b { display: block; line-height: 1.24; }
+#compareCandidates .compare-candidate-copy small { margin-top: 3px; line-height: 1.28; }
+@media (max-width: 360px) {
+  #compareCandidates button { --compare-row-art: 76px; gap: 8px; }
 }
 
 #compareCandidates button:last-child {
@@ -2829,9 +2891,8 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
     padding-inline: 10px;
   }
 
-  #compareModalBackdrop .vehicle-heading .baseline-button {
-    padding: 9px 44px 9px 9px;
-  }
+  #compareModalBackdrop .compare-head-card > .compare-car-art,
+  #compareModalBackdrop .compare-head-card > .compare-no-photo { width: 90px; }
 
   #compareModalBackdrop .compare-switch {
     min-height: 44px;
@@ -2840,10 +2901,6 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 
   #compareSelected .picked-car {
     grid-template-columns: 44px minmax(0, 1fr) 44px;
-  }
-
-  #compareModalBackdrop .compare-head-card {
-    gap: 7px;
   }
 
   #compareModalBackdrop .compare-head-card .emblem {
