@@ -107,6 +107,7 @@
       else if (view === "modshops") ctx.atlas?.renderModshopsPage?.(opts.county);
       else if (view === "lookup") {
         applyLookupTargetOptions(opts);
+        ctx.ensureCatalogRendered?.();
         if (opts.openCarId) {
           requestAnimationFrame(() => {
             ctx.drawer?.openDrawer?.(opts.openCarId, document.getElementById("resultToolbar"), { force: true });
@@ -473,6 +474,13 @@
       });
 
       const supportsViewTimeline = typeof CSS !== "undefined" && CSS.supports && CSS.supports("animation-timeline: view()");
+      const homeNav = document.getElementById("homeNav");
+      const entryBtn = document.getElementById("heroEntryTrigger");
+      const paperSection = document.getElementById("section-marques");
+      const navCta = document.getElementById("homeNavCtaWrap");
+      const navLinks = document.querySelectorAll("#homeNavLinks .home-nav-link");
+      const stops = ["heroStage", "section-prototypes", "section-marques", "section-modshops"]
+        .map(id => document.getElementById(id)).filter(Boolean);
       let sRaf = 0;
       window.addEventListener("scroll", () => {
         if (currentView !== "home" || sRaf) return;
@@ -481,7 +489,8 @@
           const y = window.scrollY;
           const vh = window.innerHeight || 800;
           const eVal = Math.max(0, Math.min(1, y / (vh * 0.85)));
-          stage.style.setProperty("--e", eVal.toFixed(4));
+          const progress = eVal.toFixed(4);
+          if (stage.style.getPropertyValue("--e") !== progress) stage.style.setProperty("--e", progress);
           stage.classList.toggle("is-scrolled", eVal > 0.03);
 
           if (!supportsViewTimeline && !ctx.reducedMotion.matches) {
@@ -498,21 +507,18 @@
             }
           }
 
-          const homeNav = document.getElementById("homeNav");
-          const entryBtn = document.getElementById("heroEntryTrigger");
           const entryBot = entryBtn ? entryBtn.getBoundingClientRect().bottom : (vh * 0.52 - y);
           const navBottom = homeNav?.getBoundingClientRect().bottom ?? 54;
           const pastHero = entryBtn ? entryBot < navBottom + 10 : y > vh * 0.52;
           if (homeNav) {
-            const paper = document.getElementById("section-marques")?.getBoundingClientRect();
+            const paper = paperSection?.getBoundingClientRect();
             const overPaper = Boolean(paper && paper.top <= navBottom && paper.bottom > navBottom);
             homeNav.classList.toggle("is-past-hero", pastHero);
             homeNav.classList.toggle("is-paper-nav", overPaper);
-            if (themeColor) themeColor.content = overPaper ? "#f4f1ec" : "#111222";
+            const tone = overPaper ? "#f4f1ec" : "#111222";
+            if (themeColor && themeColor.content !== tone) themeColor.content = tone;
           }
-          document.getElementById("homeNavCtaWrap").inert = !pastHero;
-
-          const secIds = ["heroStage", "section-prototypes", "section-marques", "section-modshops"];
+          if (navCta.inert === pastHero) navCta.inert = !pastHero;
           let curSec = "heroStage";
           const heroStillProminent = entryBtn && entryBot > Math.min(130, vh * 0.18);
           if (!heroStillProminent) {
@@ -521,17 +527,14 @@
               curSec = "section-modshops";
             } else {
               const focusY = Math.min(vh * 0.36, 280);
-              for (const sid of secIds) {
-                const el = document.getElementById(sid);
-                if (el && el.getBoundingClientRect().top <= focusY) curSec = sid;
-              }
+              for (const el of stops) if (el.getBoundingClientRect().top <= focusY) curSec = el.id;
             }
           }
-          document.querySelectorAll("#homeNavLinks .home-nav-link").forEach(a => {
+          navLinks.forEach(a => {
             const on = a.dataset.navSec === curSec;
             a.classList.toggle("is-active", on);
-            if (on) a.setAttribute("aria-current", "page");
-            else a.removeAttribute("aria-current");
+            if (on && a.getAttribute("aria-current") !== "page") a.setAttribute("aria-current", "page");
+            else if (!on && a.hasAttribute("aria-current")) a.removeAttribute("aria-current");
           });
         });
       }, { passive: true });

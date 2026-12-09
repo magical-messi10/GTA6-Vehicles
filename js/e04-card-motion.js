@@ -125,7 +125,13 @@
     const vpBottom = vp.bottom;
     const readingCenterY = safeTop + (vpBottom - safeTop) * 0.38;
 
-    const cards = scroller.querySelectorAll(".lookup-card");
+    // Card height changes do not require measuring every offscreen card.
+    const cards = [];
+    for (const grid of scroller.querySelectorAll("#contentRoot .cards-grid")) {
+      const bounds = grid.getBoundingClientRect();
+      if (bounds.bottom < safeTop - 180 || bounds.top > vpBottom + 180) continue;
+      cards.push(...grid.children);
+    }
     let best = null;
     let bestScore = Infinity;
     for (const c of cards) {
@@ -175,6 +181,7 @@
         }
         for (const bar of it.bars) {
           this.restoreBarWidth(bar.el);
+          bar.el.style.removeProperty("--e04-progress");
         }
       }
     }
@@ -237,7 +244,8 @@
       }
 
       for (const { container, update, open } of changes) {
-        for (const anim of container.getAnimations()) anim.cancel();
+        // Cancel the tracked fallback without flushing styles between panel updates.
+        window.GTA_MOTION.cancelElementMotion(container);
         container.classList.remove("is-resizing", "e04-clip");
         container.style.height = "";
         container.hidden = false;
@@ -257,11 +265,11 @@
       const items = changes.map(({ container, open }, idx) => {
         const cap = captured[idx];
         const child = [...container.children].find(x => !x.hidden);
-        const targetH = open ? container.getBoundingClientRect().height : 0;
+        const cRect = container.getBoundingClientRect();
+        const targetH = open ? cRect.height : 0;
         const isPerf = !!(child && child.classList.contains("card-performance"));
         const changedPanel = child !== cap.prevChild;
 
-        const cRect = container.getBoundingClientRect();
         const rawRows = child
           ? (isPerf ? [...child.querySelectorAll(".meter-row, .ratings")] : [...child.children])
           : [];
@@ -269,7 +277,8 @@
         const samePanelLive = !!prevSession && !changedPanel && cap.fromH > 1.5;
         const rows = rawRows.map((el, rIdx) => {
           const rr = el.getBoundingClientRect();
-          const rawOp = preCleanupRowOpacity.has(el) ? preCleanupRowOpacity.get(el) : parseFloat(getComputedStyle(el).opacity);
+          const needsOpacityRead = !open || (cap.fromH > 1.5 && !changedPanel);
+          const rawOp = needsOpacityRead ? (preCleanupRowOpacity.get(el) ?? parseFloat(getComputedStyle(el).opacity)) : 1;
           const computedOpacity = Number.isFinite(rawOp) ? clamp(rawOp, 0, 1) : 1;
           const prevSt = samePanelLive ? this.rowStateMap.get(el) : null;
           const validInherited = !!(prevSt && Math.abs(prevSt.opacity - computedOpacity) < 0.35);
@@ -319,7 +328,11 @@
 
       for (const it of items) {
         it.container.classList.add("e04-clip", "is-resizing");
-        for (const b of it.bars) b.el.classList.add("e04-bar-managed");
+        for (const row of it.rows) this.rowStateMap.set(row.el, row);
+        for (const b of it.bars) {
+          b.el.classList.add("e04-bar-managed");
+          this.barStateMap.set(b.el, b);
+        }
       }
 
       this.active = {
@@ -367,7 +380,8 @@
       for (const it of s.items) {
         const h = lerp(it.fromH, it.toH, p);
         it.currentH = h;
-        it.container.style.height = h.toFixed(2) + "px";
+        const height = h.toFixed(2) + "px";
+        if (it.container.style.height !== height) it.container.style.height = height;
 
         if (it.child) {
           const maxShift = it.isPerf ? 4.0 : 2.4;
@@ -386,9 +400,12 @@
             }
             const finalOpacity = row.hasInherited ? lerp(row.startOpacity, targetOpacity, inheritBlend) : targetOpacity;
             const finalShiftY = row.hasInherited ? lerp(row.startShiftY, targetShiftY, inheritBlend) : targetShiftY;
-            row.el.style.opacity = clamp(finalOpacity, 0, 1).toFixed(3);
-            row.el.style.transform = `translate3d(0,${finalShiftY.toFixed(2)}px,0)`;
-            this.rowStateMap.set(row.el, { opacity: finalOpacity, shiftY: finalShiftY });
+            const opacity = clamp(finalOpacity, 0, 1).toFixed(3);
+            const shift = `translate3d(0,${finalShiftY.toFixed(2)}px,0)`;
+            if (row.opacityCss !== opacity) row.el.style.opacity = row.opacityCss = opacity;
+            if (row.shiftCss !== shift) row.el.style.transform = row.shiftCss = shift;
+            row.opacity = finalOpacity;
+            row.shiftY = finalShiftY;
           }
 
           if (it.isPerf) {
@@ -402,8 +419,12 @@
                 targetProg = easeOutQuart(Math.max(barRaw, localT > 0.98 ? 1 : 0));
               }
               const finalProg = bar.hasInherited ? lerp(bar.startProgress, targetProg, inheritBlend) : targetProg;
-              bar.el.style.width = (bar.targetPct * clamp(finalProg, 0, 1)).toFixed(2) + "%";
-              this.barStateMap.set(bar.el, { progress: finalProg });
+              const progress = clamp(finalProg, 0, 1).toFixed(4);
+              if (bar.progressCss !== progress) {
+                bar.el.style.setProperty("--e04-progress", progress);
+                bar.progressCss = progress;
+              }
+              bar.progress = finalProg;
             }
           }
         }
@@ -449,6 +470,7 @@
   }
 
   window.GTA_E04_CARD_MOTION = {
+    hasActiveMotion: () => Boolean(mainSession?.active),
     resetForNewIntent: () => ensureSession()?.arbitrator.resetForNewIntent(),
     canCompensateMainScroll: () => Boolean(ensureSession()?.arbitrator.canCompensate()),
     pickAnchorElement: () => {

@@ -44,10 +44,12 @@
 
     function syncSearchScope() {
       const { limited, label } = ctx.filters.searchScope();
-      searchInput.placeholder = ctx.desktopWorkbench.matches && limited ? label : ctx.searchPlaceholder();
-      searchInput.setAttribute("aria-label", limited ? label : "搜索全部车辆、品牌或现实原型");
-      searchScopeLabel.textContent = label;
-      searchAllVehicles.hidden = !limited;
+      const placeholder = ctx.desktopWorkbench.matches && limited ? label : ctx.searchPlaceholder();
+      const accessible = limited ? label : "搜索全部车辆、品牌或现实原型";
+      if (searchInput.placeholder !== placeholder) searchInput.placeholder = placeholder;
+      if (searchInput.getAttribute("aria-label") !== accessible) searchInput.setAttribute("aria-label", accessible);
+      if (searchScopeLabel.textContent !== label) searchScopeLabel.textContent = label;
+      if (searchAllVehicles.hidden === limited) searchAllVehicles.hidden = !limited;
     }
 
     function searchAcrossCatalog() {
@@ -101,12 +103,10 @@
     const bindThumbnail = (imgEl, emptyEl, v, eager, deferPhoto, entry) => {
       const photo = ctx.catalog.getVehicleThumbnail(v);
       if (photo?.src) {
-        const preservePhoto = ["Vapid Rumpo", "Cartright Biff", "Vapid Dominator GTX"].includes(v.nameEn);
-        const isStudio = !photo.transparent && !preservePhoto && !photo.reference;
         imgEl.width = photo.width;
         imgEl.height = photo.height;
-        imgEl.classList.toggle("photo-contain", preservePhoto);
-        imgEl.classList.toggle("is-studio", isStudio);
+        imgEl.classList.toggle("photo-contain", photo.preserve);
+        imgEl.classList.toggle("is-studio", photo.studio);
         imgEl.classList.toggle("vehicle-mini-cutout", photo.transparent);
         imgEl.loading = eager ? "eager" : "lazy";
         const source = photo.src;
@@ -214,6 +214,7 @@
     let savedAppScrollTop = 0;
     let lastRenderedQuery = "\x00";
     let lastTopbarWidth = 0;
+    let renderedMatches = [];
     let isComposing = false;
     let pendingCompositionRender = false;
     let recentPhotoFrame = 0;
@@ -261,15 +262,25 @@
       if (matches.length === 0) {
         searchResults.hidden = true;
         searchEmpty.hidden = false;
-        searchResultGrid.replaceChildren();
+        if (searchResultGrid.childElementCount) searchResultGrid.replaceChildren();
+        renderedMatches = matches;
       } else {
         searchEmpty.hidden = true;
         searchResults.hidden = false;
-        searchResultCountTitle.textContent = `匹配到 ${matches.length} 辆载具`;
-        const nodes = matches.map((v, idx) =>
-          bindSearchRow(acquireRowEntry(resultPool, idx), v, idx < 8)
-        );
-        searchResultGrid.replaceChildren(...nodes);
+        const label = `匹配到 ${matches.length} 辆载具`;
+        if (searchResultCountTitle.textContent !== label) searchResultCountTitle.textContent = label;
+        if (matches.length !== renderedMatches.length || matches.some((v, i) => v !== renderedMatches[i])) {
+          // Pool slots are indexed: an unchanged prefix can stay mounted while typing.
+          while (searchResultGrid.childElementCount > matches.length) searchResultGrid.lastElementChild.remove();
+          const additions = document.createDocumentFragment();
+          matches.forEach((v, idx) => {
+            const entry = acquireRowEntry(resultPool, idx);
+            if (entry.btn.dataset.id !== v.id) bindSearchRow(entry, v, idx < 8);
+            if (entry.btn.parentElement !== searchResultGrid) additions.append(entry.btn);
+          });
+          searchResultGrid.append(additions);
+          renderedMatches = matches;
+        }
       }
       if (changedPlane) {
         searchPlaneMotion?.cancel();
@@ -717,20 +728,18 @@
 
     const commitRecentSearch = (rawQuery) => {
       const q = String(rawQuery || "").trim();
-      if (!q) return;
+      if (!q || recentSearches[0] === q) return;
       recentSearches = [q, ...recentSearches.filter(item => item !== q)].slice(0, 8);
       saveStoredList(HISTORY_KEY, recentSearches);
       renderRecentSearches();
     };
 
     const recordViewed = (id) => {
-      if (!id || !ctx.runtime.VEHICLE_MAP[id]) return;
+      if (!id || !ctx.runtime.VEHICLE_MAP[id] || recentViewedIds[0] === id) return;
       recentViewedIds = [id, ...recentViewedIds.filter(item => item !== id)].slice(0, 4);
       saveStoredList(VIEWED_KEY, recentViewedIds);
       renderRecentViewed();
     };
-
-    const syncBookmark = () => {};
 
     const onDesktopEnter = () => {
       if (!isSearchOpen && !overlayVisible) {
@@ -941,7 +950,6 @@
       isOpen: () => isSearchOpen || overlayVisible,
       close: closeSearch,
       recordViewed,
-      syncBookmark,
       syncSearchScope,
       searchAcrossCatalog,
       onDesktopEnter,

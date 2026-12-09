@@ -29,8 +29,7 @@ body:not(.is-portal-view) {
     align-items: center;
     padding-block: 12px 20px;
   }
-  #vaIntro .lookup-lockup-title { overflow: visible; }
-  #vaIntro .lookup-lockup { overflow: visible; }
+  #vaIntro .lookup-lockup-title, #vaIntro .lookup-lockup { overflow: visible; }
   #vaHeroSearch { width: min(100%, 640px); min-height: 46px; }
   #appMain.lookup-layout { padding-block-start: 8px; }
   #appMain .active-filters:not(:has(#activeFilterChips > *)) { display: none; }

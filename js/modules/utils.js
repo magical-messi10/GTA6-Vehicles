@@ -26,6 +26,27 @@
     return response.json();
   }
 
+  let referencesRequest;
+  function loadReferences() {
+    return referencesRequest ||= loadData("./data/references.json?v=20261127d").catch(error => {
+      referencesRequest = undefined;
+      throw error;
+    });
+  }
+
+  const pendingImageDecode = new WeakMap();
+  function decodeImage(image) {
+    const src = image.getAttribute("src");
+    const pending = pendingImageDecode.get(image);
+    if (pending?.src === src) return pending.promise;
+    const promise = image.decode();
+    const entry = { src, promise };
+    pendingImageDecode.set(image, entry);
+    const clear = () => { if (pendingImageDecode.get(image) === entry) pendingImageDecode.delete(image); };
+    promise.then(clear, clear);
+    return promise;
+  }
+
   function normalizeText(str) {
     if (!str) return "";
     return String(str)
@@ -39,12 +60,11 @@
     return normalizeText(value).replace(/[^\p{L}\p{N}]/gu, "");
   }
 
-  function matchesText(terms, text, compact) {
-    const joinedTerms = terms.map(compactText).join("");
-    return terms.every(function (term) {
-      const key = compactText(term);
-      return text.includes(term) || Boolean(key && compact.includes(key));
-    }) || Boolean(joinedTerms && compact.includes(joinedTerms));
+  function searchMatcher(terms) {
+    const keys = terms.map(compactText);
+    const joined = keys.join("");
+    return (text, compact) => terms.every((term, i) => text.includes(term) || (keys[i] && compact.includes(keys[i]))) ||
+      Boolean(joined && compact.includes(joined));
   }
 
   function brandKeys(v, mode) {
@@ -356,11 +376,16 @@
     let garageSavePending = false;
     function updatePersonalRecord(id, change) {
       const records = garageSavePending ? ctx.state.garage : loadGarage(ctx.state.garage);
-      const entry = { ...records[id], ...change };
-      if (entry.status || entry.favorite || entry.note?.trim()) records[id] = entry;
-      else delete records[id];
+      const previous = records[id];
+      const entry = { ...previous, ...change };
+      const keep = Boolean(entry.status || entry.favorite || entry.note?.trim());
+      const changed = keep ? !previous || Object.keys(change).some(key => entry[key] !== previous[key]) : Boolean(previous);
+      if (changed) {
+        if (keep) records[id] = entry;
+        else delete records[id];
+      }
       ctx.state.garage = records;
-      garageSavePending = !saveGarage(records);
+      if (changed || garageSavePending) garageSavePending = !saveGarage(records);
       const noteSaveState = document.getElementById("noteSaveState");
       if (noteSaveState) {
         noteSaveState.textContent = garageSavePending
@@ -465,9 +490,11 @@
     terrainGlyph,
     roadGlyph,
     loadData,
+    loadReferences,
+    decodeImage,
     normalizeText,
     compactText,
-    matchesText,
+    searchMatcher,
     brandKeys,
     vehicleDomain,
     vehicleClassification,

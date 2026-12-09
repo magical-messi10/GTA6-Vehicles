@@ -39,9 +39,7 @@
       const plainName = U.escHtml(U.vehicleDisplayName(vehicle));
       const photo = ctx.catalog.getVehicleThumbnail(vehicle);
       const emblem = ctx.runtime.emblem("game", vehicle.gameBrandKey);
-      const preservePhoto = ["Vapid Rumpo", "Cartright Biff", "Vapid Dominator GTX"].includes(vehicle.nameEn);
-      const isStudio = Boolean(photo) && !photo.transparent && !preservePhoto && !photo.reference;
-      const imgCls = [photo?.transparent ? "vehicle-mini-cutout" : "", preservePhoto ? "photo-contain" : "", isStudio ? "is-studio" : ""].filter(Boolean).join(" ");
+      const imgCls = [photo?.transparent ? "vehicle-mini-cutout" : "", photo?.preserve ? "photo-contain" : "", photo?.studio ? "is-studio" : ""].filter(Boolean).join(" ");
       const asset = photo ? '<img src="' + U.escHtml(photo.src) + '" alt="" width="' + photo.width +
         '" height="' + photo.height + '"' + (imgCls ? ' class="' + imgCls + '"' : "") + ' loading="lazy" decoding="async">' : "";
       const prototype = U.displayPrototype(vehicle) || "原型未知";
@@ -99,8 +97,10 @@
       if (root.hidden) return;
       const saved = favorites();
       const selected = comparison();
-      const signature = JSON.stringify([saved.map(v => v.id), selected.map(v => v.id)]);
-      if (signature === rendered) return;
+      const signature = [JSON.stringify(saved.map(v => v.id)), JSON.stringify(selected.map(v => v.id))];
+      const sameFavorites = rendered?.[0] === signature[0];
+      const sameCompare = rendered?.[1] === signature[1];
+      if (sameFavorites && sameCompare) return;
       rendered = signature;
       if (summary) {
         const values = [String(saved.length), selected.length + " / 4", formatTotalEstimate(saved)];
@@ -123,7 +123,8 @@
         : null;
       const focused = contents.contains(document.activeElement) && document.activeElement;
       const compareSet = new Set(selected.map(v => v.id));
-      const leftBody = saved.length
+      const oldGrid = saved.length ? contents.querySelector(".garage-favorite-grid") : null;
+      const leftBody = oldGrid ? "" : saved.length
         ? '<div class="garage-favorite-grid">' + saved.map(v => favoriteCardMarkup(v, compareSet.has(v.id))).join("") + '</div>'
         : '<div class="garage-empty">' +
             '<svg class="garage-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 4.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1V21l-6-4-6 4z"/></svg>' +
@@ -149,14 +150,43 @@
         '<button type="button" class="garage-compare-cta' + (selected.length >= 2 ? " is-ready" : "") + '" data-garage-compare>' + ctaLabel + '</button>' +
         (selected.length < 2 ? '<p class="garage-compare-note">支持同时对比最多 4 辆载具的性能、评级与参考价</p>' : "") +
       '</aside>';
-      contents.innerHTML = '<div class="garage-columns">' + left + right + '</div>';
+      if (oldGrid) {
+        const tiles = new Map(Array.from(oldGrid.children, node => [node.dataset.garageCardId, node]));
+        const wanted = new Set(saved.map(vehicle => vehicle.id));
+        for (const [id, node] of tiles) if (!wanted.has(id)) node.remove();
+        let cursor = oldGrid.firstElementChild;
+        for (const vehicle of saved) {
+          let tile = tiles.get(vehicle.id);
+          const selected = compareSet.has(vehicle.id);
+          if (!tile) {
+            const template = document.createElement("template");
+            template.innerHTML = favoriteCardMarkup(vehicle, selected);
+            tile = template.content.firstElementChild;
+          } else {
+            const button = tile.querySelector(".garage-card-compare");
+            if (button.getAttribute("aria-pressed") !== String(selected)) {
+              button.setAttribute("aria-pressed", String(selected));
+              button.innerHTML = (selected ? U.compareSelectedGlyph : U.compareGlyph) +
+                (selected ? "<span>已在对比</span>" : "<span>加入对比</span>");
+            }
+          }
+          if (tile === cursor) cursor = cursor.nextElementSibling;
+          else oldGrid.insertBefore(tile, cursor);
+        }
+        const count = String(saved.length);
+        const savedCount = contents.querySelector("#garageFavoritesTitle .garage-section-count");
+        if (savedCount.textContent !== count) savedCount.textContent = count;
+        if (!sameCompare) contents.querySelector(".garage-comparison").outerHTML = right;
+      } else {
+        contents.innerHTML = '<div class="garage-columns">' + left + right + "</div>";
+      }
       if (prevCards?.size && ctx.motion?.playFlip) {
         ctx.motion.playFlip(contents.querySelectorAll(".garage-card"), prevCards, {
           keyOf: el => el.dataset.garageCardId,
           duration: 280
         });
       }
-      if (focused) {
+      if (focused && focused !== document.activeElement) {
         const target = focused.dataset.garageOpen
           ? contents.querySelector('[data-garage-open="' + CSS.escape(focused.dataset.garageOpen) + '"]')
           : focused.dataset.garageToggleCompare

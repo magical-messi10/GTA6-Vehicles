@@ -1,8 +1,7 @@
 (() => {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const hover = matchMedia("(hover: hover) and (pointer: fine)");
   const active = new WeakMap();
-  const flipActive = new WeakMap();
+  const flipActive = new Map();
   const dialogCloses = new WeakMap();
   const initializedRolls = new WeakSet();
 
@@ -27,8 +26,8 @@
 
     if (!initializedRolls.has(element) || prevText === "" || instant || reduced.matches || element.hidden || !element.animate) {
       cancelElementMotion(element);
-      element.textContent = nextText;
-      element.dataset.rollValue = nextText;
+      if (element.textContent !== nextText || element.childElementCount) element.textContent = nextText;
+      if (element.dataset.rollValue !== nextText) element.dataset.rollValue = nextText;
       if (element.hasAttribute("data-roll-labeled")) {
         element.removeAttribute("aria-label");
         element.removeAttribute("data-roll-labeled");
@@ -99,34 +98,6 @@
     );
   }
 
-  function syncMarker(container, activeElement) {
-    let wasEmpty = !activeElement()?.offsetWidth;
-    const measure = () => {
-      const selected = activeElement();
-      if (!selected || !selected.offsetWidth) {
-        container.setAttribute("data-marker-empty", "true");
-        wasEmpty = true;
-        return;
-      }
-      const snap = wasEmpty;
-      wasEmpty = false;
-      if (snap) container.setAttribute("data-marker-snap", "true");
-      container.style.setProperty("--marker-x", selected.offsetLeft + "px");
-      container.style.setProperty("--marker-width", selected.offsetWidth + "px");
-      if (snap) void container.offsetWidth;
-      container.removeAttribute("data-marker-empty");
-      if (snap) container.removeAttribute("data-marker-snap");
-    };
-    if ("ResizeObserver" in window) {
-      const observer = new ResizeObserver(measure);
-      observer.observe(container);
-      container.querySelectorAll("button").forEach(button => observer.observe(button));
-    }
-    document.fonts?.ready.then(measure);
-    measure();
-    return measure;
-  }
-
   function transitionHeight(container, update, open = true) {
     transitionHeights([{container, update, open}]);
   }
@@ -187,91 +158,6 @@
     });
     dialogCloses.set(dialog, closing);
     return closing;
-  }
-
-  function bindPointerGlow(element) {
-    let frame = 0;
-    element.addEventListener("pointermove", event => {
-      if (!hover.matches || reduced.matches || event.pointerType !== "mouse") return;
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const bounds = element.getBoundingClientRect();
-        element.style.setProperty("--px", (event.clientX - bounds.left) / bounds.width);
-        element.style.setProperty("--py", (event.clientY - bounds.top) / bounds.height);
-      });
-    });
-    element.addEventListener("pointerleave", () => {
-      cancelAnimationFrame(frame);
-      element.style.removeProperty("--px");
-      element.style.removeProperty("--py");
-    });
-  }
-
-  function readCompareBars(table) {
-    const sizes = new Map();
-    sizes.deltas = new Map();
-    sizes.ids = new Set();
-    if (reduced.matches || table.hidden) return sizes;
-    table.querySelectorAll("td[data-vehicle-id]").forEach(td => {
-      sizes.ids.add(td.dataset.vehicleId);
-      const field = td.closest("tr")?.dataset.field;
-      if (!field) return;
-      const key = field + "|" + td.dataset.vehicleId;
-      const deltaEl = td.querySelector(".metric-delta");
-      if (deltaEl) {
-        const tone = deltaEl.classList.contains("delta-positive")
-          ? "positive"
-          : deltaEl.classList.contains("delta-negative")
-            ? "negative"
-            : "neutral";
-        sizes.deltas.set(key, tone);
-      }
-      const bar = td.querySelector(".compare-meter > span");
-      if (bar) {
-        const trackWidth = bar.parentElement.getBoundingClientRect().width;
-        if (trackWidth) sizes.set(key, bar.getBoundingClientRect().width / trackWidth);
-      }
-    });
-    return sizes;
-  }
-
-  function animateComparison(table, previous) {
-    if (reduced.matches || !table.getClientRects().length) return;
-    const viewport = table.closest(".modal-body").getBoundingClientRect();
-    const prevIds = previous?.ids || new Set();
-    const firstOpen = previous.size === 0 && prevIds.size === 0;
-    const rows = Array.from(table.querySelectorAll("tr[data-field]"));
-    rows.forEach((row, rowIndex) => {
-      const bounds = row.getBoundingClientRect();
-      if (bounds.top > viewport.bottom || bounds.bottom < viewport.top) return;
-      const cells = Array.from(row.querySelectorAll("td[data-vehicle-id]"));
-      cells.forEach((td, colIndex) => {
-        const vid = td.dataset.vehicleId;
-        const key = row.dataset.field + "|" + vid;
-        const bar = td.querySelector(".compare-meter > span");
-        if (bar) {
-          const to = parseFloat(bar.style.width) / 100;
-          const from = previous.get(key) ?? 0;
-          const isNewCol = prevIds.size > 0 && !prevIds.has(vid);
-          const delay = firstOpen
-            ? Math.min(90, colIndex * 24 + rowIndex * 10)
-            : isNewCol
-              ? Math.min(90, rowIndex * 14)
-              : 0;
-          if (to > 0 && to !== from) {
-            bar.animate(
-              [{ transform: "scaleX(" + from / to + ")" }, { transform: "scaleX(1)" }],
-              { duration: panel, delay, fill: delay ? "backwards" : "none", easing }
-            );
-          }
-        }
-        const deltaEl = td.querySelector(".metric-delta");
-        const prevTone = previous?.deltas?.get(key);
-        if (deltaEl && prevTone && ((prevTone === "positive" && deltaEl.classList.contains("delta-negative")) || (prevTone === "negative" && deltaEl.classList.contains("delta-positive")))) {
-          deltaEl.classList.add("is-delta-flipped");
-        }
-      });
-    });
   }
 
   function spatialReveal(
@@ -432,7 +318,7 @@
     const map = new Map();
     if (!items) return map;
     if (!reduced.matches) {
-      const orderedNow = ordered && !Array.prototype.some.call(items, item => flipActive.has(item));
+      const orderedNow = ordered && (flipActive.size === 0 || !Array.prototype.some.call(items, item => flipActive.has(item)));
       for (const { item, rect } of visibleFlipItems(items, viewportEl, maxItems, orderedNow)) {
         const key = keyOf(item);
         if (key) {
@@ -443,9 +329,11 @@
         }
       }
     }
-    for (const item of items) {
-      flipActive.get(item)?.cancel();
-      flipActive.delete(item);
+    if (flipActive.size) {
+      for (const item of items) {
+        flipActive.get(item)?.cancel();
+        flipActive.delete(item);
+      }
     }
     return map;
   }
@@ -453,10 +341,10 @@
   function playFlip(items, prevRects, {
     keyOf = item => item.dataset.id, viewportEl, maxItems = 20, duration = panel, ordered = false,
     enter = ui, enterDelay = 0, enterOpacity = .75, enterY = 8, fallback,
-    layoutEasing = easeSnap, maxDistance = Infinity, retainVelocity = false, scaleSize = false
+    layoutEasing = easeSnap, maxDistance = Infinity, retainVelocity = false, scaleSize = false, measurements
   } = {}) {
     if (reduced.matches || !items || !prevRects) return;
-    for (const { item, rect: last } of visibleFlipItems(items, viewportEl, maxItems, ordered)) {
+    for (const { item, rect: last } of measurements ?? visibleFlipItems(items, viewportEl, maxItems, ordered)) {
       if (!item.animate) continue;
       const first = prevRects.get(keyOf(item)) || fallback?.(item, last);
       let anim = null;
@@ -1009,13 +897,10 @@
 
   window.GTA_MOTION = {
     rollText,
-    syncMarker,
     transitionHeight,
     transitionHeights,
+    cancelElementMotion,
     closeDialogAnimated,
-    bindPointerGlow,
-    readCompareBars,
-    animateComparison,
     spatialReveal,
     revealGroup,
     captureFlip,

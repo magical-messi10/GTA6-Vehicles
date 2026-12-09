@@ -34,14 +34,22 @@
 
     const railFocusKeys = { game: "", real: "" };
     const brandLists = new Map();
-    const staticBrandCounts = { game: new Map(), real: new Map() };
-    ctx.vehicles.forEach(function (v) {
-      U.brandKeys(v, "game").forEach(k => staticBrandCounts.game.set(k, (staticBrandCounts.game.get(k) || 0) + 1));
-      U.brandKeys(v, "real").forEach(k => staticBrandCounts.real.set(k, (staticBrandCounts.real.get(k) || 0) + 1));
-    });
+    const brandMembers = { game: new Map(), real: new Map() };
+    for (const vehicle of ctx.vehicles) {
+      for (const mode of ["game", "real"]) {
+        for (const key of new Set(U.brandKeys(vehicle, mode))) {
+          if (!brandMembers[mode].has(key)) brandMembers[mode].set(key, []);
+          brandMembers[mode].get(key).push(vehicle);
+        }
+      }
+    }
+    const staticBrandCounts = Object.fromEntries(Object.entries(brandMembers).map(([mode, members]) =>
+      [mode, new Map([...members].map(([key, vehicles]) => [key, vehicles.length]))]
+    ));
 
     const brandPages = new Map();
     let allBrandsSignature = "";
+    const brandDirectories = new Map();
     const mobileBrands = matchMedia("(max-width: 720px)");
     let brandDirectoryOpen = false;
     let sheetSpring;
@@ -109,10 +117,13 @@
       const focusKey = focused?.dataset.brandKey;
       const fromDirectory = all.contains(focused);
       const focusIndex = Array.from(rail.querySelectorAll("[data-brand-key]")).indexOf(focused);
-      const counts = new Map();
-      ctx.filters.getFilteredVehicles(mode).forEach(vehicle => {
-        U.brandKeys(vehicle, mode).forEach(key => counts.set(key, (counts.get(key) || 0) + 1));
-      });
+      const restricted = ctx.state.favoritesOnly || ctx.state.search.trim() || ctx.filters.advancedFilterCount();
+      const counts = restricted ? new Map() : staticBrandCounts[mode];
+      if (restricted) {
+        for (const vehicle of ctx.filters.getFilteredVehicles(mode)) {
+          for (const key of U.brandKeys(vehicle, mode)) counts.set(key, (counts.get(key) || 0) + 1);
+        }
+      }
       const sorted = sortedBrandList(mode);
       const pinned = group.pinned.filter(key => group.brands.has(key));
       const keys = pinned.slice();
@@ -127,11 +138,17 @@
         const brand = group.brands.get(key);
         const count = counts.get(key) || 0;
         const pressed = key === selection;
-        button.setAttribute("aria-pressed", String(pressed));
-        button.disabled = count === 0 && !pressed;
-        button.classList.toggle("is-unavailable", button.disabled);
-        button.setAttribute("aria-label", [brand.primary, brand.secondary].filter(Boolean).join(" ") + "，" + count + " 辆");
-        if (isRail) button.tabIndex = key === (railFocusKeys[mode] || selection || keys[0]) ? 0 : -1;
+        const ariaPressed = String(pressed);
+        const disabled = count === 0 && !pressed;
+        const label = [brand.primary, brand.secondary].filter(Boolean).join(" ") + "，" + count + " 辆";
+        if (button.getAttribute("aria-pressed") !== ariaPressed) button.setAttribute("aria-pressed", ariaPressed);
+        if (button.disabled !== disabled) button.disabled = disabled;
+        button.classList.toggle("is-unavailable", disabled);
+        if (button.getAttribute("aria-label") !== label) button.setAttribute("aria-label", label);
+        if (isRail) {
+          const tabIndex = key === (railFocusKeys[mode] || selection || keys[0]) ? 0 : -1;
+          if (button.tabIndex !== tabIndex) button.tabIndex = tabIndex;
+        }
       }
       const tiles = Array.from(rail.querySelectorAll("[data-brand-key]"));
       for (const tile of tiles) updateTile(tile, true);
@@ -148,7 +165,10 @@
       const railKeySet = new Set(keys);
       const nextAllSig = mode + "|" + mobileBrands.matches;
       if (brandDirectoryOpen && nextAllSig !== allBrandsSignature) {
-        if (mobileBrands.matches) {
+        if (allBrandsSignature) brandDirectories.set(allBrandsSignature, [...all.children]);
+        const cached = brandDirectories.get(nextAllSig);
+        if (cached) all.replaceChildren(...cached);
+        else if (mobileBrands.matches) {
           const frequent = new Set(pinned);
           all.innerHTML = '<h3 class="brand-sheet-group">常用品牌</h3>' +
             pinned.map(key => brandTile(mode, group.brands.get(key))).join("") +
@@ -441,6 +461,7 @@
     return {
       modes: brandModes,
       staticBrandCounts,
+      brandMembers,
       sortedBrandList,
       renderBrandOptions,
       bindBrandEvents,

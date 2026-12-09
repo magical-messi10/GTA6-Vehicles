@@ -17,19 +17,24 @@
     let filterSpring = null;
     let recentFilters = [];
 
+    function brandScope(ignoreBrandMode = "") {
+      const mode = ctx.state.brandMode;
+      const brand = ctx.state.brandFilters[mode];
+      return !brand || ignoreBrandMode === mode ? ctx.vehicles : ctx.brands.brandMembers[mode].get(brand) || [];
+    }
+
     function getFilteredVehicles(options = {}) {
       const ignoreBrandMode = typeof options === "string" ? options : (options.ignoreBrandMode || "");
       const excludeDim = typeof options === "object" && options ? (options.excludeDim || "") : "";
       const query = typeof options === "object" ? (options.query ?? ctx.state.search) : ctx.state.search;
       const tokens = U.normalizeText(query).trim().split(/\s+/).filter(Boolean);
 
-      const list = ctx.vehicles.filter(function (v) {
+      const matchesSearch = U.searchMatcher(tokens);
+      const list = brandScope(ignoreBrandMode).filter(function (v) {
         if (ctx.state.favoritesOnly && !U.isFavorite(ctx.state.garage[v.id])) return false;
-        if (!U.matchesText(tokens, v._searchNorm, v._searchCompact)) return false;
+        if (!matchesSearch(v._searchNorm, v._searchCompact)) return false;
         if (excludeDim !== "domains" && ctx.state.domains.size > 0 && !ctx.state.domains.has(U.vehicleDomain(v))) return false;
         if (excludeDim !== "types" && ctx.state.types.size > 0 && !ctx.state.types.has(v.type || "未分类")) return false;
-        if (ctx.state.brandMode === "game" && ignoreBrandMode !== "game" && ctx.state.brandFilters.game && v.gameBrandKey !== ctx.state.brandFilters.game) return false;
-        if (ctx.state.brandMode === "real" && ignoreBrandMode !== "real" && ctx.state.brandFilters.real && !v.realBrandKeys.includes(ctx.state.brandFilters.real)) return false;
         if (excludeDim !== "trackers" && ctx.state.trackers.size > 0) {
           if (!v.tracker || !ctx.state.trackers.has(v.tracker)) return false;
         }
@@ -84,24 +89,25 @@
       renderFilterOptions("domainTabs", sortedDomains.map(([d]) => [d, d === "无" ? "无领域" : d]));
     }
 
+    const unfilteredFacets = new Map();
     function countAllDimensionMatches() {
       const domainCounts = new Map();
       const typeCounts = new Map();
       const trackerCounts = new Map();
       const tokens = U.normalizeText(ctx.state.search).trim().split(/\s+/).filter(Boolean);
-      const hasTokens = tokens.length > 0;
+      const matchesSearch = tokens.length ? U.searchMatcher(tokens) : null;
       const domainSize = ctx.state.domains.size;
       const typeSize = ctx.state.types.size;
       const trackerSize = ctx.state.trackers.size;
       const mode = ctx.state.brandMode;
       const activeBrand = ctx.state.brandFilters[mode];
+      const key = !matchesSearch && !domainSize && !typeSize && !trackerSize && !ctx.state.favoritesOnly
+        ? mode + ":" + (activeBrand || "") : "";
+      if (key && unfilteredFacets.has(key)) return unfilteredFacets.get(key);
 
-      for (const v of ctx.vehicles) {
+      for (const v of brandScope()) {
         if (ctx.state.favoritesOnly && !U.isFavorite(ctx.state.garage[v.id])) continue;
-        if (hasTokens && !U.matchesText(tokens, v._searchNorm, v._searchCompact)) continue;
-        if (activeBrand) {
-          if (mode === "game" ? v.gameBrandKey !== activeBrand : !v.realBrandKeys.includes(activeBrand)) continue;
-        }
+        if (matchesSearch && !matchesSearch(v._searchNorm, v._searchCompact)) continue;
         const dom = U.vehicleDomain(v);
         const typ = v.type || "未分类";
         const trk = v.tracker || "";
@@ -113,7 +119,9 @@
         if (domOk && typOk && trk) trackerCounts.set(trk, (trackerCounts.get(trk) || 0) + 1);
         if (typOk && trkOk) domainCounts.set(dom, (domainCounts.get(dom) || 0) + 1);
       }
-      return { domainCounts, typeCounts, trackerCounts };
+      const counts = { domainCounts, typeCounts, trackerCounts };
+      if (key) unfilteredFacets.set(key, counts);
+      return counts;
     }
 
     function advancedFilterCount() {
@@ -147,18 +155,23 @@
           const label = button.dataset.label || button.textContent.trim();
           const count = counts.get(value) || 0;
           const pressed = selectedSet.has(value);
-          button.setAttribute("aria-pressed", String(pressed));
-          button.disabled = count === 0 && !pressed;
-          button.setAttribute("aria-label", `${label}（${count} 辆）`);
+          const nextPressed = String(pressed);
+          const nextDisabled = count === 0 && !pressed;
+          const nextLabel = `${label}（${count} 辆）`;
+          if (button.getAttribute("aria-pressed") !== nextPressed) button.setAttribute("aria-pressed", nextPressed);
+          if (button.disabled !== nextDisabled) button.disabled = nextDisabled;
+          if (button.getAttribute("aria-label") !== nextLabel) button.setAttribute("aria-label", nextLabel);
           const countEl = button.querySelector(".filter-option-count");
-          if (countEl) countEl.textContent = String(count);
+          if (countEl && countEl.textContent !== String(count)) countEl.textContent = String(count);
         });
         const statusBtn = document.querySelector(`[data-filter-status="${groupKey}"]`);
         if (statusBtn) {
           const n = selectedSet.size;
-          statusBtn.textContent = n ? `已选 ${n} 项 · 清除` : "全部";
-          statusBtn.disabled = n === 0;
-          statusBtn.setAttribute("aria-label", n ? `清除已选的 ${n} 项` : "全部");
+          const description = n ? `已选 ${n} 项 · 清除` : "全部";
+          const label = n ? `清除已选的 ${n} 项` : "全部";
+          if (statusBtn.textContent !== description) statusBtn.textContent = description;
+          if (statusBtn.disabled !== (n === 0)) statusBtn.disabled = n === 0;
+          if (statusBtn.getAttribute("aria-label") !== label) statusBtn.setAttribute("aria-label", label);
         }
       }
 

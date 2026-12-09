@@ -83,7 +83,7 @@
         slide.append(image, status);
         const startDecode = () => {
           if (index > 0 && !image.getAttribute("src")) image.src = photo.src;
-          image.decode().then(() => {
+          GTA_APP.utils.decodeImage(image).then(() => {
             slide.classList.add("is-ready");
             status.remove();
             if (index === active) image.tabIndex = 0;
@@ -103,10 +103,17 @@
     });
 
     if (photos.length > 2) {
-      setTimeout(() => {
+      let next = 2;
+      const schedule = fn => typeof requestIdleCallback === "function"
+        ? requestIdleCallback(fn, { timeout: 900 }) : setTimeout(fn, 100);
+      const warmNext = () => {
         if (!gallery.isConnected) return;
-        for (let i = 2; i < photos.length; i++) ensureSlideLoaded(i);
-      }, 140);
+        while (next < photos.length && !loadSlideCallbacks[next]) next++;
+        if (next >= photos.length) return;
+        ensureSlideLoaded(next++);
+        if (next < photos.length) setTimeout(() => schedule(warmNext), 150);
+      };
+      setTimeout(() => schedule(warmNext), 140);
     }
 
     if (photos.length === 1) return gallery;
@@ -125,6 +132,7 @@
       if (index === active) return;
       ensureSlideLoaded(index);
       ensureSlideLoaded(index + 1);
+      ensureSlideLoaded(index - 1);
       const restoreFocus = images[active] === document.activeElement;
       images[active].tabIndex = -1;
       images[active].parentElement.setAttribute("aria-hidden", "true");

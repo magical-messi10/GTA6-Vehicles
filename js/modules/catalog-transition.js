@@ -162,9 +162,13 @@
         const { left, top, width, height } = cardRects.get(item);
         const card = { item, left, top, width, height };
         const ready = ctx.catalog.prepareHandoffPhoto(item);
-        const previous = [...unused].filter(frame => Math.abs(frame.left - card.left) < 8)
-          .sort((a, b) => Math.abs(a.top - card.top) - Math.abs(b.top - card.top))[0];
-        if (!previous || Math.abs(previous.top - card.top) > card.height * .7) continue;
+        let previous, nearest = Infinity;
+        for (const frame of unused) {
+          if (Math.abs(frame.left - card.left) >= 8) continue;
+          const distance = Math.abs(frame.top - card.top);
+          if (distance < nearest) { nearest = distance; previous = frame; }
+        }
+        if (!previous || nearest > card.height * .7) continue;
         unused.delete(previous);
         const prior = before.depthSlots.find(slot => slot.card.item === previous.item);
         const rear = prior?.faces[0];
@@ -187,11 +191,12 @@
       }));
       // An uninterrupted live car keeps its layout motion. Only stage slots
       // whose old and new faces have room alongside those live cars.
+      const boundsEntries = [...liveBounds];
       let removed;
       do {
         removed = false;
         for (const [item, slot] of plans) {
-          if ([...liveBounds].some(([other, bounds]) => other !== item && !plans.has(other) &&
+          if (boundsEntries.some(([other, bounds]) => other !== item && !plans.has(other) &&
               (intersects(slot.oldBounds, bounds) || intersects(slot.newBounds, bounds)))) {
             plans.delete(item);
             removed = true;
@@ -311,9 +316,9 @@
       const oldRow = outgoing.filter(frame => Math.abs(frame.top - firstTop) < 24).slice(0, 4);
       const usedHeadings = new Set(headingMatches.values());
       const oldHeading = [...before.groups.values()].find(frame => !usedHeadings.has(frame));
-      const rowY = cards[0]?.getBoundingClientRect().top;
-      const row = cards.filter(card => Math.abs(card.getBoundingClientRect().top - rowY) < 24).slice(0, 4);
-      const waiting = brandHandoff ? [] : row.map(card => ctx.catalog.prepareHandoffPhoto(card));
+      const rowY = !brandHandoff && cards.length ? cards[0].getBoundingClientRect().top : 0;
+      const waiting = brandHandoff ? [] : cards.filter(card => Math.abs(card.getBoundingClientRect().top - rowY) < 24)
+        .slice(0, 4).map(card => ctx.catalog.prepareHandoffPhoto(card));
       const hasCardHandoff = brandHandoff ? cardMatches.size > 0 : cards.length > 0 && oldRow.length > 0;
       if (!hasCardHandoff && (!headings.length || !oldHeading)) return;
 

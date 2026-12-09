@@ -71,10 +71,8 @@ async function startVehicleIndex() {
       const params = new URLSearchParams();
       if (ctx.state.search.trim()) params.set("search", ctx.state.search.trim());
       if (ctx.state.brandMode === "real") {
-        if (ctx.state.brandFilters.real) {
-          params.set("brandMode", "real");
-          params.set("realBrand", ctx.state.brandFilters.real);
-        }
+        params.set("brandMode", "real");
+        if (ctx.state.brandFilters.real) params.set("realBrand", ctx.state.brandFilters.real);
       } else if (ctx.state.brandFilters.game) {
         params.set("gameBrand", ctx.state.brandFilters.game);
       }
@@ -92,8 +90,11 @@ async function startVehicleIndex() {
         params.set("vehicle", ctx.state.activeDrawerId);
       }
       const query = params.toString();
-      const nextUrl = location.pathname + (query ? "?" + query : "") + location.hash;
-      history.replaceState(null, "", nextUrl);
+      const route = location.hash || (!query && ctx.home?.isLookupActive() ? "#lookup" : "");
+      const nextUrl = location.pathname + (query ? "?" + query : "") + route;
+      if (nextUrl !== location.pathname + location.search + location.hash) {
+        history.replaceState(history.state, "", nextUrl);
+      }
     } catch {}
   }
 
@@ -166,13 +167,18 @@ async function startVehicleIndex() {
       };
       label.onfinish = () => { if (chip.isConnected) chipNameChange = null; };
     }
-    for (const [name, options] of Object.entries(catalogMotionParts)) {
+    const measurements = Object.entries(catalogMotionParts).map(([name, options]) => {
       const elements = document.querySelectorAll(options.selector);
+      const visible = ctx.motion.visibleFlipItems(elements, viewportEl, options.maxItems ?? 20, options.ordered);
+      return { name, options, elements, visible };
+    });
+    const carryPhotos = [];
+    for (const { name, options, visible } of measurements) {
       if (before.story && (name === "cards" || name === "groups")) {
         const matches = name === "cards" ? cards : headings;
-        const visible = ctx.motion.visibleFlipItems(elements, viewportEl, name === "cards" ? 20 : 2, true);
+        const candidates = name === "groups" ? visible.slice(0, 2) : visible;
         const unique = before.uniqueCards && name === "cards" && uniqueCatalogCards(visible.map(frame => frame.item));
-        for (const { item, rect } of visible) {
+        for (const { item, rect } of candidates) {
           if (name === "cards") cardRects.set(item, rect);
           let source = before[name].get(options.keyOf(item));
           if (!source && unique && name === "cards" && unique.get(item.dataset.id) === item.dataset.cardKey) {
@@ -181,7 +187,7 @@ async function startVehicleIndex() {
               const oldPhoto = old.item.querySelector(".card-visual img");
               const newPhoto = item.querySelector(".card-visual img");
               if (oldPhoto?.naturalWidth && oldPhoto.getAttribute("src") === newPhoto?.dataset.src) {
-                if (!newPhoto.hasAttribute("src")) newPhoto.src = newPhoto.dataset.src;
+                if (!newPhoto.hasAttribute("src")) carryPhotos.push(newPhoto);
                 source = old;
               }
             }
@@ -189,8 +195,11 @@ async function startVehicleIndex() {
           matches.set(item, source);
         }
       }
+    }
+    for (const photo of carryPhotos) photo.src = photo.dataset.src;
+    for (const { name, options, elements, visible } of measurements) {
       ctx.motion.playFlip(elements, before[name], {
-        ...options, viewportEl, duration, layoutEasing, enterY: 4, retainVelocity: true,
+        ...options, viewportEl, measurements: visible, duration, layoutEasing, enterY: 4, retainVelocity: true,
         enter: before.story && (name === "cards" || name === "groups") ||
           ((chipSwap || firstBrandChip) && name === "chips") ? 0 : options.enter,
         fallback: name === "cards" ? el => cards.get(el) : undefined
@@ -351,7 +360,9 @@ async function startVehicleIndex() {
     ctx.reducedMotion.addEventListener("change", finish, { once: true });
   }
 
+  let catalogRendered = false;
   function renderMain({ flip = false, reason = "", skipBrandRail = false, layoutBefore } = {}) {
+    catalogRendered = true;
     viewNameFlight?.finish();
     const root = document.getElementById("contentRoot");
     const scroller = document.getElementById("appScroll");
@@ -771,11 +782,9 @@ async function startVehicleIndex() {
       : null;
     function syncExpandButtonsUI() {
       for (const [key, control] of Object.entries(expansionButtons)) {
-        control.setAttribute("aria-pressed", String(key === ctx.state.cardExpandMode));
-      }
-      if (floatingExpandButtons) {
-        for (const [key, control] of Object.entries(floatingExpandButtons)) {
-          control?.setAttribute("aria-pressed", String(key === ctx.state.cardExpandMode));
+        const pressed = String(key === ctx.state.cardExpandMode);
+        for (const button of [control, floatingExpandButtons?.[key]]) {
+          if (button && button.getAttribute("aria-pressed") !== pressed) button.setAttribute("aria-pressed", pressed);
         }
       }
     }
@@ -1359,8 +1368,11 @@ async function startVehicleIndex() {
   ctx.home?.init({ initialView });
   bindEvents();
   ctx.drawer.syncInspectorMode();
-  renderMain();
-  if (initialView === "lookup") ctx.syncLookupLayout?.();
+  ctx.ensureCatalogRendered = () => { if (!catalogRendered) renderMain(); };
+  if (initialView === "lookup") {
+    ctx.ensureCatalogRendered();
+    ctx.syncLookupLayout?.();
+  }
   ctx.compare.syncComparison();
   ctx.runtime.syncFavoriteCount();
   if (restoredVehicleId && initialView === "lookup" && !ctx.desktopWorkbench.matches) {

@@ -157,7 +157,7 @@
       }
       const image = createDrawerImage(vehicle, photo, { fetchPriority: "low" });
       if (!image) return null;
-      image.decode?.().catch(() => {});
+      if (image.decode) U.decodeImage(image).catch(() => {});
       warmedPhotos.set(id, image);
       if (warmedPhotos.size > MAX_WARMED_PHOTOS) {
         const oldestKey = warmedPhotos.keys().next().value;
@@ -192,15 +192,9 @@
       const scroller = document.getElementById("appScroll");
       const root = document.getElementById("contentRoot");
       if (!scroller || !root) return;
-      const viewRect = scroller.getBoundingClientRect();
-      const cards = Array.from(root.querySelectorAll(".lookup-card[data-id]"));
-      const visible = [];
-      for (const card of cards) {
-        const rect = card.getBoundingClientRect();
-        if (rect.bottom <= viewRect.top) continue;
-        if (rect.top >= viewRect.bottom) break;
-        visible.push(card);
-      }
+      const cards = root.querySelectorAll(".lookup-card[data-id]");
+      const settled = !root.querySelector(".catalog-depth-live");
+      const visible = ctx.motion.visibleFlipItems(cards, scroller, Infinity, settled).map(frame => frame.item);
       if (!visible.length) return;
       const pendingVisibleThumb = visible.some(card => {
         const img = card.querySelector(".card-visual img");
@@ -231,7 +225,7 @@
         const image = warmVehiclePhoto(queue[index++], { userIntent: false });
         if (!image) { next(); return; }
         const ready = image.complete ? Promise.resolve() : Promise.race([
-          image.decode?.().catch(() => {}) || Promise.resolve(),
+          image.decode ? U.decodeImage(image).catch(() => {}) : Promise.resolve(),
           new Promise(resolve => setTimeout(resolve, 1600))
         ]);
         ready.then(() => {
@@ -340,10 +334,14 @@
         drawerDomainLabel(domain) + "</dd></div></dl>";
     }
 
+    let presentedFavorite;
+    let presentedCompare;
     function updateFavoriteButton() {
       const button = document.getElementById("favoriteToggle");
       const pagerBtn = document.getElementById("pagerFavBtn");
-      const selected = U.isFavorite(ctx.state.garage[ctx.state.activeDrawerId]);
+      const selected = Boolean(U.isFavorite(ctx.state.garage[ctx.state.activeDrawerId]));
+      if (presentedFavorite === selected) return;
+      presentedFavorite = selected;
       button.setAttribute("aria-pressed", String(selected));
       button.querySelector("span").textContent = selected ? "已收藏" : "收藏";
       button.title = selected ? "已收藏" : "收藏";
@@ -359,6 +357,10 @@
       const btn = document.getElementById("drawerCompareBtn");
       const pagerBtn = document.getElementById("pagerCompareBtn");
       const selected = ctx.state.compareIds.includes(ctx.state.activeDrawerId);
+      const openBtn = document.getElementById("btnShowDrawerCompare");
+      openBtn.hidden = ctx.state.compareIds.length < 2;
+      if (presentedCompare === selected) return;
+      presentedCompare = selected;
       const svg = selected ? U.compareSelectedGlyph : U.compareGlyph;
       btn.innerHTML = svg + "<span>" + (selected ? "已加入对比" : "加入对比") + "</span>";
       btn.setAttribute("aria-pressed", String(selected));
@@ -370,8 +372,6 @@
         pagerBtn.setAttribute("aria-label", selected ? "从对比移除此车" : "加入对比");
         pagerBtn.title = btn.title;
       }
-      const openBtn = document.getElementById("btnShowDrawerCompare");
-      openBtn.hidden = ctx.state.compareIds.length < 2;
     }
 
     function setupNoteSection(record, vehicleId, editIconMarkup) {
@@ -618,7 +618,7 @@
       if (image) image.fetchPriority = "high";
       const request = fromPager && switching && image && !image.complete ? { id } : null;
       drawerRequest = request;
-      const photoReady = image?.decode().then(() => true, () => false);
+      const photoReady = image ? U.decodeImage(image).then(() => true, () => false) : undefined;
       if (request) photoReady.then(() => {
         if (drawerRequest === request) drawerRequest = null;
       });
@@ -660,7 +660,8 @@
       const contents = detailSpecifications(v, rankHtml);
       const oldPerformance = switching ? body.querySelector(".spec-performance") : null;
       const oldBars = oldPerformance ? Array.from(oldPerformance.querySelectorAll(".spec-meter i")) : [];
-      const oldWidths = oldBars.map(bar => getComputedStyle(bar).width);
+      const animateBars = Boolean(oldPerformance && !ctx.reducedMotion.matches);
+      const oldWidths = animateBars ? oldBars.map(bar => getComputedStyle(bar).width) : [];
       const rawNote = g.note || "";
       const hasNote = Boolean(rawNote.trim());
       const saveText = ctx.runtime.isGarageSavePending() ? "此浏览器当前无法保存" : "✓ 已存本机";
@@ -695,17 +696,17 @@
           const nextBar = nextMeters[index].querySelector("i");
           widths.push(nextBar.style.width);
           oldBars[index].toggleAttribute("data-empty", nextBar.hasAttribute("data-empty"));
-          oldBars[index].style.width = oldWidths[index];
+          if (animateBars) oldBars[index].style.width = oldWidths[index];
         });
         oldPerformance.querySelectorAll(".rank-lines, .spec-rating").forEach(element => element.remove());
         oldPerformance.append(...nextPerformance.querySelectorAll(".rank-lines, .spec-rating"));
         nextPerformance.replaceWith(oldPerformance);
-        oldPerformance.getBoundingClientRect();
+        if (animateBars) oldPerformance.getBoundingClientRect();
         oldBars.forEach((bar, index) => { bar.style.width = widths[index]; });
       }
       const domain = U.vehicleDomain(v);
       if (domain && domain !== "无" && !modShopByDomain.size && (!docked || !desktopInspectorClosed)) {
-        modShopRequest ||= U.loadData("./data/references.json?v=20261127d").then(({ modShops = [] }) => {
+        modShopRequest ||= U.loadReferences().then(({ modShops = [] }) => {
           modShopByDomain = new Map(modShops.filter(shop => shop.domain && shop.name).map(shop => [shop.domain, shop]));
         }).catch(() => { modShopRequest = undefined; });
         const domainField = body.querySelector("#drawerDomain");

@@ -331,7 +331,6 @@
     box-shadow: var(--shadow-sm);
   }
 
-  .lookup-heading,
   .brand-browser-top {
     display: flex;
     align-items: center;
@@ -339,8 +338,6 @@
     gap: 8px;
   }
 
-  .lookup-heading { justify-content: space-between; padding: 1px 2px 4px; margin-bottom: 1px; }
-  .lookup-heading h2,
   .result-title {
     color: var(--text-primary);
     font-size: 19px;
@@ -797,7 +794,7 @@
     font-variant-numeric: tabular-nums;
   }
   .result-count strong { font-family: var(--font-outfit); font-weight: 600; font-variant-numeric: tabular-nums; color: inherit; }
-  .result-tool-caption { display: none; }
+
   .active-filters {
     display: flex;
     align-items: flex-start;
@@ -1013,7 +1010,7 @@
   .result-card-main:focus-visible { outline-offset: -3px; }
   #drawerHeaderTitle small { font-family: var(--font-outfit); font-weight: 400; }
   .result-title { font-family: var(--font-barlow); }
-  #matchCount, #compareCount, .rank-pill, .meter-row > strong {
+  #matchCount, #compareCount, .meter-row > strong {
     font-family: var(--font-outfit);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
@@ -1060,20 +1057,8 @@
     aspect-ratio: 16 / 9;
     pointer-events: none;
   }
-  .card-corner-brand {
-    grid-area: 1 / 1;
-    position: relative;
-    z-index: 2;
-    place-self: start start;
-    margin: 7px 0 0 8px;
-    display: inline-flex;
-    align-items: center;
-    padding: 2px 5px;
-    border-radius: 6px;
-    background: rgba(255, 255, 255, .92);
-    pointer-events: none;
-  }
-  .card-corner-brand .emblem { --logo-height: 17px; background: transparent; box-shadow: none; }
+
+
   .card-foot {
     display: flex;
     align-items: center;
@@ -1524,8 +1509,7 @@
   .detail-drawer[inert],
   .modal-backdrop:not(.open) { pointer-events: none; }
 
-  .sheet-grabber { display: none; }
-  .drawer-resize-handle { display: none; }
+  .sheet-grabber, .drawer-resize-handle { display: none; }
 
   .drawer-header {
     display: flex;
@@ -2116,7 +2100,7 @@
     font-size: 12px;
     font-weight: 500;
   }
-  .compare-add-column { display: block; min-height: 32px; white-space: nowrap; color: var(--accent); font-size: 12px; }
+
   .compare-table .vehicle-heading { position: relative; vertical-align: bottom; }
   .vehicle-heading .baseline-button { padding-inline-end: 44px; }
   .vehicle-heading .compare-remove { position: absolute; top: 0; right: 0; width: 44px; height: 44px; }
@@ -2154,8 +2138,7 @@
     position: sticky;
     left: 0;
   }
-  .compare-table tbody th[scope="row"] { z-index: 2; }
-  .compare-table .axis-heading { z-index: 2; }
+  .compare-table tbody th[scope="row"], .compare-table .axis-heading { z-index: 2; }
   .compare-group th > span { position: sticky; left: 8px; display: inline-block; }
   .compare-table .vehicle-heading:has([aria-pressed="true"]) { background: var(--bg-surface-2); }
 
@@ -2367,8 +2350,7 @@
   .photo-lightbox.open::before { opacity: 1; }
   .lightbox-flight { position: fixed; top: 0; left: 0; transform-origin: 0 0; pointer-events: none; }
   .lightbox-flight img { display: block; width: 100%; height: 100%; }
-  .lightbox-source { visibility: hidden; }
-  .photo-lightbox.is-flying .lightbox-figure img { visibility: hidden; }
+  .lightbox-source, .photo-lightbox.is-flying .lightbox-figure img { visibility: hidden; }
   .photo-lightbox .lightbox-close, .photo-lightbox figcaption {
     opacity: 0;
     transition: opacity 135ms var(--ease-out);
@@ -2564,8 +2546,8 @@
 
     .lookup-sidebar { gap: 8px; }
     .lookup { padding: 4px 11px 7px; }
-    .lookup-heading { padding-block: 0; margin-bottom: 0; }
-    .lookup-heading h2, .result-title { font-size: 19px; }
+
+    .result-title { font-size: 19px; }
     .brand-browser-top { margin-bottom: 4px; }
     .brand-mode button { min-height: 44px; min-width: 0; padding: 0 10px; }
     #brandBrowser .brand-rail .brand-choice { grid-template-rows: 34px auto; gap: 1px; padding: 3px; }
@@ -2679,7 +2661,7 @@
 
   @media (max-width: 355px) {
     .brand-browser-top { gap: 5px; }
-    .lookup-heading .brand-directory-toggle { padding-inline: 4px; }
+
     .brand-browser-top .brand-mode button { padding-inline: 6px; }
     #brandBrowser .brand-rail .emblem { --logo-height: 29px; }
     #brandBrowser .brand-rail .brand-choice { grid-template-rows: 29px auto; }
@@ -2772,8 +2754,7 @@
       flex: none;
     }
     .mobile-sort-trigger svg { flex: none; }
-    .mobile-sort-trigger span { overflow: hidden; text-overflow: ellipsis; }
-    #sortSummary { overflow: hidden; text-overflow: ellipsis; }
+    .mobile-sort-trigger span, #sortSummary { overflow: hidden; text-overflow: ellipsis; }
     .brand-gallery-rule { display: none; }
     .brand-gallery-count { margin-inline-start: auto; }
   }

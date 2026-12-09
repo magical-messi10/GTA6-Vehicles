@@ -205,7 +205,7 @@
       if (!photo) return '<span class="compare-no-photo" aria-hidden="true"></span>';
       const picture = '<img src="' + U.escHtml(photo.src) + '"' + (photo.transparent ? ' class="vehicle-mini-cutout"' : '') + ' alt="" loading="lazy" decoding="async" draggable="false">';
       if (!framed) return picture;
-      const bounds = photo.transparent && ctx.catalog.getVehiclePhoto(vehicle)?.cutoutBounds;
+      const bounds = photo.transparent && photo.cutoutBounds;
       let crop = "";
       if (bounds?.length === 6 && bounds.every(Number.isFinite)) {
         const [w, h, x1, y1, x2, y2] = bounds;
@@ -236,20 +236,34 @@
       return template.content.firstElementChild;
     }
 
+    const pickerRows = new Map();
+    let pickerQuery, pickerMatches;
     function renderPicker() {
       const input = document.getElementById("compareSearch");
-      const terms = U.normalizeText(input.value).trim().split(/\s+/).filter(Boolean);
-      const matches = ctx.vehicles.filter(v => U.matchesText(terms, v._searchNorm, v._searchCompact));
+      const query = U.normalizeText(input.value).trim();
+      if (query !== pickerQuery) {
+        const includes = U.searchMatcher(query.split(/\s+/).filter(Boolean));
+        pickerMatches = query ? ctx.vehicles.filter(v => includes(v._searchNorm, v._searchCompact)) : ctx.vehicles;
+        pickerQuery = query;
+      }
+      const matches = pickerMatches;
       const limited = matches.slice(0, 24);
       const list = document.getElementById("compareCandidates");
-      const existing = new Map(Array.from(list.children, node => [node.dataset.pick, node]));
       const focused = list.contains(document.activeElement) ? document.activeElement : null;
       const choices = limited.map(v => {
-        if (existing.has(v.id)) return existing.get(v.id);
+        let row = pickerRows.get(v.id);
+        if (row) {
+          pickerRows.delete(v.id);
+          pickerRows.set(v.id, row);
+          return row;
+        }
         const prototype = U.displayPrototype(v);
-        return markupNode(`<button type="button" data-pick="${U.escHtml(v.id)}">${compareThumbnail(v, true)}<span class="compare-candidate-copy"><b>${U.vehicleNameMarkup(v.nameZh || v.nameEn)}</b><small>${prototype ? U.escHtml(prototype) : U.vehicleNameMarkup(v.nameEn)}</small></span><i aria-hidden="true"></i></button>`);
+        row = markupNode(`<button type="button" data-pick="${U.escHtml(v.id)}">${compareThumbnail(v, true)}<span class="compare-candidate-copy"><b>${U.vehicleNameMarkup(v.nameZh || v.nameEn)}</b><small>${prototype ? U.escHtml(prototype) : U.vehicleNameMarkup(v.nameEn)}</small></span><i aria-hidden="true"></i></button>`);
+        pickerRows.set(v.id, row);
+        return row;
       });
       reconcileChildren(list, choices, node => node.dataset.pick);
+      while (pickerRows.size > 48) pickerRows.delete(pickerRows.keys().next().value);
       for (const button of list.children) {
         const selected = ctx.state.compareIds.includes(button.dataset.pick);
         if (button.getAttribute("aria-pressed") !== String(selected)) {
@@ -267,17 +281,23 @@
     function syncCompareViewport() {
       const body = document.getElementById("compareModalBody");
       const header = document.getElementById("comparisonHeader");
-      if (!body.hidden) {
-        header.style.width = body.clientWidth + "px";
-        header.scrollLeft = body.scrollLeft;
-      }
       const hint = document.getElementById("compareScrollHint");
-      const extent = body.scrollWidth - body.clientWidth;
-      hint.hidden = body.hidden || extent < 2;
-      if (!hint.hidden) {
-        hint.querySelector("progress").value = body.scrollLeft / extent;
-        hint.firstElementChild.setAttribute("aria-disabled", String(body.scrollLeft < 1));
-        hint.lastElementChild.setAttribute("aria-disabled", String(body.scrollLeft + 1 >= extent));
+      if (body.hidden) { hint.hidden = true; return; }
+      const width = body.clientWidth;
+      const extent = body.scrollWidth - width;
+      const left = body.scrollLeft;
+      const headerWidth = width + "px";
+      if (header.style.width !== headerWidth) header.style.width = headerWidth;
+      if (header.scrollLeft !== left) header.scrollLeft = left;
+      const hidden = extent < 2;
+      if (hint.hidden !== hidden) hint.hidden = hidden;
+      if (!hidden) {
+        const progress = hint.querySelector("progress");
+        const fraction = left / extent;
+        if (progress.value !== fraction) progress.value = fraction;
+        const first = String(left < 1), last = String(left + 1 >= extent);
+        if (hint.firstElementChild.getAttribute("aria-disabled") !== first) hint.firstElementChild.setAttribute("aria-disabled", first);
+        if (hint.lastElementChild.getAttribute("aria-disabled") !== last) hint.lastElementChild.setAttribute("aria-disabled", last);
       }
     }
 
@@ -647,6 +667,7 @@
       ];
     }
 
+    let previousCompareIds = new Set();
     function syncComparison({ save = true } = {}) {
       pickerSlots = pickerSlots.map(id => ctx.state.compareIds.includes(id) ? id : null);
       for (const id of ctx.state.compareIds) {
@@ -662,7 +683,11 @@
       ctx.garage?.render();
       entrance.classList.toggle("has-selection", count > 0);
       entrance.setAttribute("aria-label", count ? "车辆对比，已选 " + count + " 辆" : "车辆对比");
-      document.querySelectorAll("#contentRoot [data-compare-id]").forEach(btn => syncCompareButton(btn, ctx.runtime.VEHICLE_MAP[btn.dataset.compareId]));
+      const selected = new Set(ctx.state.compareIds);
+      const changed = [...previousCompareIds].filter(id => !selected.has(id));
+      for (const id of selected) if (!previousCompareIds.has(id)) changed.push(id);
+      ctx.catalog.syncTableCompareIds(changed);
+      previousCompareIds = selected;
       if (ctx.state.activeDrawerId) ctx.drawer.updateDrawerCompareBtn();
       if (ctx.overlays.getOpenLayer() === "compareModalBackdrop") renderComparison();
     }

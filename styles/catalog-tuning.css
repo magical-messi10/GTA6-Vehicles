@@ -20,12 +20,12 @@
 @media (min-width: 1240px) {
   .workspace-stage.is-inspector-closed #appMain[data-tune-width] #contentRoot .cards-grid > .lookup-card { --tune-base-card: 208px; }
 }
-#appMain[data-tune-image] #contentRoot .lookup-card .card-visual,
-#appMain[data-tune-image] #contentRoot .lookup-card .card-visual::before,
-#appMain[data-tune-image] #contentRoot .lookup-card .card-visual > :is(.card-photo-empty, img:not(.photo-contain)) {
+#appMain[data-tune-image] :is(#contentRoot, .catalog-handoff) .lookup-card .card-visual,
+#appMain[data-tune-image] :is(#contentRoot, .catalog-handoff) .lookup-card .card-visual::before,
+#appMain[data-tune-image] :is(#contentRoot, .catalog-handoff) .lookup-card .card-visual > :is(.card-photo-empty, img:not(.photo-contain)) {
   aspect-ratio: var(--tune-ratio, 2.1);
 }
-#appMain[data-tune-image] #contentRoot .card-visual.has-catalog-framing > img {
+#appMain[data-tune-image] :is(#contentRoot, .catalog-handoff) .card-visual.has-catalog-framing > img {
   left: 50%;
   top: auto;
   bottom: 12%;
@@ -33,19 +33,19 @@
   height: auto;
   translate: var(--cutout-tune-center) var(--cutout-tune-tail);
 }
-#appMain[data-tune-image] #contentRoot .card-visual:not(.has-catalog-framing) > img {
+#appMain[data-tune-image] :is(#contentRoot, .catalog-handoff) .card-visual:not(.has-catalog-framing) > img {
   object-fit: contain;
   scale: min(var(--tune-car, 1), 1);
 }
-#appMain #contentRoot .lookup-card .card-copy {
+#appMain :is(#contentRoot, .catalog-handoff) .lookup-card .card-copy {
   --catalog-name-size: var(--tune-title, 15px);
   --catalog-meta-size: var(--tune-meta, 12px);
   padding-block-start: var(--tune-caption, 16px);
 }
-#appMain #contentRoot .lookup-card .car-words { gap: var(--tune-textgap, 4px); }
-#appMain #contentRoot .lookup-card .card-foot { margin-top: calc(var(--tune-textgap, 4px) + 2px); }
+#appMain :is(#contentRoot, .catalog-handoff) .lookup-card .car-words { gap: var(--tune-textgap, 4px); }
+#appMain :is(#contentRoot, .catalog-handoff) .lookup-card .card-foot { margin-top: calc(var(--tune-textgap, 4px) + 2px); }
 @media (max-width: 720px) {
-  #appMain #contentRoot .lookup-card .card-copy {
+  #appMain :is(#contentRoot, .catalog-handoff) .lookup-card .card-copy {
     --catalog-name-size: var(--tune-title, 14px);
     padding-block-start: var(--tune-caption, 12px);
   }
@@ -92,22 +92,22 @@ body:is(.is-portal-view, .is-garage-view, .search-overlay-open) #catalogTuning {
 
 
 /* Keep the whole caption on the same axis as the car; the bookmark floats beside it. */
-#appMain[data-tune-center-caption] #contentRoot .lookup-card .card-copy,
-#appMain[data-tune-center-caption] #contentRoot .lookup-card .car-words { text-align: center; }
-#appMain[data-tune-center-caption] #contentRoot .lookup-card .result-card-name { text-wrap: balance; }
-#appMain[data-tune-center-caption] #contentRoot .lookup-card .prototype-line {
+#appMain[data-tune-center-caption] :is(#contentRoot, .catalog-handoff) .lookup-card .card-copy,
+#appMain[data-tune-center-caption] :is(#contentRoot, .catalog-handoff) .lookup-card .car-words { text-align: center; }
+#appMain[data-tune-center-caption] :is(#contentRoot, .catalog-handoff) .lookup-card .result-card-name { text-wrap: balance; }
+#appMain[data-tune-center-caption] :is(#contentRoot, .catalog-handoff) .lookup-card .prototype-line {
   display: block;
   text-align: center;
 }
-#appMain[data-tune-center-caption] #contentRoot .lookup-card .prototype-line > .emblem {
+#appMain[data-tune-center-caption] :is(#contentRoot, .catalog-handoff) .lookup-card .prototype-line > .emblem {
   display: inline-flex;
   margin-block-start: 0;
   margin-inline-end: 5px;
   vertical-align: -2px;
 }
-#appMain[data-tune-center-caption] #contentRoot .lookup-card .card-foot { position: relative; }
-#appMain[data-tune-center-caption] #contentRoot .lookup-card .card-foot:has(.card-bookmark:not([hidden])) .card-facts { padding-inline: 15px; }
-#appMain[data-tune-center-caption] #contentRoot .lookup-card .card-bookmark {
+#appMain[data-tune-center-caption] :is(#contentRoot, .catalog-handoff) .lookup-card .card-foot { position: relative; }
+#appMain[data-tune-center-caption] :is(#contentRoot, .catalog-handoff) .lookup-card .card-foot:has(.card-bookmark:not([hidden])) .card-facts { padding-inline: 15px; }
+#appMain[data-tune-center-caption] :is(#contentRoot, .catalog-handoff) .lookup-card .card-bookmark {
   position: absolute;
   inset-inline-end: 0;
   inset-block-end: 0;

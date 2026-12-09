@@ -124,7 +124,7 @@ body {
 .stat-toggle, .display-options > summary, .display-options .toolbar-controls,
 .btn, .select-ctrl, .view-switch, .view-btn,
 .lookup-card, .lookup-card .result-card-main, .car-line > .compare-car, .card-visual,
-.card-corner-brand, .card-facts, .card-photo-reference, .garage-badge,
+.card-facts, .card-photo-reference, .garage-badge,
 .card-performance, .card-value, .ratings > span, .meter-track, .meter-track i,
 .table-wrap, .tracker-chip, .empty-state, .detail-drawer, .drawer-header, #vehiclePager,
 .filter-drawer, .filter-drawer-head, .filter-drawer-foot,
@@ -181,6 +181,8 @@ body:not(.is-portal-view) :is(#appScroll, #searchOverlay) {
 
 .meter-track > i.e04-bar-managed {
   transition: none !important;
+  transform: translateX(calc((var(--e04-progress, 1) - 1) * 100%));
+  clip-path: inset(-3px -2px -3px calc((1 - var(--e04-progress, 1)) * 100% - 1px));
 }
 
 /* ==========================================================================
@@ -874,9 +876,9 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 @media (max-width: 720px) {
   #appMain #contentRoot .cards-grid { column-gap: 36px; row-gap: 36px; }
 }
-#appMain #contentRoot .lookup-card .card-visual,
-#appMain #contentRoot .lookup-card .card-visual::before,
-#appMain #contentRoot .lookup-card .card-visual > :is(.card-photo-empty, img:not(.photo-contain)) {
+#appMain :is(#contentRoot, .catalog-handoff) .lookup-card .card-visual,
+#appMain :is(#contentRoot, .catalog-handoff) .lookup-card .card-visual::before,
+#appMain :is(#contentRoot, .catalog-handoff) .lookup-card .card-visual > :is(.card-photo-empty, img:not(.photo-contain)) {
   aspect-ratio: 2.1;
 }
 #appMain .card-visual.has-catalog-framing { display: block; }
@@ -893,14 +895,14 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   max-width: none;
   aspect-ratio: auto;
 }
-#appMain #contentRoot .lookup-card .card-copy {
+#appMain :is(#contentRoot, .catalog-handoff) .lookup-card .card-copy {
   --catalog-name-size: 15px;
   --catalog-meta-size: 12px;
   padding: 16px 12px 9px;
   gap: 0;
 }
-#appMain #contentRoot .lookup-card .car-words { gap: 4px; }
-#appMain #contentRoot .lookup-card .result-card-name {
+#appMain :is(#contentRoot, .catalog-handoff) .lookup-card .car-words { gap: 4px; }
+#appMain :is(#contentRoot, .catalog-handoff) .lookup-card .result-card-name {
   font-size: var(--catalog-name-size);
   font-weight: 620;
   line-height: 1.28;
@@ -910,26 +912,26 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   overflow-wrap: anywhere;
   text-wrap: pretty;
 }
-#appMain #contentRoot .lookup-card .catalog-edition-note { white-space: nowrap; }
-#appMain #contentRoot .lookup-card .card-en {
+#appMain :is(#contentRoot, .catalog-handoff) .lookup-card .catalog-edition-note { white-space: nowrap; }
+#appMain :is(#contentRoot, .catalog-handoff) .lookup-card .card-en {
   font-size: var(--catalog-meta-size);
   line-height: 1.35;
 }
-#appMain #contentRoot .lookup-card .card-foot { margin-top: 6px; }
-#appMain #contentRoot .lookup-card .card-facts .prototype-line {
+#appMain :is(#contentRoot, .catalog-handoff) .lookup-card .card-foot { margin-top: 6px; }
+#appMain :is(#contentRoot, .catalog-handoff) .lookup-card .card-facts .prototype-line {
   gap: 5px;
   font-size: var(--catalog-meta-size);
   font-weight: 400;
   line-height: 1.35;
   align-items: flex-start;
 }
-#appMain #contentRoot .lookup-card .card-facts .prototype-line > .emblem {
+#appMain :is(#contentRoot, .catalog-handoff) .lookup-card .card-facts .prototype-line > .emblem {
   --logo-height: 14px;
   margin-block-start: 1px;
   opacity: .83;
 }
 @media (max-width: 720px) {
-  #appMain #contentRoot .lookup-card .card-copy {
+  #appMain :is(#contentRoot, .catalog-handoff) .lookup-card .card-copy {
     --catalog-name-size: 14px;
     padding: 12px 8px 8px;
   }
@@ -1081,10 +1083,6 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   color: var(--ink);
 }
 
-.card-corner-brand {
-  background: transparent;
-  color: var(--ink);
-}
 
 .brand-gallery-head .emblem {
 }

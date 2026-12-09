@@ -16,10 +16,11 @@
 
   function createAtlasModule(ctx) {
     const U = GTA_APP.utils;
-    let modShopsCache = null;
+    let shopCarsByDomain;
     let activeCounty = "全部";
     let brandsRendered = false;
     let prototypesRendered = false;
+    let renderedCounty, renderedReduced;
 
     function fmtRmbNum(n) {
       if (n == null || !Number.isFinite(n)) return "";
@@ -126,13 +127,15 @@
         grid.classList.toggle("is-filtered", terms.length > 0);
         let visible = 0;
         cards.forEach((btn, i) => {
-          btn.hidden = !terms.every(term => searchable[i].includes(term));
-          if (!btn.hidden) visible++;
+          const hidden = !terms.every(term => searchable[i].includes(term));
+          if (btn.hidden !== hidden) btn.hidden = hidden;
+          if (!hidden) visible++;
         });
-        meta.textContent = terms.length
+        const label = terms.length
           ? `${visible} / ${list.length} 家现实原型品牌`
           : `共 ${list.length} 家现实原型品牌 · 按收录原型数排序`;
-        empty.hidden = visible > 0;
+        if (meta.textContent !== label) meta.textContent = label;
+        if (empty.hidden !== (visible > 0)) empty.hidden = visible > 0;
       };
       search.addEventListener("input", filterBrands);
       filterBrands();
@@ -145,23 +148,27 @@
       prototypesRendered = true;
     }
 
-    async function loadModShops() {
-      if (modShopsCache) return modShopsCache;
-      const data = await U.loadData("./data/references.json?v=20261127d");
-      modShopsCache = Array.isArray(data?.modShops) ? data.modShops : [];
-      return modShopsCache;
-    }
-
     function bindPostcardTilt(card) {
       if (!card || ctx.reducedMotion.matches) return;
+      let raf = 0;
+      let x = 0, y = 0;
       card.addEventListener("pointermove", e => {
-        if (window.innerWidth <= 760) return;
-        const r = card.getBoundingClientRect();
-        card.classList.add("is-tilting");
-        card.style.setProperty("--px", (((e.clientX - r.left) / r.width - 0.5) * 2).toFixed(3));
-        card.style.setProperty("--py", (((e.clientY - r.top) / r.height - 0.5) * 2).toFixed(3));
+        if (window.innerWidth <= 760 || ctx.reducedMotion.matches) return;
+        x = e.clientX;
+        y = e.clientY;
+        if (raf) return;
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          if (!card.isConnected || ctx.reducedMotion.matches) return;
+          const r = card.getBoundingClientRect();
+          card.classList.add("is-tilting");
+          card.style.setProperty("--px", (((x - r.left) / r.width - 0.5) * 2).toFixed(3));
+          card.style.setProperty("--py", (((y - r.top) / r.height - 0.5) * 2).toFixed(3));
+        });
       });
       card.addEventListener("pointerleave", () => {
+        cancelAnimationFrame(raf);
+        raf = 0;
         card.classList.remove("is-tilting");
         card.style.setProperty("--px", "0");
         card.style.setProperty("--py", "0");
@@ -177,13 +184,15 @@
 
       let allShops = [];
       try {
-        allShops = await loadModShops();
+        const data = await U.loadReferences();
+        allShops = Array.isArray(data?.modShops) ? data.modShops : [];
       } catch {
         grid.innerHTML = `<p class="modshop-row-desc">改装工坊数据加载失败，请稍后重试。</p>`;
         return;
       }
 
       const counties = ["全部", ...new Set(allShops.map(s => s.county).filter(Boolean))];
+      if (renderedCounty === activeCounty && renderedReduced === ctx.reducedMotion.matches) return;
       if (!counties.includes(activeCounty)) activeCounty = "全部";
 
       if (!pillsEl.hasChildNodes()) {
@@ -201,10 +210,15 @@
 
       const pcMatch = COUNTY_POSTCARDS[activeCounty] || COUNTY_POSTCARDS["全部"];
       const shops = activeCounty === "全部" ? allShops : allShops.filter(s => s.county === activeCounty);
-      const featured = shops.map(shop => ({
-        shop,
-        cars: ctx.vehicles.filter(v => v.domain === shop.domain).slice(0, 5)
-      }));
+      if (!shopCarsByDomain) {
+        shopCarsByDomain = new Map();
+        for (const car of ctx.vehicles) {
+          if (!shopCarsByDomain.has(car.domain)) shopCarsByDomain.set(car.domain, []);
+          const cars = shopCarsByDomain.get(car.domain);
+          if (cars.length < 5) cars.push(car);
+        }
+      }
+      const featured = shops.map(shop => ({ shop, cars: shopCarsByDomain.get(shop.domain) || [] }));
       const hint = featured.some(({ cars }) => cars.length)
         ? "选择车型标签可打开车辆详情。"
         : "当前地区暂无已关联的代表车型。";
@@ -230,11 +244,12 @@
         </article>`;
       }).join("");
 
-      grid.querySelectorAll(".modshop-car-link").forEach(btn => {
-        btn.addEventListener("click", () => {
-          ctx.home?.transitionToView("lookup", { openCarId: btn.dataset.shopCar, resetFilters: true });
-        });
+      if (renderedCounty === undefined) grid.addEventListener("click", event => {
+        const button = event.target.closest("[data-shop-car]");
+        if (button) ctx.home?.transitionToView("lookup", { openCarId: button.dataset.shopCar, resetFilters: true });
       });
+      renderedCounty = activeCounty;
+      renderedReduced = ctx.reducedMotion.matches;
     }
 
     return {
