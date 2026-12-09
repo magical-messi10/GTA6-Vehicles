@@ -247,8 +247,29 @@
     });
   }
 
-  function visibleFlipItems(items, viewportEl, maxItems, ordered) {
-    const vp = viewportEl?.getBoundingClientRect();
+  function* gridsInViewport(grids, top, bottom) {
+    if (!grids.length) return;
+    const first = grids[0].getBoundingClientRect();
+    let start = 0;
+    if (first.bottom < top) {
+      start = 1;
+      let end = grids.length;
+      // Brand groups are stacked vertically, even when their cards use columns.
+      while (start < end) {
+        const mid = (start + end) >>> 1;
+        if (grids[mid].getBoundingClientRect().bottom < top) start = mid + 1;
+        else end = mid;
+      }
+    }
+    for (let i = start; i < grids.length; i++) {
+      const bounds = i === 0 ? first : grids[i].getBoundingClientRect();
+      if (bounds.top >= bottom) break;
+      yield grids[i];
+    }
+  }
+
+  function visibleFlipItems(items, viewportEl, maxItems, ordered, viewportRect) {
+    const vp = viewportRect ?? viewportEl?.getBoundingClientRect();
     const visible = [];
     let start = 0;
     const end = items.length;
@@ -314,12 +335,12 @@
     return motion;
   }
 
-  function captureFlip(items, { keyOf = item => item.dataset.id, viewportEl, maxItems = 20, ordered = false } = {}) {
+  function captureFlip(items, { keyOf = item => item.dataset.id, viewportEl, maxItems = 20, ordered = false, viewportRect } = {}) {
     const map = new Map();
     if (!items) return map;
     if (!reduced.matches) {
       const orderedNow = ordered && (flipActive.size === 0 || !Array.prototype.some.call(items, item => flipActive.has(item)));
-      for (const { item, rect } of visibleFlipItems(items, viewportEl, maxItems, orderedNow)) {
+      for (const { item, rect } of visibleFlipItems(items, viewportEl, maxItems, orderedNow, viewportRect)) {
         const key = keyOf(item);
         if (key) {
           const animation = flipActive.get(item);
@@ -908,6 +929,7 @@
     moveLayout,
     layoutPose,
     visibleFlipItems,
+    gridsInViewport,
     createSpringDrawer,
     createContinuousSpring
   };

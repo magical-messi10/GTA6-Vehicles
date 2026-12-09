@@ -526,21 +526,49 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   background: transparent;
 }
 
-:is(#brandBrowser, #brandSheet) .brand-mode::before {
-  background: var(--lookup-selection);
-  border-radius: 0;
-  box-shadow: none;
+:is(#brandBrowser, #brandSheet) .brand-mode::before { display: none; }
+
+.brand-mode-ink {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  place-items: center;
+  z-index: 1;
   pointer-events: none;
-  transition: transform 240ms var(--ease-out);
+  background: var(--lookup-selection);
+  color: var(--paper-cream);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  clip-path: inset(0 50% 0 0);
+  transition: clip-path 240ms var(--ease-out);
+}
+
+/* Keep the keyboard ring above the shared ink layer. The real buttons still own focus. */
+:is(#brandBrowser, #brandSheet) [data-brand-mode]:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  outline: inherit;
+  outline-offset: inherit;
+  pointer-events: none;
+}
+
+.brand-mode:has(> [data-brand-mode="real"][aria-pressed="true"]) .brand-mode-ink {
+  clip-path: inset(0 0 0 50%);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :is(#brandBrowser, #brandSheet) .brand-mode:has(> [data-brand-mode="real"][aria-pressed="false"]:active)::before {
-    transform: translateX(9%);
+  .brand-mode:has(> [data-brand-mode="real"][aria-pressed="false"]:active) .brand-mode-ink {
+    clip-path: inset(0 45.5% 0 4.5%);
     transition-duration: var(--dur-press);
   }
-  :is(#brandBrowser, #brandSheet) .brand-mode:has(> [data-brand-mode="game"][aria-pressed="false"]:active)::before {
-    transform: translateX(91%);
+  .brand-mode:has(> [data-brand-mode="game"][aria-pressed="false"]:active) .brand-mode-ink {
+    clip-path: inset(0 4.5% 0 45.5%);
     transition-duration: var(--dur-press);
   }
 }
@@ -589,28 +617,6 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 
 :is(#brandBrowser, #brandSheet) [data-brand-mode][aria-pressed="true"] {
   color: var(--muted);
-}
-
-.brand-mode-light {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--paper-cream);
-  pointer-events: none;
-  transition: clip-path 240ms var(--ease-out);
-}
-
-[data-brand-mode="game"] .brand-mode-light {
-  clip-path: inset(0 0 0 100%);
-}
-
-[data-brand-mode="real"] .brand-mode-light {
-  clip-path: inset(0 100% 0 0);
-}
-
-[data-brand-mode][aria-pressed="true"] .brand-mode-light {
-  clip-path: inset(0);
 }
 
 :is(#brandBrowser, #brandSheet) [data-brand-mode][aria-pressed="true"]:focus-visible {
@@ -803,7 +809,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   display: none;
 }
 
-#appMain .lookup-card {
+:is(#appMain, #garageView) .lookup-card {
   background: transparent;
   border: 0;
   box-shadow: none;
@@ -811,17 +817,17 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   --text-muted: var(--muted);
 }
 
-#appMain .lookup-card.is-inspected {
+:is(#appMain, #garageView) .lookup-card.is-inspected {
   box-shadow: 0 0 0 2px var(--lookup-accent);
 }
 
-#appMain .lookup-card::after,
-#appMain .result-card-main::after,
-#appMain .card-copy::after {
+:is(#appMain, #garageView) .lookup-card::after,
+:is(#appMain, #garageView) .result-card-main::after,
+:is(#appMain, #garageView) .card-copy::after {
   display: none;
 }
 
-#appMain .result-card-main {
+:is(#appMain, #garageView) .result-card-main {
   background: transparent;
   box-shadow: none;
   transition: transform 140ms var(--ease-out), background-color 160ms var(--ease-out);
@@ -832,21 +838,21 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  #appMain .lookup-card:hover .result-card-name {
+  :is(#appMain, #garageView) .lookup-card:hover .result-card-name {
     color: var(--lookup-accent-ink);
   }
-  #appMain .lookup-card:hover .card-visual > img {
+  :is(#appMain, #garageView) .lookup-card:hover .card-visual > img {
     transform: scale(1.022);
   }
 }
 
-#appMain .card-visual {
+:is(#appMain, #garageView) .card-visual {
   background: var(--photo-top, var(--surface-inset));
   overflow: hidden;
   transition: box-shadow 180ms var(--ease-out);
 }
 
-#appMain .card-visual img {
+:is(#appMain, #garageView) .card-visual img {
   object-fit: cover;
   transform: none;
   transition: transform 240ms var(--ease-out);
@@ -854,7 +860,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   mask-image: none;
 }
 
-#appMain .card-visual.has-cutout {
+:is(#appMain, #garageView) .card-visual.has-cutout {
   background: transparent;
 }
 
@@ -876,16 +882,16 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 @media (max-width: 720px) {
   #appMain #contentRoot .cards-grid { column-gap: 36px; row-gap: 36px; }
 }
-#appMain :is(#contentRoot, .catalog-handoff) .lookup-card .card-visual,
-#appMain :is(#contentRoot, .catalog-handoff) .lookup-card .card-visual::before,
-#appMain :is(#contentRoot, .catalog-handoff) .lookup-card .card-visual > :is(.card-photo-empty, img:not(.photo-contain)) {
+:is(#appMain :is(#contentRoot, .catalog-handoff), #garageView) .lookup-card .card-visual,
+:is(#appMain :is(#contentRoot, .catalog-handoff), #garageView) .lookup-card .card-visual::before,
+:is(#appMain :is(#contentRoot, .catalog-handoff), #garageView) .lookup-card .card-visual > :is(.card-photo-empty, img:not(.photo-contain)) {
   aspect-ratio: 2.1;
 }
-#appMain .card-visual.has-catalog-framing { display: block; }
-#appMain .card-visual.has-catalog-framing::before { content: none; }
+:is(#appMain, #garageView) .card-visual.has-catalog-framing { display: block; }
+:is(#appMain, #garageView) .card-visual.has-catalog-framing::before { content: none; }
 /* Let the baked shadow breathe beyond the image stage, inside the card. */
-#appMain .card-visual.has-embedded-shadow { overflow: visible; }
-#appMain .card-visual.has-catalog-framing > img {
+:is(#appMain, #garageView) .card-visual.has-embedded-shadow { overflow: visible; }
+:is(#appMain, #garageView) .card-visual.has-catalog-framing > img {
   position: absolute;
   z-index: 1;
   left: var(--cutout-left);
@@ -895,14 +901,14 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   max-width: none;
   aspect-ratio: auto;
 }
-#appMain :is(#contentRoot, .catalog-handoff) .lookup-card .card-copy {
+:is(#appMain :is(#contentRoot, .catalog-handoff), #garageView) .lookup-card .card-copy {
   --catalog-name-size: 15px;
   --catalog-meta-size: 12px;
   padding: 16px 12px 9px;
   gap: 0;
 }
-#appMain :is(#contentRoot, .catalog-handoff) .lookup-card .car-words { gap: 4px; }
-#appMain :is(#contentRoot, .catalog-handoff) .lookup-card .result-card-name {
+:is(#appMain :is(#contentRoot, .catalog-handoff), #garageView) .lookup-card .car-words { gap: 4px; }
+:is(#appMain :is(#contentRoot, .catalog-handoff), #garageView) .lookup-card .result-card-name {
   font-size: var(--catalog-name-size);
   font-weight: 620;
   line-height: 1.28;
@@ -912,36 +918,36 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   overflow-wrap: anywhere;
   text-wrap: pretty;
 }
-#appMain :is(#contentRoot, .catalog-handoff) .lookup-card .catalog-edition-note { white-space: nowrap; }
-#appMain :is(#contentRoot, .catalog-handoff) .lookup-card .card-en {
+:is(#appMain :is(#contentRoot, .catalog-handoff), #garageView) .lookup-card .catalog-edition-note { white-space: nowrap; }
+:is(#appMain :is(#contentRoot, .catalog-handoff), #garageView) .lookup-card .card-en {
   font-size: var(--catalog-meta-size);
   line-height: 1.35;
 }
-#appMain :is(#contentRoot, .catalog-handoff) .lookup-card .card-foot { margin-top: 6px; }
-#appMain :is(#contentRoot, .catalog-handoff) .lookup-card .card-facts .prototype-line {
+:is(#appMain :is(#contentRoot, .catalog-handoff), #garageView) .lookup-card .card-foot { margin-top: 6px; }
+:is(#appMain :is(#contentRoot, .catalog-handoff), #garageView) .lookup-card .card-facts .prototype-line {
   gap: 5px;
   font-size: var(--catalog-meta-size);
   font-weight: 400;
   line-height: 1.35;
   align-items: flex-start;
 }
-#appMain :is(#contentRoot, .catalog-handoff) .lookup-card .card-facts .prototype-line > .emblem {
+:is(#appMain :is(#contentRoot, .catalog-handoff), #garageView) .lookup-card .card-facts .prototype-line > .emblem {
   --logo-height: 14px;
   margin-block-start: 1px;
   opacity: .83;
 }
 @media (max-width: 720px) {
-  #appMain :is(#contentRoot, .catalog-handoff) .lookup-card .card-copy {
+  :is(#appMain :is(#contentRoot, .catalog-handoff), #garageView) .lookup-card .card-copy {
     --catalog-name-size: 14px;
     padding: 12px 8px 8px;
   }
 }
 
-#appMain .card-visual img.photo-contain {
+:is(#appMain, #garageView) .card-visual img.photo-contain {
   object-fit: contain;
 }
 
-#appMain .card-copy {
+:is(#appMain, #garageView) .card-copy {
   border-bottom: 0;
   background: transparent;
   padding: 7px 12px 10px;
@@ -949,10 +955,10 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 @media (width <= 720px) {
-  #appMain .card-copy { padding-inline: 8px; }
+  :is(#appMain, #garageView) .card-copy { padding-inline: 8px; }
 }
 
-#appMain .card-copy::before {
+:is(#appMain, #garageView) .card-copy::before {
   background: var(--surface-wash);
 }
 
@@ -1178,8 +1184,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   box-shadow: none;
 }
 
-#detailDrawer .drawer-actions #drawerCompareBtn[aria-pressed="true"] svg,
-#detailDrawer #vehiclePager #pagerCompareBtn[aria-pressed="true"] svg {
+#detailDrawer .drawer-actions #drawerCompareBtn[aria-pressed="true"] svg {
   stroke-width: 2.3;
 }
 
@@ -1296,7 +1301,6 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   border-top: 0;
 }
 
-#detailDrawer #vehiclePager::after,
 :is(#filterDrawer, #sortDrawer) .filter-drawer-foot::after {
   content: "";
   position: absolute;
@@ -2201,49 +2205,23 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 #compareCandidates {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0;
+  display: flex;
+  flex-direction: column;
 }
 
-#compareCandidates button {
-  --compare-row-art: clamp(88px, 21vw, 108px);
-  display: grid;
-  grid-template-columns: var(--compare-row-art) minmax(0, 1fr) 16px;
-  align-items: center;
-  min-height: 60px;
-  gap: 11px;
-  padding: 6px 10px 6px 6px;
-  border-radius: 0;
-  background: transparent;
-  color: var(--ink-primary);
-  border: 0;
-  border-top: 1px solid var(--line-hairline);
+#compareCandidates .compare-candidate-action {
+  flex: 0 0 16px;
+  text-align: center;
+  font-style: normal;
+  color: var(--lookup-accent-ink);
 }
 
-#compareCandidates :is(.compare-car-art, .compare-no-photo) { width: var(--compare-row-art); }
-#compareCandidates button > i {
-  margin: 0;
-  justify-self: end;
-}
-#compareCandidates .compare-candidate-copy b { display: block; line-height: 1.24; }
-#compareCandidates .compare-candidate-copy small { margin-top: 3px; line-height: 1.28; }
-@media (max-width: 360px) {
-  #compareCandidates button { --compare-row-art: 76px; gap: 8px; }
-}
-
-#compareCandidates button:last-child {
-  border-bottom: 1px solid var(--line-hairline);
-}
-
-@media (hover: hover) and (pointer: fine) {
-}
-
-#compareCandidates button[aria-pressed="true"] {
+#compareCandidates .search-row[aria-pressed="true"] {
   background: var(--lookup-selection);
   color: var(--paper-cream);
 }
 
-#compareCandidates button[aria-pressed="true"] :is(small, i) {
+#compareCandidates .search-row[aria-pressed="true"] :is(.search-row-title, .search-row-proto, .search-row-title .vehicle-model-year, .search-row-empty) {
   color: inherit;
 }
 
@@ -2652,7 +2630,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
     padding-bottom: 10px;
   }
 
-  :is(#brandBrowser, #brandSheet) [data-brand-mode] {
+  :is(#brandBrowser, #brandSheet) [data-brand-mode], .brand-mode-ink {
     font-size: 13px;
   }
 
@@ -2720,7 +2698,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
     border-bottom-color: #403b57;
   }
 
-  :is(#brandBrowser, #brandSheet) .brand-mode::before {
+  .brand-mode-ink {
     inset-block: 7px;
   }
 
@@ -2916,7 +2894,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   .topbar .brand-badge,
   :is(#brandBrowser, #brandSheet) .brand-mode::before,
   :is(#brandBrowser, #brandSheet) [data-brand-mode],
-  .brand-mode-light,
+  .brand-mode-ink,
   .topbar .search-track,
   #appMain .expand-switch .stat-toggle,
   .floating-expand-btn,

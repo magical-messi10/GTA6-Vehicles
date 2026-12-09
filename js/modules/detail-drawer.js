@@ -356,9 +356,9 @@
     function updateDrawerCompareBtn() {
       const btn = document.getElementById("drawerCompareBtn");
       const pagerBtn = document.getElementById("pagerCompareBtn");
-      const selected = ctx.state.compareIds.includes(ctx.state.activeDrawerId);
+      const selected = ctx.state.comparePoolIds.includes(ctx.state.activeDrawerId);
       const openBtn = document.getElementById("btnShowDrawerCompare");
-      openBtn.hidden = ctx.state.compareIds.length < 2;
+      openBtn.hidden = ctx.state.comparePoolIds.length < 2;
       if (presentedCompare === selected) return;
       presentedCompare = selected;
       const svg = selected ? U.compareSelectedGlyph : U.compareGlyph;
@@ -367,7 +367,7 @@
       btn.setAttribute("aria-label", selected ? "从对比移除此车" : "加入对比");
       btn.title = selected ? "已加入对比" : "加入对比";
       if (pagerBtn) {
-        pagerBtn.innerHTML = svg;
+        pagerBtn.textContent = selected ? "已加入对比" : "加入对比";
         pagerBtn.setAttribute("aria-pressed", String(selected));
         pagerBtn.setAttribute("aria-label", selected ? "从对比移除此车" : "加入对比");
         pagerBtn.title = btn.title;
@@ -886,6 +886,7 @@
           }
         }
       });
+      detailSpring.setSpeed?.(0.92);
       ctx.phoneSheet.addEventListener("change", () => detailSpring.reset());
     }
 

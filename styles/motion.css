@@ -3,9 +3,9 @@
   --ease-snap: cubic-bezier(.22, 1, .36, 1);
   --ease-back: cubic-bezier(.34, 1.56, .64, 1);
   --dur-press: 110ms;
-  --dur-ui: 340ms;
-  --dur-panel: 440ms;
-  --dur-showcase: 740ms;
+  --dur-ui: 370ms;
+  --dur-panel: 480ms;
+  --dur-showcase: 810ms;
 }
 
 @keyframes roll {

@@ -4,6 +4,7 @@
   const M = window.GTA_APP.modules;
   M.bindCatalogTuning = function (ctx) {
     const app = document.getElementById("appMain");
+    const garage = document.getElementById("garageView");
     const panel = document.getElementById("catalogTuning");
     const trigger = document.getElementById("btnCatalogTuning");
     const menu = document.getElementById("personalDrawer");
@@ -50,7 +51,7 @@
       for (const field of fields) {
         const [id,,,,,,,unit] = field;
         const value = Math.min(chosen[id] ?? defaultsFor(field), maximum(field));
-        app.style.setProperty("--tune-" + id, css(value, unit));
+        for (const surface of [app, garage]) surface.style.setProperty("--tune-" + id, css(value, unit));
         const { input, output } = controls.get(id);
         input.max = maximum(field);
         input.value = value;
@@ -59,9 +60,12 @@
       }
       const centered = chosen.align !== "left";
       app.toggleAttribute("data-tune-center-caption", centered);
+      garage.toggleAttribute("data-tune-center-caption", centered);
       form.elements.catalogCaptionAlign.value = centered ? "center" : "left";
       app.toggleAttribute("data-tune-image", app.style.getPropertyValue("--tune-car") !== "" || app.style.getPropertyValue("--tune-ratio") !== "");
+      garage.toggleAttribute("data-tune-image", app.style.getPropertyValue("--tune-car") !== "" || app.style.getPropertyValue("--tune-ratio") !== "");
       app.toggleAttribute("data-tune-width", app.style.getPropertyValue("--tune-width") !== "");
+      garage.toggleAttribute("data-tune-width", app.style.getPropertyValue("--tune-width") !== "");
       document.getElementById("catalogTuningProfile").textContent = (narrow.matches ? "手机布局" : "桌面布局") + " · 仅保存在此浏览器";
       form.querySelector("[data-tune-reset]").disabled = !Object.keys(chosen).length;
     }

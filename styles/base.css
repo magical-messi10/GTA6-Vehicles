@@ -1979,7 +1979,7 @@
   }
   .compare-empty-slot { border-style: dashed; color: var(--text-secondary); font-size: 13px; }
   .picked-car { display: grid; grid-template-columns: clamp(32px, 5vw, 66px) minmax(0,1fr) 44px; align-items: center; gap: 4px; padding: 4px; }
-  .picked-car :is(img, .compare-no-photo), #compareCandidates :is(img, .compare-no-photo) {
+  .picked-car :is(img, .compare-no-photo) {
     display: block; width: 66px; max-width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--bg-surface-3);
   }
   .picked-name { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; min-width: 0; overflow-wrap: anywhere; font-size: 12px; }
@@ -2003,27 +2003,6 @@
     font-size: 16px;
   }
 
-  #compareCandidates {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 6px;
-
-  }
-  #compareCandidates button {
-    min-height: 44px;
-    padding: 7px 10px;
-    border-radius: 10px;
-    background: var(--fill-quaternary);
-    text-align: left;
-    font-size: 14px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  #compareCandidates button[aria-pressed="true"] { background: var(--accent-soft); }
-  #compareCandidates small { display: block; font-size: 12px; line-height: 1.4; color: var(--text-muted); }
-  #compareCandidates button i { margin-left: auto; color: var(--accent); }
-  #compareCandidates button > span { min-width: 0; overflow-wrap: anywhere; }
   #compareCandidates button:disabled { opacity: .54; }
   #pickerMessage { padding: 5px 2px; color: var(--text-secondary); font-size: 12px; }
 
@@ -2616,7 +2595,6 @@
     .compare-head-actions .btn { padding-inline: 8px; }
     #compareSelected { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
     .picked-car { grid-template-columns: 44px minmax(0,1fr) 30px; }
-    #compareCandidates { grid-template-columns: 1fr; }
     #compareSearch, .select-ctrl { font-size: 16px; }
     #compareSearch { height: 48px; }
     .compare-table td, .compare-table th { padding: 8px; }

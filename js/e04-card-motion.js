@@ -1,11 +1,11 @@
-/* GTA 6 Vehicle Index · E04 Card Boundary Motion (Scheme D: Anchored Reveal, 360ms)
+/* GTA 6 Vehicle Index · E04 Card Boundary Motion (Scheme D: Anchored Reveal, 400ms)
    Finalized production controller combining continuous boundary height motion,
    visible-area-driven reveal (2.4px value / 4.0px performance micro-shift),
    width-driven bar growth preserving 2px end-caps, and reading-anchor arbitration. */
 (() => {
   "use strict";
 
-  const DURATION_MS = 360;
+  const DURATION_MS = 400;
 
   const clamp = (v, min, max) => (v < min ? min : v > max ? max : v);
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -127,9 +127,8 @@
 
     // Card height changes do not require measuring every offscreen card.
     const cards = [];
-    for (const grid of scroller.querySelectorAll("#contentRoot .cards-grid")) {
-      const bounds = grid.getBoundingClientRect();
-      if (bounds.bottom < safeTop - 180 || bounds.top > vpBottom + 180) continue;
+    const grids = scroller.querySelectorAll("#contentRoot .cards-grid");
+    for (const grid of window.GTA_MOTION.gridsInViewport(grids, safeTop - 180, vpBottom + 180)) {
       cards.push(...grid.children);
     }
     let best = null;

@@ -414,6 +414,7 @@
       });
       document.getElementById("appScroll")?.addEventListener("scroll", hideGlossary, { passive: true });
       document.getElementById("drawerBody")?.addEventListener("scroll", hideGlossary, { passive: true });
+      window.addEventListener("resize", hideGlossary, { passive: true });
     }
 
     return {

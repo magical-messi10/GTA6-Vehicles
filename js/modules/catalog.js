@@ -84,6 +84,16 @@
     }
 
     const handoffPhotos = new WeakMap();
+    function revealHandoffPhoto(status) {
+      if (!status) return;
+      if (!status.isConnected || ctx.reducedMotion.matches) {
+        status.remove();
+        return;
+      }
+      status.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 135, fill: "both" })
+        .onfinish = () => status.remove();
+    }
+
     function prepareHandoffPhoto(card) {
       const img = card.querySelector(".card-visual img");
       if (!img) return Promise.resolve();
@@ -100,10 +110,7 @@
       const src = img.getAttribute("src");
       const task = img.decode().then(() => {
         if (img.getAttribute("src") !== src || card.dataset.id !== img.closest(".lookup-card")?.dataset.id) return;
-        if (label?.isConnected && !ctx.reducedMotion.matches) {
-          label.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 135, fill: "both" })
-            .onfinish = () => label.remove();
-        } else label?.remove();
+        revealHandoffPhoto(label);
       }, () => {
         if (img.getAttribute("src") !== src) return;
         if (label) label.textContent = "车图暂不可用";
@@ -145,14 +152,14 @@
 
 
 
-    function cardPhoto(v) {
+    function cardPhoto(v, garage = false) {
       const photo = getVehiclePhoto(v);
       const cutout = photo?.cutout;
       const framing = cutout && cutoutLayout(photo.cutoutBounds);
       const embeddedShadow = cutout?.startsWith("assets/vehicles/cutouts-shadow-preview/");
       const thumbnail = getVehicleThumbnail(v);
       const imgClasses = [thumbnail?.transparent || thumbnail?.preserve ? "photo-contain" : "", thumbnail?.studio ? "is-studio" : ""].filter(Boolean).join(" ");
-      const visual = photo ? `<img width="${photo.width}" height="${photo.height}"${imgClasses ? ` class="${imgClasses}"` : ""} data-src="${U.escHtml(cutout || photo.thumb || photo.src)}" decoding="async" draggable="false" alt="">`
+      const visual = photo ? `<img width="${photo.width}" height="${photo.height}"${imgClasses ? ` class="${imgClasses}"` : ""} ${garage ? 'loading="lazy" src' : "data-src"}="${U.escHtml(cutout || photo.thumb || photo.src)}" decoding="async" draggable="false" alt="">`
         : '<span class="card-photo-empty">暂无车图</span>';
       return `<span class="card-visual${cutout ? " has-cutout" : ""}${framing ? " has-catalog-framing" : ""}${embeddedShadow ? " has-embedded-shadow" : ""}"${framing ? ' style="' + framing + '"' : ''}>\n      ${visual}\n    </span>`;
     }
@@ -288,9 +295,9 @@
       }
     }
 
-    function cardFaceMarkup({ suffix, name = "", descriptions = "", visual, title = "", english = "", isReference, facts, favorite }) {
+    function cardFaceMarkup({ suffix, name = "", descriptions = "", visual, title = "", english = "", isReference, facts, favorite, garageId }) {
       return `<div class="car-line">
-      <button type="button" class="result-card-main" aria-label="查看 ${name} 详情"${descriptions ? ' aria-describedby="' + descriptions + '"' : ""}>
+      <button type="button" class="result-card-main"${garageId ? ` data-garage-open="${U.escHtml(garageId)}"` : ""} aria-label="查看 ${name} 详情"${descriptions ? ' aria-describedby="' + descriptions + '"' : ""}>
         ${visual}
         <span class="card-copy">
           <span class="car-words">
@@ -314,12 +321,12 @@
         note => '<span class="catalog-edition-note">' + note + '</span>');
     }
 
-    function cardMarkup(v, groupKey = "flat") {
+    function cardMarkup(v, groupKey = "flat", garage = false) {
       const name = U.escHtml(U.vehicleDisplayName(v));
       const suffix = encodeURIComponent(groupKey) + "-" + v.rowNum;
       const englishId = "english-" + suffix;
       const pricesId = "prices-" + suffix;
-      const favorite = U.isFavorite(ctx.state.garage[v.id]);
+      const favorite = !garage && U.isFavorite(ctx.state.garage[v.id]);
       const facts = cardFacts(v, pricesId);
       const tone = ctx.cardPhotoTones[v.nameEn];
       const paint = tone ? ` style="--photo-top:${tone[0]};--photo-bottom:${tone[1]}"` : "";
@@ -327,10 +334,10 @@
 
       const isReference = getVehiclePhoto(v)?.reference;
       const descriptions = [v.nameZh && englishId, pricesId, favorite && "favorite-" + suffix].filter(Boolean).join(" ");
-      return `<article class="lookup-card" data-id="${U.escHtml(v.id)}" data-card-key="${U.escHtml(cardKey)}"${paint}>
-      ${cardFaceMarkup({ suffix, name, descriptions, visual: cardPhoto(v), title: cardTitleMarkup(v.nameZh || v.nameEn),
-        english: v.nameZh ? U.vehicleNameMarkup(v.nameEn) : "", isReference, facts, favorite })}
-      <div class="card-panels" hidden></div>
+      return `<article class="lookup-card${garage ? ' garage-card" data-garage-card-id="' + U.escHtml(v.id) : ""}" data-id="${U.escHtml(v.id)}" data-card-key="${U.escHtml(cardKey)}"${paint}>
+      ${cardFaceMarkup({ suffix, name, descriptions, visual: cardPhoto(v, garage), title: cardTitleMarkup(v.nameZh || v.nameEn),
+        english: v.nameZh ? U.vehicleNameMarkup(v.nameEn) : "", isReference, facts, favorite, garageId: garage ? v.id : null })}
+      ${garage ? "" : '<div class="card-panels" hidden></div>'}
     </article>`;
     }
 
@@ -477,7 +484,7 @@
       cardsRenderId++;
     }
 
-    function renderCardsView(root, list) {
+    function renderCardsView(root, list, scrollerTop) {
       cancelTableBuild();
       cancelCardsBuild();
       const renderId = cardsRenderId;
@@ -522,7 +529,8 @@
           return section;
         };
 
-        const scrollerTop = document.getElementById("appScroll")?.scrollTop || 0;
+
+        scrollerTop ??= document.getElementById("appScroll")?.scrollTop || 0;
         let firstCount = groups.length;
         if (groups.length > 3 && scrollerTop <= 140) {
           let batchCards = 0;
@@ -743,7 +751,7 @@
         if (btn.textContent !== nextLabel) btn.textContent = nextLabel;
       }
       const compareSync = ctx.compare?.syncCompareButton;
-      const compareSet = new Set(ctx.state.compareIds);
+      const compareSet = new Set(ctx.state.comparePoolIds);
       const idsKey = list.map(v => v.id).join("\0");
       const orderChanged = idsKey !== lastTableIdsKey;
       const isComplete = tableTbody.children.length === list.length && !orderChanged;
@@ -776,7 +784,7 @@
         if (!slice.length) return;
         createMissingTableRows(slice);
         const latestCompareSync = ctx.compare?.syncCompareButton;
-        const latestCompareSet = new Set(ctx.state.compareIds);
+        const latestCompareSet = new Set(ctx.state.comparePoolIds);
         const frag = document.createDocumentFragment();
         for (const v of slice) {
           const entry = syncTableRowState(v, latestCompareSet, latestCompareSync);
@@ -802,9 +810,8 @@
       const top = document.getElementById("appTopbar").getBoundingClientRect().bottom;
       const grids = document.querySelectorAll("#contentRoot .cards-grid");
       const visible = new Set();
-      for (const grid of grids) {
-        const bounds = grid.getBoundingClientRect();
-        if (bounds.bottom < top || bounds.top > viewport.bottom) continue;
+      for (const grid of ctx.motion.gridsInViewport(grids, top, viewport.bottom)) {
+        if (visible.size >= 12) break;
         for (const node of grid.children) {
           if (visible.size === 12) break;
           const cardBounds = node.getBoundingClientRect();
@@ -848,12 +855,14 @@
 
     return {
       prepareHandoffPhoto,
+      revealHandoffPhoto,
       settleVisibleCardExpansions,
       warmOtherBrandCards,
       getVehiclePhoto,
       getVehicleThumbnail,
       prototypeRows,
       cardFaceMarkup,
+      garageCardMarkup: v => cardMarkup(v, "garage", true),
       renderCardsView,
       renderTableView,
       syncGarageBadge,

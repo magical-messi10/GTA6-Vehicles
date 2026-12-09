@@ -538,3 +538,8 @@ html[data-focus-input="pointer"] .topbar .search-input:focus-visible { outline: 
     right: var(--content-right, 0px);
   }
 }
+
+@media (max-width: 1099px) and (prefers-reduced-motion: reduce) {
+  /* The reduced-motion dock swaps geometry and logo visibility in the same frame. */
+  #appTopbar .search-content { transition: none !important; }
+}

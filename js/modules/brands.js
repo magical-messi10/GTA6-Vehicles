@@ -6,8 +6,8 @@
   function createBrandsModule(ctx) {
     const U = GTA_APP.utils;
     const brandModes = {
-      game: { label: "游戏品牌", brands: new Map(), pinned: ["vapid", "declasse", "bravado", "karin", "albany", "ubermacht", "dinka", "willard"], suggested: ["maibatsu", "pegassi", "benefactor", "grotti", "pfister", "western", "canis", "overflod"] },
-      real: { label: "现实品牌", brands: new Map(), pinned: ["福特", "雪佛兰", "道奇", "丰田", "本田", "宝马", "别克", "奔驰"], suggested: ["保时捷", "奥迪", "法拉利", "兰博基尼", "凯迪拉克", "吉普", "雅马哈", "大众"] }
+      game: { label: "游戏品牌", brands: new Map(), pinned: ["vapid", "declasse", "bravado", "karin", "pegassi", "ubermacht", "pfister", "grotti"], suggested: ["maibatsu", "pegassi", "benefactor", "grotti", "pfister", "western", "canis", "overflod"] },
+      real: { label: "现实品牌", brands: new Map(), pinned: ["福特", "雪佛兰", "道奇", "丰田", "兰博基尼", "宝马", "保时捷", "法拉利"], suggested: ["保时捷", "奥迪", "法拉利", "兰博基尼", "凯迪拉克", "吉普", "雅马哈", "大众"] }
     };
 
     function putBrand(mode, key, primary, secondary, aliases = []) {
@@ -289,11 +289,22 @@
         const i = tiles.indexOf(event.target);
         if (i < 0) return;
         let next;
-        const cols = ctx.desktopWorkbench.matches ? 2 : 4;
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          event.preventDefault();
+          // CSS can change the number of columns independently of the workspace breakpoint.
+          const tracks = getComputedStyle(tiles[i].parentElement).gridTemplateColumns;
+          const cols = tracks === "none" ? tiles.length : tracks.trim().split(/\s+/).length;
+          const step = event.key === "ArrowDown" ? cols : -cols;
+          for (let j = i + step; j >= 0 && j < tiles.length; j += step) {
+            if (!tiles[j].disabled) {
+              tiles[j].focus({ preventScroll: true });
+              break;
+            }
+          }
+          return;
+        }
         if (event.key === "ArrowRight") next = Math.min(i + 1, tiles.length - 1);
         else if (event.key === "ArrowLeft") next = Math.max(0, i - 1);
-        else if (event.key === "ArrowDown") next = i + cols < tiles.length ? i + cols : i;
-        else if (event.key === "ArrowUp") next = i - cols >= 0 ? i - cols : i;
         else if (event.key === "Home") next = 0;
         else if (event.key === "End") next = tiles.length - 1;
         else return;
@@ -305,10 +316,25 @@
       });
 
       let railFlight;
-      let railFade;
+      let railFades = [];
       let directoryFlight;
       let outgoingRail;
       let pendingBrandRaf = 0;
+      let pendingMode = null;
+
+      function clearBrandFlights() {
+        outgoingRail?.node.remove();
+        outgoingRail?.flight.cancel();
+        outgoingRail?.fades.forEach(fade => fade.cancel());
+        outgoingRail = null;
+        railFlight?.cancel();
+        railFades.forEach(fade => fade.cancel());
+        railFades = [];
+        directoryFlight?.cancel();
+      }
+      ctx.reducedMotion.addEventListener("change", () => {
+        if (ctx.reducedMotion.matches) clearBrandFlights();
+      });
 
       function commitBrandMode(mode) {
         const previous = ctx.state.brandMode;
@@ -317,19 +343,15 @@
         const directoryScroller = mobileBrands.matches ? sheetBody : brandScrollEl;
         if (brandDirectoryOpen) directoryPositions[previous] = directoryScroller.scrollTop;
         const oldRail = !ctx.reducedMotion.matches && rail.getClientRects().length ? rail.cloneNode(true) : null;
-        const oldOpacity = oldRail ? Number(getComputedStyle(rail).opacity) : 1;
+
+        const oldTiles = oldRail ? [...rail.querySelectorAll("[data-brand-key]")] : [];
+        const oldOpacity = railFades.some(fade => fade.playState === "running" || fade.pending) ? oldTiles.map(tile => Number(getComputedStyle(tile).opacity)) : [];
         const outgoingPose = ctx.motion.layoutPose(railFlight);
         const returningPose = outgoingRail?.flight.playState === "running"
           ? ctx.motion.layoutPose(outgoingRail.flight) : null;
         const returningOpacity = outgoingRail?.node.isConnected
-          ? Number(getComputedStyle(outgoingRail.node).opacity) : 0;
-        outgoingRail?.node.remove();
-        outgoingRail?.flight.cancel();
-        outgoingRail?.fade.cancel();
-        outgoingRail = null;
-        railFlight?.cancel();
-        railFade?.cancel();
-        directoryFlight?.cancel();
+          ? [...outgoingRail.node.querySelectorAll("[data-brand-key]")].map(tile => Number(getComputedStyle(tile).opacity)) : [];
+        clearBrandFlights();
 
         ctx.state.brandMode = mode;
         renderBrandOptions();
@@ -349,29 +371,47 @@
         oldRail.inert = true;
         oldRail.setAttribute("aria-hidden", "true");
         rail.after(oldRail);
-        const flight = ctx.motion.moveLayout(oldRail, { ...outgoingPose, toX: -direction * distance, duration: 290 });
-        const outgoingFade = oldRail.animate([{ opacity: oldOpacity }, { opacity: 0 }], {
-          duration: 125, easing: "ease-in-out", fill: "both"
-        });
-        outgoingRail = { node: oldRail, flight, fade: outgoingFade };
+        const flight = ctx.motion.moveLayout(oldRail, { ...outgoingPose, toX: -direction * distance, duration: 325 });
+
+        // Keep the rail’s slide intact, but hand each badge across before the next.
+        const slotDelay = index => (returningOpacity.length ? 0 : 14) + index * 17;
+        const fades = [...oldRail.querySelectorAll("[data-brand-key]")].map((tile, index) =>
+          tile.animate([{ opacity: oldOpacity[index] ?? 1 }, { opacity: 0 }], {
+            delay: slotDelay(index), duration: 38, easing: "ease-in", fill: "both"
+          })
+        );
+        outgoingRail = { node: oldRail, flight, fades };
         flight.onfinish = () => {
           oldRail.remove();
-          outgoingFade.cancel();
+          fades.forEach(fade => fade.cancel());
           flight.cancel();
           if (outgoingRail?.node === oldRail) outgoingRail = null;
         };
-        const landing = ctx.motion.moveLayout(rail, { ...(returningPose || { x: direction * distance }), duration: 290 });
+        const landing = ctx.motion.moveLayout(rail, { ...(returningPose || { x: direction * distance }), duration: 325 });
         railFlight = landing;
         landing.onfinish = () => landing.cancel();
-        railFade = rail.animate([{ opacity: returningOpacity }, { opacity: 1 }], {
-          delay: returningOpacity ? 0 : 68, duration: 185, easing: "ease-out", fill: "backwards"
-        });
+        railFades = [...rail.querySelectorAll("[data-brand-key]")].map((tile, index) =>
+          tile.animate([{ opacity: returningOpacity[index] ?? 0 }, { opacity: 1 }], {
+            delay: slotDelay(index) + (returningOpacity[index] > .2 ? 0 : 31),
+            duration: 75, easing: "ease-out", fill: "backwards"
+          })
+        );
         if (brandDirectoryOpen) {
           directoryFlight = all.animate([{ opacity: .72 }, { opacity: 1 }], { duration: 220, easing: "ease-out" });
         }
       }
 
+      function paintBrandSelection(key) {
+        for (const container of [rail, all]) {
+          for (const tile of container.querySelectorAll("[data-brand-key]")) {
+            const pressed = String(tile.dataset.brandKey === key);
+            if (tile.getAttribute("aria-pressed") !== pressed) tile.setAttribute("aria-pressed", pressed);
+          }
+        }
+      }
+
       function applyBrandMode(mode) {
+        if (mode === ctx.state.brandMode && pendingMode === null) return;
         if (pendingBrandRaf) {
           cancelAnimationFrame(pendingBrandRaf);
           pendingBrandRaf = 0;
@@ -380,9 +420,14 @@
         document.querySelectorAll("[data-brand-mode]").forEach(button => {
           button.setAttribute("aria-pressed", String(mode === button.dataset.brandMode));
         });
-        if (mode === ctx.state.brandMode) return;
+        pendingMode = mode === ctx.state.brandMode ? null : mode;
+        if (pendingMode === null) {
+          paintBrandSelection(ctx.state.brandFilters[mode]);
+          return;
+        }
         pendingBrandRaf = requestAnimationFrame(() => {
           pendingBrandRaf = 0;
+          pendingMode = null;
           commitBrandMode(mode);
         });
       }
@@ -394,19 +439,19 @@
           return;
         }
         const chosen = event.target.closest("[data-brand-key]");
-        if (!chosen || chosen.disabled) return;
+        // Until the next rail takes over, the rendered badges belong to the old mode.
+        if (!chosen || chosen.disabled || pendingMode !== null) return;
+        // Pointer hit testing includes transparent tiles. Do not select text the visitor cannot see yet.
+        if (event.detail > 0 && rail.contains(chosen) && railFades.some(fade => fade.playState === "running") &&
+            Number(getComputedStyle(chosen).opacity) < .5) return;
         const key = chosen.dataset.brandKey;
         const mode = ctx.state.brandMode;
         const nextKey = chosen.getAttribute("aria-pressed") === "true" ? "" : key;
         const fromDirectory = all.contains(chosen);
+        pendingMode = null;
 
         // Paint logo selection state immediately on Frame 0 (GPU ::before opacity fade).
-        for (const tile of rail.querySelectorAll("[data-brand-key]")) {
-          tile.setAttribute("aria-pressed", String(tile.dataset.brandKey === nextKey));
-        }
-        for (const tile of all.querySelectorAll("[data-brand-key]")) {
-          tile.setAttribute("aria-pressed", String(tile.dataset.brandKey === nextKey));
-        }
+        paintBrandSelection(nextKey);
 
         if (pendingBrandRaf) {
           cancelAnimationFrame(pendingBrandRaf);

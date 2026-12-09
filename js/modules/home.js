@@ -29,6 +29,9 @@
 
     let currentView = document.body.classList.contains("is-home-view") ? "home" : "lookup";
     let isMorphing = false;
+    let returningHome = false;
+    let queuedLookup = null;
+    let homeReady = false;
     const themeColor = document.querySelector('meta[name="theme-color"]');
 
     function measureHeroLockup() {
@@ -65,6 +68,7 @@
     function applyViewDOM(view, { pushHash = false } = {}) {
       const next = VALID_VIEWS.has(view) ? view : "home";
       const previous = currentView;
+      if (previous === "lookup" && next !== "lookup") ctx.searchOverlay?.close({ forNavigation: true });
       currentView = next;
       if (previous === "garage" && next !== "garage") ctx.garage.leave();
       if (next === "garage" && previous !== "garage") ctx.garage.enter(previous);
@@ -77,6 +81,7 @@
       document.body.classList.toggle("is-portal-view", isPortal);
       ctx.syncLookupPresentation?.();
       viewEl.hidden = !isHome;
+      if (isHome) ensureHomeReady();
       ["brands", "prototypes", "modshops"].forEach(name => {
         const sub = document.getElementById("view-" + name);
         if (!sub) return;
@@ -168,7 +173,7 @@
       curtain.className = "morph-curtain";
       curtain.style.background = "var(--night-elevated)";
       stage.appendChild(curtain);
-      const dur = ctx.reducedMotion.matches ? 20 : 340;
+      const dur = ctx.reducedMotion.matches ? 20 : 370;
       const easing = "cubic-bezier(0.19, 1, 0.22, 1)";
       await curtain.animate(
         [
@@ -276,7 +281,11 @@
     }
 
     async function morphHomeToLookup(opts = {}) {
-      if (isMorphing || currentView !== "home") return;
+      if (currentView !== "home") return;
+      if (isMorphing) {
+        if (returningHome) queuedLookup = opts;
+        return;
+      }
       const scroller = document.getElementById("appScroll");
       const enterLookup = () => {
         if (scroller) scroller.scrollTop = 0;
@@ -316,10 +325,10 @@
       enterLookup();
       const titleRect = heading.getBoundingClientRect();
       heading.classList.add("morph-hidden-target");
-      const fly = flyTitle(stage, lockup, heading, titleRect, 340);
+      const fly = flyTitle(stage, lockup, heading, titleRect, 375);
       const anims = [
         ...fly,
-        curtain.animate([{ opacity: 1 }, { opacity: 0 }], handoffOptions(340)),
+        curtain.animate([{ opacity: 1 }, { opacity: 0 }], handoffOptions(375)),
         prompt.animate([
           { opacity: 1, transform: "translateX(0)" },
           { opacity: 0, transform: "translateX(12px)" }
@@ -332,7 +341,7 @@
           { opacity: 0, transform: "translateY(10px)" },
           { opacity: 1, transform: "translateY(0)" }
         ], handoffOptions(220, 160)),
-        main.animate([{ opacity: 0 }, { opacity: 1 }], handoffOptions(200, 180))
+        main.animate([{ opacity: 0 }, { opacity: 1 }], handoffOptions(235, 180))
       ];
 
       await Promise.all(anims.map(animation => animation.finished.catch(() => {})));
@@ -341,6 +350,16 @@
       stage.remove();
       isMorphing = false;
       if (currentView === "lookup") focusAfterViewChange("lookup", opts);
+    }
+
+    function finishHomeMorph() {
+      isMorphing = false;
+      returningHome = false;
+      const retry = queuedLookup;
+      queuedLookup = null;
+      if (currentView !== "home") return;
+      if (retry) morphHomeToLookup(retry);
+      else focusAfterViewChange("home");
     }
 
     async function morphLookupToHome() {
@@ -370,6 +389,7 @@
       }
 
       isMorphing = true;
+      returningHome = true;
       const exits = lookupItems.map((el, index) => el.animate([
         { opacity: getComputedStyle(el).opacity, transform: "translateY(0)" },
         { opacity: 0, transform: "translateY(10px)" }
@@ -377,7 +397,7 @@
       await Promise.all(exits.map(animation => animation.finished.catch(() => {})));
       if (currentView !== "lookup") {
         exits.forEach(animation => animation.cancel());
-        isMorphing = false;
+        finishHomeMorph();
         return;
       }
 
@@ -388,15 +408,14 @@
       const lockup = measureHeroLockup();
       if (!lockup) {
         stage.remove();
-        isMorphing = false;
-        focusAfterViewChange("home");
+        finishHomeMorph();
         return;
       }
 
       lockup.svg.classList.add("morph-hidden-target");
       const anims = [
-        ...flyTitle(stage, lockup, heading, titleRect, 280, "reverse"),
-        curtain.animate([{ opacity: 1 }, { opacity: 0 }], handoffOptions(280)),
+        ...flyTitle(stage, lockup, heading, titleRect, 310, "reverse"),
+        curtain.animate([{ opacity: 1 }, { opacity: 0 }], handoffOptions(310)),
         entry.animate([
           { opacity: 0, transform: "translateX(12px)" },
           { opacity: 1, transform: "translateX(0)" }
@@ -406,8 +425,7 @@
       lockup.svg.classList.remove("morph-hidden-target");
       anims.forEach(animation => animation.cancel());
       stage.remove();
-      isMorphing = false;
-      if (currentView === "home") focusAfterViewChange("home");
+      finishHomeMorph();
     }
 
     function resetHomeHeroState() {
@@ -845,15 +863,20 @@
       });
     }
 
-    function init({ initialView = "home" } = {}) {
-      const start = VALID_VIEWS.has(initialView) ? initialView : "home";
-      applyViewDOM(start, { pushHash: false });
-      renderTargetView(start);
+    function ensureHomeReady() {
+      if (homeReady) return;
+      homeReady = true;
       initHeroMotion();
       initPeelStage();
       renderHomeMarques();
       renderHomePostcards();
       initHomeScrollReveals();
+    }
+
+    function init({ initialView = "home" } = {}) {
+      const start = VALID_VIEWS.has(initialView) ? initialView : "home";
+      applyViewDOM(start, { pushHash: false });
+      renderTargetView(start);
       bindHomeEvents();
     }
 

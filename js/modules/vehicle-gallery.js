@@ -167,7 +167,7 @@
     function settleRail(from, to, velocity, changingSlide) {
       const distance = to - from;
       // Critically damped: preserve usable release momentum, never overshoot.
-      const omega = changingSlide ? .014 : .024;
+      const omega = changingSlide ? .0132 : .024;
       const duration = Math.round(6 / omega);
       const speed = Math.max(0, Math.min(omega, velocity / distance));
       const progress = t => 1 - (1 + (omega - speed) * t) * Math.exp(-omega * t);
@@ -251,7 +251,7 @@
     }
 
     gallery.addEventListener("keydown", event => {
-      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      if (event.altKey || event.ctrlKey || event.metaKey || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
       const step = event.key === "ArrowLeft" ? -1 : 1;
       event.preventDefault();
       event.stopPropagation();

@@ -8,6 +8,7 @@
     const viewport = document.getElementById("appScroll");
     let stop = null;
     let stillVisible = null;
+    let headingGhost = null;
     let depthSlots = [];
     let liveDepthFlights = new Map();
 
@@ -27,6 +28,12 @@
       before.brandKey = mode ? (ctx.state.brandFilters[mode] || "") : "";
       // If loading is still holding the old row, that is the row the user sees.
       const held = stillVisible;
+      if (headingGhost?.node.isConnected) {
+        const { node, key } = headingGhost;
+        before.headingGhost = { key, opacity: Number(getComputedStyle(node).opacity) };
+      }
+      // Carry the displayed title dimness into an interrupted handoff.
+      for (const frame of before.groups.values()) frame.opacity = stop ? Number(getComputedStyle(frame.item).opacity) : 1;
       before.depthSlots = depthSlots.map(slot => ({
         card: slot.card,
         faces: slot.faces.map(face => {
@@ -59,7 +66,7 @@
       const status = copy.querySelector(".catalog-photo-status");
       if (status) {
         if (!keepStatus || photo?.naturalWidth) status.remove();
-        else copy.querySelector(".card-visual img")?.decode().then(() => status.remove(), () => {
+        else copy.querySelector(".card-visual img")?.decode().then(() => ctx.catalog.revealHandoffPhoto(status), () => {
           status.textContent = "车图暂不可用";
         });
       }
@@ -82,6 +89,7 @@
         (before.brandMode !== mode || before.brandKey !== ctx.state.brandFilters[mode]);
     }
 
+    const brandHandoffBeat = 42;
     const stillPose = { y: 0, scale: 1, vy: 0, vs: 0 };
 
     function sweptBounds(first, last, extraY = 0) {
@@ -130,7 +138,7 @@
       return face.motion;
     }
 
-    function playDepthCards(before, cards, outgoing, cardMatches, cardRects, layer, origin, motions, finish) {
+    function playDepthCards(before, cards, outgoing, cardMatches, cardRects, layer, origin, motions, finish, revealHeadings) {
       const unused = new Set(outgoing);
       const firstTop = cardRects.values().next().value?.top;
       const slots = [];
@@ -207,6 +215,7 @@
       // Both branches share a depth trajectory. The live branch uses
       // transform for the local y-offset, separate from FLIP's layout translate.
       const liveCards = [];
+      const incomingFades = [];
       const retreatTime = document.timeline.currentTime;
       function flyLive(item, start, target, duration, startTime) {
         const sample = flight(start, target, duration);
@@ -224,8 +233,15 @@
         if (plans.has(item)) continue;
         const source = cardMatches.get(item);
         const start = before.liveDepth?.get(source?.item || item) || stillPose;
-        flyLive(item, start, backPose(strengthFor(rect)), 105, retreatTime);
+        flyLive(item, start, backPose(strengthFor(rect)), 116, retreatTime);
         liveCards.push(item);
+        if (!source && strengthFor(rect) === 1) {
+          const fade = item.animate([{ opacity: 0 }, { opacity: 1 }], { delay: brandHandoffBeat, duration: 50, fill: "both" });
+          fade.pause();
+          fade.currentTime = 0;
+          incomingFades.push(fade);
+          motions.push(fade);
+        }
       }
       for (const [item, slot] of plans) {
         const { card, prior, previous } = slot;
@@ -242,7 +258,7 @@
         }
         const rear = slot.faces.find(face => Number(face.node.style.opacity) > .5) || slot.faces[0];
         slot.rear = rear;
-        motions.push(flyFace(rear, backPose(slot.strength), 105, retreatTime));
+        motions.push(flyFace(rear, backPose(slot.strength), 116, retreatTime));
       }
 
       // A later panel expansion or line wrap invalidates the viewport snapshots.
@@ -271,7 +287,9 @@
       const show = () => {
         if (!live || revealed) return;
         revealed = true;
-        const settle = Math.max(200, 300 - (performance.now() - start));
+        revealHeadings();
+        incomingFades.forEach(fade => fade.play());
+        const settle = Math.max(220, 326 - (performance.now() - start));
         const handoffTime = document.timeline.currentTime;
         const lives = liveCards.map(item => ({ item, ...liveDepthFlights.get(item) }));
         const faces = slots.map(slot => ({
@@ -288,7 +306,16 @@
             Math.abs(rear.frame.top - card.top) < 1 && Math.abs(rear.frame.height - card.height) < 1
             ? rear : addFace(slot, card, pose);
           front.pose = pose;
-          for (const face of slot.faces) face.node.style.opacity = face === front ? "1" : "0";
+          for (const face of slot.faces) {
+            if (face !== front && face !== rear) face.node.style.opacity = "0";
+          }
+          if (front !== rear) {
+            const rearOpacity = Number(rear.node.style.opacity);
+            rear.node.style.opacity = "0";
+            front.node.style.opacity = "1";
+            motions.push(rear.node.animate([{ opacity: rearOpacity }, { opacity: 0 }], { duration: brandHandoffBeat, fill: "both" }));
+            motions.push(front.node.animate([{ opacity: 0 }, { opacity: 1 }], { delay: brandHandoffBeat, duration: 50, fill: "both" }));
+          } else front.node.style.opacity = "1";
           motions.push(flyFace(front, stillPose, settle, handoffTime));
         }
         schedule(finish, settle + 20);
@@ -300,7 +327,7 @@
       return clearSlots;
     }
 
-    function play(before, cardMatches, cardRects, headingMatches) {
+    function play(before, cardMatches, cardRects, headingMatches, viewportRect) {
       if (ctx.reducedMotion.matches || ctx.overlays.getOpenLayer()) return;
       const cards = [...cardMatches].filter(([, first]) => !first).map(([item]) => item);
       const headings = [...headingMatches].filter(([, first]) => !first).map(([item]) => item);
@@ -315,14 +342,14 @@
       const firstTop = outgoing[0]?.top;
       const oldRow = outgoing.filter(frame => Math.abs(frame.top - firstTop) < 24).slice(0, 4);
       const usedHeadings = new Set(headingMatches.values());
-      const oldHeading = [...before.groups.values()].find(frame => !usedHeadings.has(frame));
+      const oldHeading = [...before.groups.values()].find(frame => frame.opacity > .02 && !usedHeadings.has(frame));
       const rowY = !brandHandoff && cards.length ? cards[0].getBoundingClientRect().top : 0;
       const waiting = brandHandoff ? [] : cards.filter(card => Math.abs(card.getBoundingClientRect().top - rowY) < 24)
         .slice(0, 4).map(card => ctx.catalog.prepareHandoffPhoto(card));
       const hasCardHandoff = brandHandoff ? cardMatches.size > 0 : cards.length > 0 && oldRow.length > 0;
       if (!hasCardHandoff && (!headings.length || !oldHeading)) return;
 
-      const edge = viewport.getBoundingClientRect();
+      const edge = viewportRect ?? viewport.getBoundingClientRect();
       const top = Math.max(edge.top, document.getElementById("appTopbar").getBoundingClientRect().bottom);
       const origin = { left: edge.left, top };
       const layer = document.createElement("div");
@@ -353,6 +380,7 @@
         if (stop === finish) {
           stop = null;
           stillVisible = null;
+          headingGhost = null;
           depthSlots = [];
         }
       };
@@ -365,19 +393,35 @@
       window.addEventListener("resize", cancelOnScroll, { once: true, passive: true });
       ctx.reducedMotion.addEventListener("change", cancelOnScroll, { once: true });
 
+      const headingAnimations = [];
+      const animateHeading = (heading, frames, timing) => {
+        const animation = heading.animate(frames, timing);
+        motions.push(animation);
+        if (brandHandoff) {
+          // The title waits with the old row, then takes the same handoff cue.
+          animation.pause();
+          animation.currentTime = 0;
+          headingAnimations.push(animation);
+        }
+      };
+
       if (headings.length && oldHeading) {
         const heading = snapshot(layer, oldHeading, origin);
-        motions.push(heading.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 100, fill: "both" }));
+        if (brandHandoff) headingGhost = { node: heading, key: oldHeading.item.parentElement.dataset.brandGroup };
+        animateHeading(heading, [{ opacity: oldHeading.opacity }, { opacity: 0 }], { duration: brandHandoff ? brandHandoffBeat : 100, easing: brandHandoff ? "ease-out" : "linear", fill: "both" });
       }
       for (const heading of headings) {
-        const frames = brandHandoff ? [{ opacity: 0 }, { opacity: 1 }] : [
+        const retained = brandHandoff && before.headingGhost?.key === heading.parentElement.dataset.brandGroup
+          ? before.headingGhost.opacity : 0;
+        const frames = brandHandoff ? [{ opacity: retained }, { opacity: 1 }] : [
           { opacity: 0, clipPath: "inset(0 0 100% 0)" },
           { opacity: 1, clipPath: "inset(0)" }
         ];
-        motions.push(heading.animate(frames, { delay: oldHeading ? 85 : 60, duration: brandHandoff ? 140 : 190, easing, fill: "backwards" }));
+        animateHeading(heading, frames, { delay: brandHandoff ? (oldHeading && retained <= .02 ? brandHandoffBeat : 0) : oldHeading ? 85 : 60, duration: brandHandoff ? 154 : 205, easing, fill: "backwards" });
       }
       if (brandHandoff) {
-        clearDepth = playDepthCards(before, cards, outgoing, cardMatches, cardRects, layer, origin, motions, finish);
+        clearDepth = playDepthCards(before, cards, outgoing, cardMatches, cardRects, layer, origin, motions, finish,
+          () => headingAnimations.forEach(animation => animation.play()));
         main.addEventListener("focusin", revealFocusedCard);
         return;
       }

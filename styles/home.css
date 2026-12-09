@@ -220,6 +220,11 @@ body:not(.is-home-view) #view-home {
   #view-home .home-nav::before { content: none; }
 }
 
+#detailDrawer #vehiclePager {
+  --home-nav-ground: var(--paper-ground);
+  background: var(--home-nav-ground);
+}
+
 .home-nav-safe-cap { display: none; }
 
 /* Animate the existing palette through the tint, not between gradient images. */
@@ -246,10 +251,18 @@ body:not(.is-home-view) #view-home {
     #view-home .home-nav.is-paper-nav + .home-nav-safe-cap {
       background-color: var(--paper-ground);
     }
-    #view-home .home-nav { background-color: transparent; }
-    #view-home .home-nav::before {
+    #view-home .home-nav,
+    #detailDrawer #vehiclePager { background-color: transparent; }
+    #view-home .home-nav::before { inset: var(--home-safe-top) 0 0; }
+    #detailDrawer #vehiclePager::after {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+    }
+    #view-home .home-nav::before,
+    #detailDrawer #vehiclePager::after {
       content: "";
-      inset: var(--home-safe-top) 0 0;
       --vi-home-acrylic-tint: var(--home-nav-ground);
       background: linear-gradient(
         to bottom,
@@ -264,8 +277,10 @@ body:not(.is-home-view) #view-home {
   }
   @media (max-width: 1099px) and (prefers-reduced-transparency: reduce) {
     #view-home .home-nav-safe-cap { display: none; }
-    #view-home .home-nav { background-color: var(--home-nav-ground); }
-    #view-home .home-nav::before { content: none; }
+    #view-home .home-nav,
+    #detailDrawer #vehiclePager { background-color: var(--home-nav-ground); }
+    #view-home .home-nav::before,
+    #detailDrawer #vehiclePager::after { content: none; }
   }
 }
 

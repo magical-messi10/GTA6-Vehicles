@@ -341,17 +341,18 @@
     function loadCompare() {
       try {
         const raw = localStorage.getItem(COMPARE_STORAGE_KEY);
-        if (!raw) return { ids: [], baselineId: null };
+        if (!raw) return { ids: [], poolIds: [], baselineId: null };
         const parsed = JSON.parse(raw);
-        const validIds = Array.isArray(parsed?.ids)
-          ? parsed.ids.filter(id => typeof id === "string" && VEHICLE_MAP[id]).slice(0, 4)
-          : [];
+        const validIdsOf = ids => Array.isArray(ids)
+          ? [...new Set(ids.filter(id => typeof id === "string" && VEHICLE_MAP[id]))] : [];
+        const validIds = validIdsOf(parsed?.ids).slice(0, 4);
+        const poolIds = [...new Set([...validIdsOf(parsed?.poolIds), ...validIds])];
         const baselineId = typeof parsed?.baselineId === "string" && validIds.includes(parsed.baselineId)
           ? parsed.baselineId
           : (validIds[0] || null);
-        return { ids: validIds, baselineId };
+        return { ids: validIds, poolIds, baselineId };
       } catch {
-        return { ids: [], baselineId: null };
+        return { ids: [], poolIds: [], baselineId: null };
       }
     }
 
@@ -359,6 +360,7 @@
       try {
         localStorage.setItem(COMPARE_STORAGE_KEY, JSON.stringify({
           ids: ctx.state.compareIds,
+          poolIds: ctx.state.comparePoolIds,
           baselineId: ctx.state.baselineId
         }));
       } catch {}
@@ -461,7 +463,7 @@
     }
 
     function compareButton(v) {
-      const selected = ctx.state.compareIds.includes(v.id);
+      const selected = ctx.state.comparePoolIds.includes(v.id);
       return `<button type="button" class="compare-car" aria-pressed="${selected}" data-compare-id="${escHtml(v.id)}" aria-label="${compareButtonLabel(selected)} ${escHtml(vehicleDisplayName(v))}">${compareButtonContent(selected)}</button>`;
     }
 

@@ -8,194 +8,62 @@
     const root = document.getElementById("garageView");
     const contents = document.getElementById("garageContents");
     const title = document.getElementById("garageTitle");
-    const summary = document.getElementById("garageSummary");
     const scroller = document.getElementById("appScroll");
     const snapshotKey = "vice.lookup-return";
     let lookup;
     let detailId;
     let rendered = "";
+    const count = document.getElementById("garageCount");
+    const brandCount = document.getElementById("garageBrandCount");
+    const estimate = document.getElementById("garageEstimate");
 
-    const favorites = () => ctx.vehicles.filter(vehicle => U.isFavorite(ctx.state.garage[vehicle.id]));
-    const comparison = () => ctx.state.compareIds.map(id => ctx.runtime.VEHICLE_MAP[id]).filter(Boolean);
-    const list = () => [...new Set([...favorites(), ...comparison()])];
+    const list = () => ctx.vehicles.filter(vehicle => U.isFavorite(ctx.state.garage[vehicle.id]));
 
-    function formatTotalEstimate(saved) {
-      let sum = 0;
-      let priced = 0;
-      for (const v of saved) {
-        if (typeof v.realPriceMin === "number" && Number.isFinite(v.realPriceMin)) {
-          sum += v.realPriceMin;
-          priced++;
-        }
+    function totalEstimate(vehicles) {
+      let sum = 0, priced = 0;
+      for (const vehicle of vehicles) {
+        if (!Number.isFinite(vehicle.realPriceMin)) continue;
+        sum += vehicle.realPriceMin;
+        priced++;
       }
-      if (!priced) return "—";
-      const rounded = Number(sum.toFixed(2)).toFixed(2).replace(/\.00$/, "").replace(/(\.\d)0$/, "$1");
-      return rounded + " 万";
-    }
-
-    function favoriteCardMarkup(vehicle, inCompare) {
-      const id = U.escHtml(vehicle.id);
-      const name = U.vehicleNameMarkup(vehicle.nameZh || vehicle.nameEn);
-      const plainName = U.escHtml(U.vehicleDisplayName(vehicle));
-      const photo = ctx.catalog.getVehicleThumbnail(vehicle);
-      const emblem = ctx.runtime.emblem("game", vehicle.gameBrandKey);
-      const imgCls = [photo?.transparent ? "vehicle-mini-cutout" : "", photo?.preserve ? "photo-contain" : "", photo?.studio ? "is-studio" : ""].filter(Boolean).join(" ");
-      const asset = photo ? '<img src="' + U.escHtml(photo.src) + '" alt="" width="' + photo.width +
-        '" height="' + photo.height + '"' + (imgCls ? ' class="' + imgCls + '"' : "") + ' loading="lazy" decoding="async">' : "";
-      const prototype = U.displayPrototype(vehicle) || "原型未知";
-      const clsText = U.vehicleClassification(vehicle) || "未分类";
-      const priceText = U.fmtRealPrice(vehicle) || "暂无报价";
-      const compareLabel = inCompare ? "已在对比" : "加入对比";
-      const compareGlyph = inCompare ? U.compareSelectedGlyph : U.compareGlyph;
-      return '<article class="garage-card" data-garage-card-id="' + id + '">' +
-        '<button type="button" class="garage-card-main" data-garage-open="' + id + '">' +
-          '<span class="garage-art">' + asset + '<span class="garage-art-fallback" aria-hidden="true">' + emblem + '</span></span>' +
-          '<span class="garage-card-body">' +
-            '<span class="garage-card-title">' + emblem + '<strong>' + name + '</strong></span>' +
-            '<span class="garage-card-proto">' + U.escHtml(prototype) + '</span>' +
-            '<span class="garage-card-meta"><span>' + U.escHtml(clsText) + '</span><strong>' + U.escHtml(priceText) + '</strong></span>' +
-          '</span>' +
-        '</button>' +
-        '<div class="garage-card-actions">' +
-          '<button type="button" class="garage-card-compare" data-garage-toggle-compare="' + id + '" aria-pressed="' + inCompare + '">' +
-            compareGlyph + '<span>' + compareLabel + '</span>' +
-          '</button>' +
-          '<button type="button" class="garage-remove" data-garage-remove="favorite" data-vehicle="' + id +
-          '" aria-label="取消收藏 ' + plainName + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>' +
-        '</div>' +
-      '</article>';
-    }
-
-    function compareSlotMarkup(vehicle, index) {
-      const num = "0" + (index + 1);
-      if (!vehicle) {
-        return '<button type="button" class="garage-slot garage-slot-empty" data-garage-compare>' +
-          '<span class="garage-slot-index">' + num + '</span>' +
-          '<span class="garage-slot-hint">空槽位 · 点击选车</span>' +
-        '</button>';
-      }
-      const id = U.escHtml(vehicle.id);
-      const name = U.vehicleNameMarkup(vehicle.nameZh || vehicle.nameEn);
-      const plainName = U.escHtml(U.vehicleDisplayName(vehicle));
-      const photo = ctx.catalog.getVehicleThumbnail(vehicle);
-      const emblem = ctx.runtime.emblem("game", vehicle.gameBrandKey);
-      const asset = photo ? '<img src="' + U.escHtml(photo.src) + '" alt="" width="' + photo.width +
-        '" height="' + photo.height + '"' + (photo.transparent ? ' class="vehicle-mini-cutout"' : '') + ' loading="lazy" decoding="async">' : "";
-      const sub = U.fmtRealPrice(vehicle) || U.displayPrototype(vehicle) || U.vehicleClassification(vehicle) || "";
-      return '<div class="garage-slot garage-slot-filled">' +
-        '<span class="garage-slot-index">' + num + '</span>' +
-        '<button type="button" class="garage-slot-car" data-garage-open="' + id + '">' +
-          '<span class="garage-slot-thumb">' + asset + '<span class="garage-art-fallback" aria-hidden="true">' + emblem + '</span></span>' +
-          '<span class="garage-slot-copy"><strong>' + name + '</strong>' + (sub ? '<small>' + U.escHtml(sub) + '</small>' : "") + '</span>' +
-        '</button>' +
-        '<button type="button" class="garage-remove" data-garage-remove="compare" data-vehicle="' + id +
-        '" aria-label="移出对比 ' + plainName + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>' +
-      '</div>';
+      return priced ? sum.toFixed(2).replace(/\.00$/, "").replace(/(\.\d)0$/, "$1") + " 万" : "—";
     }
 
     function render() {
       if (root.hidden) return;
-      const saved = favorites();
-      const selected = comparison();
-      const signature = [JSON.stringify(saved.map(v => v.id)), JSON.stringify(selected.map(v => v.id))];
-      const sameFavorites = rendered?.[0] === signature[0];
-      const sameCompare = rendered?.[1] === signature[1];
-      if (sameFavorites && sameCompare) return;
+      const saved = list();
+      const signature = JSON.stringify(saved.map(v => v.id));
+      if (signature === rendered) return;
+      const grid = document.getElementById("garageFavoriteGrid");
+      const focused = contents.contains(document.activeElement) ? document.activeElement : null;
+      const prevCards = rendered && !ctx.reducedMotion.matches
+        ? ctx.motion.captureFlip(grid.children, { keyOf: el => el.dataset.garageCardId, viewportEl: scroller }) : null;
       rendered = signature;
-      if (summary) {
-        const values = [String(saved.length), selected.length + " / 4", formatTotalEstimate(saved)];
-        const existingStats = summary.querySelectorAll(".garage-stat strong");
-        if (existingStats.length === 3 && ctx.motion?.rollText) {
-          values.forEach((val, idx) => ctx.motion.rollText(existingStats[idx], val));
-        } else {
-          summary.innerHTML =
-            '<div class="garage-stat"><span>收藏车辆</span><strong>' + values[0] + '</strong></div>' +
-            '<button type="button" class="garage-stat garage-stat-action" data-garage-compare><span>对比槽位</span><strong>' + values[1] + '</strong></button>' +
-            '<div class="garage-stat"><span>参考总估值</span><strong>' + U.escHtml(values[2]) + '</strong></div>';
+      const existing = new Map(Array.from(grid.children, el => [el.dataset.garageCardId, el]));
+      const wanted = new Set(saved.map(v => v.id));
+      for (const [id, node] of existing) if (!wanted.has(id)) node.remove();
+      let cursor = grid.firstElementChild;
+      for (const vehicle of saved) {
+        let node = existing.get(vehicle.id);
+        if (!node) {
+          const template = document.createElement("template");
+          template.innerHTML = ctx.catalog.garageCardMarkup(vehicle);
+          node = template.content.firstElementChild;
         }
+        if (node === cursor) cursor = cursor.nextElementSibling;
+        else grid.insertBefore(node, cursor);
       }
-      const prevCards = rendered && !ctx.reducedMotion?.matches && ctx.motion?.captureFlip
-        ? ctx.motion.captureFlip(contents.querySelectorAll(".garage-card"), {
-            keyOf: el => el.dataset.garageCardId,
-            viewportEl: scroller,
-            maxItems: 24
-          })
-        : null;
-      const focused = contents.contains(document.activeElement) && document.activeElement;
-      const compareSet = new Set(selected.map(v => v.id));
-      const oldGrid = saved.length ? contents.querySelector(".garage-favorite-grid") : null;
-      const leftBody = oldGrid ? "" : saved.length
-        ? '<div class="garage-favorite-grid">' + saved.map(v => favoriteCardMarkup(v, compareSet.has(v.id))).join("") + '</div>'
-        : '<div class="garage-empty">' +
-            '<svg class="garage-empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 4.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1V21l-6-4-6 4z"/></svg>' +
-            '<div><h3>还没有收藏车辆</h3><p>在速查页打开任意车辆详情并点击书签图标，车辆就会收录到你的个人车库。</p>' +
-            '<a class="garage-primary" href="#lookup" data-garage-return>去速查选车</a></div>' +
-          '</div>';
-      const left = '<section class="garage-favorites" aria-labelledby="garageFavoritesTitle">' +
-        '<div class="garage-section-head"><h2 id="garageFavoritesTitle">收藏车辆 <span class="garage-section-count">' + saved.length + '</span></h2></div>' +
-        leftBody +
-      '</section>';
-      const slots = Array.from({ length: 4 }, (_, i) => compareSlotMarkup(selected[i] || null, i)).join("");
-      const ctaLabel = selected.length >= 2
-        ? "开始同屏对比 (" + selected.length + " 辆)"
-        : selected.length === 1
-          ? "再选 1 辆即可对比"
-          : "选择对比车辆";
-      const right = '<aside class="garage-comparison" aria-labelledby="garageCompareTitle">' +
-        '<div class="garage-section-head">' +
-          '<h2 id="garageCompareTitle">对比工作台 <span class="garage-section-count">' + selected.length + ' / 4</span></h2>' +
-          (selected.length ? '<button type="button" class="garage-clear-btn" data-garage-clear-compare>清空</button>' : "") +
-        '</div>' +
-        '<div class="garage-slots">' + slots + '</div>' +
-        '<button type="button" class="garage-compare-cta' + (selected.length >= 2 ? " is-ready" : "") + '" data-garage-compare>' + ctaLabel + '</button>' +
-        (selected.length < 2 ? '<p class="garage-compare-note">支持同时对比最多 4 辆载具的性能、评级与参考价</p>' : "") +
-      '</aside>';
-      if (oldGrid) {
-        const tiles = new Map(Array.from(oldGrid.children, node => [node.dataset.garageCardId, node]));
-        const wanted = new Set(saved.map(vehicle => vehicle.id));
-        for (const [id, node] of tiles) if (!wanted.has(id)) node.remove();
-        let cursor = oldGrid.firstElementChild;
-        for (const vehicle of saved) {
-          let tile = tiles.get(vehicle.id);
-          const selected = compareSet.has(vehicle.id);
-          if (!tile) {
-            const template = document.createElement("template");
-            template.innerHTML = favoriteCardMarkup(vehicle, selected);
-            tile = template.content.firstElementChild;
-          } else {
-            const button = tile.querySelector(".garage-card-compare");
-            if (button.getAttribute("aria-pressed") !== String(selected)) {
-              button.setAttribute("aria-pressed", String(selected));
-              button.innerHTML = (selected ? U.compareSelectedGlyph : U.compareGlyph) +
-                (selected ? "<span>已在对比</span>" : "<span>加入对比</span>");
-            }
-          }
-          if (tile === cursor) cursor = cursor.nextElementSibling;
-          else oldGrid.insertBefore(tile, cursor);
-        }
-        const count = String(saved.length);
-        const savedCount = contents.querySelector("#garageFavoritesTitle .garage-section-count");
-        if (savedCount.textContent !== count) savedCount.textContent = count;
-        if (!sameCompare) contents.querySelector(".garage-comparison").outerHTML = right;
-      } else {
-        contents.innerHTML = '<div class="garage-columns">' + left + right + "</div>";
+      ctx.motion.rollText(count, saved.length);
+      const brands = new Set();
+      for (const { gameBrandKey } of saved) {
+        if (gameBrandKey && gameBrandKey !== U.unlabeledBrand) brands.add(gameBrandKey);
       }
-      if (prevCards?.size && ctx.motion?.playFlip) {
-        ctx.motion.playFlip(contents.querySelectorAll(".garage-card"), prevCards, {
-          keyOf: el => el.dataset.garageCardId,
-          duration: 280
-        });
-      }
-      if (focused && focused !== document.activeElement) {
-        const target = focused.dataset.garageOpen
-          ? contents.querySelector('[data-garage-open="' + CSS.escape(focused.dataset.garageOpen) + '"]')
-          : focused.dataset.garageToggleCompare
-            ? contents.querySelector('[data-garage-toggle-compare="' + CSS.escape(focused.dataset.garageToggleCompare) + '"]')
-            : focused.hasAttribute("data-garage-compare")
-              ? contents.querySelector("[data-garage-compare]")
-              : null;
-        (target || title).focus({ preventScroll: true });
-      }
+      ctx.motion.rollText(brandCount, brands.size);
+      ctx.motion.rollText(estimate, totalEstimate(saved));
+      document.getElementById("garageEmpty").hidden = saved.length > 0;
+      grid.hidden = saved.length === 0;
+      if (prevCards?.size) ctx.motion.playFlip(grid.children, prevCards, { keyOf: el => el.dataset.garageCardId, duration: 280 });
+      if (focused && !focused.isConnected) (grid.querySelector("button") || title).focus({ preventScroll: true });
     }
 
     function enter(previous) {
@@ -276,19 +144,6 @@
         } else if (target.dataset.garageOpen) {
           detailId = target.dataset.garageOpen;
           ctx.drawer.openDrawer(detailId, target);
-        } else if (target.dataset.garageRemove === "favorite") {
-          ctx.runtime.updatePersonalRecord(target.dataset.vehicle, { favorite: false });
-          ctx.catalog.syncGarageBadge(target.dataset.vehicle);
-          if (ctx.state.activeDrawerId) ctx.drawer.updateFavoriteButton();
-          ctx.runtime.syncFavoriteCount();
-        } else if (target.dataset.garageToggleCompare) {
-          ctx.compare.toggleCompare(target.dataset.garageToggleCompare);
-        } else if (target.hasAttribute("data-garage-clear-compare")) {
-          ctx.compare.clearAll();
-        } else if (target.dataset.garageRemove === "compare") {
-          ctx.compare.toggleCompare(target.dataset.vehicle);
-        } else if (target.hasAttribute("data-garage-compare")) {
-          ctx.compare.openCompareModal(target);
         }
       });
       let garageWarmTimer = 0;
@@ -324,8 +179,9 @@
           else render();
         }
         if (!event.key || event.key === U.COMPARE_STORAGE_KEY) {
-          const { ids, baselineId } = ctx.runtime.loadCompare();
+          const { ids, poolIds, baselineId } = ctx.runtime.loadCompare();
           ctx.state.compareIds = ids;
+          ctx.state.comparePoolIds = poolIds;
           ctx.state.baselineId = baselineId;
           ctx.compare.syncComparison({ save: false });
         }
