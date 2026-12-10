@@ -106,14 +106,9 @@
       returnMotion?.cancel();
       if (!ctx.reducedMotion.matches) {
         const catalog = document.getElementById("appMain");
-        const first = catalog.getBoundingClientRect();
-        const viewport = scroller.getBoundingClientRect();
-        const top = Math.max(0, viewport.top - first.top);
-        const bottom = Math.max(0, first.bottom - viewport.bottom);
-        const inset = (x) => `inset(${top + x}px 0 ${bottom}px)`;
         returnMotion = catalog.animate([
-          { clipPath: inset(12), opacity: .58 },
-          { clipPath: inset(0), opacity: 1 }
+          { opacity: .58 },
+          { opacity: 1 }
         ], { duration: 210, easing: "cubic-bezier(.16,1,.3,1)" });
       }
       const trigger = document.getElementById("personalTrigger");

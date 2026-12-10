@@ -756,7 +756,7 @@
     {
       "id": "'55 Declasse Bobcat 500",
       "rowNum": 23,
-      "nameZh": "绝致 雄猫 500（’55）",
+      "nameZh": "’55 绝致 山猫500",
       "nameEn": "'55 Declasse Bobcat 500",
       "brand": "绝致（Declasse）",
       "brandZh": "绝致",
@@ -844,7 +844,7 @@
     {
       "id": "'59 Albany Devanity",
       "rowNum": 26,
-      "nameZh": "亚班尼 Devanity 肌肉车（’59）",
+      "nameZh": "’59 亚班尼 虚华",
       "nameEn": "'59 Albany Devanity",
       "brand": "亚班尼（Albany）",
       "brandZh": "亚班尼",
@@ -874,7 +874,7 @@
     {
       "id": "'61 Sirius Sungrazer",
       "rowNum": 27,
-      "nameZh": "Sirius Sungrazer 轿车（’61）",
+      "nameZh": "’61 天狼星 噬日",
       "nameEn": "'61 Sirius Sungrazer",
       "brand": "Sirius",
       "brandZh": "",
@@ -1086,7 +1086,7 @@
     {
       "id": "'67 Sirius Transgressor",
       "rowNum": 34,
-      "nameZh": "Sirius Transgressor 肌肉车（’67）",
+      "nameZh": "’67 天狼星 不羁",
       "nameEn": "'67 Sirius Transgressor",
       "brand": "Sirius",
       "brandZh": "",
@@ -1125,7 +1125,7 @@
         "福特"
       ],
       "type": "越野车",
-      "domain": "",
+      "domain": "越野车",
       "standout": false,
       "prototype": "福特 Mustang（第一代，沙滩越野改装）",
       "realPriceMin": 15.3717,
@@ -1207,7 +1207,7 @@
     {
       "id": "'70 Vapid Reclaimer",
       "rowNum": 38,
-      "nameZh": "威皮 回收者（’70）",
+      "nameZh": "’70 威皮 追索者",
       "nameEn": "'70 Vapid Reclaimer",
       "brand": "威皮（Vapid）",
       "brandZh": "威皮",
@@ -1267,7 +1267,7 @@
     {
       "id": "'71 Declasse Parkland",
       "rowNum": 40,
-      "nameZh": "绝致 Parkland 旅行车（’71）",
+      "nameZh": "’71 绝致 乐园",
       "nameEn": "'71 Declasse Parkland",
       "brand": "绝致（Declasse）",
       "brandZh": "绝致",
@@ -1447,7 +1447,7 @@
     {
       "id": "'73 BF Injection",
       "rowNum": 46,
-      "nameZh": "毕福 注射（’73）",
+      "nameZh": "’73 毕福 沙丘征服者",
       "nameEn": "'73 BF Injection",
       "brand": "毕福（BF）",
       "brandZh": "毕福",
@@ -1568,7 +1568,7 @@
     {
       "id": "'77 BF Bandito",
       "rowNum": 50,
-      "nameZh": "毕福 匪徒越野车（’77）",
+      "nameZh": "’77 毕福 匪徒",
       "nameEn": "'77 BF Bandito",
       "brand": "毕福（BF）",
       "brandZh": "毕福",
@@ -1657,7 +1657,7 @@
     {
       "id": "'78 Osprey Journey",
       "rowNum": 53,
-      "nameZh": "Osprey 安旅者（’78）",
+      "nameZh": "’78 鱼鹰 安旅者",
       "nameEn": "'78 Osprey Journey",
       "brand": "Osprey",
       "brandZh": "",
@@ -1746,7 +1746,7 @@
     {
       "id": "'80 Interstate Yankee",
       "rowNum": 56,
-      "nameZh": "州际 Yankee 道路救援车（’80）",
+      "nameZh": "’80 州际 洋基",
       "nameEn": "'80 Interstate Yankee",
       "searchAliases": [
         "洋基"
@@ -1840,7 +1840,7 @@
     {
       "id": "'82 Canis Crawler",
       "rowNum": 59,
-      "nameZh": "卡尼斯 Crawler 越野车（’82）",
+      "nameZh": "’82 卡尼斯 攀登者",
       "nameEn": "'82 Canis Crawler",
       "brand": "卡尼斯（Canis）",
       "brandZh": "卡尼斯",
@@ -1963,7 +1963,7 @@
     {
       "id": "'84 Declasse Bobcat XL",
       "rowNum": 63,
-      "nameZh": "绝致 雄猫 XL（’84）",
+      "nameZh": "’84 绝致 山猫XL",
       "nameEn": "'84 Declasse Bobcat XL",
       "brand": "绝致（Declasse）",
       "brandZh": "绝致",
@@ -2113,7 +2113,7 @@
     {
       "id": "'85 Schyster Woodland",
       "rowNum": 68,
-      "nameZh": "赛乐斯特 Woodland 旅行车（’85）",
+      "nameZh": "’85 赛乐斯特 林地",
       "nameEn": "'85 Schyster Woodland",
       "brand": "赛乐斯特（Schyster）",
       "brandZh": "赛乐斯特",
@@ -2263,7 +2263,7 @@
     {
       "id": "'90 Willard Lasso",
       "rowNum": 73,
-      "nameZh": "威拉德 Lasso 敞篷车（’90）",
+      "nameZh": "’90 威拉德 套索",
       "nameEn": "'90 Willard Lasso",
       "brand": "威拉德（Willard）",
       "brandZh": "威拉德",
@@ -2324,7 +2324,7 @@
     {
       "id": "'92 Willard Grouse",
       "rowNum": 75,
-      "nameZh": "威拉德 Grouse 轿车（’92）",
+      "nameZh": "’92 威拉德 松鸡",
       "nameEn": "'92 Willard Grouse",
       "brand": "威拉德（Willard）",
       "brandZh": "威拉德",
@@ -2354,7 +2354,7 @@
     {
       "id": "'93 Dundreary Arcturus",
       "rowNum": 76,
-      "nameZh": "敦追里 Arcturus 轿跑车（’93）",
+      "nameZh": "’93 敦追里 大角星",
       "nameEn": "'93 Dundreary Arcturus",
       "brand": "敦追里（Dundreary）",
       "brandZh": "敦追里",
@@ -2536,7 +2536,7 @@
     {
       "id": "'95 Willard Trotter",
       "rowNum": 82,
-      "nameZh": "威拉德 Trotter 房车（’95）",
+      "nameZh": "’95 威拉德 迅走",
       "nameEn": "'95 Willard Trotter",
       "brand": "威拉德（Willard）",
       "brandZh": "威拉德",
@@ -2599,7 +2599,7 @@
     {
       "id": "'97 Interstate Benson",
       "rowNum": 84,
-      "nameZh": "Interstate 班森（’97）",
+      "nameZh": "’97 州际 班森",
       "nameEn": "'97 Interstate Benson",
       "brand": "州际（Interstate）",
       "brandZh": "州际",
@@ -2629,7 +2629,7 @@
     {
       "id": "'98 Declasse Burrito",
       "rowNum": 85,
-      "nameZh": "绝致 屌客（’98）",
+      "nameZh": "’98 绝致 小驴",
       "nameEn": "'98 Declasse Burrito",
       "brand": "绝致（Declasse）",
       "brandZh": "绝致",
@@ -2659,7 +2659,7 @@
     {
       "id": "'98 Karin Feroci",
       "rowNum": 86,
-      "nameZh": "卡林 Feroci 轿车（’98）",
+      "nameZh": "’98 卡林 超速",
       "nameEn": "'98 Karin Feroci",
       "brand": "卡林（Karin）",
       "brandZh": "卡林",
@@ -2719,7 +2719,7 @@
     {
       "id": "'99 Interstate Stockade",
       "rowNum": 88,
-      "nameZh": "Interstate 拦截者（’99）",
+      "nameZh": "’99 州际 拦截者",
       "nameEn": "'99 Interstate Stockade",
       "brand": "州际（Interstate）",
       "brandZh": "州际",
@@ -2871,7 +2871,7 @@
     {
       "id": "Ascot Paragon",
       "rowNum": 93,
-      "nameZh": "Ascot 帕拉贡",
+      "nameZh": "阿斯科 帕拉贡",
       "nameEn": "Ascot Paragon",
       "brand": "Ascot",
       "brandZh": "",
@@ -2993,7 +2993,7 @@
     {
       "id": "Benefactor Schutzen",
       "rowNum": 97,
-      "nameZh": "贝飞特 Schutzen 敞篷车",
+      "nameZh": "贝飞特 速神",
       "nameEn": "Benefactor Schutzen",
       "brand": "贝飞特（Benefactor）",
       "brandZh": "贝飞特",
@@ -3025,7 +3025,7 @@
     {
       "id": "Benefactor Spritz",
       "rowNum": 98,
-      "nameZh": "贝飞特 Spritz 厢式车",
+      "nameZh": "贝飞特 史普兹",
       "nameEn": "Benefactor Spritz",
       "brand": "贝飞特（Benefactor）",
       "brandZh": "贝飞特",
@@ -3086,7 +3086,7 @@
     {
       "id": "BF Greta",
       "rowNum": 100,
-      "nameZh": "毕福 Greta 轿车",
+      "nameZh": "毕福 格蕾塔",
       "nameEn": "BF Greta",
       "brand": "毕福（BF）",
       "brandZh": "毕福",
@@ -3116,7 +3116,7 @@
     {
       "id": "Bravado Aphid",
       "rowNum": 101,
-      "nameZh": "冒险家 Aphid 越野摩托车",
+      "nameZh": "冒险家 蚜虫",
       "nameEn": "Bravado Aphid",
       "brand": "冒险家（Bravado）",
       "brandZh": "冒险家",
@@ -3264,7 +3264,7 @@
     {
       "id": "Bravado Bogan",
       "rowNum": 106,
-      "nameZh": "冒险家 Bogan 轿车",
+      "nameZh": "冒险家 莽汉",
       "nameEn": "Bravado Bogan",
       "brand": "冒险家（Bravado）",
       "brandZh": "冒险家",
@@ -3384,7 +3384,7 @@
     {
       "id": "Bravado Sojourn",
       "rowNum": 110,
-      "nameZh": "冒险家 Sojourn MPV",
+      "nameZh": "冒险家 旅居",
       "nameEn": "Bravado Sojourn",
       "brand": "冒险家（Bravado）",
       "brandZh": "冒险家",
@@ -3625,7 +3625,7 @@
     {
       "id": "Declasse Akane",
       "rowNum": 118,
-      "nameZh": "绝致 Akane 两厢车",
+      "nameZh": "绝致 阿卡尼",
       "nameEn": "Declasse Akane",
       "brand": "绝致（Declasse）",
       "brandZh": "绝致",
@@ -3687,7 +3687,7 @@
     {
       "id": "Declasse Granger",
       "rowNum": 120,
-      "nameZh": "绝致 屌王",
+      "nameZh": "绝致 农夫",
       "nameEn": "Declasse Granger",
       "brand": "绝致（Declasse）",
       "brandZh": "绝致",
@@ -3717,7 +3717,7 @@
     {
       "id": "Declasse Granger 3600LX",
       "rowNum": 121,
-      "nameZh": "绝致 屌王 3600LX",
+      "nameZh": "绝致 农夫3600LX",
       "nameEn": "Declasse Granger 3600LX",
       "brand": "绝致（Declasse）",
       "brandZh": "绝致",
@@ -4172,7 +4172,7 @@
     {
       "id": "Hauners APC",
       "rowNum": 136,
-      "nameZh": "豪纳兹 APC",
+      "nameZh": "豪纳斯 装甲运兵车",
       "nameEn": "Hauners APC",
       "brand": "豪纳斯（Hauners）",
       "brandZh": "豪纳斯",
@@ -4474,7 +4474,7 @@
     {
       "id": "Mer-Can Blast",
       "rowNum": 146,
-      "nameZh": "莫坎 Blast 全地形车",
+      "nameZh": "莫坎 爆轰",
       "nameEn": "Mer-Can Blast",
       "brand": "莫坎（Mer-Can）",
       "brandZh": "莫坎",
@@ -4534,7 +4534,7 @@
     {
       "id": "Nagasaki Carbon RS",
       "rowNum": 148,
-      "nameZh": "长崎 碳纤 RS 型",
+      "nameZh": "长崎 碳纤RS",
       "nameEn": "Nagasaki Carbon RS",
       "brand": "长崎（Nagasaki）",
       "brandZh": "长崎",
@@ -4565,7 +4565,7 @@
     {
       "id": "Nagasaki Nimbe",
       "rowNum": 149,
-      "nameZh": "长崎 Nimbe 踏板摩托车",
+      "nameZh": "长崎 光耀",
       "nameEn": "Nagasaki Nimbe",
       "brand": "长崎（Nagasaki）",
       "brandZh": "长崎",
@@ -4595,7 +4595,7 @@
     {
       "id": "Nagasaki SFB 1000",
       "rowNum": 150,
-      "nameZh": "长崎 SFB 1000 运动摩托车",
+      "nameZh": "长崎 SFB 1000",
       "nameEn": "Nagasaki SFB 1000",
       "brand": "长崎（Nagasaki）",
       "brandZh": "长崎",
@@ -4958,7 +4958,7 @@
     {
       "id": "Principe Alvino V1",
       "rowNum": 162,
-      "nameZh": "普林西比 Alvino V1 运动摩托车",
+      "nameZh": "普林西比 阿尔维诺V1",
       "nameEn": "Principe Alvino V1",
       "brand": "普林西比（Principe）",
       "brandZh": "普林西比",
@@ -5078,7 +5078,7 @@
     {
       "id": "Reynolds Kit Car",
       "rowNum": 166,
-      "nameZh": "Reynolds 套件车",
+      "nameZh": "雷诺兹 组装车",
       "nameEn": "Reynolds Kit Car",
       "brand": "Reynolds",
       "brandZh": "",
@@ -5106,7 +5106,7 @@
     {
       "id": "Schyster PMP 700",
       "rowNum": 167,
-      "nameZh": "赛乐斯特 PMP 700 轿车",
+      "nameZh": "赛乐斯特 PMP 700",
       "nameEn": "Schyster PMP 700",
       "brand": "赛乐斯特（Schyster）",
       "brandZh": "赛乐斯特",
@@ -5136,7 +5136,7 @@
     {
       "id": "Shift-E FAN-E",
       "rowNum": 168,
-      "nameZh": "Shift-E FAN-E 电动滑板车",
+      "nameZh": "E驰 E帆",
       "nameEn": "Shift-E FAN-E",
       "brand": "Shift-E",
       "brandZh": "",
@@ -5164,7 +5164,7 @@
     {
       "id": "Taci Ragno",
       "rowNum": 169,
-      "nameZh": "Taci Ragno 踏板摩托车",
+      "nameZh": "塔西 小蜘蛛",
       "nameEn": "Taci Ragno",
       "brand": "Taci",
       "brandZh": "",
@@ -5224,7 +5224,7 @@
     {
       "id": "Übermacht APOC",
       "rowNum": 171,
-      "nameZh": "绝品 APOC 轿跑车",
+      "nameZh": "绝品 APOC",
       "nameEn": "Übermacht APOC",
       "brand": "绝品（Übermacht）",
       "brandZh": "绝品",
@@ -5464,7 +5464,7 @@
     {
       "id": "Vapid Lowline",
       "rowNum": 179,
-      "nameZh": "威皮 Lowline 轿车",
+      "nameZh": "威皮 矮牛",
       "nameEn": "Vapid Lowline",
       "brand": "威皮（Vapid）",
       "brandZh": "威皮",
@@ -5524,7 +5524,7 @@
     {
       "id": "Vapid Montagne",
       "rowNum": 181,
-      "nameZh": "威皮 Montagne SUV",
+      "nameZh": "威皮 岚山",
       "nameEn": "Vapid Montagne",
       "brand": "威皮（Vapid）",
       "brandZh": "威皮",
@@ -5554,7 +5554,7 @@
     {
       "id": "Vapid Montagne Pickup",
       "rowNum": 182,
-      "nameZh": "威皮 Montagne 皮卡",
+      "nameZh": "威皮 岚山皮卡",
       "nameEn": "Vapid Montagne Pickup",
       "brand": "威皮（Vapid）",
       "brandZh": "威皮",
@@ -5584,7 +5584,7 @@
     {
       "id": "Vapid Montagne XL",
       "rowNum": 183,
-      "nameZh": "威皮 Montagne XL SUV",
+      "nameZh": "威皮 岚山XL",
       "nameEn": "Vapid Montagne XL",
       "brand": "威皮（Vapid）",
       "brandZh": "威皮",
@@ -5614,7 +5614,7 @@
     {
       "id": "Vapid Reclaimer",
       "rowNum": 184,
-      "nameZh": "威皮 回收者",
+      "nameZh": "威皮 追索者",
       "nameEn": "Vapid Reclaimer",
       "brand": "威皮（Vapid）",
       "brandZh": "威皮",
@@ -5767,7 +5767,7 @@
     {
       "id": "Vapid Shifter",
       "rowNum": 189,
-      "nameZh": "威皮 换挡者",
+      "nameZh": "威皮 速达",
       "nameEn": "Vapid Shifter",
       "brand": "威皮（Vapid）",
       "brandZh": "威皮",
@@ -5797,7 +5797,7 @@
     {
       "id": "Vapid Shuttle",
       "rowNum": 190,
-      "nameZh": "威皮 Shuttle 厢式车",
+      "nameZh": "威皮 驳乐",
       "nameEn": "Vapid Shuttle",
       "brand": "威皮（Vapid）",
       "brandZh": "威皮",
@@ -5977,7 +5977,7 @@
     {
       "id": "Whiffler Airport Bus",
       "rowNum": 196,
-      "nameZh": "Whiffler 机场巴士",
+      "nameZh": "威夫勒 机场巴士",
       "nameEn": "Whiffler Airport Bus",
       "brand": "Whiffler",
       "brandZh": "",
@@ -6008,7 +6008,7 @@
     {
       "id": "Willard Transient",
       "rowNum": 197,
-      "nameZh": "威拉德 Transient 轿车",
+      "nameZh": "威拉德 瞬息",
       "nameEn": "Willard Transient",
       "brand": "威拉德（Willard）",
       "brandZh": "威拉德",
@@ -6066,7 +6066,7 @@
     {
       "id": "Walter Cruiser",
       "rowNum": 199,
-      "nameZh": "Walter 巡航者",
+      "nameZh": "沃尔特 巡航者",
       "nameEn": "Walter Cruiser",
       "brand": "Walter",
       "brandZh": "",
@@ -6094,7 +6094,7 @@
     {
       "id": "Del Perro Erode",
       "rowNum": 200,
-      "nameZh": "Del Perro Erode 电动自行车",
+      "nameZh": "佩罗 易骑得",
       "nameEn": "Del Perro Erode",
       "searchAliases": [
         "佩罗 Erode"
@@ -6125,7 +6125,7 @@
     {
       "id": "Del Perro Scorcher",
       "rowNum": 201,
-      "nameZh": "Del Perro 先驱者",
+      "nameZh": "佩罗 先驱者",
       "nameEn": "Del Perro Scorcher",
       "searchAliases": [
         "佩罗 先驱者"
@@ -6159,7 +6159,7 @@
     {
       "id": "Whiffler Dashound",
       "rowNum": 202,
-      "nameZh": "Whiffler 白狗巴士",
+      "nameZh": "威夫勒 白狗巴士",
       "nameEn": "Whiffler Dashound",
       "brand": "Whiffler",
       "brandZh": "",
@@ -6190,7 +6190,7 @@
     {
       "id": "Whiffler Bus",
       "rowNum": 203,
-      "nameZh": "Whiffler 巴士",
+      "nameZh": "威夫勒 巴士",
       "nameEn": "Whiffler Bus",
       "brand": "Whiffler",
       "brandZh": "",
@@ -6220,7 +6220,7 @@
     {
       "id": "Brute Rental Bus",
       "rowNum": 204,
-      "nameZh": "威霸 Rental Bus 租赁巴士",
+      "nameZh": "威霸 租赁巴士",
       "nameEn": "Brute Rental Bus",
       "brand": "威霸（Brute）",
       "brandZh": "威霸",
@@ -6282,7 +6282,7 @@
     {
       "id": "Cartright Biff",
       "rowNum": 206,
-      "nameZh": "Cartright 倾卸车",
+      "nameZh": "卡莱特 倾卸车",
       "nameEn": "Cartright Biff",
       "brand": "Cartright",
       "brandZh": "",
@@ -6343,7 +6343,7 @@
     {
       "id": "Declasse D7700",
       "rowNum": 208,
-      "nameZh": "绝致 D7700 特种车辆",
+      "nameZh": "绝致 D7700",
       "nameEn": "Declasse D7700",
       "brand": "绝致（Declasse）",
       "brandZh": "绝致",
@@ -6375,7 +6375,7 @@
     {
       "id": "Lifta",
       "rowNum": 209,
-      "nameZh": "Lifta 工程车",
+      "nameZh": "叉它",
       "nameEn": "Lifta",
       "brand": "卡林（Karin）",
       "brandZh": "卡林",
@@ -6403,7 +6403,7 @@
     {
       "id": "Stanley Furrow TC 2350",
       "rowNum": 210,
-      "nameZh": "斯坦利 Furrow TC 2350 农用车",
+      "nameZh": "斯坦利 犁沟TC 2350",
       "nameEn": "Stanley Furrow TC 2350",
       "brand": "斯坦利（Stanley）",
       "brandZh": "斯坦利",
@@ -6493,7 +6493,7 @@
     {
       "id": "Cartright Hauler",
       "rowNum": 213,
-      "nameZh": "Cartright 搬运者",
+      "nameZh": "卡莱特 搬运者",
       "nameEn": "Cartright Hauler",
       "brand": "Cartright",
       "brandZh": "",
@@ -6524,7 +6524,7 @@
     {
       "id": "HVY TH42 Telehandler",
       "rowNum": 214,
-      "nameZh": "HVY TH42 伸缩臂叉装车",
+      "nameZh": "HVY TH42 伸缩臂叉车",
       "nameEn": "HVY TH42 Telehandler",
       "brand": "HVY",
       "brandZh": "",
@@ -6584,7 +6584,7 @@
     {
       "id": "Maibatsu Iota",
       "rowNum": 216,
-      "nameZh": "麦霸子 Iota 商用卡车",
+      "nameZh": "麦霸子 约塔",
       "nameEn": "Maibatsu Iota",
       "brand": "麦霸子（Maibatsu）",
       "brandZh": "麦霸子",
@@ -6612,7 +6612,7 @@
     {
       "id": "JoBuilt MB2-10",
       "rowNum": 217,
-      "nameZh": "乔氏 MB2-10 商用卡车",
+      "nameZh": "乔氏 MB2-10",
       "nameEn": "JoBuilt MB2-10",
       "brand": "乔氏（JoBuilt）",
       "brandZh": "乔氏",
@@ -6855,7 +6855,7 @@
     {
       "id": "Dinka Verus Lifeguard",
       "rowNum": 225,
-      "nameZh": "丁卡 维鲁斯救生型",
+      "nameZh": "丁卡 维鲁斯救生版",
       "nameEn": "Dinka Verus Lifeguard",
       "brand": "丁卡（Dinka）",
       "brandZh": "丁卡",
@@ -6886,7 +6886,7 @@
     {
       "id": "VCIA Metromule",
       "rowNum": 226,
-      "nameZh": "VCIA Metromule 特种车辆",
+      "nameZh": "VCIA 轻轨运骡",
       "nameEn": "VCIA Metromule",
       "brand": "VCIA",
       "brandZh": "",
@@ -6944,7 +6944,7 @@
     {
       "id": "MTL CR5013",
       "rowNum": 228,
-      "nameZh": "MTL CR5013 工程车",
+      "nameZh": "MTL CR5013",
       "nameEn": "MTL CR5013",
       "brand": "MTL",
       "brandZh": "",
@@ -6972,7 +6972,7 @@
     {
       "id": "Hauners Brigade",
       "rowNum": 229,
-      "nameZh": "豪纳斯 Brigade 特种车辆",
+      "nameZh": "豪纳斯 劲旅",
       "nameEn": "Hauners Brigade",
       "brand": "豪纳斯（Hauners）",
       "brandZh": "豪纳斯",
@@ -7309,7 +7309,7 @@
     {
       "id": "Vapid Police Lowline (Interceptor)",
       "rowNum": 240,
-      "nameZh": "威皮 Lowline 拦截警车",
+      "nameZh": "威皮 警用矮牛",
       "nameEn": "Vapid Police Lowline (Interceptor)",
       "brand": "威皮（Vapid）",
       "brandZh": "威皮",
@@ -7341,7 +7341,7 @@
     {
       "id": "Tuff Immortal BMX",
       "rowNum": 241,
-      "nameZh": "坚石 Immortal BMX 自行车",
+      "nameZh": "坚石 不朽BMX",
       "nameEn": "Tuff Immortal BMX",
       "brand": "坚石（Tuff）",
       "brandZh": "坚石",
@@ -7369,7 +7369,7 @@
     {
       "id": "Fruit Outlet Walton",
       "rowNum": 242,
-      "nameZh": "绝致 瓦尔顿（Fruit Outlet）",
+      "nameZh": "绝致 水果直销瓦尔顿",
       "nameEn": "Fruit Outlet Walton",
       "brand": "绝致（Declasse）",
       "brandZh": "绝致",
@@ -7399,7 +7399,7 @@
     {
       "id": "Twinstripe Vigero",
       "rowNum": 243,
-      "nameZh": "绝致 活力够（Twinstripe）",
+      "nameZh": "绝致 双条纹活力够",
       "nameEn": "Twinstripe Vigero",
       "brand": "绝致（Declasse）",
       "brandZh": "绝致",
@@ -7430,7 +7430,7 @@
     {
       "id": "Shrimp and Save Shifter",
       "rowNum": 244,
-      "nameZh": "威皮 虾划算换挡者",
+      "nameZh": "威皮 虾省钱速达",
       "nameEn": "Shrimp and Save Shifter",
       "brand": "威皮（Vapid）",
       "brandZh": "威皮",
@@ -7460,7 +7460,7 @@
     {
       "id": "'90 Annis Venturas BLVD Elegy",
       "rowNum": 245,
-      "nameZh": "爱尼仕 Venturas BLVD 挽歌（’90）",
+      "nameZh": "爱尼仕 文加斯大道挽歌",
       "nameEn": "'90 Annis Venturas BLVD Elegy",
       "brand": "爱尼仕（Annis）",
       "brandZh": "爱尼仕",
@@ -7490,7 +7490,7 @@
     {
       "id": "Beach Candy Bobcat",
       "rowNum": 246,
-      "nameZh": "绝致 雄猫 XL（Beach Candy）",
+      "nameZh": "绝致 海滩甜心山猫",
       "nameEn": "Beach Candy Bobcat",
       "brand": "绝致（Declasse）",
       "brandZh": "绝致",
@@ -7520,7 +7520,7 @@
     {
       "id": "Black Moth Kamacho",
       "rowNum": 247,
-      "nameZh": "卡尼斯 卡马乔（Black Moth）",
+      "nameZh": "卡尼斯 黑蛾卡马乔",
       "nameEn": "Black Moth Kamacho",
       "brand": "卡尼斯（Canis）",
       "brandZh": "卡尼斯",
@@ -7551,7 +7551,7 @@
     {
       "id": "Blood Moon Bandito",
       "rowNum": 248,
-      "nameZh": "毕福 匪徒越野车（Blood Moon）",
+      "nameZh": "毕福 血月匪徒",
       "nameEn": "Blood Moon Bandito",
       "searchAliases": [
         "血月匪徒"
@@ -7582,7 +7582,7 @@
     {
       "id": "Bugstars Burrito",
       "rowNum": 249,
-      "nameZh": "绝致 除虫大师屌客",
+      "nameZh": "绝致 除虫大师小驴",
       "nameEn": "Bugstars Burrito",
       "brand": "绝致（Declasse）",
       "brandZh": "绝致",
@@ -7613,7 +7613,7 @@
     {
       "id": "Cousin Carlo’s Akane",
       "rowNum": 250,
-      "nameZh": "绝致 Akane 两厢车（Cousin Carlo’s）",
+      "nameZh": "绝致 卡洛表亲的阿卡尼",
       "nameEn": "Cousin Carlo’s Akane",
       "brand": "绝致（Declasse）",
       "brandZh": "绝致",
@@ -7644,7 +7644,7 @@
     {
       "id": "Driveshaft Hustler",
       "rowNum": 251,
-      "nameZh": "威皮 赫斯勒（Driveshaft）",
+      "nameZh": "威皮 《传动轴》赫斯勒",
       "nameEn": "Driveshaft Hustler",
       "brand": "威皮（Vapid）",
       "brandZh": "威皮",
@@ -7704,7 +7704,7 @@
     {
       "id": "Ghosts Exposed Parkland",
       "rowNum": 253,
-      "nameZh": "绝致 Parkland 旅行车（Ghosts Exposed）",
+      "nameZh": "绝致 幽灵曝光乐园",
       "nameEn": "Ghosts Exposed Parkland",
       "brand": "绝致（Declasse）",
       "brandZh": "绝致",
@@ -7734,7 +7734,7 @@
     {
       "id": "Magma Cliffhanger",
       "rowNum": 254,
-      "nameZh": "西部 高潮（Magma）",
+      "nameZh": "西部 岩浆高潮",
       "nameEn": "Magma Cliffhanger",
       "brand": "西部（Western）",
       "brandZh": "西部",
@@ -7764,7 +7764,7 @@
     {
       "id": "Midnight Sun Avarus",
       "rowNum": 255,
-      "nameZh": "LCC 阿瓦鲁斯（Midnight Sun）",
+      "nameZh": "LCC 午夜烈日阿瓦鲁斯",
       "nameEn": "Midnight Sun Avarus",
       "brand": "LCC",
       "brandZh": "",
@@ -7793,7 +7793,7 @@
     {
       "id": "Mountain Yosemite",
       "rowNum": 256,
-      "nameZh": "绝致 约塞米蒂 1500（Mountain）",
+      "nameZh": "绝致 山地约塞米蒂",
       "nameEn": "Mountain Yosemite",
       "brand": "绝致（Declasse）",
       "brandZh": "绝致",
@@ -7824,7 +7824,7 @@
     {
       "id": "Red Hot Hustler",
       "rowNum": 257,
-      "nameZh": "威皮 赫斯勒（Red Hot）",
+      "nameZh": "威皮 红色超劲赫斯勒",
       "nameEn": "Red Hot Hustler",
       "brand": "威皮（Vapid）",
       "brandZh": "威皮",
@@ -7854,7 +7854,7 @@
     {
       "id": "Smush! Ganado",
       "rowNum": 258,
-      "nameZh": "威皮 劲牛（Smush!）",
+      "nameZh": "威皮 狂扁！劲牛",
       "nameEn": "Smush! Ganado",
       "brand": "威皮（Vapid）",
       "brandZh": "威皮",
@@ -7884,7 +7884,7 @@
     {
       "id": "Smuggler Caracara",
       "rowNum": 259,
-      "nameZh": "威皮 走私客卡拉卡拉",
+      "nameZh": "威皮 走私贩卡拉卡拉",
       "nameEn": "Smuggler Caracara",
       "brand": "威皮（Vapid）",
       "brandZh": "威皮",
@@ -7914,7 +7914,7 @@
     {
       "id": "Western Searing Zombie Bobber",
       "rowNum": 260,
-      "nameZh": "西部 鞭尸者（Searing）",
+      "nameZh": "西部 灼热鞭尸者",
       "nameEn": "Western Searing Zombie Bobber",
       "brand": "西部（Western）",
       "brandZh": "西部",
@@ -8097,7 +8097,7 @@
     {
       "id": "Seaspray Emerus",
       "rowNum": 266,
-      "nameZh": "培罗 艾梅鲁斯（Seaspray）",
+      "nameZh": "培罗 海洋喷涂艾梅鲁斯",
       "nameEn": "Seaspray Emerus",
       "searchAliases": [
         "海沫竞赛版"
@@ -8130,7 +8130,7 @@
     {
       "id": "Maibatsu Highwayman Sanchez",
       "rowNum": 267,
-      "nameZh": "麦霸子 桑切斯（Highwayman）",
+      "nameZh": "麦霸子 响马桑切斯",
       "nameEn": "Maibatsu Highwayman Sanchez",
       "brand": "麦霸子（Maibatsu）",
       "brandZh": "麦霸子",
@@ -8162,7 +8162,7 @@
     {
       "id": "Berserker Sanchez",
       "rowNum": 268,
-      "nameZh": "麦霸子 桑切斯（Berserker）",
+      "nameZh": "麦霸子 狂战士桑切斯",
       "nameEn": "Berserker Sanchez",
       "brand": "麦霸子（Maibatsu）",
       "brandZh": "麦霸子",
@@ -8194,7 +8194,7 @@
     {
       "id": "Dragon Gate Furia",
       "rowNum": 269,
-      "nameZh": "匹西亚 狂热（Dragon Gate）",
+      "nameZh": "匹西亚 龙门狂热",
       "nameEn": "Dragon Gate Furia",
       "searchAliases": [
         "龙门版"
@@ -8287,7 +8287,7 @@
     {
       "id": "Splattered Vitello",
       "rowNum": 272,
-      "nameZh": "佩嘉西 维特罗（Splattered）",
+      "nameZh": "佩嘉西 喷溅小牛",
       "nameEn": "Splattered Vitello",
       "searchAliases": [
         "泼漆版",
@@ -8321,7 +8321,7 @@
     {
       "id": "Soaring Phoenix",
       "rowNum": 273,
-      "nameZh": "英庞提 不死鸟（Soaring）",
+      "nameZh": "英庞提 翱翔不死鸟",
       "nameEn": "Soaring Phoenix",
       "brand": "英庞提（Imponte）",
       "brandZh": "英庞提",
@@ -8352,7 +8352,7 @@
     {
       "id": "Sludge Wraith Injection",
       "rowNum": 274,
-      "nameZh": "毕福 注射（Sludge Wraith）",
+      "nameZh": "毕福 淤泥怨灵沙丘征服者",
       "nameEn": "Sludge Wraith Injection",
       "brand": "毕福（BF）",
       "brandZh": "毕福",
@@ -8382,7 +8382,7 @@
     {
       "id": "Speedy Boomazoom",
       "rowNum": 275,
-      "nameZh": "麦霸子 宝玛速（Speedy）",
+      "nameZh": "麦霸子 迅捷宝玛速",
       "nameEn": "Speedy Boomazoom",
       "brand": "麦霸子（Maibatsu）",
       "brandZh": "麦霸子",
@@ -8412,7 +8412,7 @@
     {
       "id": "Spiderweb Coquette",
       "rowNum": 276,
-      "nameZh": "非凡 艳妇（Spiderweb）",
+      "nameZh": "非凡 蛛网艳妇",
       "nameEn": "Spiderweb Coquette",
       "brand": "非凡（Invetero）",
       "brandZh": "非凡",
@@ -8442,7 +8442,7 @@
     {
       "id": "Survivor Riata",
       "rowNum": 277,
-      "nameZh": "威皮 利雅塔（Survivor）",
+      "nameZh": "威皮 幸存者利雅塔",
       "nameEn": "Survivor Riata",
       "brand": "威皮（Vapid）",
       "brandZh": "威皮",
@@ -8472,7 +8472,7 @@
     {
       "id": "Seafoam Picador",
       "rowNum": 278,
-      "nameZh": "绝致 斗牛士（Seafoam）",
+      "nameZh": "绝致 海沫斗牛士",
       "nameEn": "Seafoam Picador",
       "brand": "绝致（Declasse）",
       "brandZh": "绝致",
@@ -8502,7 +8502,7 @@
     {
       "id": "Vapid Police Montagne",
       "rowNum": 279,
-      "nameZh": "威皮 Montagne 警车",
+      "nameZh": "威皮 警用岚山",
       "nameEn": "Vapid Police Montagne",
       "brand": "威皮（Vapid）",
       "brandZh": "威皮",
@@ -8533,7 +8533,7 @@
     {
       "id": "Vapid Police Stanier G2",
       "rowNum": 280,
-      "nameZh": "威皮 史塔尼亚 G2 警用版",
+      "nameZh": "威皮 警用史塔尼亚G2",
       "nameEn": "Vapid Police Stanier G2",
       "brand": "威皮（Vapid）",
       "brandZh": "威皮",
@@ -8564,7 +8564,7 @@
     {
       "id": "Declasse Police Granger",
       "rowNum": 281,
-      "nameZh": "绝致 屌王警用版",
+      "nameZh": "绝致 警用农夫",
       "nameEn": "Declasse Police Granger",
       "brand": "绝致（Declasse）",
       "brandZh": "绝致",
@@ -8626,7 +8626,7 @@
     {
       "id": "Walter LomBike",
       "rowNum": 283,
-      "nameZh": "Walter LomBike 电动自行车",
+      "nameZh": "沃尔特 隆班单车",
       "nameEn": "Walter LomBike",
       "brand": "Walter",
       "brandZh": "",
@@ -8654,7 +8654,7 @@
     {
       "id": "Endurex Aerobike",
       "rowNum": 284,
-      "nameZh": "Endurex Aerobike 自行车",
+      "nameZh": "极限耐力 气动自行车",
       "nameEn": "Endurex Aerobike",
       "brand": "Endurex",
       "brandZh": "",
@@ -8682,7 +8682,7 @@
     {
       "id": "Hauners Ridgway",
       "rowNum": 285,
-      "nameZh": "豪纳斯 Ridgway 工程车",
+      "nameZh": "豪纳斯 里奇威",
       "nameEn": "Hauners Ridgway",
       "brand": "豪纳斯（Hauners）",
       "brandZh": "豪纳斯",
@@ -8742,7 +8742,7 @@
     {
       "id": "Reynolds Revival Kit Car",
       "rowNum": 287,
-      "nameZh": "Reynolds 套件车（Revival）",
+      "nameZh": "雷诺兹 翻新组装车",
       "nameEn": "Reynolds Revival Kit Car",
       "brand": "Reynolds",
       "brandZh": "",
@@ -8770,7 +8770,7 @@
     {
       "id": "Grotti Preziosa Cheetah",
       "rowNum": 288,
-      "nameZh": "古罗帝 猎豹（Preziosa）",
+      "nameZh": "古罗帝 珍贵的猎豹",
       "nameEn": "Grotti Preziosa Cheetah",
       "brand": "古罗帝（Grotti）",
       "brandZh": "古罗帝",
@@ -8801,7 +8801,7 @@
     {
       "id": "Declasse Endurance Mamba GT",
       "rowNum": 289,
-      "nameZh": "绝致 曼巴 GT（Endurance）",
+      "nameZh": "绝致 耐力曼巴 GT",
       "nameEn": "Declasse Endurance Mamba GT",
       "brand": "绝致（Declasse）",
       "brandZh": "绝致",
@@ -8832,7 +8832,7 @@
     {
       "id": "Schyster Born Free Deviant",
       "rowNum": 290,
-      "nameZh": "赛乐斯特 异类（Born Free）",
+      "nameZh": "赛乐斯特 本真异类",
       "nameEn": "Schyster Born Free Deviant",
       "brand": "赛乐斯特（Schyster）",
       "brandZh": "赛乐斯特",
@@ -8863,7 +8863,7 @@
     {
       "id": "Sirius Axanthic Transgressor",
       "rowNum": 291,
-      "nameZh": "Sirius Transgressor（Axanthic）",
+      "nameZh": "天狼星 色亏不羁",
       "nameEn": "Sirius Axanthic Transgressor",
       "brand": "Sirius",
       "brandZh": "",
@@ -8894,7 +8894,7 @@
     {
       "id": "Ocelot Bloodless Jugular",
       "rowNum": 292,
-      "nameZh": "欧斯洛 扼喉（Bloodless）",
+      "nameZh": "欧斯洛 无血扼喉",
       "nameEn": "Ocelot Bloodless Jugular",
       "searchAliases": [
         "无血扼喉",

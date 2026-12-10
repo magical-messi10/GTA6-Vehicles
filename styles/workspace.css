@@ -103,7 +103,7 @@ body:not(.is-portal-view) {
   #appTopbar .garage-link { display: none; }
 }
 body.is-garage-view :is(#vaIntro, #appMain, #searchTrack, #floatingExpandDock) { display: none; }
-body.is-garage-view #brandHome { visibility: visible; }
+body.is-garage-view #brandHome { visibility: visible; transition-delay: 0s; }
 body.is-garage-view #brandHome .brand-badge { opacity: 1; transform: none; }
 #appMain .lookup-card.is-inspected { box-shadow: none; }
 #appMain .result-card-main:focus-visible { outline: 2px solid var(--lookup-accent-ink); outline-offset: 3px; }
@@ -286,7 +286,7 @@ body.is-garage-view #brandHome .brand-badge { opacity: 1; transform: none; }
   #searchOverlay .search-row { border: 0; padding: 4px 2px; }
   .search-row-year { flex: none; font-size: .75rem; color: var(--ink-muted); }
   .search-row-year:empty, #searchOverlay .search-row-title .vehicle-model-year { display: none; }
-  #searchOverlay .search-scroll { padding-top: calc(var(--nav-inset) + var(--vv-offset-top, 0px) + 19px); }
+  #searchOverlay .search-scroll { padding-top: 19px; }
   #searchOverlay .block-head { margin-block-end: 8px; }
   body.search-overlay-open #searchContent { border-bottom: 1px solid var(--line-control); }
 }
@@ -612,8 +612,7 @@ body.is-garage-view #brandHome .brand-badge { opacity: 1; transform: none; }
   text-underline-offset: 3px;
 }
 
-.lightbox-original[hidden],
-.photo-lightbox.is-flying .lightbox-original {
+.lightbox-original[hidden] {
   visibility: hidden;
 }
 
@@ -625,4 +624,206 @@ body.is-garage-view #brandHome .brand-badge { opacity: 1; transform: none; }
   .gallery-slide img, .gallery-dots button::before {
     transition: none;
   }
+}
+
+/* Hairline finish: decoration yields to spacing; interaction indicators stay intact. */
+:root {
+  --quiet-rule: rgb(39 42 53 / 9%);
+  --quiet-rule-on-dark: rgb(237 235 248 / 12%);
+}
+:root[data-theme="dark"] { --quiet-rule: var(--quiet-rule-on-dark); }
+
+/* One quiet baseline across the search control and its motion copies. */
+#vaHeroSearch,
+.e01-dock-paper,
+.e01-flight-paper {
+  border-bottom: 1px solid var(--quiet-rule);
+}
+#vaHeroSearch:hover:not(:focus-visible),
+body:not(.is-garage-view) #appTopbar #searchTrack,
+body.search-overlay-open #searchContent {
+  border-bottom-color: var(--quiet-rule);
+}
+body:not(.is-garage-view) #appTopbar #searchTrack:focus-within {
+  border-bottom-color: var(--lookup-accent-ink);
+}
+body.va-search-docked:not(.is-garage-view) #appTopbar #searchTrack {
+  border-bottom-color: transparent;
+}
+
+/* Remove duplicate edges without moving the layout or changing the motion path. */
+#detailDrawer .vehicle-photo,
+.drawer-pager-copy-clip .vehicle-photo,
+#compareSelected :is(.picked-car, .compare-empty-slot),
+#compareModalBackdrop .modal-box,
+#floatingExpandDock,
+#floatingExpandDock .floating-expand-btn + .floating-expand-btn,
+#resultToolbar #displayOptions .toolbar-controls,
+.peel-stage,
+.official-pc-frame,
+.modshop-car-link,
+.empty-state {
+  border-color: transparent;
+}
+#appMain .lookup-sidebar,
+:is(#filterDrawer, #sortDrawer, #brandSheet),
+:is(#filterDrawer, #sortDrawer, #brandSheet) .filter-drawer-head,
+:is(#filterDrawer, #sortDrawer, #brandSheet) .filter-drawer-foot,
+#detailDrawer .drawer-header,
+#detailDrawer .note-pad,
+#compareModalBackdrop .compare-picker-foot,
+.subpage-head,
+.modshop-county-summary {
+  border-color: transparent;
+}
+@media (min-width: 721px) {
+  #detailDrawer { border-left-color: transparent; }
+}
+#detailDrawer::before,
+.mobile-sort-trigger::before { content: none; }
+
+/* The lines that still help scanning use the same neutral wash. */
+#appMain :is(.card-performance, .card-value),
+#detailDrawer :is(.spec-rating, .spec-facts, .personal-record),
+#filterBody,
+.filter-choice-row + .filter-choice-row,
+#compareModalBackdrop #comparisonHeader[data-scroll-y],
+.search-row,
+.search-row:last-child,
+.rank-table :is(th, td),
+#searchOverlay .history-chip:not(:hover):not(:focus-visible),
+#searchOverlay .history-chip:not(:hover):not(:focus-visible)::before,
+#displayOptions .toolbar-controls select:not(:focus),
+.real-archive-search input:not(:focus),
+.real-archive-card,
+.glossary-popover,
+body.is-garage-view.va-scrolled #appTopbar::before {
+  border-color: var(--quiet-rule);
+}
+:is(#searchOverlay, #compareCandidates) .search-row {
+  padding-block: 7px;
+}
+:is(#searchOverlay, #compareCandidates) .search-row:last-child {
+  border-bottom-color: transparent;
+}
+.modshop-ledger-row { border-bottom-color: var(--quiet-rule-on-dark); }
+
+
+/* Do not let the photograph's loading surface paint through its reserved edge. */
+#detailDrawer .vehicle-photo,
+.drawer-pager-copy-clip .vehicle-photo { background-clip: padding-box; }
+
+/* Match the reference baseline on the compare search as well. */
+#compareSearch:not(:focus) {
+  border-color: transparent;
+  border-bottom-color: var(--quiet-rule);
+}
+
+/* Selection ink: fixed geometry; only the ink, badge and icon carry state. */
+:is(#brandBrowser, #brandSheet, #expandSwitch, #floatingExpandDock) {
+  --selection-ink: #141926;
+  --selection-muted: #626b78;
+  --selection-settle: cubic-bezier(.22, .77, .24, 1);
+}
+:root[data-theme="dark"] :is(#brandBrowser, #brandSheet, #expandSwitch, #floatingExpandDock) {
+  --selection-ink: var(--ink);
+  --selection-muted: var(--muted);
+}
+
+:is(#brandBrowser, #brandSheet) [data-brand-mode],
+#appMain #expandSwitch .stat-toggle,
+#floatingExpandDock .floating-expand-btn {
+  font-weight: 500;
+  color: var(--selection-muted);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  -webkit-text-stroke: 0 currentColor;
+  transition: color 225ms var(--selection-settle), -webkit-text-stroke-width 225ms var(--selection-settle),
+              transform 230ms var(--selection-settle), scale 230ms var(--selection-settle);
+}
+:is(#brandBrowser, #brandSheet) [data-brand-mode][aria-pressed="true"],
+#appMain #expandSwitch .stat-toggle[aria-pressed="true"],
+#floatingExpandDock .floating-expand-btn[aria-pressed="true"] {
+  font-weight: 500;
+  color: var(--selection-ink);
+  background: transparent;
+  -webkit-text-stroke-width: .34px;
+}
+:is(#brandBrowser, #brandSheet) [data-brand-mode]:active,
+:is(#expandSwitch, #floatingExpandDock) button:active {
+  transform: scale(.968);
+  scale: none;
+  transition-duration: var(--dur-press);
+}
+#appMain #expandSwitch .stat-toggle,
+#floatingExpandDock .floating-expand-btn { background: transparent; }
+
+:is(#brandBrowser, #brandSheet) .brand-choice::before { content: none; }
+:is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"] { color: var(--selection-ink); }
+:is(#brandBrowser, #brandSheet) .brand-choice .brand-primary,
+#brandBrowser .brand-rail .brand-choice[aria-pressed="true"] .brand-primary {
+  color: var(--selection-muted);
+  font-weight: 500;
+  -webkit-text-stroke: 0 currentColor;
+  transition: color 224ms var(--selection-settle);
+}
+:is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"] .brand-primary,
+#brandBrowser .brand-rail .brand-choice[aria-pressed="true"] .brand-primary {
+  color: var(--selection-ink);
+  -webkit-text-stroke-width: .3px;
+}
+:is(#brandBrowser, #brandSheet) .brand-choice .emblem {
+  transition: transform 300ms cubic-bezier(.20,.76,.25,1);
+}
+:is(#brandBrowser, #brandSheet) .brand-choice:not([aria-pressed="true"]):hover .emblem { transform: none; }
+:is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"] .emblem { transform: translateY(-1.5px) scale(1.055); }
+:root:not([data-theme="dark"]) :is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"] .emblem.has-art {
+  --art-current: var(--art);
+  --art-current-w: var(--art-w);
+  --art-current-h: var(--art-h);
+  --art-current-filter: var(--art-light-filter, none);
+}
+:is(#brandBrowser, #brandSheet) :is([data-brand-mode], .brand-choice)[aria-pressed="true"]:focus-visible,
+#floatingExpandDock .floating-expand-btn[aria-pressed="true"]:focus-visible {
+  outline-color: var(--lookup-accent-ink);
+}
+
+:is(#expandSwitch, #floatingExpandDock) :is(.state-icon-outline, .state-icon-fill) {
+  transform-box: view-box;
+  transform-origin: center;
+  transition: opacity 215ms var(--selection-settle), transform 250ms var(--selection-settle);
+}
+:is(#expandSwitch, #floatingExpandDock) .state-icon-fill {
+  opacity: 0;
+  transform: scale(.91);
+}
+:is(#expandSwitch, #floatingExpandDock) [aria-pressed="true"] .state-icon-outline { opacity: 0; }
+:is(#expandSwitch, #floatingExpandDock) [aria-pressed="true"] .state-icon-fill {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(#brandBrowser, #brandSheet) :is([data-brand-mode], .brand-choice, .brand-primary, .emblem),
+  :is(#expandSwitch, #floatingExpandDock) :is(button, .state-icon-outline, .state-icon-fill) {
+    transition: none !important;
+  }
+  :is(#brandBrowser, #brandSheet) :is([data-brand-mode], .brand-choice):active,
+  :is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"] .emblem,
+  :is(#expandSwitch, #floatingExpandDock) button:active { transform: none; }
+}
+@media (forced-colors: active) {
+  :is(#brandBrowser, #brandSheet) :is([data-brand-mode], .brand-choice)[aria-pressed="true"],
+  :is(#expandSwitch, #floatingExpandDock) button[aria-pressed="true"] {
+    border: 0;
+    outline: 1px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+
+/* Utility labels follow the inactive Value / Performance weight. */
+#appMain #resultToolbar :is(#mobileFilterTrigger, #mobileSortTrigger, #displayOptions > summary) {
+  font-weight: 500;
 }

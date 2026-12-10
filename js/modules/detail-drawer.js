@@ -911,17 +911,19 @@
       const bounds = document.getElementById("drawerBody").getBoundingClientRect();
       const box = image.getBoundingClientRect();
       const frame = figure.getBoundingClientRect();
-      const left = Math.max(box.left, frame.left, bounds.left, 0);
-      const top = Math.max(box.top, frame.top, bounds.top, 0);
-      const right = Math.min(box.right, frame.right, bounds.right, innerWidth);
-      const bottom = Math.min(box.bottom, frame.bottom, bounds.bottom, innerHeight);
-      if (right - left < 2 || bottom - top < 2) return null;
       const fit = getComputedStyle(image).objectFit;
       const scale = (fit === "contain" ? Math.min : Math.max)(box.width / image.naturalWidth, box.height / image.naturalHeight);
       const width = image.naturalWidth * scale;
       const height = image.naturalHeight * scale;
       const x = box.left + (box.width - width) / 2;
       const y = box.top + (box.height - height) / 2;
+      // The painted photo may be letterboxed inside its image element.
+      // Anchor both directions to the pixels that are actually visible.
+      const left = Math.max(x, box.left, frame.left, bounds.left, 0);
+      const top = Math.max(y, box.top, frame.top, bounds.top, 0);
+      const right = Math.min(x + width, box.right, frame.right, bounds.right, innerWidth);
+      const bottom = Math.min(y + height, box.bottom, frame.bottom, bounds.bottom, innerHeight);
+      if (right - left < 2 || bottom - top < 2) return null;
       const radius = parseFloat(getComputedStyle(figure).borderTopLeftRadius) || 0;
       return { x, y, width, height, crop: [top - y, x + width - right, y + height - bottom, left - x].map(value => Math.max(0, value)), radius,
         visible: { left, top, right, bottom } };
@@ -1004,9 +1006,11 @@
     }
 
     function openLightbox(sourceImg) {
-      if (!sourceImg?.src || (isLightboxOpen() && !lightboxClosing)) return;
+      if (!sourceImg?.src || sourceImg.closest(".gallery-slide[aria-hidden]") ||
+          (isLightboxOpen() && !lightboxClosing)) return;
       const source = photoSourceFrame(sourceImg);
       const reopening = lightboxClosing;
+      if (reopening && lightboxReturnFocus !== sourceImg) lightboxReturnFocus?.classList.remove("lightbox-source");
       clearTimeout(lightboxDismissTimer);
       ctx.overlays.hideGlossary();
       stopPagerHandoff();

@@ -87,7 +87,8 @@
   inset: 0;
   display: grid;
   place-items: center;
-  background: var(--surface-inset);
+  pointer-events: none;
+  background: transparent;
   color: var(--ink-muted);
   font-size: .75rem;
 }
@@ -195,3 +196,10 @@
   transform-origin: 0 0;
 }
 .view-name-source { opacity: 0; }
+
+.catalog-art-only { background: transparent; }
+.catalog-art-only > .lookup-card { visibility: hidden; }
+.catalog-art-only .card-visual { visibility: visible; }
+
+
+.card-visual > img[data-photo-pending] { visibility: hidden; }

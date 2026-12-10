@@ -7,18 +7,19 @@
 <title>GTA 6 车辆速查</title>
 
 <link rel="stylesheet" href="styles/base.css?v=20261209-compare-list">
-<link rel="stylesheet" href="styles/motion.css?v=20261209-unhurried-motion">
+<link rel="stylesheet" href="styles/motion.css?v=20261210-brand-clear-identity">
 <link rel="stylesheet" href="styles/brand-logos.css?v=20261207-ink">
-<link rel="stylesheet" href="styles/navigation.css?v=20261209-search-exit">
-<link rel="stylesheet" href="styles/va02.css?v=20261209-tdd03-brand-ink">
-<link rel="stylesheet" href="styles/home.css?v=20261209-detail-pager">
-<link rel="stylesheet" href="styles/workspace.css?v=20261209-tdd02">
+<link rel="stylesheet" href="styles/navigation.css?v=20261209-topics-layout">
+<link rel="stylesheet" href="styles/va02.css?v=20261209-lookup-lettered">
+<link rel="stylesheet" href="styles/home.css?v=20261209-lockup-cool">
+<link rel="stylesheet" href="styles/workspace.css?v=20261210-brand-motion">
 <link rel="stylesheet" href="styles/catalog-tuning.css?v=20261209-garage-grid">
 <link rel="preload" href="assets/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/noto-sans-sc-400-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="data/vehicles.json?v=20261127d" as="fetch" crossorigin>
 <link rel="preload" href="data/vehicle-media.json?v=20261208-official-gallery" as="fetch" crossorigin>
 <link rel="preload" href="data/brands.json?v=20261206-brand-directory" as="fetch" crossorigin>
+<link rel="stylesheet" href="styles/title-tuning.css?v=20261209-title-tuner-optical">
 </head>
 <body class="va-mode-d is-home-view is-portal-view">
 <script>(function(){var h=location.hash.slice(1),b=document.body;var t=document.querySelector('meta[name="theme-color"]');if(location.search||h==="lookup"){t.content="#f1f0ee";b.classList.remove("is-home-view","is-portal-view");}else if(h==="brands"||h==="prototypes"||h==="modshops"){if(h==="prototypes")t.content="#f4f1ec";b.classList.remove("is-home-view");}})();</script>
@@ -55,7 +56,7 @@
       <button type="button" class="home-nav-link" data-nav-sec="section-modshops" data-scroll-to="section-modshops"><span>改装点</span></button>
     </div>
     <div class="home-nav-right" id="homeNavCtaWrap" inert>
-      <button type="button" class="home-nav-entry" data-action="enter-lookup" aria-label="进入车辆速查"><span class="home-nav-shortcut" aria-hidden="true"><kbd class="entry-key">F</kbd> ·</span> 速查 <svg class="entry-arrow" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
+      <button type="button" class="home-nav-entry" data-action="enter-lookup" aria-label="进入车辆速查"><span class="home-nav-shortcut" aria-hidden="true"><kbd class="entry-key hud-key">F</kbd> ·</span> 速查 <svg class="entry-arrow" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
     </div>
   </nav>
   <div class="home-nav-safe-cap" aria-hidden="true"></div>
@@ -76,19 +77,21 @@
       </div>
       <div class="hero-floating-center" id="heroFloatingCenter">
         <h1 class="hero-sculptural-title" id="heroTitlePiece" aria-label="VICE INDEX">
-          <svg class="hero-lockup" viewBox="0 0 100 48" width="100" height="48" aria-hidden="true" focusable="false">
+          <svg class="hero-lockup hero-lockup--outline" viewBox="-3 0 100 48" width="100" height="48" aria-hidden="true" focusable="false">
             <g class="hero-lockup-vice" data-hero-monogram>
               <use href="#vice-lockup-mark" width="53.04" height="48"/>
-              <text y="28.15" font-size="35" transform="translate(55.69) scale(1.06 1)">CE</text>
+              <path class="hero-outline-mark" d="M3 3H19.7L24.4 13.4 29.2 3H51.05556V31H45V4.7L24.4 45Z" transform="translate(.3) scale(.9 1)"/>
+              <g class="hero-lettered-ce"><text y="28.72" transform="translate(48.05) scale(1.26747 1)" style="font-weight: 800; font-size: 37.6px;"><tspan x="-0.588">C</tspan><tspan x="16.695">E</tspan></text></g>
             </g>
             <g class="hero-lockup-index" data-hero-index>
               <use href="#vice-lockup-foot" width="53.04" height="48"/>
-              <text y="45" font-size="20" x="56.19">NDEX</text>
+              <path class="hero-outline-foot" d="M40.8 31H42.03V43.77H45.02V31H46.25V45H40.8Z"/>
+              <g class="hero-lettered-ndex"><text y="44.63" style="font-weight: 800; font-size: 18.5px;"><tspan x="47.997">N</tspan><tspan x="59.439">D</tspan><tspan x="69.823">E</tspan><tspan x="80.119">X</tspan></text></g>
             </g>
           </svg>
         </h1>
         <button type="button" class="hero-entry-wrap" id="heroEntryTrigger" aria-label="进入车辆速查" aria-keyshortcuts="F">
-          按 <kbd class="entry-key">F</kbd> 进入 <svg class="entry-arrow" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+          按 <kbd class="entry-key hud-key">F</kbd> 进入 <svg class="entry-arrow" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
         </button>
       </div>
     </div>
@@ -273,11 +276,22 @@
 <dialog id="personalDrawer" aria-labelledby="personalDrawerTitle">
   <div class="personal-panel">
     <header class="personal-panel-heading">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg>
-      <h2 id="personalDrawerTitle">专题与设置</h2>
+      <div class="personal-heading-copy">
+        <h2 id="personalDrawerTitle">专题与设置</h2>
+        <p lang="en">TOPICS &amp; SETTINGS</p>
+      </div>
       <button type="button" id="btnClosePersonal" aria-label="关闭专题与设置" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
     </header>
-    <div class="personal-actions">
+    <section class="personal-atlas-section" aria-labelledby="personalAtlasTitle">
+      <h3 class="personal-atlas-title" id="personalAtlasTitle">专题图鉴 <span lang="en">· ARCHIVES</span></h3>
+      <div class="personal-atlas-links">
+        <button type="button" class="personal-action personal-atlas-btn" data-atlas-jump="brands"><span class="personal-index" aria-hidden="true">01</span><span>厂牌海报</span><span aria-hidden="true"></span><svg class="personal-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <button type="button" class="personal-action personal-atlas-btn" data-atlas-jump="prototypes"><span class="personal-index" aria-hidden="true">02</span><span>现实原型</span><span aria-hidden="true"></span><svg class="personal-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        <button type="button" class="personal-action personal-atlas-btn" data-atlas-jump="modshops"><span class="personal-index" aria-hidden="true">03</span><span>改装点</span><span aria-hidden="true"></span><svg class="personal-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+      </div>
+    </section>
+    <div class="personal-actions" role="group" aria-labelledby="personalUtilitiesTitle">
+      <h3 class="personal-atlas-title" id="personalUtilitiesTitle">车库与设置 <span lang="en">· UTILITIES</span></h3>
       <a href="#garage" data-open-garage class="personal-action personal-garage-link">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1V21l-6-4-6 4z"/></svg>
         <span>我的车库</span>
@@ -290,6 +304,11 @@
         <span class="personal-count" aria-hidden="true"></span>
         <svg class="personal-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
+      <button type="button" id="btnTitleTuning" class="personal-action" aria-haspopup="dialog" aria-controls="titleTuning">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M12 6v13M8 19h8M4 6v3m16-3v3"/></svg>
+        <span>标题调校</span><span class="personal-count" aria-hidden="true"></span>
+        <svg class="personal-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
       <button type="button" id="btnPersonalHome" class="personal-action">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
         <span>返回封面主页</span>
@@ -297,16 +316,18 @@
         <svg class="personal-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
     </div>
-    <div class="personal-atlas-section">
-      <span class="personal-atlas-title">专题图鉴</span>
-      <div class="personal-atlas-links">
-        <button type="button" class="personal-atlas-btn" data-atlas-jump="brands">厂牌海报</button>
-        <button type="button" class="personal-atlas-btn" data-atlas-jump="prototypes">现实原型</button>
-        <button type="button" class="personal-atlas-btn" data-atlas-jump="modshops">改装点</button>
-      </div>
+    <div class="personal-shortcuts-card" aria-label="快捷操作说明">
+      <span class="personal-atlas-title">快捷操作</span>
+      <ul class="personal-shortcuts-list">
+        <li><span>快速搜索</span><span><kbd>/</kbd> <kbd>Ctrl+K</kbd></span></li>
+        <li><span>收藏当前车辆</span><span><kbd class="hud-key">F</kbd></span></li>
+        <li><span>加入 / 移出对比</span><span><kbd>C</kbd></span></li>
+        <li><span>详情内切换车辆</span><span><kbd>←</kbd> <kbd>→</kbd></span></li>
+      </ul>
     </div>
+    <footer class="personal-footer">
     <details class="personal-sources">
-      <summary>资料与图片来源</summary>
+      <summary><span>资料与图片来源<small lang="en">DATA &amp; ASSET SOURCES</small></span></summary>
       <div>
         <p>GTA 6 车辆速查是玩家整理的非官方工具，与 Rockstar Games、Take-Two Interactive 无关联。</p>
         <h3>车辆图片</h3>
@@ -315,15 +336,8 @@
         <p>车辆数据综合参考 GTABase、IGN、Gameta 等资料。现实原型和参考价供对照，游戏数值可能随版本变化。</p>
       </div>
     </details>
-    <div class="personal-shortcuts-card" aria-label="快捷操作说明">
-      <span class="personal-atlas-title">快捷操作</span>
-      <ul class="personal-shortcuts-list">
-        <li><span>快速搜索</span><span><kbd>/</kbd> <kbd>Ctrl+K</kbd></span></li>
-        <li><span>收藏当前车辆</span><span><kbd>F</kbd></span></li>
-        <li><span>加入 / 移出对比</span><span><kbd>C</kbd></span></li>
-        <li><span>详情内切换车辆</span><span><kbd>←</kbd> <kbd>→</kbd></span></li>
-      </ul>
-    </div>
+      <p lang="en">LEONIDA HIGHWAY ARCHIVE · VICE INDEX</p>
+    </footer>
   </div>
 </dialog>
 <!-- 主内容区 -->
@@ -332,13 +346,10 @@
 <section id="vaIntro">
   <div class="lookup-intro-heading">
     <div class="kicker">雷奥奈达公路志</div>
-    <h1 class="lookup-lockup-title" aria-label="VICE INDEX.">
-      <svg class="lookup-lockup" viewBox="0 0 105 48" width="105" height="48" aria-hidden="true" focusable="false">
-        <use class="lookup-lockup-mark" href="#vice-lockup-mark" width="53.04" height="48"/>
-        <use class="lookup-lockup-foot" href="#vice-lockup-foot" width="53.04" height="48"/>
-        <text class="lookup-lockup-vice" y="28.15" font-size="35" transform="translate(55.69) scale(1.06 1)">CE</text>
-        <text class="lookup-lockup-index" y="45" font-size="20" x="56.19">NDEX.</text>
-      </svg>
+    <h1 class="lookup-lockup-title" aria-label="VICE INDEX">
+      <svg class="lookup-lockup lookup-lockup--lettered" viewBox="-3 0 100 48" width="100" height="48" aria-hidden="true" focusable="false">          <g class="lookup-lettered-vice" data-lettered-upper>           <use href="#vice-lockup-mark" width="53.04" height="48"/>
+          <path class="hero-outline-mark" d="M3 3H19.7L24.4 13.4 29.2 3H51.05556V31H45V4.7L24.4 45Z" transform="translate(.3) scale(.9 1)"/>           <g class="hero-lettered-ce"><text y="28.72" transform="translate(48.05) scale(1.26747 1)" style="font-weight: 800; font-size: 37.6px;"><tspan x="-0.588">C</tspan><tspan x="16.695">E</tspan></text></g>         </g>         <g class="lookup-lettered-index" data-lettered-lower>           <use href="#vice-lockup-foot" width="53.04" height="48"/>
+          <path class="hero-outline-foot" d="M40.8 31H42.03V43.77H45.02V31H46.25V45H40.8Z"/>           <g class="hero-lettered-ndex"><text y="44.63" style="font-weight: 800; font-size: 18.5px;"><tspan x="47.997">N</tspan><tspan x="59.439">D</tspan><tspan x="69.823">E</tspan><tspan x="80.119">X</tspan></text></g>         </g>       </svg>
     </h1>
 
   </div>
@@ -355,7 +366,6 @@
         <div class="brand-mode" role="group" aria-label="品牌索引类型">
           <button type="button" data-brand-mode="game" aria-pressed="true">游戏品牌</button>
           <button type="button" data-brand-mode="real" aria-pressed="false">现实品牌</button>
-          <span class="brand-mode-ink" aria-hidden="true"><span>游戏品牌</span><span>现实品牌</span></span>
         </div>
         <button type="button" class="brand-directory-toggle" id="brandDirectoryToggle" aria-controls="brandDirectory" aria-expanded="false">展开</button>
       </div>
@@ -401,8 +411,8 @@
     </button>
 
       <div class="expand-switch" id="expandSwitch" role="group" aria-label="卡片详情展开模式">
-        <button type="button" class="stat-toggle" id="btnToggleCardValue" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 5a2 2 0 0 1 2-2h7l8.6 8.6a2 2 0 0 1 0 2.8l-6.2 6.2a2 2 0 0 1-2.8 0L3 12Z" stroke-linejoin="round"/><circle cx="7.5" cy="7.5" r="1"/></svg><span>价值</span></button>
-        <button type="button" class="stat-toggle" id="btnToggleCardStats" aria-pressed="false" aria-label="性能"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19a9 9 0 1 1 14 0M12 15l4-5"/><circle cx="12" cy="15" r="1.4"/></svg><span>性能</span></button>
+        <button type="button" class="stat-toggle" id="btnToggleCardValue" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><g class="state-icon-outline"><path d="M3 5a2 2 0 0 1 2-2h7l8.6 8.6a2 2 0 0 1 0 2.8l-6.2 6.2a2 2 0 0 1-2.8 0L3 12Z" stroke-linejoin="round"/><circle cx="7.5" cy="7.5" r="1"/></g><path class="state-icon-fill" fill="currentColor" stroke="none" fill-rule="evenodd" d="M3 5a2 2 0 0 1 2-2h7l8.6 8.6a2 2 0 0 1 0 2.8l-6.2 6.2a2 2 0 0 1-2.8 0L3 12ZM9 7.5a1.5 1.5 0 1 0-3 0 1.5 1.5 0 0 0 3 0Z"/></svg><span>价值</span></button>
+        <button type="button" class="stat-toggle" id="btnToggleCardStats" aria-pressed="false" aria-label="性能"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="state-icon-outline"><path d="M5 19a9 9 0 1 1 14 0M12 15l4-5"/><circle cx="12" cy="15" r="1.4"/></g><path class="state-icon-fill" fill="currentColor" stroke="none" fill-rule="evenodd" d="M4.7 19.4a9.6 9.6 0 1 1 14.6 0H4.7Zm6.2-5.7 4.7-4.3.8.6-3.3 5.4a1.65 1.65 0 1 1-2.2-1.7Z"/></svg><span>性能</span></button>
       </div>
       <span class="tool-sep" aria-hidden="true"></span>
       <div class="view-switch" role="group" aria-label="结果视图" title="切换视图">
@@ -482,8 +492,8 @@
 </div>
 
 <div id="floatingExpandDock" class="floating-expand" role="group" aria-label="悬浮切换卡片详情" hidden>
-  <button type="button" class="floating-expand-btn" data-expand-mode="value" aria-pressed="false" aria-label="展开或收起卡片价值"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 5a2 2 0 0 1 2-2h7l8.6 8.6a2 2 0 0 1 0 2.8l-6.2 6.2a2 2 0 0 1-2.8 0L3 12Z" stroke-linejoin="round"/><circle cx="7.5" cy="7.5" r="1"/></svg><span>价值</span></button>
-  <button type="button" class="floating-expand-btn" data-expand-mode="stats" aria-pressed="false" aria-label="展开或收起卡片性能"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19a9 9 0 1 1 14 0M12 15l4-5"/><circle cx="12" cy="15" r="1.4"/></svg><span>性能</span></button>
+  <button type="button" class="floating-expand-btn" data-expand-mode="value" aria-pressed="false" aria-label="展开或收起卡片价值"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><g class="state-icon-outline"><path d="M3 5a2 2 0 0 1 2-2h7l8.6 8.6a2 2 0 0 1 0 2.8l-6.2 6.2a2 2 0 0 1-2.8 0L3 12Z" stroke-linejoin="round"/><circle cx="7.5" cy="7.5" r="1"/></g><path class="state-icon-fill" fill="currentColor" stroke="none" fill-rule="evenodd" d="M3 5a2 2 0 0 1 2-2h7l8.6 8.6a2 2 0 0 1 0 2.8l-6.2 6.2a2 2 0 0 1-2.8 0L3 12ZM9 7.5a1.5 1.5 0 1 0-3 0 1.5 1.5 0 0 0 3 0Z"/></svg><span>价值</span></button>
+  <button type="button" class="floating-expand-btn" data-expand-mode="stats" aria-pressed="false" aria-label="展开或收起卡片性能"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="state-icon-outline"><path d="M5 19a9 9 0 1 1 14 0M12 15l4-5"/><circle cx="12" cy="15" r="1.4"/></g><path class="state-icon-fill" fill="currentColor" stroke="none" fill-rule="evenodd" d="M4.7 19.4a9.6 9.6 0 1 1 14.6 0H4.7Zm6.2-5.7 4.7-4.3.8.6-3.3 5.4a1.65 1.65 0 1 1-2.2-1.7Z"/></svg><span>性能</span></button>
 </div>
 
 <!-- 右侧详情抽屉 -->
@@ -563,7 +573,6 @@
   <div class="brand-mode brand-sheet-mode" role="group" aria-label="品牌目录类型">
     <button type="button" data-brand-mode="game" aria-pressed="true">游戏品牌</button>
     <button type="button" data-brand-mode="real" aria-pressed="false">现实品牌</button>
-    <span class="brand-mode-ink" aria-hidden="true"><span>游戏品牌</span><span>现实品牌</span></span>
   </div>
   <div class="filter-drawer-body" id="brandSheetBody"></div>
 </aside>
@@ -640,6 +649,18 @@
 
 <div id="compareNotice" class="compare-notice" hidden><span id="compareNoticeText" role="status"></span><button type="button" id="btnCompareNotice">查看对比</button></div>
 <div id="toast" class="toast" role="status"></div>
+<dialog id="titleTuning" aria-labelledby="titleTuneHeading">
+  <div class="title-tune-shell">
+    <div class="title-tune-fixed">
+      <div class="title-tune-head"><h2 id="titleTuneHeading">标题调校</h2><button type="button" data-title-close autofocus>完成</button></div>
+      <label class="title-tune-mode">预览位置 <select id="titleTuneMode"><option value="cover">封面标题</option><option value="lookup">速查标题</option></select></label>
+      <div id="titleTunePreview" aria-label="标题预览"></div>
+    </div>
+    <div id="titleTuneFields"></div>
+    <div class="title-tune-foot"><button type="button" data-title-reset>恢复当前默认</button><button type="button" data-title-copy>复制参数</button><span id="titleTuneStatus" role="status"></span></div>
+    <textarea id="titleTuneExport" aria-label="可手动复制的标题参数" readonly hidden></textarea>
+  </div>
+</dialog>
 <dialog id="catalogTuning" aria-labelledby="catalogTuningTitle">
   <form class="catalog-tuning-form">
     <div class="catalog-tuning-head">
@@ -664,19 +685,20 @@
 <script src="js/motion.js?v=20261209-tdd09-visible-map"></script>
 <script src="js/e04-card-motion.js?v=20261209-unhurried-motion"></script>
 <script src="js/modules/utils.js?v=20261209-compare-pool"></script>
-<script src="js/modules/brands.js?v=20261209-unhurried-motion"></script>
+<script src="js/modules/brands.js?v=20261210-brand-logo-warm"></script>
 <script src="js/modules/filters.js?v=20261209-round8-candidate"></script>
-<script src="js/modules/catalog.js?v=20261209-tdd05-photo-cover"></script>
+<script src="js/modules/catalog.js?v=20261210-brand-priority"></script>
 <script src="js/modules/catalog-tuning.js?v=20261209-garage-grid"></script>
-<script src="js/modules/catalog-transition.js?v=20261209-unhurried-motion"></script>
-<script src="js/modules/compare.js?v=20261209-unhurried-motion"></script>
-<script src="js/modules/vehicle-gallery.js?v=20261209-unhurried-motion"></script>
-<script src="js/modules/detail-drawer.js?v=20261209-unhurried-motion"></script>
-<script src="js/modules/search-overlay.js?v=20261209-unhurried-motion"></script>
+<script src="js/modules/catalog-transition.js?v=20261210-brand-priority"></script>
+<script src="js/modules/compare.js?v=20261210-compare-motion"></script>
+<script src="js/modules/vehicle-gallery.js?v=20261210-photo-motion"></script>
+<script src="js/modules/detail-drawer.js?v=20261210-photo-motion"></script>
+<script src="js/modules/search-overlay.js?v=20261210-search-motion"></script>
 <script src="js/modules/overlays.js?v=20261209-tdd01"></script>
 <script src="js/modules/atlas.js?v=20261209-round9-candidate"></script>
-<script src="js/modules/home.js?v=20261209-unhurried-motion"></script>
+<script src="js/modules/home.js?v=20261210-navigation-motion"></script>
 <script src="js/modules/garage.js?v=20261209-garage-brand-count"></script>
-<script src="js/app.js?v=20261209-tdd10-startup"></script>
+<script src="js/app.js?v=20261210-brand-motion"></script>
+<script src="js/modules/title-tuning.js?v=20261209-lookup-lettered"></script>
 </body>
 </html>

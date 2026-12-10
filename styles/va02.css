@@ -435,10 +435,10 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   font-weight: 800;
 }
 
-.lookup-lockup-mark,
-.lookup-lockup-vice { fill: var(--lookup-title-ink); }
-.lookup-lockup-foot,
-.lookup-lockup-index { fill: var(--ink-disabled); }
+.lookup-lockup--lettered { color: #141926; fill: currentColor; }
+.lookup-lockup--lettered :is([data-lettered-upper], [data-lettered-lower]) > use,
+.lookup-lockup--lettered[data-title-tuned] :is(.hero-outline-mark, .hero-outline-foot) { display: none; }
+.lookup-lockup--lettered .hero-lettered-ndex { filter: none; }
 
 .lookup-intro-heading {
   position: relative;
@@ -1446,7 +1446,11 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 #searchOverlay .search-scroll {
-  padding-top: calc(var(--nav-inset) + var(--vv-offset-top, 0px) + 18px);
+  /* Keep scrolling results beneath the search field, not behind it. */
+  --search-viewport-top: calc(var(--nav-inset) + var(--vv-offset-top, 0px));
+  top: var(--search-viewport-top);
+  height: calc(100% - var(--search-viewport-top));
+  padding-top: 18px;
 }
 
 #searchOverlay .region-block {
@@ -1681,7 +1685,6 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 @media (width > 720px) {
   #compareModalBackdrop .modal-box {
     border: 1px solid var(--line-structural);
-    border-top: 2px solid var(--lookup-accent);
     box-shadow: 0 20px 52px rgba(25, 25, 35, .18);
   }
 }
@@ -1692,22 +1695,12 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 
 #compareModalBackdrop .modal-head {
   background: transparent;
-  border-bottom: 1px solid var(--line-structural);
+  border-bottom: 0;
 }
 
 #compareModalBackdrop .modal-title {
   display: inline-flex;
   align-items: baseline;
-}
-
-#compareModalBackdrop .modal-title::before {
-  content: "";
-  align-self: center;
-  width: 3px;
-  height: .95em;
-  margin-right: 9px;
-  background: var(--lookup-accent);
-  flex: none;
 }
 
 #compareModalBackdrop #compareCount {
@@ -1722,19 +1715,8 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 
 #compareModalBackdrop #btnToggleComparePicker:not([hidden]) + #btnClearCompare:not([hidden]) {
   position: relative;
-  margin-left: 4px;
-  padding-left: 12px;
-}
 
-#compareModalBackdrop #btnToggleComparePicker:not([hidden]) + #btnClearCompare:not([hidden])::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 1px;
-  height: 14px;
-  transform: translateY(-50%);
-  background: var(--line-structural);
+  margin-inline-start: 8px;
 }
 
 #compareModalBackdrop #btnToggleComparePicker {
@@ -1751,9 +1733,9 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 }
 
 #compareModalBackdrop .compare-controls {
-  margin: 8px var(--compare-inset) 0;
+  margin: 8px var(--compare-inset) 8px;
   gap: 0;
-  border-bottom: 1px solid var(--line-hairline);
+  border-bottom: 0;
 }
 
 #compareModalBackdrop .compare-switch {
@@ -1798,7 +1780,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 
 #compareModalBackdrop .compare-header {
   background: var(--paper);
-  border-bottom: 1px solid var(--line-hairline);
+  border-bottom: 1px solid transparent;
 }
 
 #compareModalBackdrop .compare-table thead th {
@@ -1816,7 +1798,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   font-weight: 500;
   padding: 10px 6px 10px 2px;
   vertical-align: middle;
-  box-shadow: inset -1px 0 var(--line-hairline);
+  box-shadow: none;
 }
 
 #compareModalBackdrop .compare-table .vehicle-heading {
@@ -1981,15 +1963,15 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 #compareModalBackdrop .compare-table td,
 #compareModalBackdrop .compare-table tbody th[scope="row"] {
   border-inline-end: 0;
-  border-bottom: 1px solid var(--line-hairline);
+  border-bottom: 0;
 }
 
 #compareModalBackdrop .compare-group th {
   background: var(--paper);
   color: var(--ink);
-  padding: 18px 0 7px;
+  padding: 20px 0 5px;
   border-inline-end: 0;
-  border-bottom: 1px solid var(--line-structural);
+  border-bottom: 0;
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 0;
@@ -2014,14 +1996,14 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   font-size: 11.5px;
   font-weight: 400;
   line-height: 1.35;
-  padding: 8px 6px 8px 2px;
-  box-shadow: inset -1px 0 var(--line-hairline);
+  padding: 9px 8px 9px 2px;
+  box-shadow: none;
 }
 
 #compareModalBackdrop .compare-table td {
   background: var(--paper);
   color: var(--ink);
-  padding: 8px 11px;
+  padding: 9px 11px;
 }
 
 #compareModalBackdrop .compare-table tr.compare-group + tr > :is(th, td) {
@@ -2040,28 +2022,18 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   font-weight: 700;
 }
 
-#compareModalBackdrop .compare-table td.is-best .metric-number {
-  color: var(--ink);
+#compareModalBackdrop #comparisonTable[data-highlight-best="true"] td.is-best .metric-number {
+  color: var(--lookup-accent-ink);
+  font-weight: 800;
 }
 
-#compareModalBackdrop .compare-table td.is-best .metric-number::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -2px;
-  width: 14px;
-  height: 1.5px;
-  background: var(--lookup-accent);
-  transform-origin: left center;
-  transform: scaleX(0);
-  opacity: 0;
-  pointer-events: none;
-  transition: transform .22s cubic-bezier(.22, 1, .36, 1), opacity .18s ease;
+#compareModalBackdrop #comparisonHeader[data-scroll-y] {
+  border-bottom-color: var(--line-hairline);
 }
 
-#compareModalBackdrop #comparisonTable[data-highlight-best="true"] .compare-table td.is-best .metric-number::after {
-  transform: scaleX(1);
-  opacity: 1;
+#comparisonHeader[data-scroll-x] .axis-heading,
+#compareModalBody[data-scroll-x] .compare-table tbody th[scope="row"] {
+  box-shadow: 5px 0 8px -6px color-mix(in srgb, var(--ink) 30%, transparent);
 }
 
 #compareModalBackdrop .metric-head {
@@ -2107,7 +2079,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 #compareModalBackdrop .compare-scroll-hint {
   background: var(--paper-canvas);
   color: var(--ink);
-  border-top: 1px solid var(--line-structural);
+  border-top: 0;
 }
 
 #compareModalBackdrop .compare-scroll-hint button {
@@ -2907,4 +2879,52 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   :is(#brandBrowser, #brandSheet) [data-brand-mode]:active {
     scale: none;
   }
+}
+
+/* Light lookup surfaces: one canvas for reading, one deeper sheet for overlays.
+   Keep the portal, control colors, and backdrop effects independent. */
+:root:not([data-theme="dark"]) {
+  --lookup-cool-canvas: #f7f8fa;
+  --lookup-cool-sheet: #f1f2f5;
+}
+
+:root:not([data-theme="dark"]) #compareModalBackdrop {
+  --paper: var(--lookup-cool-canvas);
+}
+
+:root:not([data-theme="dark"]) :is(#detailDrawer, #personalDrawer, #filterDrawer, #sortDrawer, #brandSheet) {
+  --paper: var(--lookup-cool-sheet);
+}
+
+:root:not([data-theme="dark"]) #detailDrawer {
+  background-color: var(--paper);
+}
+
+/* Let the handle strip use the drawer itself, not the legacy glass color. */
+:root:not([data-theme="dark"]) :is(#filterDrawer, #sortDrawer, #brandSheet) .sheet-grabber {
+  background-color: transparent;
+}
+
+:root:not([data-theme="dark"]) :is(#filterDrawer, #sortDrawer) {
+  --nav-paper-glass: color-mix(in srgb, var(--paper) 96%, transparent);
+}
+
+:root:not([data-theme="dark"]) body.is-garage-view #appScroll {
+  background: var(--lookup-cool-canvas);
+}
+
+:root:not([data-theme="dark"]) #searchOverlay::after {
+  background-color: var(--lookup-cool-canvas);
+}
+
+:root:not([data-theme="dark"]) #compareModalBackdrop .compare-scroll-hint {
+  background: var(--paper);
+}
+
+/* The existing intro wash stays above the continuous lookup canvas. */
+:root:not([data-theme="dark"]) body:not(.is-portal-view, .is-garage-view) #appScroll {
+  background-color: var(--lookup-cool-canvas);
+}
+:root:not([data-theme="dark"]) body:not(.is-portal-view, .is-garage-view) #appMain :is(#contentRoot, .catalog-handoff) {
+  --lookup-results-ground: var(--lookup-cool-canvas);
 }

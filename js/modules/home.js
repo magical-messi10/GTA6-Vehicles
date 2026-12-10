@@ -29,33 +29,31 @@
 
     let currentView = document.body.classList.contains("is-home-view") ? "home" : "lookup";
     let isMorphing = false;
-    let returningHome = false;
-    let queuedLookup = null;
+    let activeNavigation = null;
+    let navRevision = 0;
     let homeReady = false;
     const themeColor = document.querySelector('meta[name="theme-color"]');
-
-    function measureHeroLockup() {
-      const svg = document.querySelector("#heroTitlePiece .hero-lockup");
-      const upper = svg?.querySelector("[data-hero-monogram]");
-      const lower = svg?.querySelector("[data-hero-index]");
-      if (!upper || !lower) return null;
-      return {
-        svg,
-        bounds: svg.getBoundingClientRect(),
-        top: upper.getBoundingClientRect().top,
-        index: lower.getBoundingClientRect()
-      };
-    }
 
     function focusAfterViewChange(view, opts = {}) {
       if (view === "lookup") {
         if (opts.openCarId) return;
-        const target = document.getElementById("vaHeroSearch") || document.getElementById("resultToolbar");
+        const search = document.getElementById("vaHeroSearch");
+        const heading = document.querySelector("#vaIntro h1");
+        const target = search?.getClientRects().length && getComputedStyle(search).visibility !== "hidden" ? search : heading;
+        if (target === heading && heading) heading.tabIndex = -1;
         target?.focus?.({ preventScroll: true });
         return;
       }
       if (view === "home") {
         document.getElementById("homeLogoTop")?.focus?.({ preventScroll: true });
+        return;
+      }
+      if (view === "garage") {
+        const focusGarage = () => {
+          if (currentView === "garage") document.getElementById("garageTitle")?.focus({ preventScroll: true });
+        };
+        focusGarage();
+        if (ctx.reducedMotion.matches) requestAnimationFrame(focusGarage);
         return;
       }
       const subTitle = document.querySelector(`#view-${view} .subpage-title`);
@@ -112,7 +110,8 @@
       else if (view === "modshops") ctx.atlas?.renderModshopsPage?.(opts.county);
       else if (view === "lookup") {
         applyLookupTargetOptions(opts);
-        ctx.ensureCatalogRendered?.();
+        if (opts.atlasHistoryFilters) ctx.renderMain?.({ reason: "history-lookup" });
+        else ctx.ensureCatalogRendered?.();
         if (opts.openCarId) {
           requestAnimationFrame(() => {
             ctx.drawer?.openDrawer?.(opts.openCarId, document.getElementById("resultToolbar"), { force: true });
@@ -156,276 +155,427 @@
       }
     }
 
-    let activeCurtainStage = null;
 
-    async function runCurtainTransition(targetView, onSwitch) {
-      if (isMorphing) return;
-      isMorphing = true;
-      if (activeCurtainStage) {
-        activeCurtainStage.remove();
-        activeCurtainStage = null;
-      }
-      const stage = document.createElement("div");
-      stage.className = "morph-stage";
-      document.body.appendChild(stage);
-      activeCurtainStage = stage;
-      const curtain = document.createElement("div");
-      curtain.className = "morph-curtain";
-      curtain.style.background = "var(--night-elevated)";
-      stage.appendChild(curtain);
-      const dur = ctx.reducedMotion.matches ? 20 : 370;
-      const easing = "cubic-bezier(0.19, 1, 0.22, 1)";
-      await curtain.animate(
-        [
-          { clipPath: "polygon(0% 100%, 100% 100%, 100% 100%, 0% 100%)", opacity: 0.96 },
-          { clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)", opacity: 1 }
-        ],
-        { duration: Math.round(dur * 0.48), easing, fill: "forwards" }
-      ).finished.catch(() => {});
-      onSwitch();
-      // Unlock interaction immediately after DOM swap so fast tab clicks during reveal are never dropped
-      isMorphing = false;
-      await curtain.animate(
-        [
-          { clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)", opacity: 1 },
-          { clipPath: "polygon(0% 0%, 100% 0%, 100% 0%, 0% 12%)", opacity: 0 }
-        ],
-        { duration: Math.round(dur * 0.54), easing, fill: "forwards" }
-      ).finished.catch(() => {});
-      if (stage.isConnected) stage.remove();
-      if (activeCurtainStage === stage) activeCurtainStage = null;
+    const handoffEase = "cubic-bezier(.2,.72,.22,1)";
+    const sectionOrder = ["home", "lookup", "prototypes", "brands", "modshops"];
+    const navSpec = (duration, delay = 0, easing = handoffEase) => ({ duration, delay, easing, fill: "both" });
+    const lockupFor = (view) => document.querySelector(
+      view === "home" ? "#heroTitlePiece .hero-lockup" : "#vaIntro .lookup-lockup"
+    );
+
+    function surfaceFor(view) {
+      if (view === "lookup") return document.getElementById("appScroll");
+      if (view === "garage") return document.getElementById("garageView");
+      if (view === "home") return document.getElementById("heroStage");
+      return document.querySelector("#view-" + view + " .subpage-shell");
     }
 
-    async function transitionToView(targetView, opts = {}) {
-      const next = VALID_VIEWS.has(targetView) ? targetView : "home";
-      if (isMorphing) return;
-      if (next !== currentView && (next === "garage" || currentView === "garage")) {
-        applyViewDOM(next, { pushHash: opts.pushHash !== false });
-        renderTargetView(next, opts);
-        if (next === "garage") document.getElementById("garageTitle").focus({ preventScroll: true });
-        return;
-      }
-      if (next === "lookup" && currentView === "home" && !opts.curtain) {
-        return morphHomeToLookup(opts);
-      }
-      if (next === "home" && currentView === "lookup" && !opts.curtain) {
-        return morphLookupToHome();
-      }
-      if (currentView === next) {
-        if (next === "modshops" && opts.county) ctx.atlas?.renderModshopsPage?.(opts.county);
-        return;
-      }
-      const scroller = document.getElementById("appScroll");
-      await runCurtainTransition(
-        next,
-        () => {
-          applyViewDOM(next, { pushHash: opts.pushHash !== false });
-          if (next === "lookup") {
-            if (scroller) scroller.scrollTop = 0;
-          } else {
-            window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-            if (next === "home") resetHomeHeroState();
-          }
-          renderTargetView(next, opts);
-          focusAfterViewChange(next, opts);
-        }
-      );
+    function canFly(rect) {
+      return rect?.width > 1 && rect.height > 1 && rect.bottom > 28 && rect.top < innerHeight - 32;
     }
 
-    const handoffEase = "cubic-bezier(0.22, 1, 0.36, 1)";
-    const handoffOptions = (duration, delay = 0) => ({ duration, delay, easing: handoffEase, fill: "both" });
+    function snapshotLayer(node, rect, className) {
+      const layer = document.createElement("div");
+      layer.className = className;
+      Object.assign(layer.style, {
+        position: "absolute", left: "0", top: "0", width: rect.width + "px",
+        height: rect.height + "px", transformOrigin: "0 0"
+      });
+      const copy = node.cloneNode(true);
+      for (const el of [copy, ...copy.querySelectorAll("[id]")]) el.removeAttribute("id");
+      if (copy instanceof SVGElement) {
+        copy.style.width = "100%";
+        copy.style.height = "100%";
+      }
+      layer.append(copy);
+      return layer;
+    }
 
-    function createHandoffStage(background) {
+    function mountStage(background, top = 0) {
       const stage = document.createElement("div");
       stage.className = "morph-stage";
       stage.setAttribute("aria-hidden", "true");
       stage.inert = true;
-      const curtain = document.createElement("div");
-      curtain.className = "morph-curtain";
-      curtain.style.background = background;
-      stage.appendChild(curtain);
-      document.body.appendChild(stage);
-      return { stage, curtain };
+      const matte = document.createElement("div");
+      Object.assign(matte.style, {
+        position: "absolute", inset: top + "px 0 0", background, overflow: "hidden"
+      });
+      stage.append(matte);
+      document.body.append(stage);
+      return { stage, matte };
     }
 
-    function flyTitle(stage, lockup, heading, titleRect, duration, direction = "normal") {
-      const { bounds, top, index } = lockup;
-      const lockupClone = document.createElement("div");
-      lockupClone.className = "morph-lockup-clone";
-      lockupClone.style.width = bounds.width + "px";
-      lockupClone.appendChild(lockup.svg.cloneNode(true));
-
-      const titleClone = heading.cloneNode(true);
-      titleClone.classList.add("morph-title-clone");
-      titleClone.style.width = titleRect.width + "px";
-      stage.append(lockupClone, titleClone);
-
-      const startScale = Math.min(1.35, bounds.width / titleRect.width);
-      const startX = bounds.left + (bounds.width - titleRect.width * startScale) / 2;
-      const startY = bounds.top + (bounds.height - titleRect.height * startScale) / 2;
-      const options = { ...handoffOptions(duration), direction };
-      return [
-        lockupClone.animate([
-          { transform: `translate3d(${bounds.left}px, ${bounds.top}px, 0)`, opacity: 1 },
-          { opacity: 0, offset: 0.68 },
-          { transform: `translate3d(${bounds.left}px, ${bounds.top - (index.top - top) * 0.24}px, 0) scale(0.94)`, opacity: 0 }
-        ], options),
-        titleClone.animate([
-          { transform: `translate3d(${startX}px, ${startY}px, 0) scale(${startScale})`, opacity: 0 },
-          { opacity: 0, offset: 0.20 },
-          { opacity: 0.58, offset: 0.47 },
-          { opacity: 1, offset: 0.72 },
-          { transform: `translate3d(${titleRect.left}px, ${titleRect.top}px, 0)`, opacity: 1 }
-        ], options)
-      ];
-    }
-
-    async function morphHomeToLookup(opts = {}) {
-      if (currentView !== "home") return;
-      if (isMorphing) {
-        if (returningHome) queuedLookup = opts;
-        return;
-      }
-      const scroller = document.getElementById("appScroll");
-      const enterLookup = () => {
-        if (scroller) scroller.scrollTop = 0;
-        applyViewDOM("lookup", { pushHash: true });
-        renderTargetView("lookup", opts);
-      };
-      if (ctx.reducedMotion.matches || window.scrollY > window.innerHeight * 0.45) {
-        await runCurtainTransition("lookup", () => {
-          enterLookup();
-          focusAfterViewChange("lookup", opts);
-        });
-        return;
-      }
-
-      const lockup = measureHeroLockup();
-      const entry = document.getElementById("heroEntryTrigger");
-      const heading = document.querySelector("#vaIntro h1");
-      const kicker = document.querySelector("#vaIntro .kicker");
-      const search = document.getElementById("vaHeroSearch");
-      const main = document.getElementById("appMain");
-      if (!lockup || !entry || !heading || !kicker || !search || !main) {
-        enterLookup();
-        focusAfterViewChange("lookup", opts);
-        return;
-      }
-
-      isMorphing = true;
-      const entryRect = entry.getBoundingClientRect();
-      const { stage, curtain } = createHandoffStage("var(--night-elevated)");
-      const prompt = entry.cloneNode(true);
-      prompt.removeAttribute("id");
-      prompt.classList.add("morph-entry-clone");
-      prompt.style.left = entryRect.left + "px";
-      prompt.style.top = entryRect.top + "px";
-      stage.appendChild(prompt);
-
-      enterLookup();
-      const titleRect = heading.getBoundingClientRect();
-      heading.classList.add("morph-hidden-target");
-      const fly = flyTitle(stage, lockup, heading, titleRect, 375);
-      const anims = [
-        ...fly,
-        curtain.animate([{ opacity: 1 }, { opacity: 0 }], handoffOptions(375)),
-        prompt.animate([
-          { opacity: 1, transform: "translateX(0)" },
-          { opacity: 0, transform: "translateX(12px)" }
-        ], handoffOptions(130)),
-        kicker.animate([
-          { opacity: 0, transform: "translateY(10px)" },
-          { opacity: 1, transform: "translateY(0)" }
-        ], handoffOptions(230, 120)),
-        search.animate([
-          { opacity: 0, transform: "translateY(10px)" },
-          { opacity: 1, transform: "translateY(0)" }
-        ], handoffOptions(220, 160)),
-        main.animate([{ opacity: 0 }, { opacity: 1 }], handoffOptions(235, 180))
-      ];
-
-      await Promise.all(anims.map(animation => animation.finished.catch(() => {})));
-      heading.classList.remove("morph-hidden-target");
-      anims.forEach(animation => animation.cancel());
-      stage.remove();
+    function finishNavigation(flight, focus) {
+      if (activeNavigation !== flight) return;
+      activeNavigation = null;
       isMorphing = false;
-      if (currentView === "lookup") focusAfterViewChange("lookup", opts);
+      flight.hidden?.classList.remove("morph-hidden-target");
+      flight.stage?.remove();
+      flight.animations.forEach(animation => animation.cancel());
+      if (focus && currentView === flight.next) {
+        const active = document.activeElement;
+        const targetHeader = flight.next === "lookup" ? "#appTopbar" : "#view-" + flight.next + " > .va-topbar";
+        const inLiveHeader = active?.closest(targetHeader) && active.getClientRects().length &&
+          getComputedStyle(active).visibility === "visible" && !active.closest("[inert],[hidden],[aria-hidden=true]");
+        const userMoved = active && active !== flight.initialFocus && active !== document.body &&
+          (surfaceFor(flight.next)?.contains(active) || active.closest("dialog[open]") || inLiveHeader);
+        if (!userMoved) focusAfterViewChange(flight.next, flight.opts);
+      }
     }
 
-    function finishHomeMorph() {
-      isMorphing = false;
-      returningHome = false;
-      const retry = queuedLookup;
-      queuedLookup = null;
-      if (currentView !== "home") return;
-      if (retry) morphHomeToLookup(retry);
-      else focusAfterViewChange("home");
-    }
-
-    async function morphLookupToHome() {
-      if (isMorphing || currentView !== "lookup") return;
-      ctx.drawer?.clearRequest?.();
-      const scroller = document.getElementById("appScroll");
-      const enterHome = () => {
-        applyViewDOM("home", { pushHash: true });
-        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-        resetHomeHeroState();
-      };
-      if (ctx.reducedMotion.matches || scroller?.scrollTop > 180) {
-        await runCurtainTransition("home", () => {
-          enterHome();
-          focusAfterViewChange("home");
-        });
+    function trackNavigation(next, opts, stage, animations, hidden, frames, viewport = { width: innerWidth, height: innerHeight }) {
+      if (!animations.length) {
+        stage?.remove();
+        focusAfterViewChange(next, opts);
         return;
       }
-
-      const heading = document.querySelector("#vaIntro h1");
-      const entry = document.getElementById("heroEntryTrigger");
-      const lookupItems = [...document.querySelectorAll("#vaIntro .kicker, #vaHeroSearch")];
-      if (!heading || !entry) {
-        enterHome();
-        focusAfterViewChange("home");
-        return;
-      }
-
+      const flight = activeNavigation = { next, opts, stage, animations, hidden, frames, initialFocus: document.activeElement, width: viewport.width, height: viewport.height };
       isMorphing = true;
-      returningHome = true;
-      const exits = lookupItems.map((el, index) => el.animate([
-        { opacity: getComputedStyle(el).opacity, transform: "translateY(0)" },
-        { opacity: 0, transform: "translateY(10px)" }
-      ], handoffOptions(90, index === 0 ? 10 : 0)));
-      await Promise.all(exits.map(animation => animation.finished.catch(() => {})));
-      if (currentView !== "lookup") {
-        exits.forEach(animation => animation.cancel());
-        finishHomeMorph();
-        return;
-      }
+      Promise.allSettled(animations.map(animation => animation.finished)).then(() => finishNavigation(flight, true));
+    }
 
-      const titleRect = heading.getBoundingClientRect();
-      const { stage, curtain } = createHandoffStage(getComputedStyle(scroller || document.body).backgroundColor);
-      enterHome();
-      exits.forEach(animation => animation.cancel());
-      const lockup = measureHeroLockup();
-      if (!lockup) {
-        stage.remove();
-        finishHomeMorph();
-        return;
-      }
+    function readLockup(view, frames) {
+      const visibleFrame = frames?.findLast(layer => Number(getComputedStyle(layer).opacity) >= .5) || frames?.[0];
+      const svg = visibleFrame?.querySelector("svg") || lockupFor(view);
+      const rect = svg?.getBoundingClientRect();
+      if (!canFly(rect)) return null;
+      return { svg, rect, layer: snapshotLayer(svg, rect, "morph-lockup-clone") };
+    }
 
-      lockup.svg.classList.add("morph-hidden-target");
-      const anims = [
-        ...flyTitle(stage, lockup, heading, titleRect, 310, "reverse"),
-        curtain.animate([{ opacity: 1 }, { opacity: 0 }], handoffOptions(310)),
-        entry.animate([
-          { opacity: 0, transform: "translateX(12px)" },
-          { opacity: 1, transform: "translateX(0)" }
-        ], handoffOptions(130, 150))
+    function readPortalArt() {
+      const collage = document.getElementById("heroCollage");
+      const rect = collage?.getBoundingClientRect();
+      if (!canFly(rect) || ![...collage.querySelectorAll("img")].every(img => img.complete && img.naturalWidth)) return null;
+      // Keep a bounded, inert copy of only the five cover images. It keeps
+      // the photo wall alive for the opening beat, not a blank dark screen.
+      const layer = snapshotLayer(collage, rect, "morph-cover-plate");
+      Object.assign(layer.style, { left: rect.left + "px", top: rect.top + "px", transformOrigin: "50% 50%" });
+      const cover = layer.firstElementChild;
+      cover.style.height = "100%";
+      cover.style.transform = "none";
+      cover.style.setProperty("--e", document.getElementById("heroStage").style.getPropertyValue("--e") || "0");
+      for (const pane of cover.querySelectorAll(".geo-shard.is-entering")) pane.classList.remove("is-entering");
+      return layer;
+    }
+
+    function stagePortalCatalogue() {
+      const flight = activeNavigation;
+      const portal = flight?.portal;
+      if (!portal || flight.next !== "lookup" || portal.rows) return;
+      portal.rows = true;
+      const root = document.getElementById("contentRoot");
+      const group = root?.querySelector(".brand-group");
+      const heading = group?.querySelector(".brand-gallery-head");
+      const cards = [...(group || root)?.querySelectorAll(".lookup-card") || []].slice(0, 2);
+      const markAtRail = portal.showPage + 12;
+      const elapsed = Number(portal.clock.currentTime || 0);
+      const add = (node, ms, beat, y, ink) => {
+        if (!node || elapsed >= beat + ms) return;
+        const clip = node.animate([
+          { opacity: ink, translate: "0 " + y + "px" },
+          { opacity: 1, translate: "0 0" }
+        ], navSpec(ms, Math.max(0, beat - elapsed), "cubic-bezier(.29,.68,.28,1)"));
+        if (elapsed > beat) clip.currentTime = elapsed - beat;
+        flight.animations.push(clip);
+      };
+      add(heading, 142, markAtRail, 4, .88);
+      for (const [i, card] of cards.entries()) {
+        add(card, 178, markAtRail + 17 + Math.min(i, 4) * 5, 7, .79);
+      }
+    }
+
+    function playPortalFlight(old, next, opts) {
+      const target = readLockup(next);
+      if (!target) return false;
+      const home = next === "home";
+      const photoLanding = home && innerWidth <= 760;
+      const catalogueRelay = !home && innerWidth >= 352 && innerWidth <= 760;
+      const duration = home ? 326 : 380;
+      const showPage = home ? 86 : old.art ? 107 : 65;
+      const inkSwap = showPage / duration;
+      const start = old.rect, end = target.rect;
+      const cue = document.getElementById(home ? "heroEntryTrigger" : "vaHeroSearch");
+      const cueRect = cue?.getBoundingClientRect();
+      const cueVisible = canFly(cueRect) && getComputedStyle(cue).visibility !== "hidden";
+      // Settle far enough up before unveiling the search control. The
+      // title moves continuously; its box never passes over readable input.
+      const clearFraction = !home && cueVisible && start.bottom > end.bottom
+        ? Math.min(.98, Math.max(0, (start.bottom - cueRect.top + 7) / (start.bottom - end.bottom))) : 0;
+      const risePower = clearFraction > .1 ? Math.max(3.2, Math.log(1 - clearFraction) / Math.log(1 - inkSwap)) : 0;
+      const { stage, matte } = mountStage(home ? (photoLanding ? "rgba(247,248,250,.49)" : "var(--lookup-results-ground, #f7f8fa)") : "var(--night-elevated)");
+      // The outgoing cover stays on its opaque plate; it cannot ghost over
+      // the target catalog. Only the shared title sits above both surfaces.
+      const neutral = document.createElement("div");
+      Object.assign(neutral.style, { position: "absolute", inset: "0",
+        background: home ? "#555661" : "#b2b3b8" });
+      if (!photoLanding) matte.append(neutral);
+      if (old.art) matte.append(old.art);
+      const lighting = document.createElement("div");
+      Object.assign(lighting.style, { position: "absolute", inset: "0", zIndex: 0,
+        background: home ? (photoLanding ? "rgba(247,248,250,.10)" : "rgba(247,248,250,.28)") : "rgba(20,25,38,.30)" });
+      matte.style.zIndex = "1";
+      stage.append(lighting, old.layer, target.layer);
+      const at = (r, width, height) => "translate3d(" + r.left + "px," + r.top + "px,0) scale(" +
+        r.width / width + "," + r.height / height + ")";
+      const travel = layer => {
+        const r = layer === old.layer ? start : end;
+        if (risePower > 0) {
+          const points = Array.from(new Set([...Array.from({ length: 17 }, (_, i) => i / 16), inkSwap])).sort((a, b) => a - b);
+          const frames = points.map(offset => {
+            const p = 1 - (1 - offset) ** risePower;
+            const box = Object.fromEntries(["left", "top", "width", "height"].map(k => [k, start[k] + (end[k] - start[k]) * p]));
+            return { transform: at(box, r.width, r.height), offset };
+          });
+          return layer.animate(frames, navSpec(duration, 0, "linear"));
+        }
+        return layer.animate([{ transform: at(start, r.width, r.height) }, { transform: at(end, r.width, r.height) }],
+          navSpec(duration, 0, "cubic-bezier(.25,.6,.25,1)"));
+      };
+      target.svg.classList.add("morph-hidden-target");
+      const animations = [
+        travel(old.layer), travel(target.layer),
+        old.layer.animate([{ opacity: 1, easing: "step-end" }, { opacity: 0, offset: inkSwap }, { opacity: 0 }], navSpec(duration, 0, "linear")),
+        target.layer.animate([{ opacity: 0, easing: "step-end" }, { opacity: 1, offset: inkSwap }, { opacity: 1 }], navSpec(duration, 0, "linear")),
+        // Keep the photo and live catalog exclusive, but match the neutral
+        // lighting on either side of the same cut instead of flashing the pane.
+        matte.animate([{ opacity: 1, easing: "step-end" }, { opacity: 0 }], navSpec(showPage, 0, "linear")),
+        neutral.animate([{ opacity: 0 },
+          { opacity: 0, offset: .37, easing: "cubic-bezier(.32,.12,.26,1)" },
+          { opacity: 1 }], navSpec(showPage, 0, "linear")),
+        lighting.animate([{ opacity: 1 }, { opacity: 0 }], navSpec(97, showPage, handoffEase))
       ];
-      await Promise.all(anims.map(animation => animation.finished.catch(() => {})));
-      lockup.svg.classList.remove("morph-hidden-target");
-      anims.forEach(animation => animation.cancel());
-      stage.remove();
-      finishHomeMorph();
+      if (old.art) animations.push(old.art.animate([
+        { opacity: 1, scale: 1 },
+        { opacity: .78, scale: .991, offset: .78, easing: "step-end" },
+        { opacity: 0, scale: .991 }
+      ], navSpec(showPage, 0, "linear")));
+      if (cueVisible) {
+        animations.push(cue.animate([
+          { opacity: 0, translate: "0 " + (home ? 5 : 7) + "px" },
+          { opacity: 1, translate: "0 0px" }
+        ], navSpec(home ? 150 : 142, Math.max(0, showPage - 52))));
+      }
+      if (catalogueRelay) {
+        for (const [i, rail] of [document.getElementById("brandBrowser"), document.getElementById("resultToolbar")].entries()) {
+          if (!rail) continue;
+          animations.push(rail.animate([
+            { opacity: .84, translate: "0 5px" },
+            { opacity: 1, translate: "0 0" }
+          ], navSpec(154, showPage - 5 + i * 12)));
+        }
+      }
+      trackNavigation(next, opts, stage, animations, target.svg, [old.layer, target.layer]);
+      if (catalogueRelay && activeNavigation) {
+        activeNavigation.portal = { showPage, clock: animations[0], rows: false };
+        if (document.querySelector("#contentRoot .lookup-card")) stagePortalCatalogue();
+      }
+      return true;
+    }
+
+    function pageAccent(previous, next, opts, clipTop, viewport) {
+      const garage = previous === "garage" || next === "garage";
+      const direction = (sectionOrder.indexOf(next) > sectionOrder.indexOf(previous) ? 1 : -1);
+      const surface = surfaceFor(next);
+      if (!surface) {
+        focusAfterViewChange(next, opts);
+        return;
+      }
+      let stage = null;
+      const animations = [];
+      if (garage) {
+        const enter = next === "garage";
+        const top = Math.max(0, document.getElementById("appTopbar").getBoundingClientRect().bottom);
+        const bounds = { top, bottom: viewport.height, left: 0, right: viewport.width };
+        const inView = (node) => {
+          const rect = node?.getBoundingClientRect();
+          return rect && rect.width > 2 && rect.top > top - 2 && rect.bottom < viewport.height;
+        };
+        const garageHeader = surface.querySelector(".garage-heading-main");
+        const grid = surface.querySelector(enter ? "#garageContents" : "#contentRoot");
+        const cards = grid ? ctx.motion.visibleFlipItems(grid.querySelectorAll(".lookup-card"), null, 12, true, bounds) : [];
+        const firstY = cards[0]?.rect.top;
+        const brandHead = !enter ? cards[0]?.item.closest(".brand-group")?.querySelector(".brand-gallery-head") : null;
+        const incomingHeading = enter ? garageHeader :
+          [brandHead, surface.querySelector("#vaIntro .lookup-lockup")].find(inView);
+        const rows = new Map();
+        for (const { item, rect } of cards) {
+          const y = rect.top;
+          const found = [...rows.keys()].find(key => Math.abs(key - y) < 12);
+          const key = found ?? y;
+          if (!rows.has(key)) rows.set(key, []);
+          rows.get(key).push(item);
+        }
+        const cadence = "cubic-bezier(.2,.62,.22,1)";
+        const softStop = "cubic-bezier(.27,.69,.29,1)";
+        if (incomingHeading && inView(incomingHeading)) {
+          animations.push(incomingHeading.animate([
+            { opacity: enter ? .78 : .91, translate: enter ? "-7px 1px" : "0 -7px" },
+            { opacity: 1, translate: "0 0" }
+          ], navSpec(184, 0, cadence)));
+        }
+        const actualRail = enter ? garageHeader : surface.querySelector("#resultToolbar");
+        const railRect = actualRail?.getBoundingClientRect();
+        // A real heading/toolbar edge divides fixed controls from the first
+        // catalog row; on a scrolled return, use the real fixed chrome edge.
+        const rail = railRect && railRect.bottom > top && railRect.bottom < (firstY ?? viewport.height)
+          ? railRect.bottom : top;
+        let rowNumber = 0;
+        for (const [rowY, items] of rows) {
+          const first = Math.abs(rowY - firstY) < 12;
+          const travel = enter ? (first ? 19 : 7) : (first ? 19 : 9);
+          const offset = (first || !enter) ? -travel : travel;
+          // Sample the actual gap; never erase a partially visible top row or
+          // crop the vehicle independently of its name and underlying metadata.
+          const gap = Math.max(0, rowY - rail);
+          const bite = first && gap > 3 ? Math.max(0, travel - gap) : 0;
+          const begin = (incomingHeading ? (enter ? 25 : 29) : 0) + Math.min(rowNumber, 2) * 23;
+          for (const [i, item] of items.entries()) {
+            const motion = [
+              { opacity: first ? .82 : .78, translate: "0 " + offset + "px",
+                clipPath: bite ? "inset(" + bite + "px -12px -20px)" : "none" },
+              { opacity: 1, translate: "0 0",
+                clipPath: bite ? "inset(0 -12px -20px)" : "none" }
+            ];
+            animations.push(item.animate(motion,
+              navSpec(first ? 230 : 190, begin + (first ? Math.min(i, 4) * 6 : 0), softStop)));
+          }
+          rowNumber++;
+        }
+        const empty = enter ? surface.querySelector(".garage-empty:not([hidden])") : null;
+        if (empty) animations.push(empty.animate([
+          { opacity: .76, translate: "0 9px" },
+          { opacity: 1, translate: "0 0" }
+        ], navSpec(216, 30, softStop)));
+      } else {
+        // The chapter changes beneath a fixed navigation rail. Fade only a
+        // single flat matte and move the new page on a short, directional axis.
+        const previousTone = previous === "lookup" ? "var(--lookup-results-ground,#f7f8fa)"
+          : previous === "prototypes" ? "#f4f1ec" : "var(--night-elevated)";
+        const { stage: plane, matte } = mountStage(previousTone, clipTop);
+        stage = plane;
+        const chapter = next === "brands" || next === "prototypes" || next === "modshops";
+        const matteOpacity = chapter ? ((previous === "prototypes") === (next === "prototypes") ? .22 : .36)
+          : (previous === "prototypes") === (next === "prototypes") ? .32 : .57;
+        animations.push(matte.animate([{ opacity: matteOpacity }, { opacity: 0 }], navSpec(chapter ? 172 : 194)));
+        // Move only the header/toolbar when the main surface is a scroller
+        // or contains a fixed/sticky navigation system.
+        const part = next === "lookup" ? document.querySelector("#vaIntro")
+          : next === "home" ? document.getElementById("heroFloatingCenter") : surface;
+        if (part) animations.push(part.animate([
+          { opacity: .84, translate: (direction * (viewport.width <= 720 ? 6 : 10)) + "px 0px" },
+          { opacity: 1, translate: "0px 0px" }
+        ], navSpec(264)));
+      }
+      trackNavigation(next, opts, stage, animations, undefined, undefined, viewport);
+    }
+
+    let topicMotionRules;
+    function prepareTopicMotion(view) {
+      const grid = view === "brands" ? document.getElementById("brandsAtlasGrid")
+        : view === "prototypes" ? document.getElementById("protoFullGrid") : null;
+      if (!grid || grid.hasAttribute("data-topic-navigation-motion")) return;
+      if (!topicMotionRules) {
+        topicMotionRules = document.createElement("style");
+        // This route owns a single chapter entry. Do not also replay the
+        // legacy per-item stagger underneath it on every hidden/visible flip.
+        topicMotionRules.textContent = "[data-topic-navigation-motion] > :is(.marque-swatch,.real-archive-card){animation:none}";
+        document.head.append(topicMotionRules);
+      }
+      grid.setAttribute("data-topic-navigation-motion", "");
+    }
+
+    function transitionToView(targetView, opts = {}) {
+      const next = VALID_VIEWS.has(targetView) ? targetView : "home";
+      const previous = currentView;
+      const inFlight = activeNavigation;
+      if (previous === next && !opts.fromHistory) {
+        if (next === "modshops" && opts.county) ctx.atlas?.renderModshopsPage?.(opts.county);
+        return;
+      }
+      const revision = ++navRevision;
+      const viewport = { width: innerWidth, height: innerHeight };
+      const oldScroll = window.scrollY;
+      const topicToTopic = !["home", "lookup", "garage"].includes(previous) && !["home", "lookup", "garage"].includes(next);
+      const oldNav = topicToTopic ? document.querySelector("#view-" + previous + " .va-topbar") : null;
+      const topicClipTop = Math.max(0, oldNav?.getBoundingClientRect().bottom ?? 0);
+      const reduce = ctx.reducedMotion.matches || typeof Element.prototype.animate !== "function";
+      const portalPair = (previous === "home" && next === "lookup") || (previous === "lookup" && next === "home");
+      const scroller = document.getElementById("appScroll");
+      const scrollNearTop = previous === "home" ? window.scrollY <= innerHeight * .45 : (scroller?.scrollTop || 0) <= 180;
+      const old = portalPair && !reduce && !opts.curtain && scrollNearTop ? readLockup(previous, inFlight?.frames) : null;
+      if (old && previous === "home" && !inFlight) old.art = readPortalArt();
+      if (inFlight) finishNavigation(inFlight, false);
+      if (portalPair && next === "home" && !opts.fromHistory) ctx.drawer?.clearRequest?.();
+      // Hydrate static topics while the destination is still hidden. This
+      // avoids laying out new rows before the title and controls turn over.
+      const prepareTopic = previous !== next && (next === "brands" || next === "prototypes");
+      if (prepareTopic) renderTargetView(next, opts);
+      applyViewDOM(next, { pushHash: opts.pushHash !== false });
+      if (previous === "lookup" && next === "garage") {
+        // Suppress only this route's generic whole-shell CSS start, including
+        // its zero-opacity first frame when the user prefers reduced motion.
+        // The fixed chrome and live destination are already committed.
+        for (const running of document.getElementById("garageView")?.getAnimations?.() || []) {
+          if (running.transitionProperty === "opacity" || running.transitionProperty === "transform") running.cancel();
+        }
+      }
+      if (previous !== next && !opts.fromHistory) {
+        if (next === "lookup" && previous !== "garage" && scroller) scroller.scrollTop = 0;
+        else if (next !== "lookup" && next !== "garage") {
+          if (oldScroll) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+          if (next === "home") resetHomeHeroState();
+        }
+      }
+      // On plain cover entry, give the already-built logo animation one paint
+      // before the synchronous first catalog build. Deep links, filters and
+      // reduced motion still render immediately. Leaving invalidates the work.
+      const deferredCatalog = old && next === "lookup" && !opts.brandMode && !opts.brandKey &&
+        !opts.openCarId && !opts.expandBrands && !opts.resetFilters && playPortalFlight(old, next, opts);
+      if (deferredCatalog) {
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          if (currentView === "lookup" && navRevision === revision) {
+            renderTargetView(next, opts);
+            stagePortalCatalogue();
+          }
+        }));
+        return;
+      }
+      // A topic heading and its first real row enter together. The static
+      // data is usually prepared on intent; a cold tap commits the DOM now
+      // without measuring the destination grid in the click handler.
+      if (!prepareTopic) renderTargetView(next, opts);
+      if (topicToTopic && opts.focusOnCommit) focusAfterViewChange(next, opts);
+      if (reduce && prepareTopic) {
+        // Prevent a forced layout while committing a cold topic. Focus is
+        // still moved on the first available frame unless the visitor has
+        // already tabbed into the newly visible section.
+        requestAnimationFrame(() => {
+          if (navRevision !== revision || currentView !== next) return;
+          if (!surfaceFor(next)?.contains(document.activeElement)) focusAfterViewChange(next, opts);
+        });
+      } else if (reduce || previous === next) focusAfterViewChange(next, opts);
+      else if (!old || !playPortalFlight(old, next, opts)) pageAccent(previous, next, opts, topicClipTop, viewport);
+    }
+
+    window.addEventListener("resize", () => {
+      const flight = activeNavigation;
+      if (!flight) return;
+      // A synthetic resize dispatched by lookup is not a viewport change.
+      // A real rotation invalidates snapshot geometry, so land on live DOM.
+      if (Math.abs(innerWidth - flight.width) > 1 || Math.abs(innerHeight - flight.height) > 160) {
+        finishNavigation(flight, true);
+      }
+    }, { passive: true });
+    ctx.reducedMotion.addEventListener("change", event => {
+      if (event.matches && activeNavigation) finishNavigation(activeNavigation, true);
+    });
+
+    function morphHomeToLookup(opts = {}) {
+      if (currentView === "home") transitionToView("lookup", opts);
+    }
+
+    function morphLookupToHome() {
+      if (currentView === "lookup") transitionToView("home");
     }
 
     function resetHomeHeroState() {
@@ -768,7 +918,69 @@
       }
     }
 
+    function bindTopicWarmup() {
+      if (typeof requestIdleCallback !== "function" || navigator.connection?.saveData) return;
+      const selectors = "[data-switch-view], [data-atlas-jump], [data-home-jump]";
+      let pending;
+      const clear = target => {
+        if (!pending || pending.target !== target) return;
+        clearTimeout(pending.timer);
+        if (pending.idle) cancelIdleCallback(pending.idle);
+        pending = null;
+      };
+      const prepare = target => {
+        const jump = target.dataset.homeJump;
+        const view = target.dataset.switchView || target.dataset.atlasJump ||
+          (jump === "real-brands" ? "prototypes" : jump === "game-brands" ? "brands" : "");
+        if (view !== "prototypes" && view !== "brands") return;
+        const grid = document.getElementById(view === "prototypes" ? "protoFullGrid" : "brandsAtlasGrid");
+        if (!grid || grid.childElementCount) return;
+        if (pending) clear(pending.target);
+        const revision = navRevision;
+        const job = pending = { target };
+        job.timer = setTimeout(() => {
+          let attempts = 0;
+          const warmWhenIdle = deadline => {
+            if (pending !== job) return;
+            if (document.hidden || navRevision !== revision || grid.childElementCount || !target.getClientRects().length) {
+              pending = null;
+              return;
+            }
+            if (deadline.timeRemaining() < 4) {
+              if (++attempts < 4) job.idle = requestIdleCallback(warmWhenIdle);
+              else pending = null;
+              return;
+            }
+            pending = null;
+            // Atlas initializers are idempotent and don't change catalog
+            // filters. Do not warm county views, whose state is mutable.
+            if (view === "prototypes") ctx.atlas?.renderPrototypesPage();
+            else ctx.atlas?.renderBrandsPage();
+          };
+          job.idle = requestIdleCallback(warmWhenIdle);
+        }, 82);
+      };
+      document.addEventListener("pointerover", event => {
+        if (event.pointerType !== "mouse" && event.pointerType !== "pen") return;
+        const target = event.target.closest(selectors);
+        if (target && !target.contains(event.relatedTarget)) prepare(target);
+      });
+      document.addEventListener("pointerout", event => {
+        const target = event.target.closest(selectors);
+        if (target && !target.contains(event.relatedTarget)) clear(target);
+      });
+      document.addEventListener("focusin", event => {
+        const target = event.target.closest(selectors);
+        if (target && target.matches(":focus-visible")) prepare(target);
+      });
+      document.addEventListener("focusout", event => {
+        const target = event.target.closest(selectors);
+        if (target) clear(target);
+      });
+    }
+
     function bindHomeEvents() {
+      bindTopicWarmup();
       document.getElementById("homeLogoTop")?.addEventListener("click", () => {
         window.scrollTo({ top: 0, behavior: ctx.reducedMotion.matches ? "auto" : "smooth" });
       });
@@ -801,7 +1013,7 @@
       document.addEventListener("keydown", event => {
         if (event.code !== "KeyF" || event.defaultPrevented || event.repeat || event.isComposing ||
             event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
-            currentView !== "home" || isMorphing) return;
+            currentView !== "home") return;
         if (event.target.closest?.("input, textarea, select, [role='textbox']") || event.target.isContentEditable) return;
         const entryBottom = trigger?.getBoundingClientRect().bottom ?? 0;
         const navBottom = document.getElementById("homeNav")?.getBoundingClientRect().bottom ?? 0;
@@ -828,7 +1040,7 @@
       });
 
       document.querySelectorAll("[data-switch-view]").forEach(btn => {
-        btn.addEventListener("click", () => transitionToView(btn.dataset.switchView));
+        btn.addEventListener("click", event => transitionToView(btn.dataset.switchView, { focusOnCommit: event.detail === 0 }));
       });
 
       document.getElementById("btnPersonalHome")?.addEventListener("click", () => {
@@ -849,18 +1061,74 @@
       });
 
       window.addEventListener("popstate", () => {
-        if (ctx.overlays?.getOpenLayer?.()) ctx.overlays.closeOverlay();
-        const panel = document.getElementById("personalDrawer");
-        if (panel?.open) panel.close();
-        document.getElementById("siteMenuTrigger")?.setAttribute("aria-expanded", "false");
-        ctx.drawer?.clearRequest?.();
-        if (ctx.drawer.isLightboxOpen()) ctx.drawer.closeLightbox();
+        const rawSearch = location.search;
         const h = (location.hash || "").replace(/^#/, "");
-        const next = VALID_VIEWS.has(h) ? h : location.search ? "lookup" : "home";
-        applyViewDOM(next, { pushHash: false });
-        renderTargetView(next);
-        if (next === "garage") document.getElementById("garageTitle").focus({ preventScroll: true });
+        const next = VALID_VIEWS.has(h) ? h : rawSearch ? "lookup" : "home";
+        const apply = (atlasHistoryFilters = false) => {
+          if (ctx.overlays?.getOpenLayer?.()) ctx.overlays.closeOverlay();
+          const panel = document.getElementById("personalDrawer");
+          if (panel?.open) panel.close();
+          document.getElementById("siteMenuTrigger")?.setAttribute("aria-expanded", "false");
+          ctx.drawer?.clearRequest?.();
+          if (ctx.drawer.isLightboxOpen()) ctx.drawer.closeLightbox();
+          transitionToView(next, { pushHash: false, fromHistory: true, atlasHistoryFilters });
+        };
+        const historicalAtlasLookup = next === "lookup" && (currentView === "brands" || currentView === "prototypes");
+        if (historicalAtlasLookup && ctx.withHistoricalAtlasLookup?.(rawSearch, apply)) return;
+        apply();
       });
+    }
+
+    const warmedLookupPhotos = new Set();
+    function warmPlainLookupEntry() {
+      const connection = navigator.connection;
+      const mode = ctx.state.brandMode;
+      // Only predict an untouched, default lookup. A filtered or sorted
+      // destination uses its live catalog loader and makes no speculative requests.
+      if (!ctx.catalog || typeof requestIdleCallback !== "function" || connection?.saveData ||
+          /(^|-)2g$/.test(connection?.effectiveType || "") || currentView !== "home" ||
+          ctx.state.view !== "cards" || ctx.state.sortField !== "default" || ctx.state.favoritesOnly ||
+          ctx.state.search.trim() || ctx.state.brandFilters[mode] || ctx.filters.advancedFilterCount()) return;
+      const hero = viewEl.querySelector(".tile-cheetah img");
+      const revision = navRevision;
+      hero?.decode().then(() => requestIdleCallback(() => {
+        if (currentView !== "home" || navRevision !== revision || document.hidden) return;
+        const group = ctx.brands.modes[mode].pinned.find(key => (ctx.brands.staticBrandCounts[mode].get(key) || 0) >= 3);
+        const first = ctx.brands.brandMembers[mode].get(group);
+        if (!first) return;
+        const limit = innerWidth < 352 ? 2 : innerWidth <= 720 ? 4 : 8;
+        for (const vehicle of [...first].sort((a,b) => a._defaultRank - b._defaultRank).slice(0, limit)) {
+          const src = ctx.catalog.getVehicleThumbnail(vehicle)?.src;
+          if (!src || warmedLookupPhotos.has(src) || new URL(src, document.baseURI).origin !== location.origin) continue;
+          warmedLookupPhotos.add(src);
+          const img = new Image();
+          img.fetchPriority = "low";
+          img.decoding = "async";
+          img.src = src;
+          img.decode().catch(() => warmedLookupPhotos.delete(src));
+        }
+      }), () => {});
+    }
+
+    function warmGarageOnIntent() {
+      const network = navigator.connection;
+      if (currentView !== "lookup" || network?.saveData ||
+          /(^|-)2g$/.test(network?.effectiveType || "") || document.hidden) return;
+      const limit = innerWidth <= 720 ? 4 : 8;
+      let offered = 0;
+      for (const car of ctx.vehicles) {
+        if (!GTA_APP.utils.isFavorite(ctx.state.garage[car.id])) continue;
+        if (++offered > limit) break;
+        const photo = ctx.catalog.getVehiclePhoto(car);
+        const src = photo?.cutout || photo?.thumb || photo?.src;
+        if (!src || warmedLookupPhotos.has(src) || new URL(src, document.baseURI).origin !== location.origin) continue;
+        warmedLookupPhotos.add(src);
+        const image = new Image();
+        image.decoding = "async";
+        image.fetchPriority = "low";
+        image.src = src;
+        image.decode().catch(() => warmedLookupPhotos.delete(src));
+      }
     }
 
     function ensureHomeReady() {
@@ -871,13 +1139,19 @@
       renderHomeMarques();
       renderHomePostcards();
       initHomeScrollReveals();
+      warmPlainLookupEntry();
     }
 
     function init({ initialView = "home" } = {}) {
       const start = VALID_VIEWS.has(initialView) ? initialView : "home";
+      prepareTopicMotion("brands");
+      prepareTopicMotion("prototypes");
       applyViewDOM(start, { pushHash: false });
       renderTargetView(start);
       bindHomeEvents();
+      document.getElementById('personalTrigger')?.addEventListener('pointerenter', warmGarageOnIntent, { passive: true });
+      document.getElementById('personalTrigger')?.addEventListener('focus', warmGarageOnIntent);
+      document.getElementById('siteMenuTrigger')?.addEventListener('click', warmGarageOnIntent, { capture: true });
     }
 
     return {

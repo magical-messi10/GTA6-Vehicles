@@ -106,13 +106,22 @@
         node.textContent = text;
         return node;
       }
-      if (!img.complete || !img.naturalWidth) img.after(label = photoStatus("车图载入中"));
+      const pending = !img.complete || !img.naturalWidth;
+      if (pending) img.dataset.photoPending = "";
+      if (pending) img.after(label = photoStatus("车图载入中"));
       const src = img.getAttribute("src");
       const task = img.decode().then(() => {
         if (img.getAttribute("src") !== src || card.dataset.id !== img.closest(".lookup-card")?.dataset.id) return;
-        revealHandoffPhoto(label);
+        // The fallback must never sit over the actual vehicle once decoded.
+        label?.remove();
+        delete img.dataset.photoPending;
+        if (pending && img.isConnected && !ctx.reducedMotion.matches) {
+          img.animate([{ opacity: .26 }, { opacity: 1 }], { duration: 144, easing: "cubic-bezier(.2,.72,.25,1)" });
+        }
       }, () => {
         if (img.getAttribute("src") !== src) return;
+        delete img.dataset.photoPending;
+        if (img.naturalWidth) { label?.remove(); return; }
         if (label) label.textContent = "车图暂不可用";
         else label = photoStatus("车图暂不可用");
         if (!label.parentElement) img.after(label);
@@ -484,14 +493,17 @@
       cardsRenderId++;
     }
 
-    function renderCardsView(root, list, scrollerTop) {
+    function renderCardsView(root, list, scrollerTop, brandSwitch = false) {
       cancelTableBuild();
       cancelCardsBuild();
       const renderId = cardsRenderId;
       cardExpansionObserver?.disconnect();
       galleryLogoObserver?.disconnect();
       pendingCardExpansions.clear();
-      const eagerCount = singleCardColumn.matches ? 2 : threeCardColumns.matches ? 4 : 3;
+      const connection = navigator.connection;
+      const eagerMobile = brandSwitch && !ctx.tableViewAllowed.matches && !connection?.saveData &&
+        !/^(slow-2g|2g)$/i.test(connection?.effectiveType || "");
+      const eagerCount = singleCardColumn.matches ? 2 : threeCardColumns.matches || eagerMobile ? 4 : 3;
       if (ctx.state.sortField === "default") {
         const groups = groupVehiclesByBrand(list);
         const mode = ctx.state.brandMode;
@@ -535,7 +547,8 @@
         if (groups.length > 3 && scrollerTop <= 140) {
           let batchCards = 0;
           firstCount = 0;
-          while (firstCount < groups.length && (firstCount < 2 || batchCards < 24)) {
+          const firstBudget = brandSwitch ? (singleCardColumn.matches ? 10 : 15) : 24;
+          while (firstCount < groups.length && (firstCount < 2 || batchCards < firstBudget)) {
             batchCards += groups[firstCount].vehicles.length;
             firstCount++;
           }
@@ -568,7 +581,7 @@
           const appendGroups = () => {
             cardsBuildRaf = 0;
             if (renderId !== cardsRenderId || !brandGroupsRoot.isConnected) return;
-            const end = Math.min(groups.length, offset + CHUNK_GROUPS);
+            const end = Math.min(groups.length, offset + (brandSwitch ? 2 : CHUNK_GROUPS));
             const frag = document.createDocumentFragment();
             for (let i = offset; i < end; i++) {
               frag.appendChild(mountGroup(groups[i]));

@@ -6,16 +6,16 @@
   function createCatalogTransition(ctx) {
     const main = document.getElementById("appMain");
     const viewport = document.getElementById("appScroll");
+    const narrow = window.matchMedia("(max-width: 720px)");
     let stop = null;
     let stillVisible = null;
-    let headingGhost = null;
     let depthSlots = [];
     let liveDepthFlights = new Map();
 
     function captureLiveDepth() {
       const poses = new Map();
       for (const [item, { motion, sample }] of liveDepthFlights) {
-        poses.set(item, sample(Number(motion.currentTime) || 0));
+        poses.set(item, { ...sample(Number(motion.currentTime) || 0), opacity: Number(getComputedStyle(item.querySelector(".card-visual") || item).opacity) });
         motion.cancel();
       }
       liveDepthFlights.clear();
@@ -28,10 +28,6 @@
       before.brandKey = mode ? (ctx.state.brandFilters[mode] || "") : "";
       // If loading is still holding the old row, that is the row the user sees.
       const held = stillVisible;
-      if (headingGhost?.node.isConnected) {
-        const { node, key } = headingGhost;
-        before.headingGhost = { key, opacity: Number(getComputedStyle(node).opacity) };
-      }
       // Carry the displayed title dimness into an interrupted handoff.
       for (const frame of before.groups.values()) frame.opacity = stop ? Number(getComputedStyle(frame.item).opacity) : 1;
       before.depthSlots = depthSlots.map(slot => ({
@@ -66,7 +62,7 @@
       const status = copy.querySelector(".catalog-photo-status");
       if (status) {
         if (!keepStatus || photo?.naturalWidth) status.remove();
-        else copy.querySelector(".card-visual img")?.decode().then(() => ctx.catalog.revealHandoffPhoto(status), () => {
+        else copy.querySelector(".card-visual img")?.decode().then(() => status.remove(), () => {
           status.textContent = "车图暂不可用";
         });
       }
@@ -89,7 +85,9 @@
         (before.brandMode !== mode || before.brandKey !== ctx.state.brandFilters[mode]);
     }
 
-    const brandHandoffBeat = 42;
+    const handoffEase = "cubic-bezier(.38, 0, .22, 1)";
+    const handoffDuration = 294;
+    const handoffCue = 34;
     const stillPose = { y: 0, scale: 1, vy: 0, vs: 0 };
 
     function sweptBounds(first, last, extraY = 0) {
@@ -128,203 +126,104 @@
       };
     }
 
-    function flyFace(face, target, duration, startTime) {
+    function flyFace(face, target, duration) {
       const sample = flight(face.pose, target, duration);
-      const count = Math.ceil(duration / 8);
+      const count = Math.ceil(duration / 16);
       const frames = Array.from({ length: count + 1 }, (_, index) => drawPose(sample(duration * index / count)));
       face.sample = sample;
       face.motion = face.node.animate(frames, { duration, fill: "both" });
-      if (startTime != null) face.motion.startTime = startTime;
       return face.motion;
     }
 
-    function playDepthCards(before, cards, outgoing, cardMatches, cardRects, layer, origin, motions, finish, revealHeadings) {
-      const unused = new Set(outgoing);
-      const firstTop = cardRects.values().next().value?.top;
+    function playDepthCards(before, outgoing, cardMatches, cardRects, layer, origin, motions, finish) {
       const slots = [];
-      const plans = new Map();
-      const strengthFor = rect => Math.abs(rect.top - firstTop) < 24 ? 1 : .55;
-      const backPose = strength => ({ y: -3 * strength, scale: 1 - .04 * strength });
-      const timers = [];
-      let live = true;
-      let resizeObserver;
-      const schedule = (fn, time) => timers.push(setTimeout(fn, time));
-      const clearSlots = () => {
-        live = false;
-        resizeObserver?.disconnect();
-        timers.forEach(clearTimeout);
-        for (const slot of slots) slot.card.item.classList.remove("catalog-depth-live");
-        liveDepthFlights.clear();
+      const resultCue = before.brandMode === ctx.state.brandMode ? 42 : handoffCue;
+      const firstTop = cardRects.values().next().value?.top;
+      const unused = new Set(outgoing);
+      const previousSlots = new Map(before.depthSlots.map(slot => [slot.card.item, slot]));
+      const retained = [...cardMatches].filter(([, source]) => source).map(([item, source]) =>
+        sweptBounds({ ...source, width: cardRects.get(item).width, height: cardRects.get(item).height }, cardRects.get(item)));
+      const compact = narrow.matches;
+      const fade = (node, from, to, duration, delay = 0) => {
+        const motion = node.animate([{ opacity: from }, { opacity: to }], {
+          duration, delay, easing: handoffEase, fill: "both"
+        });
+        motions.push(motion);
       };
 
-      function addFace(slot, frame, pose, opacity = 1) {
-        const node = snapshot(layer, frame, origin, "catalog-depth-face", true);
-        node.style.opacity = String(opacity);
-        Object.assign(node.style, drawPose(pose));
+      function exitFace(slot, frame, pose, opacity) {
+        if (retained.some(bounds => intersects(sweptBounds(frame, frame, Math.min(-5, pose.y)), bounds))) return;
+        const node = snapshot(layer, frame, origin, "catalog-depth-face catalog-art-only", true);
         const face = { node, frame, pose };
         slot.faces.push(face);
-        return face;
+        motions.push(flyFace(face, { y: -5, scale: .986 }, 194));
+        fade(node, opacity, 0, 112, resultCue - 5);
       }
 
-      for (const item of cards.slice(0, 12)) {
-        const { left, top, width, height } = cardRects.get(item);
-        const card = { item, left, top, width, height };
-        const ready = ctx.catalog.prepareHandoffPhoto(item);
-        let previous, nearest = Infinity;
-        for (const frame of unused) {
-          if (Math.abs(frame.left - card.left) >= 8) continue;
-          const distance = Math.abs(frame.top - card.top);
-          if (distance < nearest) { nearest = distance; previous = frame; }
-        }
-        if (!previous || nearest > card.height * .7) continue;
-        unused.delete(previous);
-        const prior = before.depthSlots.find(slot => slot.card.item === previous.item);
-        const rear = prior?.faces[0];
-        const oldFrame = rear?.frame || previous;
-        const oldTop = oldFrame.top + (rear?.pose.y || 0);
-        const strength = strengthFor(card);
-        plans.set(item, {
-          card, ready, prior, previous, strength, faces: [],
-          oldBounds: sweptBounds({ ...oldFrame, top: oldTop }, oldFrame, -3 * strength),
-          newBounds: sweptBounds(card, card, -3 * strength)
-        });
-      }
-
-      const liveBounds = new Map(Array.from(cardRects, ([item, rect]) => {
+      // The grid never waits for image decoding to start moving. Uncached
+      // images keep the existing in-card loading treatment independently.
+      for (const [item, rect] of cardRects) {
         const source = cardMatches.get(item);
-        if (!source) return [item, sweptBounds(rect, rect)];
-        // FLIP translates the new card at its current size, even at the old position.
-        const start = { left: source.left, top: source.top, width: rect.width, height: rect.height };
-        return [item, sweptBounds(start, rect)];
-      }));
-      // An uninterrupted live car keeps its layout motion. Only stage slots
-      // whose old and new faces have room alongside those live cars.
-      const boundsEntries = [...liveBounds];
-      let removed;
-      do {
-        removed = false;
-        for (const [item, slot] of plans) {
-          if (boundsEntries.some(([other, bounds]) => other !== item && !plans.has(other) &&
-              (intersects(slot.oldBounds, bounds) || intersects(slot.newBounds, bounds)))) {
-            plans.delete(item);
-            removed = true;
+        const heroRow = Math.abs(rect.top - firstTop) < 24;
+        if (!source && heroRow) ctx.catalog.prepareHandoffPhoto(item);
+        let previous;
+        if (!source) {
+          let nearest = Infinity;
+          for (const frame of unused) {
+            if (Math.abs(frame.left - rect.left) >= 8) continue;
+            const distance = Math.abs(frame.top - rect.top);
+            if (distance < nearest) { nearest = distance; previous = frame; }
           }
+          if (nearest > rect.height * .7) previous = null;
+          if (previous) unused.delete(previous);
         }
-      } while (removed);
-
-      // Both branches share a depth trajectory. The live branch uses
-      // transform for the local y-offset, separate from FLIP's layout translate.
-      const liveCards = [];
-      const incomingFades = [];
-      const retreatTime = document.timeline.currentTime;
-      function flyLive(item, start, target, duration, startTime) {
-        const sample = flight(start, target, duration);
-        const count = Math.ceil(duration / 8);
-        const frames = Array.from({ length: count + 1 }, (_, i) => {
-          const pose = sample(duration * i / count);
+        if (!source && !previous && !heroRow && Math.abs(rect.top - firstTop) > 1.5 * rect.height) continue;
+        const prior = previousSlots.get(previous?.item);
+        const returning = prior?.faces.find(face => face.frame.item === item &&
+          Math.abs(face.frame.top - rect.top) < 2 && Math.abs(face.frame.left - rect.left) < 2);
+        const priorPose = returning ? { ...returning.pose, opacity: returning.opacity } :
+          before.liveDepth?.get(source?.item || item);
+        const brandPicked = before.brandMode === ctx.state.brandMode;
+        const start = priorPose || { ...stillPose, y: compact ? 6 : heroRow ? 9 : 7, scale: (compact || brandPicked) ? .994 : .988 };
+        const motionDuration = handoffDuration - resultCue;
+        const delay = priorPose ? 0 : resultCue;
+        const sample = flight(start, stillPose, motionDuration);
+        const frames = Array.from({ length: 19 }, (_, i) => {
+          const pose = sample(motionDuration * i / 18);
           return { transform: "translateY(" + pose.y + "px)", scale: String(pose.scale), transformOrigin: "50% 100%" };
         });
-        const motion = item.animate(frames, { duration, fill: "both" });
-        if (startTime != null) motion.startTime = startTime;
-        liveDepthFlights.set(item, { motion, sample });
+        const motion = item.animate(frames, { duration: motionDuration, delay, fill: "both" });
+        liveDepthFlights.set(item, { motion, sample: time => sample(Math.max(0, time - delay)) });
         motions.push(motion);
-      }
-      for (const [item, rect] of cardRects) {
-        if (plans.has(item)) continue;
-        const source = cardMatches.get(item);
-        const start = before.liveDepth?.get(source?.item || item) || stillPose;
-        flyLive(item, start, backPose(strengthFor(rect)), 116, retreatTime);
-        liveCards.push(item);
-        if (!source && strengthFor(rect) === 1) {
-          const fade = item.animate([{ opacity: 0 }, { opacity: 1 }], { delay: brandHandoffBeat, duration: 50, fill: "both" });
-          fade.pause();
-          fade.currentTime = 0;
-          incomingFades.push(fade);
-          motions.push(fade);
-        }
-      }
-      for (const [item, slot] of plans) {
-        const { card, prior, previous } = slot;
+        const art = item.querySelector(".card-visual");
+        if (art && !source) fade(art, priorPose?.opacity ?? .52, 1, 155, priorPose ? 0 : resultCue + (brandPicked && !heroRow ? 10 : 0));
+        else if (art && (priorPose?.opacity ?? 1) < 1) fade(art, priorPose.opacity, 1, 180);
+        // A shared car moves with its peers even when its grid slot is unchanged.
+        if (!previous || previous.item.dataset.id !== item.dataset.id) continue;
+        // A slot can keep its own vehicle paint, never a different car than its caption.
+        const card = { item };
+        const slot = { card, faces: [] };
         slots.push(slot);
-        item.classList.add("catalog-depth-live");
-        if (prior?.faces.length) {
-          for (const face of prior.faces) addFace(slot, face.frame, face.pose, face.opacity);
-        } else {
-          // When the two cards occupy the same slot, keep the shared shell's
-          // height stable while metadata changes underneath the photo.
-          const inPlace = Math.abs(previous.top - card.top) < 1 && Math.abs(previous.width - card.width) < 1;
-          const frame = inPlace ? { ...previous, height: card.height } : previous;
-          addFace(slot, frame, before.liveDepth?.get(previous.item) || stillPose);
-        }
-        const rear = slot.faces.find(face => Number(face.node.style.opacity) > .5) || slot.faces[0];
-        slot.rear = rear;
-        motions.push(flyFace(rear, backPose(slot.strength), 116, retreatTime));
+        const older = prior?.faces.slice().reverse().find(face => face !== returning);
+        if (older) exitFace(slot, older.frame, older.pose, older.opacity);
+        const old = before.liveDepth?.get(previous.item);
+        if ((old?.opacity ?? 1) > .04) exitFace(slot, previous, old || stillPose, old?.opacity ?? 1);
       }
-
-      // A later panel expansion or line wrap invalidates the viewport snapshots.
-      if ("ResizeObserver" in window) {
-        resizeObserver = new ResizeObserver(() => {
-          if (!live) return;
-          const drifted = slots.some(({ card }) => {
-            const rect = card.item.getBoundingClientRect();
-            return Math.abs(rect.top - card.top) > 1 || Math.abs(rect.left - card.left) > 1 ||
-              Math.abs(rect.height - card.height) > 1 || Math.abs(rect.width - card.width) > 1;
-          });
-          if (drifted) finish();
-        });
-        for (const { card } of slots) {
-          resizeObserver.observe(card.item);
-        }
-        const grids = new Set(slots.map(({ card }) => card.item.parentElement));
-        for (const grid of grids) resizeObserver.observe(grid);
+      // Preserve the disappearing row when the next brand has fewer cars.
+      // Avoid ghosts over retained cars travelling through the same footprint.
+      for (const frame of [...unused].slice(0, 6)) {
+        const old = before.liveDepth?.get(frame.item);
+        if ((old?.opacity ?? 1) > .04) exitFace({ faces: [] }, frame, old || stillPose, old?.opacity ?? 1);
       }
-
       depthSlots = slots;
-      const start = performance.now();
-      const waiting = slots.filter(slot => slot.strength === 1 &&
-        !slot.faces.some(face => face.frame.item.dataset.id === slot.card.item.dataset.id)).map(slot => slot.ready);
-      let revealed = false;
-      const show = () => {
-        if (!live || revealed) return;
-        revealed = true;
-        revealHeadings();
-        incomingFades.forEach(fade => fade.play());
-        const settle = Math.max(220, 326 - (performance.now() - start));
-        const handoffTime = document.timeline.currentTime;
-        const lives = liveCards.map(item => ({ item, ...liveDepthFlights.get(item) }));
-        const faces = slots.map(slot => ({
-          slot, pose: slot.rear.sample(Number(slot.rear.motion.currentTime) || 0)
-        }));
-        for (const { item, motion, sample } of lives) {
-          const pose = sample(Number(motion.currentTime) || 0);
-          motion.cancel();
-          flyLive(item, pose, stillPose, settle, handoffTime);
-        }
-        for (const { slot, pose } of faces) {
-          const { card, rear } = slot;
-          const front = rear.frame.item.dataset.id === card.item.dataset.id &&
-            Math.abs(rear.frame.top - card.top) < 1 && Math.abs(rear.frame.height - card.height) < 1
-            ? rear : addFace(slot, card, pose);
-          front.pose = pose;
-          for (const face of slot.faces) {
-            if (face !== front && face !== rear) face.node.style.opacity = "0";
-          }
-          if (front !== rear) {
-            const rearOpacity = Number(rear.node.style.opacity);
-            rear.node.style.opacity = "0";
-            front.node.style.opacity = "1";
-            motions.push(rear.node.animate([{ opacity: rearOpacity }, { opacity: 0 }], { duration: brandHandoffBeat, fill: "both" }));
-            motions.push(front.node.animate([{ opacity: 0 }, { opacity: 1 }], { delay: brandHandoffBeat, duration: 50, fill: "both" }));
-          } else front.node.style.opacity = "1";
-          motions.push(flyFace(front, stillPose, settle, handoffTime));
-        }
-        schedule(finish, settle + 20);
-      };
-      schedule(show, 200);
-      Promise.allSettled(waiting).then(() => {
-        if (live) schedule(show, Math.max(0, 60 - (performance.now() - start)));
+      // WAAPI resolves all these pending starts on the first actual paint.
+      // Use the completed motions, not wall time, to clean up after a long frame.
+      Promise.allSettled(motions.map(motion => motion.finished)).then(() => {
+        if (stop === finish) finish();
       });
-      return clearSlots;
+      return () => {
+        liveDepthFlights.clear();
+      };
     }
 
     function play(before, cardMatches, cardRects, headingMatches, viewportRect) {
@@ -346,7 +245,8 @@
       const rowY = !brandHandoff && cards.length ? cards[0].getBoundingClientRect().top : 0;
       const waiting = brandHandoff ? [] : cards.filter(card => Math.abs(card.getBoundingClientRect().top - rowY) < 24)
         .slice(0, 4).map(card => ctx.catalog.prepareHandoffPhoto(card));
-      const hasCardHandoff = brandHandoff ? cardMatches.size > 0 : cards.length > 0 && oldRow.length > 0;
+      if (!brandHandoff && before.isFilterRemoval) return;
+      const hasCardHandoff = brandHandoff ? cardMatches.size > 0 || outgoing.length > 0 : cards.length > 0 && oldRow.length > 0;
       if (!hasCardHandoff && (!headings.length || !oldHeading)) return;
 
       const edge = viewportRect ?? viewport.getBoundingClientRect();
@@ -360,9 +260,9 @@
         left: edge.left + "px", top: top + "px",
         width: edge.width + "px", height: Math.max(0, edge.bottom - top) + "px"
       });
+      const easing = brandHandoff ? handoffEase : getComputedStyle(document.documentElement).getPropertyValue("--ease-out").trim();
       main.append(layer);
       const motions = [];
-      const easing = getComputedStyle(document.documentElement).getPropertyValue("--ease-out").trim();
       const direction = ctx.state.brandMode === "real" && before.uniqueCards ? "right" : "left";
       let timeout;
       let live = true;
@@ -380,48 +280,36 @@
         if (stop === finish) {
           stop = null;
           stillVisible = null;
-          headingGhost = null;
           depthSlots = [];
         }
       };
       const cancelOnScroll = () => finish();
       const revealFocusedCard = event => {
-        if (event.target.closest(".catalog-depth-live")) finish();
+        if (event.target.closest("#contentRoot .lookup-card")) finish();
       };
       stop = finish;
       viewport.addEventListener("scroll", cancelOnScroll, { once: true, passive: true });
       window.addEventListener("resize", cancelOnScroll, { once: true, passive: true });
       ctx.reducedMotion.addEventListener("change", cancelOnScroll, { once: true });
 
-      const headingAnimations = [];
       const animateHeading = (heading, frames, timing) => {
         const animation = heading.animate(frames, timing);
         motions.push(animation);
-        if (brandHandoff) {
-          // The title waits with the old row, then takes the same handoff cue.
-          animation.pause();
-          animation.currentTime = 0;
-          headingAnimations.push(animation);
-        }
       };
 
-      if (headings.length && oldHeading) {
+      if (!brandHandoff && headings.length && oldHeading) {
         const heading = snapshot(layer, oldHeading, origin);
-        if (brandHandoff) headingGhost = { node: heading, key: oldHeading.item.parentElement.dataset.brandGroup };
-        animateHeading(heading, [{ opacity: oldHeading.opacity }, { opacity: 0 }], { duration: brandHandoff ? brandHandoffBeat : 100, easing: brandHandoff ? "ease-out" : "linear", fill: "both" });
+        animateHeading(heading, [{ opacity: oldHeading.opacity }, { opacity: 0 }], { duration: 100, easing: "linear", fill: "both" });
       }
-      for (const heading of headings) {
-        const retained = brandHandoff && before.headingGhost?.key === heading.parentElement.dataset.brandGroup
-          ? before.headingGhost.opacity : 0;
-        const frames = brandHandoff ? [{ opacity: retained }, { opacity: 1 }] : [
+      for (const heading of brandHandoff ? [] : headings) {
+        const frames = [
           { opacity: 0, clipPath: "inset(0 0 100% 0)" },
           { opacity: 1, clipPath: "inset(0)" }
         ];
-        animateHeading(heading, frames, { delay: brandHandoff ? (oldHeading && retained <= .02 ? brandHandoffBeat : 0) : oldHeading ? 85 : 60, duration: brandHandoff ? 154 : 205, easing, fill: "backwards" });
+        animateHeading(heading, frames, { delay: oldHeading ? 85 : 60, duration: 205, easing, fill: "backwards" });
       }
       if (brandHandoff) {
-        clearDepth = playDepthCards(before, cards, outgoing, cardMatches, cardRects, layer, origin, motions, finish,
-          () => headingAnimations.forEach(animation => animation.play()));
+        clearDepth = playDepthCards(before, outgoing, cardMatches, cardRects, layer, origin, motions, finish);
         main.addEventListener("focusin", revealFocusedCard);
         return;
       }

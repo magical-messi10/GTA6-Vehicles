@@ -43,49 +43,78 @@
     let pickerSlots = Array(4).fill(null);
     let panelMotions = [];
     const nameFlights = new Map();
-    let restoreCandidateList;
     let comparisonMembers = "";
     let restoringFocus = false;
     const columnFlights = new Map();
+    const markerFlights = new Map();
+    const partFlights = new Map();
+    const compareEase = "cubic-bezier(.20,.78,.22,1)";
+    const comparePanels = { shared: 340, plane: 246, planeDelay: 25, lift: 5, blend: 122 };
+    const compareColumns = { settle: 276, laneLift: 4, laneEntry: 232, marker: 246, delta: 174 };
 
-    function captureCompareColumns(header, scroller, ids) {
-      const snapshot = new Map();
-      if (ctx.reducedMotion.matches || scroller.hidden) return snapshot;
-      const viewport = scroller.getBoundingClientRect();
-      const headers = [...header.querySelectorAll(".vehicle-heading")];
-      const candidates = headers.filter(th => ids.includes(th.querySelector("[data-base-id]")?.dataset.baseId));
-      const axisRight = header.querySelector(".axis-heading")?.getBoundingClientRect().right ?? viewport.left;
-      if (comparisonPosition && !ids.includes(comparisonPosition.column)) {
-        const next = candidates.find(th => th.getBoundingClientRect().right > axisRight + 1);
-        if (next) {
-          comparisonPosition.column = next.querySelector("[data-base-id]").dataset.baseId;
-          comparisonPosition.columnOffset = next.getBoundingClientRect().left - axisRight;
-        }
-      }
-      for (const node of candidates) snapshot.set(node, node.getBoundingClientRect().left);
-      for (const row of scroller.querySelectorAll("tr[data-compare-row]:not([hidden])")) {
-        const r = row.getBoundingClientRect();
-        if (r.bottom < viewport.top || r.top > viewport.bottom) continue;
-        for (const node of row.querySelectorAll("[data-vehicle-id]")) {
-          if (ids.includes(node.dataset.vehicleId)) snapshot.set(node, node.getBoundingClientRect().left);
-        }
-      }
-      for (const motion of columnFlights.values()) motion.cancel();
-      columnFlights.clear();
-      return snapshot;
+
+    function cancelFlights(flights) {
+      for (const motion of flights.values()) motion.cancel();
+      flights.clear();
     }
 
-    function playCompareColumns(snapshot) {
-      for (const [node, x] of snapshot) {
-        if (!node.isConnected || !node.getClientRects().length) continue;
-        const dx = x - node.getBoundingClientRect().left;
-        if (Math.abs(dx) < 1) continue;
-        const flight = node.animate([{ translate: dx + "px 0" }, { translate: "0 0" }],
-          { duration: 230, easing: "cubic-bezier(.16,1,.3,1)" });
-        columnFlights.set(node, flight);
-        flight.finished.catch(() => {}).then(() => {
-          if (columnFlights.get(node) === flight) columnFlights.delete(node);
-        });
+    function trackFlight(flights, node, motion) {
+      flights.get(node)?.cancel();
+      flights.set(node, motion);
+      motion.finished.catch(() => {}).then(() => {
+        if (flights.get(node) === motion) flights.delete(node);
+      });
+    }
+
+    function captureCompareColumns(header, scroller, ids) {
+      if (ctx.reducedMotion.matches || scroller.hidden) return null;
+      const viewport = scroller.getBoundingClientRect();
+      const axisRight = header.querySelector(".axis-heading")?.getBoundingClientRect().right ?? viewport.left;
+      const heads = new Map();
+      for (const th of header.querySelectorAll(".vehicle-heading")) {
+        const id = th.querySelector("[data-base-id]").dataset.baseId;
+        if (ids.includes(id)) heads.set(id, th.getBoundingClientRect());
+      }
+      if (comparisonPosition && !ids.includes(comparisonPosition.column)) {
+        const survivor = [...heads].find(([, rect]) => rect.right > axisRight + 1);
+        if (survivor) {
+          comparisonPosition.column = survivor[0];
+          comparisonPosition.columnOffset = survivor[1].left - axisRight;
+        }
+      }
+      cancelFlights(columnFlights);
+      return heads;
+    }
+
+    function playCompareColumns(snapshot, header, scroller, addedIds) {
+      if (!snapshot || ctx.reducedMotion.matches) return;
+      const offsets = new Map();
+      const plan = [];
+      // A column uses one x-offset for its header and all its visible values.
+      // Collect geometry once before creating compositor animations.
+      for (const node of header.querySelectorAll(".vehicle-heading")) {
+        const id = node.querySelector("[data-base-id]").dataset.baseId;
+        const old = snapshot.get(id);
+        if (old) offsets.set(id, old.left - node.getBoundingClientRect().left);
+        plan.push({ node, id });
+      }
+      const viewport = scroller.getBoundingClientRect();
+      for (const row of scroller.querySelectorAll("tr[data-compare-row]:not([hidden])")) {
+        const rect = row.getBoundingClientRect();
+        if (rect.bottom < viewport.top || rect.top > viewport.bottom) continue;
+        for (const node of row.querySelectorAll("[data-vehicle-id]")) plan.push({ node, id: node.dataset.vehicleId });
+      }
+      const start = document.timeline.currentTime;
+      for (const { node, id } of plan) {
+        const dx = offsets.get(id);
+        const entry = addedIds.has(id);
+        if (!entry && (dx == null || Math.abs(dx) < 1)) continue;
+        const lane = entry
+          ? [{ opacity: .28, translate: "0 " + compareColumns.laneLift + "px" }, { opacity: 1, translate: "0 0" }]
+          : [{ translate: dx + "px 0" }, { translate: "0 0" }];
+        const flight = node.animate(lane, { duration: entry ? compareColumns.laneEntry : compareColumns.settle, easing: compareEase });
+        if (start != null) flight.startTime = start;
+        trackFlight(columnFlights, node, flight);
       }
     }
 
@@ -215,7 +244,66 @@
           crop = '--compare-art-width:' + pct(scale) + ';--compare-art-x:' + pct(-(x1 + x2 + 1) / (2 * w)) + ';--compare-art-y:' + pct(-(y1 + y2 + 1) / (2 * h));
         }
       }
-      return '<span class="compare-car-art' + (crop ? ' is-framed" style="' + crop : '') + '" aria-hidden="true">' + picture + '</span>';
+      return '<span class="compare-car-art' + (crop ? ' is-framed" style="' + crop : '') +
+        '" data-compare-art="' + U.escHtml(vehicle.id) + '" aria-hidden="true">' + picture + '</span>';
+    }
+
+    function prepareCompareArt(header) {
+      for (const frame of header.querySelectorAll("[data-compare-art]:not([data-photo-state])")) {
+        const image = frame.firstElementChild;
+        if (image.complete && image.naturalWidth) {
+          frame.dataset.photoState = "ready";
+          continue;
+        }
+
+        const car = ctx.runtime.VEHICLE_MAP[frame.dataset.compareArt];
+        const standby = document.createElement("span");
+        standby.className = "compare-art-standby";
+        standby.innerHTML = ctx.runtime.emblem("game", car.gameBrandKey);
+        Object.assign(standby.style, {
+          position: "absolute", inset: "0", display: "grid",
+          placeItems: "center", pointerEvents: "none", opacity: ".35"
+        });
+        frame.dataset.photoState = "waiting";
+        image.style.opacity = "0";
+        frame.append(standby);
+
+        let handled = false;
+        const waitTime = performance.now();
+        function fallback() {
+          if (handled) return;
+          handled = true;
+          frame.dataset.photoState = "unavailable";
+          image.removeEventListener("load", ready);
+          image.removeEventListener("error", fallback);
+        }
+        async function ready() {
+          if (handled) return;
+          if (typeof image.decode === "function") {
+            try { await image.decode(); } catch { if (!image.naturalWidth) { fallback(); return; } }
+          }
+          if (handled || !image.naturalWidth) { fallback(); return; }
+          handled = true;
+          image.removeEventListener("load", ready);
+          image.removeEventListener("error", fallback);
+          image.style.removeProperty("opacity");
+          frame.dataset.photoState = "ready";
+          // Do not hold compare, grow a slot or restart a name flight to wait
+          // for one photo. A truly late image just trades places with its mark.
+          if (choosingCompare || ctx.overlays.getOpenLayer() !== "compareModalBackdrop" || !frame.getClientRects().length || ctx.reducedMotion.matches || performance.now() - waitTime < 85) {
+            standby.remove();
+            return;
+          }
+          const a = image.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 144, easing: compareEase });
+          const b = standby.animate([{ opacity: .35 }, { opacity: 0 }], { duration: 120, easing: compareEase, fill: "both" });
+          trackFlight(partFlights, image, a);
+          trackFlight(partFlights, standby, b);
+          b.finished.catch(() => {}).then(() => standby.remove());
+        }
+        image.addEventListener("load", ready, { once: true });
+        image.addEventListener("error", fallback, { once: true });
+        if (image.complete) (image.naturalWidth ? ready : fallback)();
+      }
     }
 
     function reconcileChildren(parent, incoming, keyOf, update = () => {}) {
@@ -303,6 +391,10 @@
       const width = body.clientWidth;
       const extent = body.scrollWidth - width;
       const left = body.scrollLeft;
+      const hasScrollX = left > 1;
+      header.toggleAttribute("data-scroll-x", hasScrollX);
+      body.toggleAttribute("data-scroll-x", hasScrollX);
+      header.toggleAttribute("data-scroll-y", body.scrollTop > 1);
       const headerWidth = width + "px";
       if (header.style.width !== headerWidth) header.style.width = headerWidth;
       if (header.scrollLeft !== left) header.scrollLeft = left;
@@ -376,6 +468,7 @@
       const signature = ids.join("|");
       if (comparisonMembers === signature) {
         syncComparisonBaseline();
+        restoreComparison();
         syncCompareViewport();
         return;
       }
@@ -439,21 +532,15 @@
       const oldHeader = header.firstElementChild;
       const oldBody = table.firstElementChild;
       const snapshot = oldHeader && oldBody ? captureCompareColumns(header, scroller, ids) : null;
-      const baseChanged = Boolean(oldHeader?.querySelector("[data-base-id][aria-pressed=true]") &&
-        oldHeader.querySelector("[data-base-id][aria-pressed=true]").dataset.baseId !== base.id);
+      let addedIds = new Set();
       if (oldHeader && oldBody) {
         const previousIds = new Set(Array.from(oldHeader.querySelectorAll("[data-base-id]"), el => el.dataset.baseId));
-        const addedIds = new Set(ids.filter(id => !previousIds.has(id)));
+        addedIds = new Set(ids.filter(id => !previousIds.has(id)));
         for (const [current, next] of [[oldHeader, newHeader], [oldBody, newBody]]) {
           current.style.setProperty("--vehicle-columns", ids.length);
           current.querySelector("colgroup").replaceWith(next.querySelector("colgroup"));
         }
         reconcileChildren(oldHeader.rows[0], [...newHeader.rows[0].cells], cell => cell.querySelector("[data-base-id]")?.dataset.baseId);
-        if (addedIds.size) {
-          for (const th of oldHeader.rows[0].cells) {
-            if (addedIds.has(th.querySelector("[data-base-id]")?.dataset.baseId)) animateComparePart(th, 5);
-          }
-        }
         oldBody.tHead.replaceWith(newBody.tHead);
         [...oldBody.tBodies].forEach((group, index) => {
           const incomingGroup = newBody.tBodies[index];
@@ -468,33 +555,32 @@
             if (incoming.hasAttribute("data-same-row")) row.dataset.sameRow = "true";
             reconcileChildren(row, [...incoming.cells], cell => cell.dataset.vehicleId,
               (cell, next) => { cell.className = next.className; });
-            if (addedIds.size && !row.hidden) {
-              for (const cell of row.cells) {
-                if (addedIds.has(cell.dataset.vehicleId)) animateComparePart(cell, 4);
-              }
-            }
           });
         });
       } else {
         header.replaceChildren(newHeader);
         table.replaceChildren(newBody);
       }
-      syncComparisonBaseline(snapshot?.size && baseChanged ? 115 : 0);
+      prepareCompareArt(header);
+      syncComparisonBaseline();
       restoreComparison();
       syncCompareViewport();
-      if (snapshot) playCompareColumns(snapshot);
+      playCompareColumns(snapshot, header, scroller, addedIds);
     }
 
     function animateComparePart(node, y = 3, delay = 0) {
       if (!ctx.reducedMotion.matches) {
-        node.animate([{ opacity: .68, translate: `0 ${y}px` }, { opacity: 1, translate: "none" }],
-          { duration: 180, delay, fill: delay ? "backwards" : "none", easing: "cubic-bezier(.16,1,.3,1)" });
+        const motion = node.animate([{ opacity: .50, translate: `0 ${y}px` }, { opacity: 1, translate: "none" }],
+          { duration: compareColumns.delta, delay, fill: delay ? "backwards" : "none", easing: compareEase });
+        trackFlight(partFlights, node, motion);
       }
     }
 
-    function syncComparisonBaseline(delay = 0) {
+    function syncComparisonBaseline() {
       const base = ctx.runtime.VEHICLE_MAP[ctx.state.baselineId];
       const header = document.getElementById("comparisonHeader");
+      const previousId = header.querySelector('[data-base-id][aria-pressed="true"]')?.dataset.baseId;
+      const previous = previousId && previousId !== base.id ? ctx.runtime.VEHICLE_MAP[previousId] : null;
       for (const button of header.querySelectorAll("[data-base-id]")) {
         const pressed = button.dataset.baseId === base.id;
         if (button.getAttribute("aria-pressed") === String(pressed)) continue;
@@ -503,9 +589,14 @@
         button.setAttribute("aria-label", U.vehicleDisplayName(vehicle) + (pressed ? "，当前基准车" : "，设为基准车"));
         const label = button.querySelector(".baseline-label");
         label.textContent = pressed ? "基准车" : "设为基准";
-        animateComparePart(label);
+        // Primary measurements stay fixed; the selected reference mark leads.
+        if (pressed && !ctx.reducedMotion.matches) {
+          const motion = label.animate([{ opacity: .83 }, { opacity: 1 }], { duration: 112, easing: compareEase });
+          trackFlight(partFlights, label, motion);
+        }
       }
       const table = document.getElementById("comparisonTable");
+      const markers = [];
       for (const group of comparisonGroups) {
         for (const row of group.rows) {
           if (!row.field) continue;
@@ -529,18 +620,47 @@
             if (delta?.outerHTML !== nextDelta.outerHTML) {
               if (delta) delta.replaceWith(nextDelta);
               else cell.querySelector(".metric-values").append(nextDelta);
-              animateComparePart(nextDelta, 2, delay);
+              // Commit differences as readable text. Only ruler marks travel.
             }
             if (row.kind === "score") {
               const left = scorePercent(benchmark) + "%";
-              if (marker) marker.style.left = left;
-              else cell.querySelector(".compare-meter").append(template.content.querySelector(".baseline-marker"));
+              if (marker && marker.style.left !== left) markers.push({ marker, left });
+              else if (!marker) {
+                const nextMarker = template.content.querySelector(".baseline-marker");
+                const previousBenchmark = previous && U.getSortValue(previous, row.field);
+                if (previousBenchmark != null && !ctx.reducedMotion.matches) {
+                  nextMarker.style.left = scorePercent(previousBenchmark) + "%";
+                  markers.push({ marker: nextMarker, left });
+                }
+                cell.querySelector(".compare-meter").append(nextMarker);
+              }
             }
           }
         }
       }
+      moveBaselineMarkers(markers);
       for (const cell of table.querySelectorAll("tr:not([data-field]) td[data-vehicle-id]")) {
         cell.classList.toggle("is-baseline", cell.dataset.vehicleId === base.id);
+      }
+    }
+
+    function moveBaselineMarkers(markers) {
+      const paint = !ctx.reducedMotion.matches;
+      const plans = markers.map(({ marker, left }) => {
+        if (!paint || !marker.getClientRects().length) return { marker, left, dx: 0 };
+        const carry = markerFlights.has(marker) ? parseFloat(getComputedStyle(marker).translate) || 0 : 0;
+        const dx = (parseFloat(marker.style.left) - parseFloat(left)) * marker.parentElement.clientWidth / 100 + carry;
+        return { marker, left, dx };
+      });
+      const start = document.timeline.currentTime;
+      for (const { marker, left, dx } of plans) {
+        markerFlights.get(marker)?.cancel();
+        marker.style.left = left;
+        if (Math.abs(dx) < .5) continue;
+        const motion = marker.animate([{ translate: dx + "px 0" }, { translate: "0 0" }],
+          { duration: compareColumns.marker, easing: compareEase });
+        if (start != null) motion.startTime = start;
+        trackFlight(markerFlights, marker, motion);
       }
     }
 
@@ -562,9 +682,11 @@
       return visible;
     }
 
-    function flyCompareName(id, source, target, modal, duration) {
+    function flyCompareName(id, source, target, modal, duration, artOnly = false) {
+      const blend = comparePanels.blend;
       const ghost = document.createElement("div");
       ghost.className = "compare-name-flight";
+      ghost.dataset.compareFlight = id;
       ghost.setAttribute("aria-hidden", "true");
       ghost.inert = true;
       ghost.append(...[...source.node.childNodes].map(node => node.cloneNode(true)));
@@ -572,46 +694,68 @@
         left: target.rect.left + "px", top: target.rect.top + "px", width: source.rect.width + "px",
         font: source.font, color: source.color
       });
+      if (artOnly) ghost.style.visibility = "hidden";
       modal.append(ghost);
       const motion = ctx.motion.moveLayout(ghost, {
         x: source.rect.left - target.rect.left, y: source.rect.top - target.rect.top,
         vx: source.vx, vy: source.vy, duration
       });
-      const appearing = target.node.animate([{ opacity: 0 }, { opacity: 1 }], {
-        delay: duration - 30, duration: 30, fill: "backwards"
-      });
-      const fading = ghost.animate([{ opacity: 1 }, { opacity: 0 }], {
-        delay: duration - 30, duration: 30, fill: "forwards"
-      });
-      let pictureGhost, pictureMotion, pictureReveal;
+      const fadeOptions = { delay: duration - blend, duration: blend, easing: compareEase, fill: "both" };
+      const appearing = artOnly ? target.node.animate([{ opacity: .70 }, { opacity: 1 }],
+        { delay: 82, duration: 118, easing: compareEase, fill: "backwards" }) :
+        target.node.animate([{ opacity: 0 }, { opacity: 1 }], fadeOptions);
+      const fading = ghost.animate([{ opacity: source.opacity ?? 1 }, { opacity: 0 }], fadeOptions);
+      let pictureGhost, pictureMotion, pictureSize, pictureReveal, pictureFade;
       const sourceImage = source.picture?.matches("img") ? source.picture : source.picture?.querySelector("img");
       if (sourceImage?.complete && sourceImage.naturalWidth && source.pictureRect && target.picture) {
         const a = source.pictureRect, b = target.pictureRect;
-        if (a.width && b.width) {
+        if (a.width && b.width && a.height && b.height) {
           pictureGhost = source.picture.cloneNode(true);
           pictureGhost.classList.add("compare-photo-flight");
+          pictureGhost.dataset.compareFlight = id;
+          pictureGhost.inert = true;
           pictureGhost.setAttribute("aria-hidden", "true");
+          // Use uniform scale: the thumbnail should not stretch while it changes frames.
+          const ratio = Math.min(a.width / b.width, a.height / b.height);
           Object.assign(pictureGhost.style, {
-            left: b.left + "px", top: b.top + "px", width: b.width + "px", height: b.height + "px"
+            left: b.left + "px", top: b.top + "px", width: b.width + "px", height: b.height + "px",
+            objectFit: "contain", transformOrigin: "50% 50%", maxWidth: "none", maxHeight: "none"
           });
           modal.append(pictureGhost);
-          pictureMotion = pictureGhost.animate([
-            { transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})` },
-            { transform: "none" }
-          ], { duration, easing: "cubic-bezier(.16,1,.3,1)", fill: "both" });
-          pictureReveal = target.picture.animate([{ opacity: 0 }, { opacity: 1 }], { delay: duration - 28, duration: 28, fill: "backwards" });
+          pictureMotion = ctx.motion.moveLayout(pictureGhost, {
+            x: a.left + a.width / 2 - b.left - b.width / 2,
+            y: a.top + a.height / 2 - b.top - b.height / 2,
+            vx: source.photoVx, vy: source.photoVy, duration
+          });
+          pictureSize = pictureGhost.animate([{ scale: ratio }, { scale: 1 }], {
+            duration, easing: compareEase, fill: "both"
+          });
+          pictureFade = pictureGhost.animate([{ opacity: source.photoOpacity ?? 1 }, { opacity: 0 }], fadeOptions);
+          pictureReveal = target.picture.animate([{ opacity: 0 }, { opacity: 1 }], fadeOptions);
         }
       }
       const flight = {
-        node: ghost, motion, picture: target.picture, font: source.font, color: source.color,
+        read() {
+          const alpha = artOnly ? 0 : Number(getComputedStyle(ghost).opacity);
+          const photoAlpha = pictureGhost ? Number(getComputedStyle(pictureGhost).opacity) : 0;
+          const name = alpha >= .42 ? ghost : target.node;
+          const picture = photoAlpha >= .42 ? pictureGhost : target.picture;
+          const velocity = ctx.motion.layoutPose(name === ghost ? motion : null);
+          const photoVelocity = ctx.motion.layoutPose(picture === pictureGhost ? pictureMotion : null);
+          const pictureRect = picture?.getBoundingClientRect();
+          const photoVisible = pictureRect?.width > 0;
+          return {
+            node: name, rect: name.getBoundingClientRect(), font: source.font, color: source.color,
+            vx: velocity.vx, vy: velocity.vy, opacity: Math.min(1, Math.max(alpha, 1 - alpha)),
+            picture: photoVisible ? picture : null, pictureRect,
+            photoVx: photoVelocity.vx, photoVy: photoVelocity.vy,
+            photoOpacity: Math.min(1, Math.max(photoAlpha, 1 - photoAlpha))
+          };
+        },
         stop() {
           ghost.remove();
-          motion.cancel();
-          appearing.cancel();
-          fading.cancel();
           pictureGhost?.remove();
-          pictureMotion?.cancel();
-          pictureReveal?.cancel();
+          for (const animation of [motion, appearing, fading, pictureMotion, pictureSize, pictureReveal, pictureFade]) animation?.cancel();
           if (nameFlights.get(id) === flight) nameFlights.delete(id);
         }
       };
@@ -619,30 +763,53 @@
       motion.onfinish = flight.stop;
     }
 
-    function leaveCandidateList(list, rect, modal) {
-      const before = document.createComment("compare list position");
-      list.before(before);
-      const scrollTop = list.scrollTop;
-      list.inert = true;
-      list.setAttribute("aria-hidden", "true");
-      list.classList.add("compare-candidates-leaving");
-      Object.assign(list.style, { left: rect.left + "px", top: rect.top + "px", width: rect.width + "px", height: rect.height + "px" });
-      modal.append(list);
-      list.scrollTop = scrollTop;
-      const animation = list.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 92, easing: "ease-out", fill: "forwards" });
-      restoreCandidateList = () => {
-        if (!before.parentNode) return;
-        animation.cancel();
-        for (const property of ["left", "top", "width", "height"]) list.style.removeProperty(property);
-        list.classList.remove("compare-candidates-leaving");
-        list.inert = false;
-        list.removeAttribute("aria-hidden");
-        before.replaceWith(list);
-        list.scrollTop = scrollTop;
-        restoreCandidateList = null;
+    function chooseSharedCars(pairs, before, restarting, open) {
+      const controls = [...document.querySelectorAll(open ? "#compareSearch, #compareSelected [data-drop]" : "#compareControls button")]
+        .map(button => button.getBoundingClientRect());
+      if (!open) controls.push(document.getElementById("compareModalBody").getBoundingClientRect());
+      const slots = open ? [...document.querySelectorAll("#compareSelected > div")].map(node =>
+        ({ id: node.dataset.vehicle, rect: node.getBoundingClientRect() })) : [];
+      const overlap = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) *
+        Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+      // Sample the path through the actual rail, not the entire sweep box.
+      // Insets remove the transparent margin of thumbnails and typographic boxes.
+      const tight = matchMedia("(width <= 360px)").matches;
+      const samples = tight || open ? [0, .12, .24, .36, .5, .64, .76, .88, 1] : [.1, .28, .50, .72, .92];
+      function along(a, b, p) {
+        if (!a?.width || !b?.width) return null;
+        const lerp = (x, y) => x + (y - x) * p;
+        const x = lerp(a.left, b.left), y = lerp(a.top, b.top);
+        const w = lerp(a.width, b.width), h = lerp(a.height, b.height);
+        return tight || open ? { left: x, top: y, right: x + w, bottom: y + h } :
+          { left: x + w * .10, top: y + h * .12, right: x + w * .90, bottom: y + h * .86 };
+      }
+      const options = pairs.map(pair => {
+        const [id, target] = pair;
+        const source = before.get(id);
+        const track = samples.map(p => [along(source.rect, target.rect, p),
+          along(source.pictureRect, target.pictureRect, p)].filter(Boolean));
+        const protectedRects = slots.filter(slot => slot.id !== id).map(slot => slot.rect).concat(controls);
+        const occlusion = track.reduce((n, parts) => n + parts.reduce((sum, rect) =>
+          sum + protectedRects.reduce((covered, area) => covered + overlap(rect, area), 0), 0), 0);
+        const travel = Math.hypot(target.rect.left - source.rect.left, target.rect.top - source.rect.top);
+        return { pair, track, occlusion, travel };
+      }).sort((a, b) => Number(restarting.has(b.pair[0])) - Number(restarting.has(a.pair[0])) ||
+        a.occlusion - b.occlusion || a.travel - b.travel);
+      if (!options.length) return { shared: [], obscuresControls: false };
+      const first = options[0];
+      // On the narrowest phones, a stationary transfer preserves the car
+      // without ever lifting it through the two primary controls.
+      if ((open && (tight || first.occlusion > 0)) || (!open && first.occlusion > 0)) return {
+        shared: [], stillReceiver: open ? first.pair[1].node.closest(".picked-car")?.querySelector("img") :
+          first.pair[1].node.closest(".baseline-button")?.querySelector(".compare-car-art, img"), obscuresControls: false
       };
-      animation.onfinish = restoreCandidateList;
+      if (matchMedia("(width <= 720px)").matches) return { shared: [first.pair], obscuresControls: first.occlusion > 0 };
+      const second = options.slice(1).find(option => option.occlusion < 12 && first.occlusion < 12 &&
+        option.track.every((parts, index) => parts.every(part =>
+          first.track[index].every(occupied => overlap(occupied, part) < 12))));
+      return { shared: second ? [first.pair, second.pair] : [first.pair], obscuresControls: first.occlusion > 0 || Boolean(second?.occlusion) };
     }
+
 
     function setComparePickerOpen(open) {
       rememberComparison();
@@ -657,13 +824,11 @@
       const modal = document.getElementById("compareModalBackdrop");
       const animate = !ctx.reducedMotion.matches && ctx.overlays.getOpenLayer() === modal.id;
       const before = animate ? visibleCompareNames(open ? header : picker, !open) : new Map();
+      const restarting = new Set(nameFlights.keys());
       for (const [id, flight] of nameFlights) {
-        if (animate) before.set(id, { ...flight, ...ctx.motion.layoutPose(flight.motion), rect: flight.node.getBoundingClientRect() });
+        if (animate) before.set(id, flight.read());
         flight.stop();
       }
-      restoreCandidateList?.();
-      const candidates = !open && animate ? picker.querySelector(".compare-list") : null;
-      if (candidates) leaveCandidateList(candidates, candidates.getBoundingClientRect(), modal);
       panelMotions.forEach(motion => motion.cancel());
       panelMotions = [];
       choosingCompare = open;
@@ -671,17 +836,28 @@
       if (!animate) return;
       const targets = visibleCompareNames(open ? picker : header, open);
       const pairs = [...targets].filter(([id]) => before.has(id));
-      const cross = pairs.length > 1 && before.get(pairs[0][0]).rect.left >= before.get(pairs[1][0]).rect.left;
-      for (const [id, target] of pairs.slice(0, cross ? 1 : 2)) {
-        flyCompareName(id, before.get(id), target, modal, 320);
+      const { shared, stillReceiver, obscuresControls } = chooseSharedCars(pairs, before, restarting, open);
+      for (const [id, target] of open ? shared : shared.slice(0, 1)) {
+        flyCompareName(id, before.get(id), target, modal, open ? comparePanels.shared : 260, !open);
       }
-      const easing = "cubic-bezier(.16,1,.3,1)";
-      panelMotions = open ? [
-        picker.animate([{ opacity: .76 }, { opacity: 1 }], { duration: 200, easing })
-      ] : [
-        header.animate([{ opacity: .74 }, { opacity: 1 }], { duration: 165, easing }),
-        body.animate([{ opacity: 0 }, { opacity: 1 }], { delay: 112, duration: 208, easing, fill: "backwards" })
+      const settle = { duration: comparePanels.plane, easing: compareEase, fill: "backwards" };
+      const surface = direction => [
+        { opacity: .52, translate: "0 " + direction * comparePanels.lift + "px" },
+        { opacity: 1, translate: "0 0" }
       ];
+      // Only the active pane owns text: never layer outgoing candidates over scores.
+      // The selected cars are the hinge. Only secondary surfaces settle;
+      // never translate the parent of the matched name/photo endpoints.
+      panelMotions = open ? [
+        picker.querySelector(".compare-list").animate(surface(-1), settle),
+        picker.querySelector(".compare-picker-foot").animate(surface(-1), { ...settle, delay: comparePanels.planeDelay })
+      ] : [body.animate([{ opacity: .87 }, { opacity: 1 }], { duration: 148, easing: compareEase })];
+      // Normally this toolbar is a visual anchor, not part of the transition.
+      // Only soften it if all available car tracks cross its actual buttons.
+      if (stillReceiver) panelMotions.push(stillReceiver.animate([{ opacity: .26 }, { opacity: 1 }],
+        { ...settle, duration: 178, delay: 14 }));
+      if (obscuresControls) panelMotions.push(document.getElementById("compareControls").animate(
+        [{ opacity: .24 }, { opacity: 1 }], { ...settle, duration: 192, delay: 36 }));
     }
 
     let previousPoolIds = new Set();
@@ -775,12 +951,19 @@
     }
 
     function bindCompareEvents() {
-      ctx.reducedMotion.addEventListener("change", () => {
-        if (!ctx.reducedMotion.matches) return;
+      const stopCompareMotion = () => {
         for (const flight of nameFlights.values()) flight.stop();
-        restoreCandidateList?.();
         panelMotions.forEach(motion => motion.cancel());
+        panelMotions = [];
+        cancelFlights(columnFlights);
+        cancelFlights(markerFlights);
+        cancelFlights(partFlights);
+      };
+      ctx.reducedMotion.addEventListener("change", () => {
+        if (ctx.reducedMotion.matches) stopCompareMotion();
       });
+      const modal = document.getElementById("compareModalBackdrop");
+      new MutationObserver(() => { if (modal.inert) stopCompareMotion(); }).observe(modal, { attributes: true, attributeFilter: ["inert"] });
       const scroller = document.getElementById("compareModalBody");
       const header = document.getElementById("comparisonHeader");
       scroller.addEventListener("scroll", () => {
@@ -856,6 +1039,9 @@
             syncComparison();
           }
         });
+      });
+      document.getElementById("compareControls").addEventListener("focusin", event => {
+        event.currentTarget.getAnimations().forEach(motion => motion.cancel());
       });
       document.getElementById("btnCompareBest")?.addEventListener("click", function () {
         compareHighlightBest = !compareHighlightBest;

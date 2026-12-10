@@ -200,18 +200,39 @@ async function startVehicleIndex() {
       }
     }
     for (const photo of carryPhotos) photo.src = photo.dataset.src;
+    const filterRowOrigins = new Map();
+    if (before.isFilterRemoval) {
+      // New cars share the actual moved group's baseline without borrowing another car's identity.
+      const byGroup = new Map(measurements.find(({ name }) => name === "groups").visible.map(({ item, rect }) =>
+        [item.parentElement, { live: rect, first: headings.get(item) }]));
+      for (const [item, first] of cards) {
+        if (first) continue;
+        const shelf = byGroup.get(item.closest(".brand-group"));
+        if (!shelf?.first) continue;
+        const rect = cardRects.get(item);
+        const dy = shelf.first.top - shelf.live.top;
+        if (Math.abs(dy) > Math.max(rect.height, 80) || (Math.abs(dy) < .5 && !shelf.first.vy)) continue;
+        filterRowOrigins.set(item, { left: rect.left, top: rect.top + dy, width: rect.width,
+          height: rect.height, vx: 0, vy: shelf.first.vy });
+      }
+    }
     for (const { name, options, elements, visible } of measurements) {
       ctx.motion.playFlip(elements, before[name], {
         ...options, viewportEl, measurements: visible, duration, layoutEasing, enterY: 4, retainVelocity: true,
         enter: before.story && (name === "cards" || name === "groups") ||
           ((chipSwap || firstBrandChip) && name === "chips") ? 0 : options.enter,
-        fallback: name === "cards" ? el => cards.get(el) : undefined
+        fallback: name === "cards" ? el => cards.get(el) || filterRowOrigins.get(el) : undefined
       });
     }
     if (before.story) catalogTransition.play(before, cards, cardRects, headings, viewportRect);
     const leaving = [...before.chips].filter(([key]) => !before.chipNodes.get(key)?.isConnected);
     if (leaving.length !== 1 || chipSwap) return;
     const [key, rect] = leaving[0];
+    // A surviving chip may reflow into this exact slot. Never paint two readable labels there.
+    const occupied = measurements.find(({ name }) => name === "chips")?.visible.some(({ rect: live }) =>
+      Math.min(live.right, rect.left + rect.width) - Math.max(live.left, rect.left) > 10 &&
+      Math.min(live.bottom, rect.top + rect.height) - Math.max(live.top, rect.top) > rect.height * .55);
+    if (occupied) return;
     const layer = document.createElement("div");
     layer.className = "filter-chip-exit";
     layer.inert = true;
@@ -223,8 +244,8 @@ async function startVehicleIndex() {
     document.body.append(layer);
     chipExit = layer;
     const exit = layer.animate([
-      { opacity: 1, clipPath: "inset(0)" },
-      { opacity: 0, clipPath: "inset(0 0 100% 0)" }
+      { opacity: 1 },
+      { opacity: 0 }
     ], { duration: 140, easing: layoutEasing });
     exit.onfinish = () => {
       layer.remove();
@@ -372,6 +393,7 @@ async function startVehicleIndex() {
     const scroller = document.getElementById("appScroll");
     const before = layoutBefore || (flip || reason === "brand-mode" ?
       captureCatalogLayout(reason === "brand-mode", reason === "chip" || reason === "reset") : null);
+    if (before && (reason === "chip" || reason === "reset")) before.isFilterRemoval = true;
     if (!before) catalogTransition.clear();
     if (!before && chipExit) {
       chipExit.remove();
@@ -471,7 +493,7 @@ async function startVehicleIndex() {
     }
 
     if (ctx.state.view === "cards") {
-      ctx.catalog.renderCardsView(root, filtered, catalogScrollTop);
+      ctx.catalog.renderCardsView(root, filtered, catalogScrollTop, reason === "brand-mode" || reason === "brand-sheet-mode");
       if (!before && reason === "view-cards") {
         ctx.motion.spatialReveal(root.querySelectorAll(".lookup-card"), { origin: "top-right", scale: 0.98, y: 6, maxDelay: 80, viewportEl: scroller });
       } else if (!before && reason === "favorites") {
@@ -502,18 +524,28 @@ async function startVehicleIndex() {
   ctx.renderMain = renderMain;
   ctx.captureCatalogLayout = captureCatalogLayout;
 
-  function restoreStateFromUrl() {
+  function restoreStateFromUrl({ search = location.search, replaceLookupFilters = false, keepDrawer = false } = {}) {
     let urlVehicle = null;
+    const prevSuppress = suppressUrlSync;
     suppressUrlSync = true;
+    if (replaceLookupFilters) {
+      ctx.state.search = "";
+      ctx.state.brandMode = "game";
+      ctx.state.brandFilters.game = ctx.state.brandFilters.real = "";
+      ctx.state.types.clear(); ctx.state.trackers.clear(); ctx.state.domains.clear();
+      ctx.state.favoritesOnly = false;
+      ctx.state.sortField = "default"; ctx.state.sortDir = "desc";
+      document.getElementById("sortFieldSelect").value = "default";
+    }
     try {
-      const params = new URLSearchParams(location.search);
+      const params = new URLSearchParams(search);
       const q = params.get("search");
-      if (q) {
-        ctx.state.search = q;
-        document.getElementById("searchInput").value = q;
+      if (q || replaceLookupFilters) {
+        ctx.state.search = q || "";
+        document.getElementById("searchInput").value = ctx.state.search;
         const restoreClearBtn = document.getElementById("searchClear");
-        restoreClearBtn.classList.toggle("show", q.length > 0);
-        restoreClearBtn.hidden = q.length === 0;
+        restoreClearBtn.classList.toggle("show", ctx.state.search.length > 0);
+        restoreClearBtn.hidden = ctx.state.search.length === 0;
       }
       const bm = params.get("brandMode") || (params.has("realBrand") && !params.has("gameBrand") && !params.has("brand") ? "real" : "");
       if (bm === "game" || bm === "real") ctx.state.brandMode = bm;
@@ -539,7 +571,7 @@ async function startVehicleIndex() {
 
       const sf = params.get("sortField");
       const sortSel = document.getElementById("sortFieldSelect");
-      if (sf && (ctx.filters.hasActiveFilters() || ctx.state.favoritesOnly) &&
+      if (sf && (ctx.filters.hasActiveFilters() || ctx.state.favoritesOnly || (replaceLookupFilters && ctx.state.view === "table")) &&
           Array.from(sortSel.options).some(opt => opt.value === sf)) {
         ctx.state.sortField = sf;
         sortSel.value = sf;
@@ -548,14 +580,30 @@ async function startVehicleIndex() {
       }
 
       const vParam = params.get("vehicle") || params.get("activeDrawerId");
-      if (vParam && ctx.runtime.VEHICLE_MAP[vParam]) {
+      if (!keepDrawer && vParam && ctx.runtime.VEHICLE_MAP[vParam]) {
         urlVehicle = vParam;
         ctx.state.activeDrawerId = vParam;
       }
     } catch {}
-    suppressUrlSync = false;
+    suppressUrlSync = prevSuppress;
     return urlVehicle;
   }
+
+  ctx.withHistoricalAtlasLookup = (search, commit) => {
+    const state=ctx.state;
+    const signature=()=>JSON.stringify([state.brandMode,state.brandFilters.game,state.brandFilters.real,state.search,
+      [...state.types],[...state.trackers],[...state.domains],state.favoritesOnly,state.sortField,state.sortDir]);
+    const before=signature();
+    const oldSuppress = suppressUrlSync;
+    suppressUrlSync = true;
+    try {
+      restoreStateFromUrl({ search, replaceLookupFilters: true, keepDrawer: true });
+      const changed=before!==signature();
+      if(changed)ctx.overlays.updateSortButtonUI();
+      commit(changed);
+    } finally { suppressUrlSync = oldSuppress; }
+    return true;
+  };
 
   function resetSortToDefault() {
     ctx.state.sortField = "default";
@@ -1260,9 +1308,9 @@ async function startVehicleIndex() {
         const q = clamp01((startY - hero.top) / Math.max(1, startY - endY));
         syncBrandVisibility(bar, q > 0.2, hero);
         if (q <= 0.005 || ctx.reducedMotion.matches && q < 0.5) {
-          if (phase !== "s0") settleUndocked();
+          if (phase !== "s0" || document.body.classList.contains("va-scrolled")) settleUndocked();
         } else if (q >= 0.995 || ctx.reducedMotion.matches && q >= 0.5) {
-          if (phase !== "s1") settleDocked();
+          if (phase !== "s1" || !document.body.classList.contains("va-scrolled")) settleDocked();
         } else {
           enterMorph(q, hero);
         }

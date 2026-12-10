@@ -122,8 +122,12 @@
         const brand = ctx.brands.modes.real.brands.get(b.key);
         return [b.key, brand?.primary, brand?.secondary, ...b.samples].filter(Boolean).join(" ").normalize("NFKC").toLowerCase();
       });
+      let lastCommittedQuery, composingBrand = false;
       const filterBrands = () => {
-        const terms = search.value.normalize("NFKC").trim().toLowerCase().split(/\s+/).filter(Boolean);
+        const query = search.value.normalize("NFKC").trim().toLowerCase();
+        if (query === lastCommittedQuery) return;
+        lastCommittedQuery = query;
+        const terms = query.split(/\s+/).filter(Boolean);
         grid.classList.toggle("is-filtered", terms.length > 0);
         let visible = 0;
         cards.forEach((btn, i) => {
@@ -137,7 +141,15 @@
         if (meta.textContent !== label) meta.textContent = label;
         if (empty.hidden !== (visible > 0)) empty.hidden = visible > 0;
       };
-      search.addEventListener("input", filterBrands);
+      search.addEventListener("compositionstart", () => { composingBrand = true; });
+      search.addEventListener("compositionend", () => {
+        composingBrand = false;
+        filterBrands();
+      });
+      search.addEventListener("input", event => {
+        if (!composingBrand && !event.isComposing) filterBrands();
+      });
+      search.addEventListener("blur", () => { composingBrand = false; });
       filterBrands();
       cards.forEach(btn => {
         btn.addEventListener("click", () => {

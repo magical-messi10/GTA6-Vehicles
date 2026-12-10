@@ -28,6 +28,7 @@
     let suppressTimer = 0;
     let railMotion = null;
     let railX = 0;
+    const travelThreshold = width => Math.min(106, Math.max(56, width * .255));
     const clampIndex = index => Math.max(0, Math.min(index, photos.length - 1));
     const transform = x => "translate3d(" + x + "px, 0, 0)";
 
@@ -38,9 +39,9 @@
 
     function stopRail() {
       if (!railMotion) return;
-      const matrix = getComputedStyle(track).transform;
-      const x = matrix === "none" ? railX : new DOMMatrixReadOnly(matrix).m41;
-      railMotion.cancel();
+      const { motion, sample } = railMotion;
+      const x = sample(Number(motion.currentTime) || 0);
+      motion.cancel();
       railMotion = null;
       paintRail(x);
     }
@@ -85,7 +86,17 @@
           if (index > 0 && !image.getAttribute("src")) image.src = photo.src;
           GTA_APP.utils.decodeImage(image).then(() => {
             slide.classList.add("is-ready");
-            status.remove();
+            // Decode before replacing the well; reveal only the active/visible
+            // frame, not images warming in neighboring slots.
+            if (!reducedMotion.matches && gallery.isConnected &&
+                (index === active || viewport.classList.contains("is-dragging"))) {
+              status.style.pointerEvents = "none";
+              status.setAttribute("aria-hidden", "true");
+              const unveil = status.animate([{ opacity: 1 }, { opacity: 0 }], {
+                duration: 130, easing: "ease-out", fill: "forwards"
+              });
+              unveil.onfinish = () => status.remove();
+            } else status.remove();
             if (index === active) image.tabIndex = 0;
           }, () => {
             status.textContent = "车图暂不可用";
@@ -161,23 +172,35 @@
       if (event.timeStamp - last.t > 60) return 0;
       const first = samples.find(sample => sample.t >= event.timeStamp - 100);
       const span = first ? event.timeStamp - first.t : 0;
-      return span >= 22 ? (event.clientX - first.x) / span : 0;
+      // Very fast polled input can deliver several deliberate moves within
+      // 22 ms. Floor the velocity denominator rather than discard the flick;
+      // the independent travel gate still rejects tiny pointer noise.
+      return span > 0 ? (event.clientX - first.x) / Math.max(22, span) : 0;
     }
 
-    function settleRail(from, to, velocity, changingSlide) {
+    function settleRail(from, to, velocity, changingSlide, width) {
       const distance = to - from;
-      // Critically damped: preserve usable release momentum, never overshoot.
-      const omega = changingSlide ? .0132 : .024;
-      const duration = Math.round(6 / omega);
-      const speed = Math.max(0, Math.min(omega, velocity / distance));
-      const progress = t => 1 - (1 + (omega - speed) * t) * Math.exp(-omega * t);
-      const end = progress(duration);
+      // A finite monotone curve: carry release speed toward the target,
+      // then finish at rest without the last few pixels crawling.
+      const travel = Math.abs(distance) / width;
+      const duration = Math.round(changingSlide
+        ? Math.min(410, 260 + 142 * Math.min(1, travel))
+        : Math.min(250, 152 + 240 * travel));
+      const initialSlope = Math.max(0, Math.min(2.8, velocity * duration / distance));
       const segments = Math.ceil(duration / 12);
-      const frames = Array.from({ length: segments + 1 }, (_, step) => {
-        const fraction = step / segments;
-        return { transform: transform(from + distance * progress(duration * fraction) / end) };
+      const positions = Array.from({ length: segments + 1 }, (_, step) => {
+        const t = step / segments;
+        const left = 1 - t;
+        const progress = t * t * (3 - 2 * t) + initialSlope * t * left * left;
+        return from + distance * progress;
       });
-      return track.animate(frames, { duration, easing: "linear" });
+      const motion = track.animate(positions.map(x => ({ transform: transform(x) })), { duration });
+      const sample = time => {
+        const phase = Math.max(0, Math.min(segments, time * segments / duration));
+        const i = Math.floor(phase);
+        return i === segments ? to : positions[i] + (positions[i + 1] - positions[i]) * (phase - i);
+      };
+      return { motion, sample };
     }
 
     function goTo(index, animate, velocity = 0) {
@@ -185,17 +208,18 @@
       clearWheel();
       stopRail();
       const from = railX;
-      const to = -index * viewport.clientWidth;
+      const width = Math.max(1, viewport.clientWidth);
+      const to = -index * width;
       clearDragging();
       paintRail(to);
       const changingSlide = index !== active;
       update(index);
       if (!animate || reducedMotion.matches || Math.abs(from - to) < 1) return;
       viewport.classList.add("is-animating");
-      const motion = settleRail(from, to, velocity, changingSlide);
-      railMotion = motion;
-      motion.onfinish = () => {
-        if (railMotion !== motion) return;
+      const landing = settleRail(from, to, velocity, changingSlide, width);
+      railMotion = landing;
+      landing.motion.onfinish = () => {
+        if (railMotion !== landing) return;
         railMotion = null;
         clearDragging();
       };
@@ -206,7 +230,7 @@
       dot.type = "button";
       dot.setAttribute("aria-label", `第 ${index + 1} 张，共 ${photos.length} 张`);
       if (index === 0) dot.setAttribute("aria-current", "true");
-      dot.addEventListener("click", event => goTo(index, event.detail > 0));
+      dot.addEventListener("click", () => goTo(index, true));
       controls.append(dot);
       dots.push(dot);
     });
@@ -232,7 +256,7 @@
       wheelTimer = setTimeout(() => {
         if (!wheel) return;
         const { index, delta, width } = wheel;
-        const step = Math.abs(delta) > Math.min(70, width * .24) ? Math.sign(delta) : 0;
+        const step = Math.abs(delta) > travelThreshold(width) ? Math.sign(delta) : 0;
         goTo(index + step, true);
       }, 105);
     }, { passive: false });
@@ -256,7 +280,7 @@
       event.preventDefault();
       event.stopPropagation();
       const index = clampIndex(active + step);
-      goTo(index, false);
+      goTo(index, true);
       if (controls.contains(event.target)) dots[index].focus({ preventScroll: true });
     });
 
@@ -281,10 +305,13 @@
           return;
         }
         if (vertical * 1.2 > Math.abs(delta)) return;
+        const catching = Boolean(railMotion);
         stopRail();
         viewport.classList.remove("is-animating");
         drag.index = clampIndex(Math.round(-railX / drag.width));
-        drag.left = railX;
+        // When catching a rail already in flight, hold the captured pose on
+        // the first claimed event; later events follow the pointer 1:1.
+        drag.left = railX + (catching ? delta : 0);
         drag.moved = true;
         viewport.setPointerCapture(event.pointerId);
         viewport.classList.add("is-dragging");
@@ -292,7 +319,7 @@
       if (event.cancelable) event.preventDefault();
       const samples = drag.samples;
       samples.push({ x: event.clientX, t: event.timeStamp });
-      while (samples.length > 1 && samples[0].t < event.timeStamp - 100) samples.shift();
+      while (samples.length > 2 && samples[1].t < event.timeStamp - 100) samples.shift();
       paintDrag(drag.left - delta, drag.width);
     });
     function finishDrag(event) {
@@ -310,8 +337,8 @@
       const delta = x - event.clientX;
       const released = event.type === "pointerup";
       const velocity = released ? releaseVelocity(gesture, event) : 0;
-      const flick = Math.abs(delta) >= 40 && Math.sign(-velocity) === Math.sign(delta) && Math.abs(velocity) > .42;
-      const advance = Math.abs(delta) > Math.min(70, width * .24) || flick;
+      const flick = Math.abs(delta) >= 34 && Math.sign(-velocity) === Math.sign(delta) && Math.abs(velocity) > .58;
+      const advance = Math.abs(delta) >= travelThreshold(width) || flick;
       const target = released && advance ? index + Math.sign(delta) : index;
       goTo(target, true, velocity);
     }
