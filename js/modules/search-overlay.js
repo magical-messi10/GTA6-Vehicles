@@ -276,12 +276,16 @@
       }
       searchResultGrid.append(additions);
       if (end < matches.length) {
-        resultBatchFrame = requestAnimationFrame(() => {
+        const nextBatch = () => {
           resultBatchFrame = 0;
-          if (isSearchOpen && !searchResults.hidden && renderedMatches === matches) {
-            appendResultBatch(matches, 24);
+          if (!isSearchOpen || searchResults.hidden || renderedMatches !== matches) return;
+          if (overlayVisible && searchSpring.value < .97 && !isReduced()) {
+            resultBatchFrame = requestAnimationFrame(nextBatch);
+            return;
           }
-        });
+          appendResultBatch(matches, 20);
+        };
+        resultBatchFrame = requestAnimationFrame(nextBatch);
       }
     };
     let isComposing = false;
@@ -361,7 +365,7 @@
         }
         if (!resultBatchFrame && searchResultGrid.childElementCount < renderedMatches.length) {
           // Paint more than a full screen, then let offscreen rows yield between batches.
-          appendResultBatch(renderedMatches, 16);
+          appendResultBatch(renderedMatches, 12);
         }
       }
       reveal?.();
@@ -470,6 +474,7 @@
         from: fromRect,
         iconFrom: { left: iconRect.left, top: iconRect.top },
         labelFrames: departure?.labelFrames,
+        directTopbar: Boolean(departure?.directTopbar),
         restingDock: Boolean(departure?.resting),
         to: null,
         iconTo: null
@@ -500,7 +505,7 @@
       if (flight.labelFrames) {
         if (flight.restingDock && ctx.searchDock) {
           // The returning field must land on the resized dock, not its old portrait box.
-          const compact = ctx.searchDock.restGeometry();
+          const compact = flight.directTopbar ? { shift: restContent?.shift || 0, right: restContent?.right || 0 } : ctx.searchDock.restGeometry();
           const track = searchTrack.getBoundingClientRect();
           const live = searchContent.getBoundingClientRect();
           const icon = searchContent.querySelector(".search-icon")?.getBoundingClientRect();
@@ -755,16 +760,13 @@
 
     const paintHeroCanvas = (p) => {
       const reduced = isReduced();
-      // Hand one readable content plane to the other at the same point on
-      // either direction. The paper and input geometry still run continuously.
-      const cut = 0.43;
-      const showSearch = p >= cut;
-      const appAmount = .87 + .13 * (1 - smooth01(range01(p, .1, cut)));
-      const searchAmount = .85 + .15 * smooth01(range01(p, cut, .81));
-      if (appScrollEl) appScrollEl.style.opacity = showSearch ? "0" : (reduced ? "" : appAmount.toFixed(3));
-      searchOverlay.style.setProperty("--tint-alpha", showSearch ? "1" :
-        (reduced ? "0" : (.18 * smooth01(range01(p, .02, cut))).toFixed(3)));
-      searchScroll.style.opacity = showSearch ? (reduced ? "1" : searchAmount.toFixed(3)) : "0";
+      // Blend the planes over their physical crossing; do not replace
+      // both canvases at a single normalized time.
+      const cut = .38;
+      const blend = reduced ? Number(p >= .5) : smooth01(range01(p, .28, .59));
+      if (appScrollEl) appScrollEl.style.opacity = (1-blend).toFixed(3);
+      searchOverlay.style.setProperty("--tint-alpha", blend.toFixed(3));
+      searchScroll.style.opacity = blend.toFixed(3);
       const r1 = reduced ? (p > 0.5 ? 1 : 0) : .90 + .10 * smooth01(range01(p, cut, .84));
       const r2 = reduced ? (p > 0.5 ? 1 : 0) : .90 + .10 * smooth01(range01(p, cut, .93));
       regionRecentSearch.style.opacity = r1.toFixed(3);
@@ -789,7 +791,7 @@
       const reduced = isReduced();
       paintHeroSides(p);
       paintHeroCanvas(p);
-      if (!reduced && appScrollEl) {
+      if (!reduced && appScrollEl && !appScrollEl.classList.contains("e02-bg-active")) {
         appScrollEl.style.transform = `translate3d(0,${(10 * p).toFixed(2)}px,0) scale(${(1 - 0.032 * p).toFixed(4)})`;
         appScrollEl.style.willChange = p > 0.001 && p < 0.999 ? "transform" : "";
       }
@@ -964,13 +966,13 @@
         // Read cancel width before showing the overlay and making the catalogue inert.
         const cancelReserve = getCancelReserve();
         let departure = ctx.searchDock?.takeOver();
-        if (!heroRect && !departure && !isReduced() && document.body.classList.contains("s1-docked")) {
+        if (!heroRect && !departure && !isReduced()) {
           const rect = searchContent.getBoundingClientRect();
           const icon = searchContent.querySelector(".search-icon")?.getBoundingClientRect();
           const label = searchInput.getBoundingClientRect();
           if (rect.width && icon) {
             const left = label.left + (parseFloat(getComputedStyle(searchInput).paddingInlineStart) || 0);
-            departure = { rect, icon, resting: true, labelFrames: [{ left, opacity: 0 }, { left, opacity: 1 }] };
+            departure = { rect, icon, resting: true, directTopbar: !document.body.classList.contains("s1-docked"), labelFrames: [{ left, opacity: 0 }, { left, opacity: 1 }] };
           }
         }
         savedAppScrollTop = appScrollEl ? appScrollEl.scrollTop : 0;

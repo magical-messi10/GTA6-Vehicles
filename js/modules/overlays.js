@@ -263,6 +263,7 @@
       const mobileSort = document.getElementById("mobileSortTrigger");
       const mobileFieldLabel = MOBILE_SORT_LABELS[ctx.state.sortField] || field.textContent;
       mobileSort.dataset.sorted = String(!isDefault);
+      sortSummary.parentElement.parentElement.dataset.sorted = String(!isDefault);
       mobileSort.querySelector("span").textContent = isDefault ? "排序" : mobileFieldLabel + arrow;
       mobileSort.setAttribute("aria-label", sortSummary.parentElement.getAttribute("aria-label"));
       if (ctx.state.sortDir === "asc") {
@@ -272,6 +273,15 @@
         label.textContent = "从高到低";
         icon.style.transform = "rotate(0deg)";
       }
+    }
+
+    function backgroundTargets() {
+      const search = document.getElementById("searchOverlay");
+      return [document.getElementById("appTopbar"),
+        search?.classList.contains("is-visible") ? search : document.getElementById("appScroll")];
+    }
+    function fullPageMotion(dim) {
+      return { scaleDrop: .012, sink: 5, dim, originOffset: el => -el.offsetTop };
     }
 
     function bindSortDrawer() {
@@ -289,7 +299,8 @@
       }).join("");
       sortSpring = ctx.motion.createSpringDrawer({
         panel,
-        backgroundMotion: { dim: 0.31 },
+        getBgTargets: backgroundTargets,
+        backgroundMotion: fullPageMotion(.31),
         handleSelector: ".sheet-grabber, .filter-drawer-head",
         scrollEl: form,
         backdrop,
@@ -302,7 +313,7 @@
       trigger.addEventListener("click", () => {
         form.elements.field.value = ctx.state.sortField;
         form.elements.direction.value = ctx.state.sortDir;
-        direction.hidden = ctx.state.sortField === "default";
+        direction.disabled = ctx.state.sortField === "default";
         form.scrollTop = 0;
         trigger.setAttribute("aria-expanded", "true");
         backdrop.classList.add("open");
@@ -311,7 +322,7 @@
       form.addEventListener("change", event => {
         if (event.target.name !== "field") return;
         const field = event.target.value;
-        direction.hidden = field === "default";
+        direction.disabled = field === "default";
         form.elements.direction.value = field === ctx.state.sortField ? ctx.state.sortDir : field === "regFee" ? "asc" : "desc";
       });
       form.addEventListener("submit", event => {
@@ -424,6 +435,8 @@
       getReturnFocus: () => returnFocus,
       setReturnFocus: el => { returnFocus = el; },
       openOverlay,
+      backgroundTargets,
+      fullPageMotion,
       closeOverlay,
       bindSheetBackdrop,
       reopenSheet,

@@ -236,7 +236,8 @@
       const body = document.getElementById("filterBody");
       const mobileTrigger = document.getElementById("mobileFilterTrigger");
       filterSpring = ctx.motion.createSpringDrawer({
-        backgroundMotion: { dim: 0.31 },
+        getBgTargets: () => ctx.overlays.backgroundTargets(),
+        backgroundMotion: ctx.overlays.fullPageMotion(.31),
         panel: filterDrawerEl,
         handleSelector: ".sheet-grabber, .filter-drawer-head",
         scrollEl: document.getElementById("filterDrawerBody"),

@@ -93,7 +93,6 @@
     let lastDragTick = 0;
     let inertiaRaf = 0;
     let suppressClickUntil = 0;
-    let lastBodyScroll = -Infinity;
     const slop = 6;
     const hasSecondary = Boolean(getLayerMap || getBarFills || getBarTracks);
 
@@ -943,7 +942,7 @@
       if (isCommit && d.sheet && dist >= 16) {
         const flickDown = vel < -1.35;
         const upwardCancel = vel > 0.25 || (recent && d.vel > 0.25);
-        shouldClose = !upwardCancel && (flickDown || dist > Math.max(48, Math.min(160, h * 0.28)));
+        shouldClose = !upwardCancel && (flickDown || dist >= Math.max(44, Math.min(120, h * 0.22)));
       }
 
       if (d.sheet || p < 1 || p > 1) {
@@ -996,7 +995,6 @@
         node?.closest?.("#vehiclePager"));
     }
 
-    scrollEl?.addEventListener("scroll", () => { lastBodyScroll = performance.now(); }, { passive: true, signal: events.signal });
     sheet.addEventListener("click", e => {
       if (!isEnabled()) return;
       if (isOpen() && (e.detail === 0 || performance.now() >= suppressClickUntil)) return;
@@ -1014,10 +1012,10 @@
           touchTrack = { id: t.identifier, handedOff: true, x: t.clientX, y: t.clientY };
         }
       } else {
-        // Let the native scroll view own the body; watch for a top-edge pull-down.
-        touchTrack = (scrollEl?.scrollTop || 0) <= 1 && performance.now() - lastBodyScroll > 100
-          ? { id: t.identifier, handedOff: false, x: t.clientX, y: t.clientY }
-          : null;
+        // Native upward/horizontal input is untouched. A fresh downward gesture
+        // is eligible even right after scrolling: drain remaining body scroll
+        // first, then apply only the excess pixels to the sheet.
+        touchTrack = { id: t.identifier, handedOff: false, x: t.clientX, y: t.clientY };
       }
     }, { passive: true, signal: events.signal });
 
@@ -1033,8 +1031,7 @@
       const dy = t.clientY - touchTrack.y;
       const dx = t.clientX - touchTrack.x;
       if (Math.abs(dy) < slop && Math.abs(dx) < slop) return;
-      if (dy < slop || Math.abs(dx) > Math.abs(dy) * 1.25 || (scrollEl?.scrollTop || 0) > 1 ||
-          performance.now() - lastBodyScroll <= 100) {
+      if (dy < slop || Math.abs(dx) > Math.abs(dy) * 1.25 || !e.cancelable) {
         touchTrack = null;
         return;
       }

@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="styles/navigation.css?v=20261209-topics-layout">
 <link rel="stylesheet" href="styles/va02.css?v=20261209-lookup-lettered">
 <link rel="stylesheet" href="styles/home.css?v=20261209-lockup-cool">
-<link rel="stylesheet" href="styles/workspace.css?v=20261210-brand-motion">
+<link rel="stylesheet" href="styles/workspace.css?v=20261211-handoff2">
 <link rel="stylesheet" href="styles/catalog-tuning.css?v=20261209-garage-grid">
 <link rel="preload" href="assets/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/noto-sans-sc-400-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -345,7 +345,6 @@
 <div class="app-scroll" id="appScroll">
 <section id="vaIntro">
   <div class="lookup-intro-heading">
-    <div class="kicker">雷奥奈达公路志</div>
     <h1 class="lookup-lockup-title" aria-label="VICE INDEX">
       <svg class="lookup-lockup lookup-lockup--lettered" viewBox="-3 0 100 48" width="100" height="48" aria-hidden="true" focusable="false">          <g class="lookup-lettered-vice" data-lettered-upper>           <use href="#vice-lockup-mark" width="53.04" height="48"/>
           <path class="hero-outline-mark" d="M3 3H19.7L24.4 13.4 29.2 3H51.05556V31H45V4.7L24.4 45Z" transform="translate(.3) scale(.9 1)"/>           <g class="hero-lettered-ce"><text y="28.72" transform="translate(48.05) scale(1.26747 1)" style="font-weight: 800; font-size: 37.6px;"><tspan x="-0.588">C</tspan><tspan x="16.695">E</tspan></text></g>         </g>         <g class="lookup-lettered-index" data-lettered-lower>           <use href="#vice-lockup-foot" width="53.04" height="48"/>
@@ -364,8 +363,8 @@
     <div class="brand-browser" id="brandBrowser">
       <div class="brand-browser-top">
         <div class="brand-mode" role="group" aria-label="品牌索引类型">
-          <button type="button" data-brand-mode="game" aria-pressed="true">游戏品牌</button>
-          <button type="button" data-brand-mode="real" aria-pressed="false">现实品牌</button>
+          <button type="button" data-brand-mode="game" aria-pressed="true"><span class="brand-mode-label">游戏品牌</span></button>
+          <button type="button" data-brand-mode="real" aria-pressed="false"><span class="brand-mode-label">现实品牌</span></button>
         </div>
         <button type="button" class="brand-directory-toggle" id="brandDirectoryToggle" aria-controls="brandDirectory" aria-expanded="false">展开</button>
       </div>
@@ -571,8 +570,8 @@
     <button type="button" class="btn btn-ghost close-layer" id="btnCloseBrandSheet" aria-label="关闭品牌目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
   </header>
   <div class="brand-mode brand-sheet-mode" role="group" aria-label="品牌目录类型">
-    <button type="button" data-brand-mode="game" aria-pressed="true">游戏品牌</button>
-    <button type="button" data-brand-mode="real" aria-pressed="false">现实品牌</button>
+    <button type="button" data-brand-mode="game" aria-pressed="true"><span class="brand-mode-label">游戏品牌</span></button>
+    <button type="button" data-brand-mode="real" aria-pressed="false"><span class="brand-mode-label">现实品牌</span></button>
   </div>
   <div class="filter-drawer-body" id="brandSheetBody"></div>
 </aside>
@@ -600,7 +599,7 @@
   </header>
   <form id="sortDrawerForm" class="filter-drawer-body">
     <div id="sortDrawerFields"></div>
-    <fieldset id="sortDrawerDirection" hidden>
+    <fieldset id="sortDrawerDirection" disabled>
       <legend>顺序</legend>
       <div class="sort-choices">
         <label><input type="radio" name="direction" value="desc"><span>从高到低</span></label>
@@ -681,20 +680,20 @@
 
 
 
-<script src="js/e02-drawer-motion.js?v=detail-depth-20261204"></script>
+<script src="js/e02-drawer-motion.js?v=20261211-handoff2"></script>
 <script src="js/motion.js?v=20261209-tdd09-visible-map"></script>
 <script src="js/e04-card-motion.js?v=20261209-unhurried-motion"></script>
 <script src="js/modules/utils.js?v=20261209-compare-pool"></script>
 <script src="js/modules/brands.js?v=20261210-brand-logo-warm"></script>
-<script src="js/modules/filters.js?v=20261209-round8-candidate"></script>
+<script src="js/modules/filters.js?v=20261211-handoff2"></script>
 <script src="js/modules/catalog.js?v=20261210-brand-priority"></script>
 <script src="js/modules/catalog-tuning.js?v=20261209-garage-grid"></script>
 <script src="js/modules/catalog-transition.js?v=20261210-brand-priority"></script>
 <script src="js/modules/compare.js?v=20261210-compare-motion"></script>
 <script src="js/modules/vehicle-gallery.js?v=20261210-photo-motion"></script>
-<script src="js/modules/detail-drawer.js?v=20261210-photo-motion"></script>
-<script src="js/modules/search-overlay.js?v=20261210-search-motion"></script>
-<script src="js/modules/overlays.js?v=20261209-tdd01"></script>
+<script src="js/modules/detail-drawer.js?v=20261211-handoff2"></script>
+<script src="js/modules/search-overlay.js?v=20261211-handoff2"></script>
+<script src="js/modules/overlays.js?v=20261211-handoff2"></script>
 <script src="js/modules/atlas.js?v=20261209-round9-candidate"></script>
 <script src="js/modules/home.js?v=20261210-navigation-motion"></script>
 <script src="js/modules/garage.js?v=20261209-garage-brand-count"></script>

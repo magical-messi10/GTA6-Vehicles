@@ -844,17 +844,8 @@
         scrollEl: document.getElementById("drawerBody"),
         backdrop: detailScrim,
         e02: true,
-        getBgTargets: () => {
-          const searchOverlay = document.getElementById("searchOverlay");
-          return [document.getElementById(searchOverlay?.classList.contains("is-visible") ? "searchContentPlane" : ctx.garage.isActive() ? "garageView" : "appMain")];
-        },
-        backgroundMotion: {
-          scaleDrop: 0.012,
-          sink: 5,
-          dim: 0.08,
-          // Keep the scale pivot near the viewport even when the list is scrolled far down.
-          originOffset: el => el.parentElement.scrollTop - el.offsetTop
-        },
+        getBgTargets: () => ctx.overlays.backgroundTargets(),
+        backgroundMotion: ctx.overlays.fullPageMotion(.08),
         getLayerMap: () => {
           const body = document.getElementById("drawerBody");
           return {

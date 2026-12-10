@@ -720,12 +720,12 @@ body.is-garage-view.va-scrolled #appTopbar::before {
 }
 
 /* Selection ink: fixed geometry; only the ink, badge and icon carry state. */
-:is(#brandBrowser, #brandSheet, #expandSwitch, #floatingExpandDock) {
+:is(#brandBrowser, #brandSheet, #expandSwitch, #floatingExpandDock, #resultToolbar) {
   --selection-ink: #141926;
   --selection-muted: #626b78;
   --selection-settle: cubic-bezier(.22, .77, .24, 1);
 }
-:root[data-theme="dark"] :is(#brandBrowser, #brandSheet, #expandSwitch, #floatingExpandDock) {
+:root[data-theme="dark"] :is(#brandBrowser, #brandSheet, #expandSwitch, #floatingExpandDock, #resultToolbar) {
   --selection-ink: var(--ink);
   --selection-muted: var(--muted);
 }
@@ -760,6 +760,7 @@ body.is-garage-view.va-scrolled #appTopbar::before {
 #floatingExpandDock .floating-expand-btn { background: transparent; }
 
 :is(#brandBrowser, #brandSheet) .brand-choice::before { content: none; }
+:is(#brandBrowser, #brandSheet) .brand-choice:active { transform: none; scale: none; }
 :is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"] { color: var(--selection-ink); }
 :is(#brandBrowser, #brandSheet) .brand-choice .brand-primary,
 #brandBrowser .brand-rail .brand-choice[aria-pressed="true"] .brand-primary {
@@ -774,10 +775,11 @@ body.is-garage-view.va-scrolled #appTopbar::before {
   -webkit-text-stroke-width: .3px;
 }
 :is(#brandBrowser, #brandSheet) .brand-choice .emblem {
-  transition: transform 300ms cubic-bezier(.20,.76,.25,1);
+  transform-origin: center;
+  transition: transform 310ms cubic-bezier(.24,.83,.30,1.055);
 }
 :is(#brandBrowser, #brandSheet) .brand-choice:not([aria-pressed="true"]):hover .emblem { transform: none; }
-:is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"] .emblem { transform: translateY(-1.5px) scale(1.055); }
+:is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"] .emblem { transform: scale(1.15); }
 :root:not([data-theme="dark"]) :is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"] .emblem.has-art {
   --art-current: var(--art);
   --art-current-w: var(--art-w);
@@ -810,7 +812,6 @@ body.is-garage-view.va-scrolled #appTopbar::before {
     transition: none !important;
   }
   :is(#brandBrowser, #brandSheet) :is([data-brand-mode], .brand-choice):active,
-  :is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"] .emblem,
   :is(#expandSwitch, #floatingExpandDock) button:active { transform: none; }
 }
 @media (forced-colors: active) {
@@ -823,7 +824,137 @@ body.is-garage-view.va-scrolled #appTopbar::before {
 }
 
 
-/* Utility labels follow the inactive Value / Performance weight. */
+/* Enlarge the selected ink without changing each trigger's layout or tap area. */
+:is(#brandBrowser, #brandSheet) [data-brand-mode] .brand-mode-label {
+  display: inline-block;
+  transform: scale(1);
+  transform-origin: center;
+  transition: transform 260ms var(--selection-settle);
+}
+:is(#brandBrowser, #brandSheet) [data-brand-mode][aria-pressed="true"] .brand-mode-label {
+  transform: scale(1.17);
+}
+#appMain #expandSwitch .stat-toggle > svg,
+#floatingExpandDock .floating-expand-btn > svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+@media (max-width: 380px) {
+  #appMain #expandSwitch .stat-toggle > svg {
+    width: 18px;
+    height: 18px;
+  }
+}
 #appMain #resultToolbar :is(#mobileFilterTrigger, #mobileSortTrigger, #displayOptions > summary) {
+  color: var(--selection-muted);
   font-weight: 500;
+  background: transparent;
+  transition: color 225ms var(--selection-settle);
+}
+#appMain #resultToolbar :is(
+  #mobileFilterTrigger[aria-expanded="true"],
+  #mobileFilterTrigger:has(#mobileFilterCount:not([hidden])),
+  #mobileSortTrigger[aria-expanded="true"],
+  #mobileSortTrigger[data-sorted="true"],
+  #displayOptions[open] > summary,
+  #displayOptions[data-sorted="true"] > summary
+) { color: var(--selection-ink); }
+@media (prefers-reduced-motion: reduce) {
+  :is(#brandBrowser, #brandSheet) [data-brand-mode] .brand-mode-label,
+  #appMain #resultToolbar :is(#mobileFilterTrigger, #mobileSortTrigger, #displayOptions > summary) {
+    transition: none;
+  }
+}
+
+@media (min-width: 1100px) {
+  #brandBrowser .brand-mode { column-gap: 8px; }
+}
+
+/* The detached shortcuts need their own surface; the buttons themselves stay unfilled. */
+#floatingExpandDock {
+  background: color-mix(in srgb, var(--lookup-results-ground, #f7f8fa), #68758d 12%);
+  border: 0;
+  box-shadow: 0 4px 14px rgb(20 25 38 / .14);
+  backdrop-filter: none;
+}
+:root[data-theme="dark"] #floatingExpandDock {
+  background: color-mix(in srgb, var(--paper-canvas), var(--ink) 14%);
+  box-shadow: 0 4px 14px rgb(0 0 0 / .24);
+}
+#floatingExpandDock .floating-expand-btn {
+  min-block-size: 48px;
+  min-inline-size: 50px;
+}
+#floatingExpandDock .floating-expand-btn > svg {
+  width: 22px;
+  height: 22px;
+}
+@media (max-width: 720px) {
+  #floatingExpandDock .floating-expand-btn { inline-size: 50px; }
+}
+
+/* Shared mobile sheet typography. Surfaces and state colors stay untouched. */
+:is(#filterDrawer, #sortDrawer) {
+  --sheet-title-ink: #141926;
+  --sheet-option-ink: #50596a;
+}
+:root[data-theme="dark"] :is(#filterDrawer, #sortDrawer) {
+  --sheet-title-ink: var(--ink);
+  --sheet-option-ink: color-mix(in srgb, var(--ink) 79%, var(--paper-canvas));
+}
+:is(#filterDrawer, #sortDrawer) .filter-drawer-head h2 {
+  color: var(--sheet-title-ink);
+  font-size: 25px;
+  font-weight: 800;
+  line-height: 1.12;
+}
+#filterDrawer .filter-row-title,
+#sortDrawer #sortDrawerForm legend {
+  color: var(--sheet-title-ink);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+#filterDrawer .filter-option,
+#sortDrawer .sort-choices span {
+  font-size: 14px;
+  font-weight: 450;
+}
+#filterDrawer .filter-option:not(:disabled):not([aria-pressed="true"]),
+#sortDrawer .sort-choices input:not(:checked) + span {
+  color: var(--sheet-option-ink);
+}
+#filterDrawer .filter-option[aria-pressed="true"],
+#sortDrawer .sort-choices input:checked + span {
+  font-weight: 650;
+}
+#filterDrawer :is(.filter-option-count, .filter-row-status, #btnFilterDrawerReset) {
+  font-size: 12px;
+  font-weight: 450;
+}
+:is(#filterDrawer, #sortDrawer) .filter-drawer-apply {
+  font-size: 14px;
+  font-weight: 630;
+}
+
+/* Direction occupies the same space in default and non-default sort. Buttons
+   go from quiet/disabled to available, rather than pushing the drawer. */
+#sortDrawer .sort-choices span {
+  transition: color 210ms var(--ease-out), background-color 210ms var(--ease-out), opacity 180ms var(--ease-out);
+}
+#sortDrawer #sortDrawerDirection:disabled .sort-choices span {
+  background-color: transparent;
+  color: var(--sheet-option-ink);
+  opacity: .52;
+}
+#sortDrawer #sortDrawerDirection:disabled label { cursor: default; }
+@media (prefers-reduced-motion: reduce) {
+  #sortDrawer .sort-choices span { transition: none; }
+}
+
+/* Extend the same paper underneath the retreating viewport, including corners. */
+html:has(#appScroll.e02-bg-active),
+body:has(#appScroll.e02-bg-active) {
+  background: var(--lookup-corner-glow, none) no-repeat, var(--paper-ground);
 }
