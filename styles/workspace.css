@@ -739,8 +739,7 @@ body.is-garage-view.va-scrolled #appTopbar::before {
   border: 0;
   box-shadow: none;
   -webkit-text-stroke: 0 currentColor;
-  transition: color 225ms var(--selection-settle), -webkit-text-stroke-width 225ms var(--selection-settle),
-              transform 230ms var(--selection-settle), scale 230ms var(--selection-settle);
+  transition: color 225ms var(--selection-settle), transform 230ms var(--selection-settle), scale 230ms var(--selection-settle);
 }
 :is(#brandBrowser, #brandSheet) [data-brand-mode][aria-pressed="true"],
 #appMain #expandSwitch .stat-toggle[aria-pressed="true"],
@@ -760,26 +759,41 @@ body.is-garage-view.va-scrolled #appTopbar::before {
 #floatingExpandDock .floating-expand-btn { background: transparent; }
 
 :is(#brandBrowser, #brandSheet) .brand-choice::before { content: none; }
-:is(#brandBrowser, #brandSheet) .brand-choice:active { transform: none; scale: none; }
+:is(#brandBrowser, #brandSheet) .brand-choice:active { transform: scale(.97); transition: transform 80ms linear; }
 :is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"] { color: var(--selection-ink); }
 :is(#brandBrowser, #brandSheet) .brand-choice .brand-primary,
 #brandBrowser .brand-rail .brand-choice[aria-pressed="true"] .brand-primary {
   color: var(--selection-muted);
   font-weight: 500;
   -webkit-text-stroke: 0 currentColor;
-  transition: color 224ms var(--selection-settle);
 }
 :is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"] .brand-primary,
 #brandBrowser .brand-rail .brand-choice[aria-pressed="true"] .brand-primary {
   color: var(--selection-ink);
-  -webkit-text-stroke-width: .3px;
 }
-:is(#brandBrowser, #brandSheet) .brand-choice .emblem {
+:is(#brandBrowser, #brandSheet) .brand-choice .emblem,
+:is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"] .emblem,
+:is(#brandBrowser, #brandSheet) .brand-choice:hover .emblem { transform: none; transition: none; }
+:is(#brandBrowser, #brandSheet) .brand-choice .brand-badge-group {
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: subgrid;
+  justify-items: center;
+  align-items: center;
   transform-origin: center;
-  transition: transform 310ms cubic-bezier(.24,.83,.30,1.055);
+  transform: scale(1);
+  transition: transform var(--brand-badge-duration, 420ms) var(--brand-badge-ease, cubic-bezier(.22,1,.36,1));
 }
-:is(#brandBrowser, #brandSheet) .brand-choice:not([aria-pressed="true"]):hover .emblem { transform: none; }
-:is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"] .emblem { transform: scale(1.15); }
+@supports not (grid-template-rows: subgrid) {
+  :is(#brandBrowser, #brandSheet) .brand-choice .brand-badge-group { grid-template-rows: auto auto; }
+}
+:is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"] .brand-badge-group { transform: scale(1.14); }
+@media (prefers-reduced-motion: reduce) {
+  :is(#brandBrowser, #brandSheet) .brand-choice .brand-badge-group { transition: none; }
+}
 :root:not([data-theme="dark"]) :is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"] .emblem.has-art {
   --art-current: var(--art);
   --art-current-w: var(--art-w);
@@ -824,15 +838,29 @@ body.is-garage-view.va-scrolled #appTopbar::before {
 }
 
 
-/* Enlarge the selected ink without changing each trigger's layout or tap area. */
-:is(#brandBrowser, #brandSheet) [data-brand-mode] .brand-mode-label {
+/* Both copies share the existing selected-state label scale. */
+:is(#brandBrowser, #brandSheet) .brand-mode:has(> .brand-mode-ink) > [data-brand-mode] {
+  color: var(--selection-muted);
+  -webkit-text-stroke-width: 0;
+}
+:is(#brandBrowser, #brandSheet) :is([data-brand-mode], .brand-mode-ink) .brand-mode-label {
   display: inline-block;
   transform: scale(1);
   transform-origin: center;
   transition: transform 260ms var(--selection-settle);
 }
-:is(#brandBrowser, #brandSheet) [data-brand-mode][aria-pressed="true"] .brand-mode-label {
+:is(#brandBrowser, #brandSheet) [data-brand-mode][aria-pressed="true"] .brand-mode-label,
+:is(#brandBrowser, #brandSheet) .brand-mode:has(> [data-brand-mode="game"][aria-pressed="true"]) [data-ink-mode="game"] .brand-mode-label,
+:is(#brandBrowser, #brandSheet) .brand-mode:has(> [data-brand-mode="real"][aria-pressed="true"]) [data-ink-mode="real"] .brand-mode-label {
   transform: scale(1.17);
+}
+.brand-mode:has(> [data-brand-mode="game"]:active) [data-ink-mode="game"],
+.brand-mode:has(> [data-brand-mode="real"]:active) [data-ink-mode="real"] {
+  transform: scale(.968);
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(#brandBrowser, #brandSheet) .brand-mode-ink .brand-mode-label { transition: none; }
+  .brand-mode-ink > [data-ink-mode] { transform: none !important; }
 }
 #appMain #expandSwitch .stat-toggle > svg,
 #floatingExpandDock .floating-expand-btn > svg {
@@ -868,7 +896,7 @@ body.is-garage-view.va-scrolled #appTopbar::before {
 }
 
 @media (min-width: 1100px) {
-  #brandBrowser .brand-mode { column-gap: 8px; }
+  #brandBrowser .brand-mode { --brand-segment-gap: 8px; column-gap: var(--brand-segment-gap); }
 }
 
 /* The detached shortcuts need their own surface; the buttons themselves stay unfilled. */
@@ -957,4 +985,16 @@ body.is-garage-view.va-scrolled #appTopbar::before {
 html:has(#appScroll.e02-bg-active),
 body:has(#appScroll.e02-bg-active) {
   background: var(--lookup-corner-glow, none) no-repeat, var(--paper-ground);
+}
+
+
+:is(#brandBrowser, #brandSheet) .brand-choice { position: relative; }
+:is(#brandBrowser, #brandSheet) .brand-choice::after {
+  content: ""; position: absolute; inset: 2px; border-radius: 8px;
+  pointer-events: none; background: currentColor; opacity: 0;
+  transition: opacity 80ms linear;
+}
+:is(#brandBrowser, #brandSheet) .brand-choice:active::after { opacity: .045; }
+@media (prefers-reduced-motion: reduce) {
+  :is(#brandBrowser, #brandSheet) .brand-choice::after { transition: none; }
 }

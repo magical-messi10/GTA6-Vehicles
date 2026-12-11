@@ -823,7 +823,41 @@
     };
   }
 
-  function createContinuousSpring({ stiffness = 420, damping = 41, mass = 1, onUpdate, onRest } = {}) {
+  const springFallback = "cubic-bezier(.22, 1, .36, 1)";
+  const springStops = new Map();
+  function appleSpring({ response, dampingRatio = 1 }) {
+    if (!(response > 0) || !(dampingRatio > 0 && dampingRatio <= 1)) {
+      throw new RangeError("Expected a positive response and a damping ratio in (0, 1]");
+    }
+    const omega = 2 * Math.PI / response;
+    return { mass: 1, stiffness: omega ** 2, damping: 2 * dampingRatio * omega, omega, dampingRatio };
+  }
+
+  function springTiming(response, dampingRatio = 1) {
+    const key = response + ":" + dampingRatio;
+    if (!springStops.has(key)) {
+      const { omega } = appleSpring({ response, dampingRatio });
+      const sample = t => evalSpring(0, 0, 1, omega, dampingRatio, t);
+      // Bound the residual; sample through the next beat for an underdamped curve.
+      let end = response;
+      for (; end < response * 4; end += .001) {
+        const tail = [sample(end), sample(end + response / 8), sample(end + response / 4)];
+        if (tail.every(({p, v}) => Math.abs(1 - p) <= .005 && Math.abs(v) <= .25)) break;
+      }
+      const count = 51;
+      const stops = Array.from({length: count}, (_, i) =>
+        i === count - 1 ? 1 : +sample(end * i / (count - 1)).p.toFixed(6));
+      const easing = "linear(" + stops.join(", ") + ")";
+      springStops.set(key, {
+        duration: Math.round(end * 1000),
+        easing: CSS.supports("animation-timing-function", easing) ? easing : springFallback
+      });
+    }
+    return springStops.get(key);
+  }
+
+  function createContinuousSpring({ stiffness = 420, damping = 41, mass = 1,
+    positionEpsilon = .0005, velocityEpsilon = .005, onUpdate, onRest } = {}) {
     let value = 0;
     let velocity = 0;
     let target = 0;
@@ -859,7 +893,7 @@
       const state = evalSpring(runAt.from, runAt.v0, runAt.to, runAt.omega, runAt.zeta, elapsed);
       value = state.p;
       velocity = state.v;
-      const settled = Math.abs(runAt.to - value) < 0.0005 && Math.abs(velocity) < 0.005;
+      const settled = Math.abs(runAt.to - value) < positionEpsilon && Math.abs(velocity) < velocityEpsilon;
       if (settled) {
         value = runAt.to;
         velocity = 0;
@@ -879,7 +913,19 @@
       arm();
     }
 
-    function setTarget(nextTarget) {
+    function readLive() {
+      if (!run) return;
+      const state = evalSpring(run.from, run.v0, run.to, run.omega, run.zeta,
+        (performance.now() - run.at) / 1000);
+      value = state.p;
+      velocity = state.v;
+    }
+    function setTarget(nextTarget, params) {
+      readLive();
+      if (params) {
+        stiffness = params.stiffness;
+        damping = params.damping;
+      }
       target = nextTarget;
       if (reduced.matches) {
         snap(nextTarget);
@@ -931,6 +977,8 @@
     visibleFlipItems,
     gridsInViewport,
     createSpringDrawer,
-    createContinuousSpring
+    createContinuousSpring,
+    appleSpring,
+    springTiming
   };
 })();

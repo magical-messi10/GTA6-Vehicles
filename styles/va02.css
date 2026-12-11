@@ -221,14 +221,9 @@ body.is-garage-view.va-scrolled #appTopbar::before {
 @media (max-width: 1099px) {
   #appTopbar::before {
     inset: 0;
-    background: transparent;
-    -webkit-mask-image: linear-gradient(#000 28%, rgb(0 0 0 / .45) 62%, transparent 94%);
-    mask-image: linear-gradient(#000 28%, rgb(0 0 0 / .45) 62%, transparent 94%);
-  }
-  #appTopbar::after {
-    display: block;
-    -webkit-mask-image: linear-gradient(#000 40%, rgb(0 0 0 / .4) 76%, transparent);
-    mask-image: linear-gradient(#000 40%, rgb(0 0 0 / .4) 76%, transparent);
+    background: var(--nav-paper-glass);
+    -webkit-mask-image: linear-gradient(#000 60%, rgb(0 0 0 / .9) 78%, transparent);
+    mask-image: linear-gradient(#000 60%, rgb(0 0 0 / .9) 78%, transparent);
   }
   body.is-garage-view.va-scrolled #appTopbar::before { border-bottom: 0; }
   body:is(.s1-catch, .va-scrolled):not(.search-overlay-open):has(#searchInput:focus) #appTopbar::before {
@@ -238,19 +233,10 @@ body.is-garage-view.va-scrolled #appTopbar::before {
     -webkit-backdrop-filter: blur(22px) saturate(1.2);
     backdrop-filter: blur(22px) saturate(1.2);
   }
-  body:is(.s1-catch, .va-scrolled):not(.search-overlay-open):not(:has(#searchInput:focus)) #appTopbar::after {
-    opacity: 1;
-    bottom: -18px;
-    -webkit-backdrop-filter: blur(8px) saturate(1.1);
-    backdrop-filter: blur(8px) saturate(1.1);
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  #appTopbar::before,
-  #appTopbar::after {
-    transition: opacity 240ms var(--ease-out), bottom 240ms var(--ease-out);
-  }
+  #appTopbar::before { transition: opacity 240ms var(--ease-out); }
 }
 
 .topbar-inner {
@@ -528,23 +514,43 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 
 :is(#brandBrowser, #brandSheet) .brand-mode::before { display: none; }
 
+/* Only the dark copy of the labels is clipped; neither layer has a fill. */
+:is(#brandBrowser, #brandSheet) .brand-mode { position: relative; isolation: isolate; }
+:is(#brandBrowser, #brandSheet) .brand-mode > [data-brand-mode] { position: relative; z-index: 1; }
 .brand-mode-ink {
   position: absolute;
   inset: 0;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  place-items: center;
-  z-index: 1;
+  column-gap: var(--brand-segment-gap, 0px);
+  z-index: 2;
   pointer-events: none;
-  background: var(--lookup-selection);
-  color: var(--paper-cream);
+  background: transparent;
+  box-shadow: none;
+  color: var(--selection-ink);
   font: inherit;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 500;
   white-space: nowrap;
   clip-path: inset(0 50% 0 0);
-  transition: clip-path 240ms var(--ease-out);
+  transition: clip-path var(--brand-segment-duration, 360ms) var(--brand-segment-ease, cubic-bezier(.22,1,.36,1));
 }
+.brand-mode-ink > [data-ink-mode] { display: grid; place-items: center; min-width: 0; }
+.brand-mode:has(> [data-brand-mode="real"][aria-pressed="true"]) .brand-mode-ink {
+  clip-path: inset(0 0 0 50%);
+}
+@media (min-width: 1100px) { .brand-mode-ink { font-size: 13px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .brand-mode:has(> [data-brand-mode="real"][aria-pressed="false"]:active) .brand-mode-ink {
+    clip-path: inset(0 45.5% 0 4.5%);
+    transition-duration: var(--dur-press);
+  }
+  .brand-mode:has(> [data-brand-mode="game"][aria-pressed="false"]:active) .brand-mode-ink {
+    clip-path: inset(0 4.5% 0 45.5%);
+    transition-duration: var(--dur-press);
+  }
+}
+@media (prefers-reduced-motion: reduce) { .brand-mode-ink { transition: none; } }
 
 /* Keep the keyboard ring above the shared ink layer. The real buttons still own focus. */
 :is(#brandBrowser, #brandSheet) [data-brand-mode]:focus-visible::after {
@@ -558,20 +564,6 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   pointer-events: none;
 }
 
-.brand-mode:has(> [data-brand-mode="real"][aria-pressed="true"]) .brand-mode-ink {
-  clip-path: inset(0 0 0 50%);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .brand-mode:has(> [data-brand-mode="real"][aria-pressed="false"]:active) .brand-mode-ink {
-    clip-path: inset(0 45.5% 0 4.5%);
-    transition-duration: var(--dur-press);
-  }
-  .brand-mode:has(> [data-brand-mode="game"][aria-pressed="false"]:active) .brand-mode-ink {
-    clip-path: inset(0 4.5% 0 45.5%);
-    transition-duration: var(--dur-press);
-  }
-}
 
 #brandSheet .brand-sheet-mode {
   align-self: start;
@@ -2602,7 +2594,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
     padding-bottom: 10px;
   }
 
-  :is(#brandBrowser, #brandSheet) [data-brand-mode], .brand-mode-ink {
+  :is(#brandBrowser, #brandSheet) [data-brand-mode] {
     font-size: 13px;
   }
 
@@ -2670,9 +2662,6 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
     border-bottom-color: #403b57;
   }
 
-  .brand-mode-ink {
-    inset-block: 7px;
-  }
 
   :is(#brandBrowser, #brandSheet) [data-brand-mode][aria-pressed="true"]:focus-visible {
     outline-color: var(--lookup-accent-ink);
@@ -2866,7 +2855,6 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   .topbar .brand-badge,
   :is(#brandBrowser, #brandSheet) .brand-mode::before,
   :is(#brandBrowser, #brandSheet) [data-brand-mode],
-  .brand-mode-ink,
   .topbar .search-track,
   #appMain .expand-switch .stat-toggle,
   .floating-expand-btn,
@@ -2913,7 +2901,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   background: var(--lookup-cool-canvas);
 }
 
-:root:not([data-theme="dark"]) #searchOverlay::after {
+:root:not([data-theme="dark"]) #searchOverlay > .search-overlay-tint {
   background-color: var(--lookup-cool-canvas);
 }
 

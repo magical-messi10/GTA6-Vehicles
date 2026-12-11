@@ -109,6 +109,7 @@ async function startVehicleIndex() {
   let chipNameChange;
   let cachedEaseOut = "";
   const getEaseOut = () => (cachedEaseOut ||= getComputedStyle(document.documentElement).getPropertyValue("--ease-out").trim());
+  ctx.captureBrandCatalog = () => catalogTransition.captureStory(document.getElementById("contentRoot"));
   function captureCatalogLayout(crossMode = false, story = false) {
     chipNameChange?.();
     chipNameChange = null;
@@ -393,6 +394,7 @@ async function startVehicleIndex() {
     const scroller = document.getElementById("appScroll");
     const before = layoutBefore || (flip || reason === "brand-mode" ?
       captureCatalogLayout(reason === "brand-mode", reason === "chip" || reason === "reset") : null);
+    const brandStory = Boolean(before?.brandStory);
     if (before && (reason === "chip" || reason === "reset")) before.isFilterRemoval = true;
     if (!before) catalogTransition.clear();
     if (!before && chipExit) {
@@ -400,7 +402,10 @@ async function startVehicleIndex() {
       chipExit = null;
     }
     function settleResults() {
-      playCatalogLayout(before, scroller);
+      if (brandStory) {
+        if (before.scroll > 0) scroller.scrollTop = before.scroll;
+        catalogTransition.playStory(root, before);
+      } else playCatalogLayout(before, scroller);
     }
     const catalogScrollTop = initialRender ? 0 : reason === "brand" ? scroller.scrollTop : undefined;
     const main = document.getElementById("appMain");
@@ -453,6 +458,7 @@ async function startVehicleIndex() {
       ctx.catalog.clearObservers();
     }
 
+    if (brandStory) catalogTransition.retainStory(before, root);
     if (filtered.length === 0) {
       if (ctx.state.favoritesOnly && !ctx.filters.hasActiveFilters()) {
         root.innerHTML = '<div class="empty-state"><h3>还没有收藏车辆</h3><p>打开车辆详情，点击收藏即可加入。</p><button type="button" class="btn" id="emptyExitFavBtn">查看全部车辆</button></div>';
@@ -493,7 +499,7 @@ async function startVehicleIndex() {
     }
 
     if (ctx.state.view === "cards") {
-      ctx.catalog.renderCardsView(root, filtered, catalogScrollTop, reason === "brand-mode" || reason === "brand-sheet-mode");
+      ctx.catalog.renderCardsView(root, filtered, before?.scroll ?? catalogScrollTop, brandStory || reason === "brand-mode" || reason === "brand-sheet-mode");
       if (!before && reason === "view-cards") {
         ctx.motion.spatialReveal(root.querySelectorAll(".lookup-card"), { origin: "top-right", scale: 0.98, y: 6, maxDelay: 80, viewportEl: scroller });
       } else if (!before && reason === "favorites") {
@@ -1038,6 +1044,32 @@ async function startVehicleIndex() {
       let carrier = null;
       let vaRaf = 0;
       let dockProgress = 0;
+      let dockBasis = null;
+
+      const measureDockBasis = () => {
+        const scrollTop = appScrollEl.scrollTop;
+        const hero = vaHero.getBoundingClientRect();
+        const bar = topbar.getBoundingClientRect();
+        const icon = vaHero.querySelector("svg");
+        const caption = vaHero.querySelector("span");
+        const iconRect = icon?.getBoundingClientRect();
+        const captionRect = caption?.getBoundingClientRect();
+        const iconStyle = icon ? getComputedStyle(icon) : null;
+        const captionStyle = caption ? getComputedStyle(caption) : null;
+        dockBasis = {
+          x: hero.left, y: hero.top + scrollTop, width: hero.width, height: hero.height,
+          barTop: bar.top, barBottom: bar.bottom,
+          titleBottom: lookupTitle ? lookupTitle.getBoundingClientRect().bottom + scrollTop : Infinity,
+          icon, iconOffset: iconRect ? iconRect.left - hero.left : 12,
+          iconWidth: iconStyle?.width, iconHeight: iconStyle?.height, sourceIconH: iconRect?.height || 20,
+          caption: caption?.textContent, textOffset: captionRect ? captionRect.left - hero.left : 32,
+          captionFont: captionStyle?.font, captionSize: captionStyle?.fontSize,
+          captionWeight: captionStyle?.fontWeight, captionFamily: captionStyle?.fontFamily,
+          captionColor: captionStyle?.color, captionTracking: captionStyle?.letterSpacing,
+          captionWidth: captionRect?.width || 150
+        };
+        measureSlot();
+      };
 
       const heroRect = () => vaHero.getBoundingClientRect();
 
@@ -1099,39 +1131,29 @@ async function startVehicleIndex() {
         box.className = "e01-dock-box";
         const paper = document.createElement("div");
         paper.className = "e01-dock-paper";
-        const source = heroRect();
-        const sourceWidth = Math.max(1, source.width);
-        const sourceHeight = Math.max(1, source.height);
-        paper.style.width = sourceWidth + "px";
-        paper.style.height = sourceHeight + "px";
+        const source = dockBasis;
+        const canvasWidth = Math.max(1, source.width, slot.width);
+        const canvasHeight = Math.max(1, source.height, slot.height);
+        paper.style.width = canvasWidth + "px";
+        paper.style.height = canvasHeight + "px";
         box.appendChild(paper);
-        const heroIcon = vaHero.querySelector("svg");
-        const iconRect = heroIcon?.getBoundingClientRect();
-        const iconOffset = iconRect ? iconRect.left - source.left : 0;
-        const sourceIconH = iconRect?.height || slot.iconH;
-        const icon = heroIcon ? heroIcon.cloneNode(true) : document.createElement("span");
+        const icon = source.icon ? source.icon.cloneNode(true) : document.createElement("span");
         icon.classList.add("e01-dock-icon");
-        if (heroIcon) {
-          const ics = getComputedStyle(heroIcon);
-          icon.style.width = ics.width;
-          icon.style.height = ics.height;
+        if (source.icon) {
+          icon.style.width = source.iconWidth;
+          icon.style.height = source.iconHeight;
         }
-        const heroSpan = vaHero.querySelector("span");
-        const textOffset = heroSpan ? heroSpan.getBoundingClientRect().left - source.left : 32;
         const big = document.createElement("span");
         big.className = "e01-dock-big";
-        big.textContent = heroSpan ? heroSpan.textContent : "搜索车辆、品牌或现实原型";
-        if (heroSpan) {
-          const hs = getComputedStyle(heroSpan);
-          if (hs.font) big.style.font = hs.font;
-          else {
-            big.style.fontSize = hs.fontSize;
-            big.style.fontWeight = hs.fontWeight;
-            big.style.fontFamily = hs.fontFamily;
-          }
-          big.style.color = hs.color;
-          big.style.letterSpacing = hs.letterSpacing;
+        big.textContent = source.caption || "搜索车辆、品牌或现实原型";
+        if (source.captionFont) big.style.font = source.captionFont;
+        else {
+          big.style.fontSize = source.captionSize;
+          big.style.fontWeight = source.captionWeight;
+          big.style.fontFamily = source.captionFamily;
         }
+        big.style.color = source.captionColor;
+        big.style.letterSpacing = source.captionTracking;
         const small = document.createElement("span");
         small.className = "e01-dock-small";
         small.textContent = searchInput.value || searchInput.placeholder || "车名/品牌/原型";
@@ -1139,31 +1161,32 @@ async function startVehicleIndex() {
         el.appendChild(box);
         document.body.appendChild(el);
         carrier = {
-          el, box, paper, icon, big, small, sourceWidth, sourceHeight, sourceIconH, iconOffset, textOffset,
-          bigWidth: big.getBoundingClientRect().width
+          el, box, paper, icon, big, small, canvasWidth, canvasHeight,
+          sourceIconH: source.sourceIconH, iconOffset: source.iconOffset, textOffset: source.textOffset,
+          bigWidth: source.captionWidth, rect: null
         };
         return carrier;
       };
 
-      const paintDock = (rawQ, anchor = null) => {
+      const paintDock = (rawQ, hero) => {
         if (!carrier || !slot) return;
         const q = clamp01(rawQ);
         dockProgress = q;
-        const hero = anchor || heroRect();
-        const size = seg(0, 0.92, q);
+        const size = clamp01(q / .70);
         const x = lerp(hero.left, slot.left, size);
         const w = Math.max(1, lerp(hero.width, slot.width, size));
-        const y = Math.max(slot.top, hero.top);
+        const startY = slot.top + 112;
+        const y = lerp(startY, slot.top, size);
         const h = Math.max(1, lerp(hero.height, slot.height, size));
-
-        carrier.box.style.transform = `translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0)`;
-        carrier.paper.style.transform = `scale(${(w / carrier.sourceWidth).toFixed(4)}, ${(h / carrier.sourceHeight).toFixed(4)})`;
-        carrier.paper.style.opacity = "1";
+        carrier.rect = { left: x, top: y, width: w, height: h, right: x + w, bottom: y + h };
+        carrier.box.style.transform = "translate3d(" + x.toFixed(3) + "px," + y.toFixed(3) + "px,0)";
+        carrier.paper.style.clipPath = "inset(0 " + Math.max(0, carrier.canvasWidth - w).toFixed(3) + "px " +
+          Math.max(0, carrier.canvasHeight - h).toFixed(3) + "px 0 round " + (h / 2).toFixed(3) + "px)";
+        carrier.paper.style.opacity = seg(0, .16, q).toFixed(3);
 
         const labelInset = lerp(carrier.iconOffset, slot.iconLeft, size);
         const centerY = h / 2;
-        const iconH = lerp(carrier.sourceIconH, slot.iconH, size);
-        carrier.icon.style.transform = `translate3d(${labelInset.toFixed(2)}px, ${(centerY - iconH / 2).toFixed(2)}px, 0) scale(${iconH / carrier.sourceIconH})`;
+        carrier.icon.style.transform = `translate3d(${labelInset.toFixed(2)}px, ${(centerY - carrier.sourceIconH / 2).toFixed(2)}px, 0)`;
         const textInset = lerp(carrier.textOffset, slot.textPad, size);
         carrier.big.style.transform = `translate3d(${textInset.toFixed(2)}px, ${centerY.toFixed(2)}px, 0) translateY(-50%)`;
         carrier.big.style.opacity = (1 - seg(0.18, 0.64, q)).toFixed(3);
@@ -1177,14 +1200,14 @@ async function startVehicleIndex() {
 
         document.body.classList.toggle("s1-catch", q > 0.08);
         // Both magnifiers share the slot geometry once the size curve ends.
-        const handoff = seg(0.84, 0.99, q);
+        const handoff = seg(.70, .98, q);
         carrier.el.style.opacity = String(1 - handoff);
         searchTrackEl.style.opacity = String(handoff);
         searchContentEl.style.pointerEvents = "none";
       };
 
       const hitsCarrier = event => {
-        const rect = carrier?.paper.getBoundingClientRect();
+        const rect = carrier?.rect;
         return rect?.width > 0 && event.clientX >= rect.left && event.clientX <= rect.right &&
           event.clientY >= rect.top && event.clientY <= rect.bottom;
       };
@@ -1220,7 +1243,6 @@ async function startVehicleIndex() {
         document.body.classList.add("s1-docked", "va-scrolled");
         searchTrackEl.style.removeProperty("opacity");
         searchContentEl.style.removeProperty("pointer-events");
-        measureSlot();
         applyRestGeometry();
         vaHero.style.visibility = "hidden";
       };
@@ -1242,7 +1264,6 @@ async function startVehicleIndex() {
         if (phase !== "morph" || !carrier) {
           phase = "morph";
           searchInput.tabIndex = 0;
-          measureSlot();
           applyRestGeometry();
           document.body.classList.remove("s1-docked", "va-scrolled");
           vaHero.style.visibility = "hidden";
@@ -1289,7 +1310,7 @@ async function startVehicleIndex() {
         }
       };
 
-      const syncDock = (snapshot) => {
+      const syncDock = () => {
         vaRaf = 0;
         if (document.body.classList.contains("is-portal-view") || overlayOpen()) return;
         if (ctx.garage.isActive()) {
@@ -1299,30 +1320,23 @@ async function startVehicleIndex() {
           return;
         }
         if (ctx.desktopWorkbench.matches) { desktopSearchLayout(topbar.getBoundingClientRect()); return; }
-        document.body.classList.remove("va-toolbar-stuck", "va-search-docked");
-        const hero = heroRect();
-        const bar = snapshot || topbar.getBoundingClientRect();
-        if (!slot) measureSlot();
-        const startY = slot.top + 48;
-        const endY = slot.top - 32;
-        const q = clamp01((startY - hero.top) / Math.max(1, startY - endY));
-        syncBrandVisibility(bar, q > 0.2, hero);
-        if (q <= 0.005 || ctx.reducedMotion.matches && q < 0.5) {
-          if (phase !== "s0" || document.body.classList.contains("va-scrolled")) settleUndocked();
-        } else if (q >= 0.995 || ctx.reducedMotion.matches && q >= 0.5) {
-          if (phase !== "s1" || !document.body.classList.contains("va-scrolled")) settleDocked();
-        } else {
-          enterMorph(q, hero);
-        }
+        if (!dockBasis) measureDockBasis();
+        const {x, y, width, height, barTop, barBottom, titleBottom} = dockBasis;
+        const scrollTop = appScrollEl.scrollTop;
+        const hero = {left: x, top: y - scrollTop, width, height};
+        const q = clamp01((slot.top + 112 - hero.top) / 150);
+        const shown = topbar.classList.contains("has-passed-title");
+        topbar.classList.toggle("has-passed-title",
+          titleBottom - scrollTop <= barTop + (shown ? 16 : 6) &&
+          (q > .20 || hero.top + height <= barBottom + (shown ? EXIT_EDGE : ENTER_EDGE)));
+        if (q <= 0 || (ctx.reducedMotion.matches && q < .5)) {
+          if (phase !== "s0") settleUndocked();
+        } else if (q >= 1 || ctx.reducedMotion.matches) {
+          if (phase !== "s1") settleDocked();
+        } else enterMorph(q, hero);
       };
-      const scheduleDockSync = (immediate = false) => {
-        if (document.body.classList.contains("is-portal-view")) return;
-        if (immediate) {
-          if (vaRaf) { cancelAnimationFrame(vaRaf); vaRaf = 0; }
-          syncDock();
-          return;
-        }
-        if (!vaRaf) vaRaf = requestAnimationFrame(syncDock);
+      const scheduleDockSync = () => {
+        if (!document.body.classList.contains("is-portal-view") && !vaRaf) vaRaf = requestAnimationFrame(syncDock);
       };
 
       const restoreDockState = () => {
@@ -1340,55 +1354,56 @@ async function startVehicleIndex() {
           return;
         }
         document.body.classList.remove("va-toolbar-stuck", "va-search-docked");
-        syncBrandVisibility(bar);
-        measureSlot();
-        syncDock(bar);
+        measureDockBasis();
+        syncDock();
         // Closing the overlay clears its inline geometry even when the scroll remains docked.
         if (phase === "s1") applyRestGeometry();
       };
 
       let scrollWarmTimer = 0;
       appScrollEl.addEventListener("scroll", () => {
-        scheduleDockSync(true);
+        scheduleDockSync();
         ctx.drawer.cancelVisibleWarm?.();
         clearTimeout(scrollWarmTimer);
         scrollWarmTimer = setTimeout(() => ctx.drawer.scheduleVisibleWarm?.(120), 550);
       }, { passive: true });
 
       ctx.desktopWorkbench.addEventListener("change", restoreDockState);
-      if ("ResizeObserver" in window) new ResizeObserver(scheduleDockSync).observe(vaHero);
-      window.addEventListener("resize", () => {
+      const invalidateDock = () => {
         if (overlayOpen()) return;
-        if (phase !== "s0") {
-          measureSlot();
-          applyRestGeometry();
-          if (carrier) {
-            dropCarrier();
-            buildCarrier();
-            paintDock(dockProgress);
-          }
-        }
+        dockBasis = null;
+        if (carrier) dropCarrier();
         scheduleDockSync();
-      }, { passive: true });
+      };
+      if ("ResizeObserver" in window) {
+        const observer = new ResizeObserver(invalidateDock);
+        observer.observe(vaHero);
+        observer.observe(topbar);
+      }
+      window.addEventListener("resize", invalidateDock, { passive: true });
 
       ctx.searchDock = {
-        takeOver() {
-          if (ctx.desktopWorkbench.matches) { desktopSearchLayout(topbar.getBoundingClientRect()); return null; }
-          const departure = carrier && {
-            rect: carrier.paper.getBoundingClientRect(),
+        getHeroAnchor() {
+          if (!dockBasis) return null;
+          return { left: dockBasis.x, top: dockBasis.y - appScrollEl.scrollTop,
+            width: dockBasis.width, height: dockBasis.height };
+        },
+        readTakeOver() {
+          return carrier && {
+            rect: carrier.rect,
             icon: carrier.icon.getBoundingClientRect(),
             labelFrames: [carrier.big, carrier.small].map(label => ({
               left: label.getBoundingClientRect().left,
               opacity: Number(label.style.opacity)
             }))
           };
+        },
+        takeOver() {
           dropCarrier();
           document.body.classList.remove("s1-catch");
           searchTrackEl.style.removeProperty("opacity");
           searchContentEl.style.removeProperty("pointer-events");
-          measureSlot();
           applyRestGeometry();
-          return departure;
         },
         restGeometry() {
           // Side slots are translated by the search overlay. Measure the compact
@@ -1401,6 +1416,11 @@ async function startVehicleIndex() {
           brandEl.style.transform = brandTransform;
           actionsEl.style.transform = actionsTransform;
           return { shift: slot.contentShift, right: slot.contentRight };
+        },
+        resumeAfterSearch() {
+          if (phase === "s1" && slot) applyRestGeometry();
+          if (dockBasis) scheduleDockSync();
+          else requestAnimationFrame(restoreDockState);
         },
         restore: restoreDockState
       };

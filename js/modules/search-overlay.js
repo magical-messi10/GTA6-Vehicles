@@ -45,16 +45,15 @@
         if (!isSearchOpen || isReduced()) return;
         // The answer changes immediately. Never leave stale rows under a new query,
         // and never replay the motion for every keystroke within the same state.
-        const easing = "cubic-bezier(.24,.66,.28,1)";
+        const timing = ctx.motion.springTiming(.30);
         const subject = next === searchResults ? searchResultGrid : next;
-        const distance = next === searchResults ? 4 : 2;
         searchPlaneMotions = [subject.animate([
-          { opacity: next === searchResults ? .76 : .84, translate: "0 " + distance + "px" },
-          { opacity: 1, translate: "0 0" }
-        ], { duration: next === searchResults ? 162 : 134, easing })];
+          { opacity: 0, transform: "translate3d(0,8px,0)" },
+          { opacity: 1, transform: "translate3d(0,0,0)" }
+        ], timing)];
         if (next === searchResults) searchPlaneMotions.push(searchResultCountTitle.animate([
-          { opacity: .84 }, { opacity: 1 }
-        ], { duration: 128, easing }));
+          { opacity: 0 }, { opacity: 1 }
+        ], timing));
       };
     }
 
@@ -101,7 +100,6 @@
     searchIdle.appendChild(idleEmptyEl);
 
     const clamp01 = (x) => Math.max(0, Math.min(1, x));
-    const smooth01 = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
     const range01 = (p, a, b) => clamp01((p - a) / (b - a));
     const lerp = (a, b, t) => a + (b - a) * t;
 
@@ -256,6 +254,8 @@
     let heroPressTimer = 0;
     let savedAppScrollTop = 0;
     let lastRenderedQuery = "\x00";
+    let searchScrollOffset = 0;
+    searchScroll.addEventListener("scroll", () => { searchScrollOffset = searchScroll.scrollTop; }, {passive: true});
     let renderedMatches = [];
     let resultBatchFrame = 0;
 
@@ -337,9 +337,13 @@
         lastRenderedQuery = "";
         return;
       }
+      const resetScroll = (forceScrollReset || searchScrollKey(raw) !== searchScrollKey(lastRenderedQuery)) &&
+        searchScrollOffset > 0;
+      if (resetScroll) { searchScrollOffset = 0; searchScroll.scrollTop = 0; }
       const matches = U.normalizeText(trimmed).trim() ? ctx.filters.getFilteredVehicles({ query: trimmed }) : [];
       const empty = matches.length === 0;
       const reveal = preparePlaneSwap(empty ? searchEmpty : searchResults);
+      let changedRows = [];
       setSearchEmptyLayout(empty);
       searchIdle.hidden = true;
       if (matches.length === 0) {
@@ -365,12 +369,17 @@
         }
         if (!resultBatchFrame && searchResultGrid.childElementCount < renderedMatches.length) {
           // Paint more than a full screen, then let offscreen rows yield between batches.
+          const alreadyMounted = searchResultGrid.childElementCount;
           appendResultBatch(renderedMatches, 12);
+          if (changed && !reveal) changedRows = Array.from(searchResultGrid.children).slice(alreadyMounted, alreadyMounted + 5);
         }
       }
       reveal?.();
-      if (forceScrollReset || searchScrollKey(raw) !== searchScrollKey(lastRenderedQuery)) {
-        searchScroll.scrollTop = 0;
+      if (changedRows.length && !isReduced()) {
+        const timing = ctx.motion.springTiming(.30);
+        searchPlaneMotions.push(...changedRows.map(row => row.animate([
+          {opacity: 0, transform: "translate3d(0,8px,0)"}, {opacity: 1, transform: "translate3d(0,0,0)"}
+        ], timing)));
       }
       lastRenderedQuery = raw;
     };
@@ -403,17 +412,19 @@
       }
     };
 
+    const tint = document.createElement("div");
+    tint.className = "search-overlay-tint";
+    tint.setAttribute("aria-hidden", "true");
+    searchOverlay.prepend(tint);
     const paintOverlay = (rawP) => {
       const p = clamp01(rawP);
-      const fog = smooth01(range01(p, 0.03, 0.73));
-      const fade = smooth01(range01(p, 0, 0.45)) * (1 - fog);
-      searchOverlay.style.setProperty("--blur-alpha", fade.toFixed(3));
-      searchOverlay.style.setProperty("--tint-alpha", fog.toFixed(3));
-      searchScroll.style.opacity = smooth01(range01(p, 0.32, 0.86)).toFixed(3);
-      const r1 = smooth01(range01(p, 0.18, 0.91));
-      const r2 = smooth01(range01(p, 0.26, 0.96));
+      const fog = range01(p, 0.03, 0.73);
+      tint.style.opacity = fog.toFixed(3);
+      searchScroll.style.opacity = range01(p, 0.32, 0.86).toFixed(3);
+      const r1 = range01(p, 0.18, 0.91);
+      const r2 = range01(p, 0.26, 0.96);
       regionRecentSearch.style.opacity = r1.toFixed(3);
-      regionRecentSearch.style.transform = `translate3d(0,${(10 * (1 - r1)).toFixed(2)}px,0)`;
+      regionRecentSearch.style.transform = `translate3d(0,${(12 * (1 - r1)).toFixed(2)}px,0)`;
       regionRecentViewed.style.opacity = r2.toFixed(3);
       regionRecentViewed.style.transform = `translate3d(0,${(12 * (1 - r2)).toFixed(2)}px,0)`;
     };
@@ -421,7 +432,36 @@
     // ===== E01 hero → full-screen search flight (visual carrier + crossfade) =====
     const isReduced = () => ctx.reducedMotion.matches;
 
-    const buildFlight = (fromRect, departure = null) => {
+    const flightMeasurements = (fromRect, departure) => {
+      const heroIcon = departure?.resting ? searchContent.querySelector(".search-icon") : vaHero?.querySelector("svg");
+      const heroSpan = vaHero?.querySelector("span");
+      const iconStyle = heroIcon && getComputedStyle(heroIcon);
+      const textStyle = heroSpan && getComputedStyle(heroSpan);
+      const gap = vaHero ? parseFloat(getComputedStyle(vaHero).columnGap) || 12 : 12;
+      return {
+        heroIcon, heroSpan, gap,
+        width: iconStyle?.width, height: iconStyle?.height, color: iconStyle?.color,
+        font: textStyle?.font, textColor: textStyle?.color, letterSpacing: textStyle?.letterSpacing,
+        iconRect: departure?.icon || heroIcon?.getBoundingClientRect() ||
+          { left: fromRect.left + 12, top: fromRect.top + 11, width: 20, height: 20 }
+      };
+    };
+    const measureFlightTarget = cancelReserve => {
+      const track = searchTrack.getBoundingClientRect();
+      const live = searchContent.getBoundingClientRect();
+      const icon = searchContent.querySelector(".search-icon").getBoundingClientRect();
+      const input = searchInput.getBoundingClientRect();
+      const pad = parseFloat(getComputedStyle(searchInput).paddingInlineStart) || 0;
+      const topShift = (Number.parseFloat(topbarEl.style.getPropertyValue("--vv-offset-top")) || 0) -
+        topbarEl.getBoundingClientRect().top;
+      return {
+        rect: { left: track.left, top: live.top + topShift, width: Math.max(1, track.width - cancelReserve), height: live.height },
+        icon: { left: track.left + icon.left - live.left, top: icon.top + topShift },
+        textTarget: input.left - icon.left + pad
+      };
+    };
+
+    const buildFlight = (fromRect, departure, measurement) => {
       const el = document.createElement("div");
       el.className = "e01-flight";
       el.setAttribute("aria-hidden", "true");
@@ -430,25 +470,14 @@
       const fg = document.createElement("div");
       fg.className = "e01-flight-fg";
 
-      const heroIcon = departure?.resting ? searchContent.querySelector(".search-icon") : vaHero?.querySelector("svg");
+      const { heroIcon, heroSpan, gap, iconRect } = measurement;
       const icon = heroIcon ? heroIcon.cloneNode(true) : document.createElement("span");
       icon.classList.add("e01-flight-icon");
-      if (heroIcon) {
-        const ics = getComputedStyle(heroIcon);
-        icon.style.width = ics.width;
-        icon.style.height = ics.height;
-        icon.style.color = ics.color;
-      }
-      const heroSpan = vaHero?.querySelector("span");
+      if (heroIcon) Object.assign(icon.style, {width: measurement.width, height: measurement.height, color: measurement.color});
       const big = document.createElement("span");
       big.className = "e01-flight-big";
       big.textContent = heroSpan?.textContent || "搜索车辆、品牌或现实原型";
-      if (heroSpan) {
-        const hs = getComputedStyle(heroSpan);
-        big.style.font = hs.font;
-        big.style.color = hs.color;
-        big.style.letterSpacing = hs.letterSpacing;
-      }
+      if (heroSpan) Object.assign(big.style, {font: measurement.font, color: measurement.textColor, letterSpacing: measurement.letterSpacing});
       const small = document.createElement("span");
       small.className = "e01-flight-small";
       small.textContent = searchInput.value || searchInput.placeholder || "车名/品牌/原型";
@@ -460,13 +489,9 @@
       paper.style.width = fromRect.width + "px";
       paper.style.height = fromRect.height + "px";
 
-      const iconRect = departure?.icon || (heroIcon
-        ? heroIcon.getBoundingClientRect()
-        : { left: fromRect.left + 12, top: fromRect.top + 11, width: 20, height: 20 });
       fg.style.left = iconRect.left + "px";
       fg.style.top = iconRect.top + "px";
       fg.style.height = iconRect.height + "px";
-      const gap = vaHero ? parseFloat(getComputedStyle(vaHero).columnGap) || 12 : 12;
       big.style.left = (iconRect.width + gap) + "px";
 
       flight = {
@@ -481,21 +506,25 @@
       };
     };
 
-    const aimFlight = () => {
+    const aimFlight = (target = null) => {
       if (!flight) return;
-      const trackRect = searchContent.getBoundingClientRect();
-      const iconEl = searchContent.querySelector(".search-icon");
-      const iconRect = iconEl ? iconEl.getBoundingClientRect() : trackRect;
-      const inputRect = searchInput.getBoundingClientRect();
-      flight.to = { left: trackRect.left, top: trackRect.top, width: Math.max(1, trackRect.width), height: Math.max(1, trackRect.height) };
-      flight.iconTo = { left: iconRect.left, top: iconRect.top };
-      // Land the placeholder text where the real placeholder sits (icon inset + input padding),
-      // so the small text never rides over the magnifier mid-flight.
-      const padLeft = parseFloat(getComputedStyle(searchInput).paddingInlineStart) || 0;
-      flight.textTarget = Math.max(0, inputRect.left - iconRect.left + padLeft);
+      if (!target) {
+        const rect = searchContent.getBoundingClientRect();
+        const icon = searchContent.querySelector(".search-icon").getBoundingClientRect();
+        const input = searchInput.getBoundingClientRect();
+        const pad = parseFloat(getComputedStyle(searchInput).paddingInlineStart) || 0;
+        target = {rect, icon, textTarget: input.left - icon.left + pad};
+      }
+      const trackRect = target.rect;
+      flight.to = trackRect;
+      flight.iconTo = target.icon;
+      flight.textTarget = Math.max(0, target.textTarget);
+      flight.canvas = { width: Math.max(flight.from.width, trackRect.width), height: Math.max(flight.from.height, trackRect.height) };
+      flight.paper.style.width = flight.canvas.width + "px";
+      flight.paper.style.height = flight.canvas.height + "px";
       flight.small.style.left = flight.textTarget + "px";
       if (flight.labelFrames) flight.big.style.left = (flight.labelFrames[0].left - flight.iconFrom.left) + "px";
-      flight.small.style.maxWidth = Math.max(0, inputRect.width - padLeft - 8) + "px";
+      flight.small.style.maxWidth = Math.max(0, trackRect.width - flight.textTarget - 24) + "px";
       flight.small.style.overflow = "hidden";
       flight.small.style.textOverflow = "ellipsis";
     };
@@ -527,11 +556,8 @@
       }
       // The cached departure predates the resize. Read the button in its
       // resting geometry, not under the search sheet's background retreat.
-      const activeTransform = appScrollEl.style.transform;
-      appScrollEl.style.transform = "none";
       const from = vaHero.getBoundingClientRect();
       const icon = vaHero.querySelector("svg")?.getBoundingClientRect();
-      appScrollEl.style.transform = activeTransform;
       if (!from.width || !from.height) return;
       flight.from = from;
       flight.iconFrom = icon || { left: from.left + 12, top: from.top + 11 };
@@ -569,33 +595,33 @@
       }
     };
 
-    const paintFlight = (rawP, desktop = false) => {
-      if (!flight || !flight.to) return;
+    function paintFlight(rawP, desktop = false) {
+      if (!flight?.to) return;
       const k = clamp01(rawP);
-      const { from, to, iconFrom, iconTo } = flight;
-      const sx = to.width / from.width;
-      const sy = to.height / from.height;
-      flight.paper.style.transform = `translate3d(${((to.left - from.left) * k).toFixed(2)}px,${((to.top - from.top) * k).toFixed(2)}px,0) scale(${(1 + (sx - 1) * k).toFixed(4)},${(1 + (sy - 1) * k).toFixed(4)})`;
-      flight.paper.style.opacity = (1 - smooth01(range01(k, 0.05, 0.65))).toFixed(3);
-      // A single painted magnifier and label. The native input remains focused
-      // and operable behind the travelling visual until the foreground lands.
-      const takeover = .81;
-      const foreground = 1 - (1 - k) * (1 - smooth01(range01(k, .52, takeover)));
-      flight.fg.style.transform = `translate3d(${((iconTo.left - iconFrom.left) * foreground).toFixed(2)}px,${((iconTo.top - iconFrom.top) * foreground).toFixed(2)}px,0)`;
-      const bigFade = smooth01(range01(k, 0.20, 0.56));
-      const smallFade = smooth01(range01(k, 0.40, 0.76));
+      const { from, to, iconFrom, iconTo, canvas } = flight;
+      const width = lerp(from.width, to.width, k);
+      const height = lerp(from.height, to.height, k);
+      const handoff = range01(k, .65, .92);
+      flight.paper.style.transform = "translate3d(" + ((to.left - from.left) * k).toFixed(3) +
+        "px," + ((to.top - from.top) * k).toFixed(3) + "px,0)";
+      flight.paper.style.clipPath = "inset(0 " + Math.max(0, canvas.width - width).toFixed(3) +
+        "px " + Math.max(0, canvas.height - height).toFixed(3) + "px 0 round " + (height / 2).toFixed(3) + "px)";
+      flight.paper.style.opacity = (1 - handoff).toFixed(3);
+      // Anchor is exact at takeover; the flight and live magnifier never cross at different points.
+      const foreground = range01(k, 0, .65);
+      flight.fg.style.transform = "translate3d(" + ((iconTo.left - iconFrom.left) * foreground).toFixed(3) +
+        "px," + ((iconTo.top - iconFrom.top) * foreground).toFixed(3) + "px,0)";
+      flight.fg.style.opacity = (1 - handoff).toFixed(3);
+      const bigFade = range01(k, .20, .56);
+      const smallFade = range01(k, .35, .65);
       const [bigFrom, smallFrom] = flight.labelFrames || [];
       flight.big.style.opacity = ((bigFrom?.opacity ?? 1) * (1 - bigFade)).toFixed(3);
-      flight.small.style.opacity = ((smallFrom?.opacity ?? 0) * (1 - smallFade) + smallFade).toFixed(3);
-      if (bigFrom) {
-        flight.small.style.translate = ((smallFrom.left - iconFrom.left - flight.textTarget) * (1 - foreground)).toFixed(2) + "px";
-      }
-      const liveOwnsForeground = k >= takeover;
-      flight.fg.style.visibility = liveOwnsForeground ? "hidden" : "visible";
-      flight.el.hidden = k >= .98;
-      (desktop ? searchTrack : searchContent).style.opacity = liveOwnsForeground ? "1" : "0";
+      flight.small.style.opacity = lerp(smallFrom?.opacity ?? 0, 1, smallFade).toFixed(3);
+      const shift = smallFrom ? (smallFrom.left - iconFrom.left - flight.textTarget) * (1 - foreground) : 0;
+      flight.small.style.transform = "translate3d(" + shift.toFixed(3) + "px,-50%,0)";
+      (desktop ? searchTrack : searchContent).style.opacity = handoff.toFixed(3);
       vaHero.style.opacity = "0";
-    };
+    }
 
     // The dock expands to the full search width, reserving room for cancel.
     const getCancelReserve = () => {
@@ -611,24 +637,29 @@
       };
     };
     const setContentProgress = (rawP) => {
-      if (!restContent) measureContentGeometry();
+      if (!restContent) return;
       const k = clamp01(rawP);
-      searchTrack.style.setProperty("--content-shift", lerp(restContent.shift, 0, k).toFixed(2) + "px");
-      searchTrack.style.setProperty("--content-right", lerp(restContent.right, restContent.cancelReserve, k).toFixed(2) + "px");
+      const left = lerp(restContent.shift, 0, k);
+      const right = lerp(restContent.right, restContent.cancelReserve, k) - restContent.cancelReserve;
+      searchContent.style.transform = "translate3d(" + left.toFixed(3) + "px,0,0)";
+      // Compensate the inset point after translating the fixed-size content.
+      searchContent.style.clipPath = "inset(0 " + (right + left).toFixed(3) + "px 0 0 round 999px)";
     };
     const setContentOpen = () => {
       searchTrack.style.setProperty("--content-shift", "0px");
-      searchTrack.style.setProperty("--content-right", `${restContent.cancelReserve}px`);
+      searchTrack.style.setProperty("--content-right", restContent.cancelReserve + "px");
     };
     const setContentRest = () => {
       restContent = null;
       searchTrack.style.removeProperty("--content-shift");
       searchTrack.style.removeProperty("--content-right");
+      searchContent.style.removeProperty("clip-path");
+      searchContent.style.removeProperty("transform");
     };
 
     const paintHeroSides = (p) => {
       const reduced = isReduced();
-      const t = reduced ? (p > 0.5 ? 1 : 0) : smooth01(range01(p, 0, 0.40));
+      const t = reduced ? (p > 0.5 ? 1 : 0) : range01(p, 0, 0.55);
       brandSlot.style.opacity = (1 - t).toFixed(3);
       brandSlot.style.transform = reduced ? "none" : `translate3d(${(-18 * t).toFixed(2)}px,0,0) scale(${(1 - 0.07 * t).toFixed(4)})`;
       actionsSlot.style.opacity = (1 - t).toFixed(3);
@@ -641,10 +672,10 @@
         actionsSlot.inert = !sideInteractive;
       }
 
-      const ct = reduced ? (p > 0.5 ? 1 : 0) : smooth01(range01(p, 0.51, 0.89));
+      const ct = reduced ? (p > 0.5 ? 1 : 0) : range01(p, 0.35, 0.90);
       cancelSlot.style.opacity = ct.toFixed(3);
       cancelSlot.style.transform = reduced ? "translate3d(0,-50%,0)" : `translate3d(${(8 * (1 - ct)).toFixed(2)}px,-50%,0)`;
-      const cancelReady = (reduced ? p > 0.5 : p > 0.61) && isSearchOpen;
+      const cancelReady = (reduced ? p > 0.5 : p > 0.44) && isSearchOpen;
       if (cancelSlot.inert === cancelReady || !cancelSlot.style.pointerEvents) {
         cancelSlot.style.pointerEvents = cancelReady ? "auto" : "none";
         cancelSlot.inert = !cancelReady;
@@ -686,11 +717,6 @@
       const viewport = window.visualViewport;
       if (viewport && (viewport.height < innerHeight * .84 || viewport.offsetTop > 12)) return;
       const edge = (viewport?.height || innerHeight) * .92;
-      const scrollBox = appScrollEl.getBoundingClientRect();
-      const phase = clamp01(searchSpring.value);
-      const scale = 1 - .032 * phase;
-      const baseX = scrollBox.left - appScrollEl.offsetWidth * .5 * (1 - scale);
-      const baseY = scrollBox.top - 10 * phase - innerHeight * .08 * (1 - scale);
       const isPainted = img => img && !img.hidden && img.complete && img.naturalWidth > 0;
       const inFrame = box => box.top >= threshold && box.top + box.height <= edge &&
         box.left >= -1 && box.left + box.width <= innerWidth + 1 && box.width >= 26 && box.height >= 16;
@@ -703,10 +729,7 @@
         let match;
         for (const target of document.querySelectorAll(selector)) {
           if (!isPainted(target) || source.currentSrc !== target.currentSrc) continue;
-          const box = pictureBounds(target);
-          const end = { left: baseX + (box.left - scrollBox.left) / scale,
-            top: baseY + (box.top - scrollBox.top) / scale,
-            width: box.width / scale, height: box.height / scale };
+          const end = pictureBounds(target);
           if (!inFrame(end) || Math.abs(start.width / start.height - end.width / end.height) > .12 ||
               Math.abs(end.left - start.left) > innerWidth * .18 || Math.abs(end.top - start.top) > 100) continue;
           match = { target, end };
@@ -734,7 +757,7 @@
       if (!returnBridge) {
         // No real matching art: move the results one restrained beat away
         // as the catalogue takes over, never invent a vehicle transition.
-        const lift = 7 * (1 - smooth01(range01(p, .43, .90)));
+        const lift = 7 * (1 - range01(p, .43, .90));
         searchScroll.style.transform = p >= .43 ? "translate3d(0," + (-lift).toFixed(2) + "px,0)" : "";
         return;
       }
@@ -749,8 +772,8 @@
       if (!returnBridge.active) return;
       // Keep the photo inside its thumbnail lane while result labels are still on screen.
       // Most of the swelling happens only after the catalogue has the stage.
-      const t = p >= .43 ? .16 * (1 - smooth01(range01(p, .43, .73))) :
-        .16 + .84 * (1 - smooth01(range01(p, .012, .43)));
+      const t = p >= .43 ? .16 * (1 - range01(p, .43, .73)) :
+        .16 + .84 * (1 - range01(p, .012, .43));
       const x = lerp(start.left, end.left, t) - start.left;
       const y = lerp(start.top, end.top, t) - start.top - 4 * Math.sin(t * Math.PI);
       const sx = lerp(start.width, end.width, t) / start.width;
@@ -762,48 +785,32 @@
       const reduced = isReduced();
       // Blend the planes over their physical crossing; do not replace
       // both canvases at a single normalized time.
-      const cut = .38;
-      const blend = reduced ? Number(p >= .5) : smooth01(range01(p, .28, .59));
-      if (appScrollEl) appScrollEl.style.opacity = (1-blend).toFixed(3);
-      searchOverlay.style.setProperty("--tint-alpha", blend.toFixed(3));
-      searchScroll.style.opacity = blend.toFixed(3);
-      const r1 = reduced ? (p > 0.5 ? 1 : 0) : .90 + .10 * smooth01(range01(p, cut, .84));
-      const r2 = reduced ? (p > 0.5 ? 1 : 0) : .90 + .10 * smooth01(range01(p, cut, .93));
+      const blend = reduced ? Number(p >= .5) : range01(p, .15, .75);
+      tint.style.opacity = blend.toFixed(3);
+      searchScroll.style.opacity = (reduced ? blend : range01(p, .62, .88)).toFixed(3);
+      const r1 = reduced ? Number(p >= .5) : range01(p, .18, .84);
+      const r2 = reduced ? Number(p >= .5) : range01(p, .26, .93);
       regionRecentSearch.style.opacity = r1.toFixed(3);
-      regionRecentSearch.style.transform = reduced ? "" : `translate3d(0,${(10 * (1 - r1)).toFixed(2)}px,0)`;
+      regionRecentSearch.style.transform = reduced ? "" : `translate3d(0,${(12 * (1 - r1)).toFixed(2)}px,0)`;
       regionRecentViewed.style.opacity = r2.toFixed(3);
       regionRecentViewed.style.transform = reduced ? "" : `translate3d(0,${(12 * (1 - r2)).toFixed(2)}px,0)`;
       if (!reduced) paintReturnScene(p);
     };
-
-    // Read viewport geometry before a spring frame changes overlay styles.
-    let searchRetreatOrigin = "";
-    const measureRetreatOrigin = () => {
-      searchRetreatOrigin = '50% ' + (Math.max(1, window.innerHeight) * .08).toFixed(2) + 'px';
-      if (appScrollEl && overlayVisible && !isReduced()) appScrollEl.style.transformOrigin = searchRetreatOrigin;
-    };
-    window.addEventListener("resize", () => {
-      if (overlayVisible && !isReduced()) measureRetreatOrigin();
-    }, { passive: true });
 
     const paintHeroFlow = (rawP) => {
       const p = clamp01(rawP);
       const reduced = isReduced();
       paintHeroSides(p);
       paintHeroCanvas(p);
-      if (!reduced && appScrollEl && !appScrollEl.classList.contains("e02-bg-active")) {
-        appScrollEl.style.transform = `translate3d(0,${(10 * p).toFixed(2)}px,0) scale(${(1 - 0.032 * p).toFixed(4)})`;
-        appScrollEl.style.willChange = p > 0.001 && p < 0.999 ? "transform" : "";
-      }
       if (flight && !reduced) paintFlight(p);
       else if (reduced) searchContent.style.opacity = p > 0.5 ? "1" : "";
-      else searchContent.style.opacity = smooth01(range01(p, 0.86, 1)).toFixed(3);
+      else searchContent.style.opacity = range01(p, 0.86, 1).toFixed(3);
     };
 
     const paintTopbarFlow = (rawP) => {
       const p = clamp01(rawP);
       const reduced = isReduced();
-      const t = reduced ? (p > 0.5 ? 1 : 0) : smooth01(range01(p, 0, 0.40));
+      const t = reduced ? (p > 0.5 ? 1 : 0) : range01(p, 0, 0.55);
       brandSlot.style.opacity = (1 - t).toFixed(3);
       brandSlot.style.transform = reduced ? "none" : `translate3d(${(-18 * t).toFixed(2)}px,0,0) scale(${(1 - 0.07 * t).toFixed(4)})`;
       actionsSlot.style.opacity = (1 - t).toFixed(3);
@@ -816,32 +823,29 @@
         actionsSlot.inert = !sideInteractive;
       }
 
-      const ct = reduced ? (p > 0.5 ? 1 : 0) : smooth01(range01(p, 0.51, 0.89));
+      const ct = reduced ? (p > 0.5 ? 1 : 0) : range01(p, 0.35, 0.90);
       cancelSlot.style.opacity = ct.toFixed(3);
       cancelSlot.style.transform = reduced ? "translate3d(0,-50%,0)" : `translate3d(${(8 * (1 - ct)).toFixed(2)}px,-50%,0)`;
-      const cancelReady = (reduced ? p > 0.5 : p > 0.61) && isSearchOpen;
+      const cancelReady = (reduced ? p > 0.5 : p > 0.44) && isSearchOpen;
       if (cancelSlot.inert === cancelReady || !cancelSlot.style.pointerEvents) {
         cancelSlot.style.pointerEvents = cancelReady ? "auto" : "none";
         cancelSlot.inert = !cancelReady;
       }
 
-      const expand = smooth01(range01(p, 0.16, 1));
+      const expand = p;
       setContentProgress(reduced ? (isSearchOpen ? 1 : 0) : expand);
       paintHeroCanvas(p);
-      if (!reduced && appScrollEl) {
-        appScrollEl.style.transform = `translate3d(0,${(10 * p).toFixed(2)}px,0) scale(${(1 - 0.032 * p).toFixed(4)})`;
-        appScrollEl.style.willChange = p > 0.001 && p < 0.999 ? "transform" : "";
-      }
     };
 
     const startTopbarExpand = (cancelReserve) => {
       searchMode = "topbar";
       applyTransitionFrame(0);
       measureContentGeometry(cancelReserve);
+      setContentOpen();
       paintTopbarFlow(0);
     };
 
-    const startHeroFlight = (rect, departure, cancelReserve) => {
+    const startHeroFlight = (rect, departure, cancelReserve, source, target) => {
       searchMode = "hero";
       applyTransitionFrame(0);
       measureContentGeometry(cancelReserve);
@@ -851,8 +855,8 @@
         paintHeroFlow(1);
         return;
       }
-      buildFlight(rect, departure);
-      aimFlight();
+      buildFlight(rect, departure, source);
+      aimFlight(target);
       // Measure both ends before mounting the flight to avoid a second layout.
       document.body.appendChild(flight.el);
       vaHero.style.opacity = "0";
@@ -887,6 +891,7 @@
     const finishCloseOverlay = (forNavigation = false) => {
       if (!overlayVisible) return;
       const ownedFocusBeforeTeardown = ownsDepartingSearchFocus(document.activeElement);
+      const restoreScroll = Boolean(appScrollEl && appScrollEl.scrollTop !== savedAppScrollTop);
       overlayVisible = false;
       settleClosingQuery();
       clearReturnScene();
@@ -900,10 +905,11 @@
       searchOverlay.inert = true;
       document.body.classList.remove("search-overlay-open");
       if (appMainEl) appMainEl.inert = false;
-      searchScroll.scrollTop = 0;
-      if (appScrollEl) appScrollEl.scrollTop = savedAppScrollTop;
       applyTransitionFrame(0);
-      if (!forNavigation) ctx.searchDock?.restore();
+      if (restoreScroll) requestAnimationFrame(() => {
+        if (!overlayVisible) appScrollEl.scrollTop = savedAppScrollTop;
+      });
+      if (!forNavigation) ctx.searchDock?.resumeAfterSearch();
       if (!forNavigation && ctx.state.search) {
         ctx.state.search = "";
         ctx.renderMain({ flip: false, reason: "clear-search" });
@@ -918,11 +924,10 @@
     };
 
     const searchSpring = ctx.motion.createContinuousSpring({
-      stiffness: 420,
-      damping: 41,
-      mass: 1,
+      ...ctx.motion.appleSpring({ response: .42 }),
+      positionEpsilon: .001,
+      velocityEpsilon: .01,
       onUpdate(val) {
-        if (!isSearchOpen && val < .45) settleClosingQuery();
         if (searchMode === "hero") {
           paintHeroFlow(val);
         } else if (searchMode === "topbar") {
@@ -930,9 +935,6 @@
         } else {
           applyTransitionFrame(val);
           if (overlayVisible) paintOverlay(val);
-        }
-        if (!isSearchOpen && overlayVisible && val <= (searchMode === "hero" ? 0.012 : 0.04)) {
-          finishCloseOverlay();
         }
       },
       onRest() {
@@ -962,10 +964,9 @@
         settleClosingQuery();
       }
       if (!overlayVisible) {
-        if (!isReduced()) measureRetreatOrigin();
         // Read cancel width before showing the overlay and making the catalogue inert.
         const cancelReserve = getCancelReserve();
-        let departure = ctx.searchDock?.takeOver();
+        let departure = ctx.searchDock?.readTakeOver();
         if (!heroRect && !departure && !isReduced()) {
           const rect = searchContent.getBoundingClientRect();
           const icon = searchContent.querySelector(".search-icon")?.getBoundingClientRect();
@@ -975,28 +976,30 @@
             departure = { rect, icon, resting: true, directTopbar: !document.body.classList.contains("s1-docked"), labelFrames: [{ left, opacity: 0 }, { left, opacity: 1 }] };
           }
         }
+        const from = heroRect || departure?.rect;
+        const source = from && !isReduced() ? flightMeasurements(from, heroRect ? null : departure) : null;
+        const target = source ? measureFlightTarget(cancelReserve) : null;
         savedAppScrollTop = appScrollEl ? appScrollEl.scrollTop : 0;
+        ctx.searchDock?.takeOver();
         document.body.classList.add("search-overlay-open");
         overlayVisible = true;
         searchOverlay.inert = false;
         searchOverlay.setAttribute("aria-hidden", "false");
         searchOverlay.classList.add("is-visible");
-        if (appScrollEl && !isReduced()) appScrollEl.style.transformOrigin = searchRetreatOrigin;
         // Apply inert at the end of this input turn, after the native focus call
         // returns, so it cannot synchronously lay out the catalogue during focus.
         queueMicrotask(() => {
           if (overlayVisible && isSearchOpen && !ctx.overlays.getOpenLayer() && appMainEl) appMainEl.inert = true;
         });
-        if (heroRect || departure) {
-          startHeroFlight(heroRect || departure.rect, heroRect ? null : departure, cancelReserve);
+        if (from) {
+          startHeroFlight(from, heroRect ? null : departure, cancelReserve, source, target);
         } else {
           startTopbarExpand(cancelReserve);
         }
       }
       isSearchOpen = true;
       restoreSearchFocus = false;
-      searchSpring.setParams(403, 38.4);
-      searchSpring.setTarget(1);
+      searchSpring.setTarget(1, ctx.motion.appleSpring({ response: .42 }));
       if (searchInput.value.trim()) {
         lastRenderedQuery = "\x00";
         requestAnimationFrame(() => {
@@ -1032,8 +1035,7 @@
         searchSpring.snap(0);
         return;
       }
-      searchSpring.setParams(570, 47.8);
-      searchSpring.setTarget(0);
+      searchSpring.setTarget(0, ctx.motion.appleSpring({ response: .36 }));
     };
 
     const commitRecentSearch = (rawQuery) => {
@@ -1092,88 +1094,6 @@
       ctx.searchDock?.restore();
     };
 
-    // Keep readable catalogue mastheads out of the compact search field.
-    // Only the overlapping portion is clipped; acrylic color/material and
-    // all other scrolled content (including photos) are unchanged.
-    const dockHeadingSelector = "#contentRoot .brand-gallery-head";
-    const nearDockHeadings = new Set();
-    const maskedDockHeadings = new Map();
-    let dockHeadingFrame = 0;
-    let dockObserver;
-    const restoreDockHeading = el => {
-      const previous = maskedDockHeadings.get(el);
-      if (previous?.clip) el.style.clipPath = previous.clip;
-      else el.style.removeProperty("clip-path");
-      if (previous?.mask) el.style.maskImage = previous.mask;
-      else el.style.removeProperty("mask-image");
-      maskedDockHeadings.delete(el);
-    };
-    const paintDockHeadingIsolation = () => {
-      dockHeadingFrame = 0;
-      const body = document.body.classList;
-      if (ctx.desktopWorkbench.matches || (!overlayVisible && !body.contains("s1-docked") && !body.contains("s1-catch"))) {
-        for (const el of maskedDockHeadings.keys()) restoreDockHeading(el);
-        return;
-      }
-      const bar = topbarEl.getBoundingClientRect();
-      const changes = [];
-      for (const el of nearDockHeadings) {
-        if (!el.isConnected) { nearDockHeadings.delete(el); continue; }
-        const box = el.getBoundingClientRect();
-        if (box.height > 0 && box.top < bar.bottom && box.bottom > bar.top) {
-          const inset = Math.max(0, Math.min(box.height, bar.bottom - box.top + 1));
-          const visible = 1 - inset / box.height;
-          const alpha = smooth01(range01(visible, .28, .70)).toFixed(3);
-          const mask = "linear-gradient(to bottom, transparent " + inset.toFixed(1) + "px, rgba(0, 0, 0, " + alpha + ") " + (inset + 7).toFixed(1) + "px)";
-          changes.push([el, "inset(" + inset.toFixed(1) + "px 0 0)", mask]);
-        }
-      }
-      const retained = new Set(changes.map(([el]) => el));
-      for (const el of maskedDockHeadings.keys()) if (!retained.has(el)) restoreDockHeading(el);
-      for (const [el, clip, mask] of changes) {
-        if (!maskedDockHeadings.has(el)) maskedDockHeadings.set(el, { clip: el.style.clipPath, mask: el.style.maskImage });
-        if (el.style.clipPath !== clip) el.style.clipPath = clip;
-        if (el.style.maskImage !== mask) el.style.maskImage = mask;
-      }
-    };
-    function scheduleDockHeadingIsolation() {
-      if (!dockHeadingFrame) dockHeadingFrame = requestAnimationFrame(paintDockHeadingIsolation);
-    }
-    if (appScrollEl && typeof IntersectionObserver === "function") {
-      const observed = new Set();
-      dockObserver = new IntersectionObserver(entries => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) nearDockHeadings.add(entry.target);
-          else nearDockHeadings.delete(entry.target);
-        }
-        scheduleDockHeadingIsolation();
-      }, { rootMargin: "72px 0px 0px 0px" });
-      const observeHeadings = () => {
-        const heads = new Set(document.querySelectorAll(dockHeadingSelector));
-        for (const el of observed) if (!heads.has(el)) {
-          dockObserver.unobserve(el);
-          nearDockHeadings.delete(el);
-          observed.delete(el);
-        }
-        for (const el of heads) if (!observed.has(el)) {
-          dockObserver.observe(el);
-          observed.add(el);
-        }
-        scheduleDockHeadingIsolation();
-      };
-      const catalog = document.getElementById("contentRoot");
-      if (catalog) {
-        new MutationObserver(records => {
-          const hasHeading = nodes => Array.from(nodes).some(node => node.nodeType === 1 &&
-            (node.matches(".brand-gallery-head") || node.querySelector(".brand-gallery-head")));
-          if (records.some(record => hasHeading(record.addedNodes) || hasHeading(record.removedNodes))) observeHeadings();
-        }).observe(catalog, { childList: true, subtree: true });
-        observeHeadings();
-      }
-      appScrollEl.addEventListener("scroll", scheduleDockHeadingIsolation, { passive: true });
-      new MutationObserver(scheduleDockHeadingIsolation).observe(document.body, { attributes: true, attributeFilter: ["class"] });
-    }
-
     let vvRaf = 0;
     let lastVvTop = 0;
     const syncVisualViewport = () => {
@@ -1199,7 +1119,6 @@
       topbarEl.style.setProperty("--vv-offset-top", top + "px");
       searchScroll.style.setProperty("--vv-offset-top", top + "px");
       searchScroll.style.setProperty("--vv-keyboard", kb + "px");
-      scheduleDockHeadingIsolation();
     };
     const scheduleVvSync = () => {
       if (!vvRaf) vvRaf = requestAnimationFrame(syncVisualViewport);
@@ -1238,20 +1157,24 @@
       }
     });
 
+    let pressedHeroRect = null;
     const pressHero = () => {
+      pressedHeroRect = ctx.searchDock?.getHeroAnchor() || null;
       if (isReduced()) return;
       vaHero?.classList.add("is-pressing");
       clearTimeout(heroPressTimer);
       heroPressTimer = setTimeout(() => vaHero?.classList.remove("is-pressing"), 90);
     };
     vaHero?.addEventListener("pointerdown", pressHero, { passive: true });
+    vaHero?.addEventListener("pointercancel", () => { pressedHeroRect = null; }, {passive: true});
     vaHero?.addEventListener("click", () => {
       if (isSearchOpen || overlayVisible) return;
       if (ctx.desktopWorkbench.matches) {
         searchInput.focus({ preventScroll: true });
         return;
       }
-      pendingHeroRect = vaHero.getBoundingClientRect();
+      pendingHeroRect = pressedHeroRect || ctx.searchDock?.getHeroAnchor() || vaHero.getBoundingClientRect();
+      pressedHeroRect = null;
       searchInput.focus({ preventScroll: true });
       if (!isSearchOpen) openSearch();
     });

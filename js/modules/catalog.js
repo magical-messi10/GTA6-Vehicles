@@ -7,8 +7,8 @@
     const U = GTA_APP.utils;
     const cardNodes = new Map();
     const cardNodesByVehicle = new Map();
-    const cardsGrid = document.createElement("div");
-    const brandGroupsRoot = document.createElement("div");
+    let cardsGrid = document.createElement("div");
+    let brandGroupsRoot = document.createElement("div");
     brandGroupsRoot.className = "brand-groups";
     const singleCardColumn = matchMedia("(max-width: 351px)");
     const threeCardColumns = matchMedia("(min-width: 1580px)");
@@ -18,6 +18,7 @@
     const sectionRefs = new WeakMap();
     const sectionCache = new Map();
     let cardsBuildRaf = 0;
+    let cardsBuildTimer = 0;
     let cardsRenderId = 0;
     const expandedCardNodes = new Set();
     const pendingCardExpansions = new Set();
@@ -486,11 +487,23 @@
     }
 
     function cancelCardsBuild() {
+      clearTimeout(cardsBuildTimer);
+      cardsBuildTimer = 0;
       if (cardsBuildRaf) {
         cancelAnimationFrame(cardsBuildRaf);
         cardsBuildRaf = 0;
       }
       cardsRenderId++;
+    }
+
+    function rotateCatalogContainer(oldRoot) {
+      // Preserve the original live DOM for the crossfade. The incoming view can
+      // still reuse matching groups/cards, moving them to the new container.
+      if (oldRoot === cardsGrid) cardsGrid = document.createElement("div");
+      if (oldRoot === brandGroupsRoot) {
+        brandGroupsRoot = document.createElement("div");
+        brandGroupsRoot.className = "brand-groups";
+      }
     }
 
     function renderCardsView(root, list, scrollerTop, brandSwitch = false) {
@@ -590,7 +603,13 @@
             offset = end;
             if (offset < groups.length) cardsBuildRaf = requestAnimationFrame(appendGroups);
           };
-          cardsBuildRaf = requestAnimationFrame(appendGroups);
+          if (brandSwitch && !ctx.reducedMotion.matches) {
+            // Fill the offscreen catalogue after the entry batch has settled.
+            cardsBuildTimer = setTimeout(() => {
+              cardsBuildTimer = 0;
+              cardsBuildRaf = requestAnimationFrame(appendGroups);
+            }, ctx.motion.springTiming(.40).duration + 48);
+          } else cardsBuildRaf = requestAnimationFrame(appendGroups);
         }
         return;
       }
@@ -876,6 +895,7 @@
       prototypeRows,
       cardFaceMarkup,
       garageCardMarkup: v => cardMarkup(v, "garage", true),
+      rotateCatalogContainer,
       renderCardsView,
       renderTableView,
       syncGarageBadge,

@@ -398,7 +398,6 @@ body.search-overlay-open .topbar {
   height: 100lvh;
   z-index: 38;
   pointer-events: none;
-  --tint-alpha: 0;
   --so-fg: var(--ink-primary);
   --so-fg-dim: var(--ink-primary);
   --so-fg-muted: var(--ink-muted);
@@ -409,13 +408,12 @@ body.search-overlay-open .topbar {
   --so-radius: 0px;
 }
 .search-overlay.is-visible { pointer-events: auto; }
-.search-overlay::after {
-  content: "";
+.search-overlay-tint {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background: var(--paper-ground);
-  opacity: var(--tint-alpha);
+  opacity: 0;
 }
 
 /* E01 hero → full-screen search visual carrier */
@@ -446,7 +444,7 @@ body.is-portal-view .e01-dock { display: none; }
   position: absolute;
   inset: 0;
   transform-origin: 0 0;
-  will-change: transform, opacity;
+  will-change: transform, opacity, clip-path;
   background: var(--paper-canvas);
   border: 1px solid var(--line-structural);
 }
@@ -601,3 +599,6 @@ html[data-focus-input="pointer"] .topbar .search-input:focus-visible { outline: 
 @media (width <= 720px) {
   #personalDrawer .personal-shortcuts-card { display: none; }
 }
+
+/* Fixed-size rounded carriers: only their clip and translation change. */
+.e01-flight-paper, .e01-dock-paper { background: color-mix(in srgb, var(--paper-canvas) 82%, transparent); border: 0; will-change: transform, opacity, clip-path; }

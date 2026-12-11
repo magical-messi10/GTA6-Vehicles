@@ -70,8 +70,8 @@
       const label = [brand.primary, brand.secondary].filter(Boolean).join(" · ");
       const mark = ctx.runtime.emblem(mode, brand.key) || '<span class="emblem shape-mono" aria-hidden="true"><i>—</i></span>';
       return '<button type="button" class="brand-choice' + (brand.secondary ? "" : " single-name") + '" data-brand-key="' + U.escHtml(brand.key) + '" title="' + U.escHtml(label) + '">' +
-        mark + '<span class="brand-copy"><span class="brand-primary">' + U.escHtml(brand.primary) + "</span>" +
-        '<span class="brand-secondary" lang="en">' + U.escHtml(brand.secondary || "") + "</span></span></button>";
+        '<span class="brand-badge-group">' + mark + '<span class="brand-copy"><span class="brand-primary">' + U.escHtml(brand.primary) + "</span>" +
+        '<span class="brand-secondary" lang="en">' + U.escHtml(brand.secondary || "") + "</span></span></span></button>";
     }
 
     function updateBrandRail(rail, mode, keys) {
@@ -225,6 +225,28 @@
     }
 
     function bindBrandEvents() {
+      const surface = document.documentElement.style;
+      const timing = ctx.motion.springTiming(.36);
+      surface.setProperty("--brand-badge-duration", timing.duration + "ms");
+      surface.setProperty("--brand-badge-ease", timing.easing);
+      const segmentTiming = ctx.motion.springTiming(.30, .94);
+      surface.setProperty("--brand-segment-duration", segmentTiming.duration + "ms");
+      surface.setProperty("--brand-segment-ease", segmentTiming.easing);
+      for (const mode of document.querySelectorAll(".brand-mode:has(> [data-brand-mode])")) {
+        const ink = document.createElement("span");
+        ink.className = "brand-mode-ink";
+        ink.setAttribute("aria-hidden", "true");
+        for (const button of mode.querySelectorAll(":scope > [data-brand-mode]")) {
+          const cell = document.createElement("span");
+          cell.dataset.inkMode = button.dataset.brandMode;
+          const label = document.createElement("span");
+          label.className = "brand-mode-label";
+          label.textContent = button.querySelector(".brand-mode-label").textContent;
+          cell.append(label);
+          ink.append(cell);
+        }
+        mode.prepend(ink);
+      }
       const directory = document.getElementById("brandDirectory");
       const brandScrollEl = document.getElementById("brandScroll");
       const rail = document.getElementById("quickBrands");
@@ -265,10 +287,23 @@
         }
       }
 
+      function revealBadges(nodes, viewportEl) {
+        if (ctx.reducedMotion.matches) return [];
+        const vp = viewportEl?.getBoundingClientRect();
+        const visible = vp ? Array.from(nodes).filter(node => {
+          const r = node.getBoundingClientRect();
+          return r.height && r.bottom >= vp.top && r.top <= vp.bottom;
+        }) : Array.from(nodes);
+        const timing = ctx.motion.springTiming(.36);
+        return visible.map((node, i) => node.animate([
+          {opacity: 0, transform: "translate3d(0,10px,0)"},
+          {opacity: 1, transform: "translate3d(0,0,0)"}
+        ], { ...timing, delay: Math.min(50, i * 12), fill: "backwards", composite: "add" }));
+      }
+      let directoryFlights = [];
       function revealDirectory(viewportEl) {
-        ctx.motion.spatialReveal(all.querySelectorAll("button:not([hidden])"), {
-          viewportEl, duration: 170, maxDelay: 0, scale: 1, y: 3, opacityFrom: .78
-        });
+        directoryFlights.forEach(animation => animation.cancel());
+        directoryFlights = revealBadges(all.querySelectorAll("button:not([hidden]) .brand-badge-group"), viewportEl);
       }
 
       toggle.addEventListener("click", () => {
@@ -287,6 +322,7 @@
         backdrop.classList.add("open");
         ctx.overlays.openOverlay("brandSheet", toggle, "btnCloseBrandSheet");
         sheetBody.scrollTop = directoryPositions[ctx.state.brandMode];
+        revealDirectory(sheetBody);
       });
       document.getElementById("btnCloseBrandSheet").addEventListener("click", () => ctx.overlays.closeOverlay());
       ctx.overlays.bindSheetBackdrop("brandSheet");
@@ -348,14 +384,12 @@
       });
 
       let railFlights = [];
-      let directoryFlight;
-      let pendingBrandRaf = 0;
-      let pendingMode = null;
 
       function clearBrandFlights() {
         for (const flight of railFlights) flight.cancel();
         railFlights = [];
-        directoryFlight?.cancel();
+        directoryFlights.forEach(flight => flight.cancel());
+        directoryFlights = [];
       }
       ctx.reducedMotion.addEventListener("change", () => {
         if (ctx.reducedMotion.matches) clearBrandFlights();
@@ -365,7 +399,7 @@
         const previous = ctx.state.brandMode;
         if (mode === previous) return;
         const fromSheet = ctx.overlays.getOpenLayer() === "brandSheet";
-        const layoutBefore = fromSheet ? null : ctx.captureCatalogLayout(true, true);
+        const layoutBefore = fromSheet ? null : ctx.captureBrandCatalog();
         const directoryScroller = mobileBrands.matches ? sheetBody : brandScrollEl;
         if (brandDirectoryOpen) directoryPositions[previous] = directoryScroller.scrollTop;
         const animateRail = !ctx.reducedMotion.matches && rail.getClientRects().length && typeof rail.animate === "function";
@@ -380,14 +414,8 @@
         ctx.renderMain({ reason: fromSheet ? "brand-sheet-mode" : "brand-mode", skipBrandRail: true, layoutBefore });
 
         if (!animateRail) return;
-        const timing = { duration: 166, easing: "cubic-bezier(.20,.78,.24,1)" };
-        railFlights = Array.from(rail.querySelectorAll(".brand-choice .emblem"), mark =>
-          mark.animate([{ opacity: .82, translate: "0 3px" }, { opacity: 1, translate: "0 0" }], timing));
-        if (brandDirectoryOpen) {
-          directoryFlight = all.animate([{ opacity: .60 }, { opacity: 1 }], {
-            duration: 194, delay: 18, easing: timing.easing, fill: "backwards"
-          });
-        }
+        railFlights = revealBadges(rail.querySelectorAll(".brand-page:not([hidden]) .brand-badge-group"));
+        if (brandDirectoryOpen) revealDirectory(directoryScroller);
       }
 
       function paintBrandSelection(key) {
@@ -399,34 +427,8 @@
         }
       }
 
-      function onBrandPainted(commit) {
-        pendingBrandRaf = requestAnimationFrame(() => {
-          pendingBrandRaf = requestAnimationFrame(() => {
-            pendingBrandRaf = 0;
-            commit();
-          });
-        });
-      }
-
       function applyBrandMode(mode) {
-        if (mode === ctx.state.brandMode && pendingMode === null) return;
-        if (pendingBrandRaf) {
-          cancelAnimationFrame(pendingBrandRaf);
-          pendingBrandRaf = 0;
-        }
-        // Paint mode pill switch immediately on Frame 0 before rebuilding cards.
-        document.querySelectorAll("[data-brand-mode]").forEach(button => {
-          button.setAttribute("aria-pressed", String(mode === button.dataset.brandMode));
-        });
-        pendingMode = mode === ctx.state.brandMode ? null : mode;
-        if (pendingMode === null) {
-          paintBrandSelection(ctx.state.brandFilters[mode]);
-          return;
-        }
-        onBrandPainted(() => {
-          pendingMode = null;
-          commitBrandMode(mode);
-        });
+        if (mode !== ctx.state.brandMode) commitBrandMode(mode);
       }
 
       function handleBrandClick(event) {
@@ -436,24 +438,15 @@
           return;
         }
         const chosen = event.target.closest("[data-brand-key]");
-        // Until the next rail takes over, the rendered badges belong to the old mode.
-        if (!chosen || chosen.disabled || pendingMode !== null) return;
+        if (!chosen || chosen.disabled) return;
         const key = chosen.dataset.brandKey;
         const mode = ctx.state.brandMode;
         const nextKey = chosen.getAttribute("aria-pressed") === "true" ? "" : key;
         const fromDirectory = all.contains(chosen);
-        pendingMode = null;
-
-        // Paint logo selection state immediately on Frame 0 (GPU ::before opacity fade).
+        const fromSheet = ctx.overlays.getOpenLayer() === "brandSheet";
+        const layoutBefore = fromSheet ? null : ctx.captureBrandCatalog();
         paintBrandSelection(nextKey);
-
-        if (pendingBrandRaf) {
-          cancelAnimationFrame(pendingBrandRaf);
-          pendingBrandRaf = 0;
-        }
-        onBrandPainted(() => {
-          const fromSheet = ctx.overlays.getOpenLayer() === "brandSheet";
-          const layoutBefore = fromSheet ? null : ctx.captureCatalogLayout(false, true);
+        {
           ctx.state.brandFilters[mode] = nextKey;
           if (fromSheet) {
             ctx.renderMain({ reason: "brand" });
@@ -469,7 +462,7 @@
           }
           ctx.renderMain({ flip: true, reason: "brand", layoutBefore });
           directory.classList.remove("is-layout-committing");
-        });
+        }
       }
       document.getElementById("brandBrowser").addEventListener("click", handleBrandClick);
       sheet.addEventListener("click", handleBrandClick);
