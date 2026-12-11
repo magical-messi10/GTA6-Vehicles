@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="styles/motion.css?v=20261211-search-visual-fix">
 <link rel="stylesheet" href="styles/brand-logos.css?v=20261207-ink">
 <link rel="stylesheet" href="styles/navigation.css?v=20261211-search-visual-fix">
-<link rel="stylesheet" href="styles/va02.css?v=20261211-search-visual-fix">
+<link rel="stylesheet" href="styles/va02.css?v=20261211-glass-tuner">
 <link rel="stylesheet" href="styles/home.css?v=20261209-lockup-cool">
 <link rel="stylesheet" href="styles/workspace.css?v=20261211-search-visual-fix">
 <link rel="stylesheet" href="styles/catalog-tuning.css?v=20261209-garage-grid">
@@ -20,6 +20,7 @@
 <link rel="preload" href="data/vehicle-media.json?v=20261208-official-gallery" as="fetch" crossorigin>
 <link rel="preload" href="data/brands.json?v=20261206-brand-directory" as="fetch" crossorigin>
 <link rel="stylesheet" href="styles/title-tuning.css?v=20261209-title-tuner-optical">
+<link rel="stylesheet" href="styles/topbar-tuning.css?v=20261211-glass-tuner">
 </head>
 <body class="va-mode-d is-home-view is-portal-view">
 <script>(function(){var h=location.hash.slice(1),b=document.body;var t=document.querySelector('meta[name="theme-color"]');if(location.search||h==="lookup"){t.content=h!=="garage"&&matchMedia("(max-width: 1099px)").matches?"#f7f8fa":"#f1f0ee";b.classList.remove("is-home-view","is-portal-view");}else if(h==="brands"||h==="prototypes"||h==="modshops"){if(h==="prototypes")t.content="#f4f1ec";b.classList.remove("is-home-view");}})();</script>
@@ -309,6 +310,11 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M12 6v13M8 19h8M4 6v3m16-3v3"/></svg>
         <span>标题调校</span><span class="personal-count" aria-hidden="true"></span>
         <svg class="personal-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </button>
+      <button type="button" id="btnTopbarGlassTuning" class="personal-action" aria-haspopup="dialog" aria-controls="topbarGlassTuning" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16M8 5v4m7 1v4m-5 1v4"/></svg>
+        <span>顶栏调校</span><span aria-hidden="true"></span>
+        <svg class="personal-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
       <button type="button" id="btnPersonalHome" class="personal-action">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
@@ -662,6 +668,20 @@
     <textarea id="titleTuneExport" aria-label="可手动复制的标题参数" readonly hidden></textarea>
   </div>
 </dialog>
+<dialog id="topbarGlassTuning" aria-labelledby="topbarGlassTuningTitle">
+  <div class="glass-tune-head">
+    <h2 id="topbarGlassTuningTitle">顶栏调校</h2><button type="button" data-glass-done autofocus>完成</button>
+  </div>
+  <p class="glass-tune-hint">向上看实际顶栏，可继续滚动车辆。参数只保存在这台设备。</p>
+  <label class="glass-tune-row" for="glassBlur"><span>模糊</span><output for="glassBlur">18 px</output><input type="range" id="glassBlur" min="0" max="32" step="1" value="18"></label>
+  <label class="glass-tune-row" for="glassSaturation"><span>饱和度</span><output for="glassSaturation">100%</output><input type="range" id="glassSaturation" min="50" max="200" step="5" value="100"></label>
+  <label class="glass-tune-row" for="glassTint"><span>冷白叠色</span><output for="glassTint">0%</output><input type="range" id="glassTint" min="0" max="55" step="1" value="0"></label>
+  <div class="glass-tune-foot">
+    <button type="button" data-glass-reset>恢复默认</button><button type="button" data-glass-copy>复制参数</button>
+    <small role="status"></small>
+  </div>
+  <textarea class="glass-tune-copy" aria-label="可手动复制的顶栏参数" readonly hidden></textarea>
+</dialog>
 <dialog id="catalogTuning" aria-labelledby="catalogTuningTitle">
   <form class="catalog-tuning-form">
     <div class="catalog-tuning-head">
@@ -701,5 +721,6 @@
 <script src="js/modules/garage.js?v=20261209-garage-brand-count"></script>
 <script src="js/app.js?v=20261211-search-visual-fix"></script>
 <script src="js/modules/title-tuning.js?v=20261209-lookup-lettered"></script>
+<script src="js/modules/topbar-tuning.js?v=20261211-glass-tuner"></script>
 </body>
 </html>

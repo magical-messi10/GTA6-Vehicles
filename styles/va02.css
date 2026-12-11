@@ -369,15 +369,15 @@ body.is-garage-view.va-scrolled #appTopbar::before {
   }
   body:not(.is-portal-view, .is-garage-view) #appTopbar.e01-native-dock::before {
     inset: 0;
-    background: transparent;
+    background: var(--e01-glass-tint, transparent);
     box-sizing: border-box;
     /* A half-CSS-pixel solid edge; avoid native border rounding at low DPR. */
     background-image: linear-gradient(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.08));
     background-size: 100% 0.5px;
     background-position: center bottom;
     background-repeat: no-repeat;
-    -webkit-backdrop-filter: blur(18px) saturate(190%);
-    backdrop-filter: blur(18px) saturate(190%);
+    -webkit-backdrop-filter: var(--e01-glass-filter, blur(18px));
+    backdrop-filter: var(--e01-glass-filter, blur(18px));
     -webkit-mask-image: none;
     mask-image: none;
     transform: none;
@@ -393,6 +393,13 @@ body.is-garage-view.va-scrolled #appTopbar::before {
   }
   body:is(.s1-docked, .search-overlay-open):not(.is-portal-view, .is-garage-view) #appTopbar.e01-native-dock::before {
     opacity: 1;
+  }
+  body.search-overlay-open:not(.is-portal-view, .is-garage-view) #appTopbar.e01-native-dock::before {
+    background-color: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-image: none;
+    border-bottom-color: transparent;
   }
   /* Stop only the finishing topbar tail when the original large title
      approaches the same area. Ordinary dock/undock still uses its spring. */
