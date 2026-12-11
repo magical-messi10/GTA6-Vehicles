@@ -759,7 +759,11 @@ body.is-garage-view.va-scrolled #appTopbar::before {
 #floatingExpandDock .floating-expand-btn { background: transparent; }
 
 :is(#brandBrowser, #brandSheet) .brand-choice::before { content: none; }
-:is(#brandBrowser, #brandSheet) .brand-choice:active { transform: scale(.97); transition: transform 80ms linear; }
+/* Press the same centered badge that settles into selection; keep the hit area still. */
+:is(#brandBrowser, #brandSheet) .brand-choice:not(:disabled):active .brand-badge-group {
+  transform: scale(.90);
+  transition: transform 70ms linear;
+}
 :is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"] { color: var(--selection-ink); }
 :is(#brandBrowser, #brandSheet) .brand-choice .brand-primary,
 #brandBrowser .brand-rail .brand-choice[aria-pressed="true"] .brand-primary {
@@ -790,9 +794,22 @@ body.is-garage-view.va-scrolled #appTopbar::before {
 @supports not (grid-template-rows: subgrid) {
   :is(#brandBrowser, #brandSheet) .brand-choice .brand-badge-group { grid-template-rows: auto auto; }
 }
-:is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"] .brand-badge-group { transform: scale(1.14); }
+/* Text and mark share one center and one spring. Only same-row marks mute. */
+:is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"]:not(:active) .brand-badge-group {
+  transform: scale(1.22);
+}
+:is(#brandBrowser, #brandSheet) .brand-choice .brand-badge-group .emblem {
+  transition: opacity 170ms var(--ease-out);
+}
+:is(#brandBrowser, #brandSheet) .brand-choice[data-brand-peer] .brand-badge-group .emblem {
+  opacity: .62;
+}
 @media (prefers-reduced-motion: reduce) {
   :is(#brandBrowser, #brandSheet) .brand-choice .brand-badge-group { transition: none; }
+  :is(#brandBrowser, #brandSheet) .brand-choice:not(:disabled):active .brand-badge-group {
+    transform: none;
+    transition: none;
+  }
 }
 :root:not([data-theme="dark"]) :is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"] .emblem.has-art {
   --art-current: var(--art);
@@ -992,7 +1009,7 @@ body:has(#appScroll.e02-bg-active) {
 :is(#brandBrowser, #brandSheet) .brand-choice::after {
   content: ""; position: absolute; inset: 2px; border-radius: 8px;
   pointer-events: none; background: currentColor; opacity: 0;
-  transition: opacity 80ms linear;
+  transition: opacity 70ms linear;
 }
 :is(#brandBrowser, #brandSheet) .brand-choice:active::after { opacity: .045; }
 @media (prefers-reduced-motion: reduce) {

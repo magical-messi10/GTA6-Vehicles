@@ -381,6 +381,7 @@
     function hideGlossary() {
       if (!glossaryPopover || glossaryPopover.hidden) return;
       glossaryPopover.hidden = true;
+      document.getElementById("appScroll")?.removeEventListener("scroll", hideGlossary);
       if (glossaryAnchor?.isConnected) glossaryAnchor.setAttribute("aria-expanded", "false");
       glossaryAnchor = null;
     }
@@ -397,6 +398,7 @@
       button.setAttribute("aria-expanded", "true");
       glossaryPopover.innerHTML = `<strong>${U.escHtml(info.title)}</strong><span>${U.escHtml(info.text)}</span>`;
       glossaryPopover.hidden = false;
+      document.getElementById("appScroll")?.addEventListener("scroll", hideGlossary, { passive: true, once: true });
       const rect = button.getBoundingClientRect();
       const popRect = glossaryPopover.getBoundingClientRect();
       const left = Math.max(12, Math.min(window.innerWidth - popRect.width - 12, rect.left - 8));
@@ -423,7 +425,6 @@
           hideGlossary();
         }
       });
-      document.getElementById("appScroll")?.addEventListener("scroll", hideGlossary, { passive: true });
       document.getElementById("drawerBody")?.addEventListener("scroll", hideGlossary, { passive: true });
       window.addEventListener("resize", hideGlossary, { passive: true });
     }

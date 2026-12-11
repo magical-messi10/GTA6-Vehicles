@@ -239,6 +239,167 @@ body.is-garage-view.va-scrolled #appTopbar::before {
   #appTopbar::before { transition: opacity 240ms var(--ease-out); }
 }
 
+/* Plan A mobile: intersection thresholds change only the resting class.
+   The browser owns the opacity/transform interpolation, not the scroll handler. */
+#vaHeroSearch { position: relative; }
+.e01-dock-sentinel {
+  position: absolute;
+  inset: auto auto 0 0;
+  inline-size: 1px;
+  block-size: 1px;
+  pointer-events: none;
+}
+.e01-garage-sentinel {
+  display: block;
+  inline-size: 1px;
+  block-size: 1px;
+  margin-block-end: -1px;
+  pointer-events: none;
+}
+/* Classic mobile navigation sheet, scoped to the lookup workbench. */
+@media (width < 1100px) {
+  body:not(.is-portal-view, .is-garage-view) { --nav-height: 52px; }
+  /* Let the transparent header sample the same page canvas as the catalog.
+     Exclude the detail drawer's independent retreat surface. */
+  :root:not([data-theme="dark"]) body.s1-docked:not(.is-portal-view, .is-garage-view):not(:has(#appScroll.e02-bg-active)) {
+    background-color: var(--lookup-cool-canvas, #f7f8fa);
+  }
+  body:not(.is-portal-view, .is-garage-view) #appTopbar.e01-native-dock {
+    --e01-bar-pad: clamp(14px, 4.1vw, 16px);
+    --e01-search-rule: rgba(60, 60, 67, 0.17);
+    padding-top: env(safe-area-inset-top, 0px);
+    background-color: transparent;
+    border: 0;
+  }
+  body:not(.is-portal-view, .is-garage-view) #appTopbar.e01-native-dock #topbarStage {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 52px;
+    min-height: 52px;
+    padding-inline: var(--e01-bar-pad);
+  }
+  body:not(.is-portal-view, .is-garage-view) #appTopbar.e01-native-dock #actionsSlot {
+    flex: 0 0 auto;
+    margin-inline-start: 0;
+    gap: 4px;
+  }
+  body:not(.is-portal-view, .is-garage-view) #appTopbar.e01-native-dock #searchTrack {
+    position: relative;
+    flex: 1 1 0%;
+    min-width: 0;
+    top: auto;
+    left: auto;
+    right: auto;
+    height: 36px;
+    border: 0;
+    transform: translate3d(0,-4px,0) scale(.97);
+    transition: transform var(--e01-dock-time, 280ms) var(--e01-dock-ease, var(--ease-out)),
+                opacity var(--e01-dock-time, 280ms) var(--e01-dock-ease, var(--ease-out));
+  }
+  body.s1-docked:not(.is-portal-view, .is-garage-view) #appTopbar.e01-native-dock #searchTrack {
+    transform: none;
+  }
+  body.search-overlay-open:not(.is-portal-view, .is-garage-view) #appTopbar.e01-native-dock #searchTrack {
+    position: absolute;
+    inset: 50% var(--e01-bar-pad) auto;
+    transform: translate3d(0,-50%,0);
+    transition: none;
+  }
+  body:not(.is-portal-view, .is-garage-view) #appTopbar.e01-native-dock #searchContent {
+    height: 36px;
+    border: 0;
+    border-radius: 0;
+  }
+  body:not(.search-overlay-open, .is-portal-view, .is-garage-view) #appTopbar.e01-native-dock #searchContent {
+    inset: 0;
+    background: linear-gradient(var(--e01-search-rule), var(--e01-search-rule)) bottom / 100% 0.5px no-repeat;
+    background-color: transparent;
+  }
+  body:not(.is-portal-view, .is-garage-view) #appTopbar.e01-native-dock #searchInput {
+    height: 36px;
+    padding-inline-start: 31px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font-size: 16px; /* Avoid iPhone focus zoom; only the placeholder is 14px. */
+  }
+  body:not(.is-portal-view, .is-garage-view) #appTopbar.e01-native-dock #searchInput::placeholder {
+    color: rgba(60, 60, 67, 0.60);
+    opacity: 1;
+    font-size: 14px;
+  }
+  body:not(.is-portal-view, .is-garage-view) #appTopbar.e01-native-dock #searchContent .search-icon {
+    inset-inline-start: 10px;
+    inline-size: 15px;
+    block-size: 15px;
+    color: rgba(60, 60, 67, 0.60);
+  }
+  body:not(.is-portal-view, .is-garage-view) #appTopbar.e01-native-dock #searchClear {
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  body:not(.is-portal-view, .is-garage-view) #appTopbar.e01-native-dock #cancelSlot {
+    right: var(--e01-bar-pad);
+  }
+  body:not(.is-portal-view, .is-garage-view) #appTopbar.e01-native-dock #brandHome {
+    transition: visibility 0s var(--e01-dock-time, 280ms);
+  }
+  body:not(.is-portal-view, .is-garage-view) #appTopbar.e01-native-dock .brand-badge {
+    opacity: 0;
+    transform: translate3d(0,-4px,0) scale(.97);
+    transition: transform var(--e01-dock-time, 280ms) var(--e01-dock-ease, var(--ease-out)),
+                opacity var(--e01-dock-time, 280ms) var(--e01-dock-ease, var(--ease-out));
+  }
+  body.s1-docked:not(.is-portal-view, .is-garage-view) #appTopbar.e01-native-dock #brandHome {
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  body.s1-docked:not(.is-portal-view, .is-garage-view) #appTopbar.e01-native-dock .brand-badge {
+    opacity: 1;
+    transform: none;
+  }
+  body:not(.is-portal-view, .is-garage-view) #appTopbar.e01-native-dock::before {
+    inset: 0;
+    background: transparent;
+    box-sizing: border-box;
+    /* A half-CSS-pixel solid edge; avoid native border rounding at low DPR. */
+    background-image: linear-gradient(rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.08));
+    background-size: 100% 0.5px;
+    background-position: center bottom;
+    background-repeat: no-repeat;
+    -webkit-backdrop-filter: blur(18px) saturate(190%);
+    backdrop-filter: blur(18px) saturate(190%);
+    -webkit-mask-image: none;
+    mask-image: none;
+    transform: none;
+    transition: opacity var(--e01-dock-time, 280ms) var(--e01-dock-ease, var(--ease-out));
+  }
+  body:not(.is-portal-view, .is-garage-view) #appTopbar.e01-native-dock::after {
+    content: none;
+    display: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  body:is(.s1-docked, .search-overlay-open):not(.is-portal-view, .is-garage-view) #appTopbar.e01-native-dock::before {
+    opacity: 1;
+  }
+  /* Static edge: reserve the text area, let a narrow lower strip feed the
+     single blur so the fog can show movement without double captions. */
+  body.s1-docked:not(.is-portal-view, .is-garage-view) #appScroll:not(.e02-bg-active) {
+    -webkit-mask-image: linear-gradient(to bottom, transparent calc(var(--nav-inset) - 22px),
+      rgb(0 0 0 / .22) var(--nav-inset), #000 var(--nav-inset));
+    mask-image: linear-gradient(to bottom, transparent calc(var(--nav-inset) - 22px),
+      rgb(0 0 0 / .22) var(--nav-inset), #000 var(--nav-inset));
+  }
+}
+@media (width < 1100px) and (prefers-reduced-motion: reduce) {
+  body:not(.is-portal-view, .is-garage-view) #appTopbar.e01-native-dock :is(#searchTrack, #brandHome, .brand-badge),
+  body:not(.is-portal-view, .is-garage-view) #appTopbar.e01-native-dock::before { transition: none; }
+}
+
 .topbar-inner {
   gap: 4px;
   max-width: none;

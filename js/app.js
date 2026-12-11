@@ -626,9 +626,8 @@ async function startVehicleIndex() {
     ctx.overlays.bindPersonalEvents(personalPanel);
     M.bindCatalogTuning(ctx);
     ctx.garage.bind();
-    const narrowSearch = matchMedia("(max-width: 379px)");
     ctx.searchPlaceholder = () => ctx.desktopWorkbench.matches ? "搜索车辆、品牌或现实原型"
-      : narrowSearch.matches ? "车名/品牌/原型" : "车名/品牌/现实原型";
+      : "车名/品牌/现实原型";
     const stackedConditions = matchMedia("(width < 650px)");
     const toolbar = document.getElementById("resultToolbar");
     const conditions = document.querySelector("#appMain .active-filters");
@@ -642,7 +641,6 @@ async function startVehicleIndex() {
       else if (!stackedConditions.matches && conditions.parentElement !== tools) tools.prepend(conditions);
       if (conditionFocused && active.isConnected && active !== document.activeElement) active.focus({ preventScroll: true });
     };
-    narrowSearch.addEventListener("change", ctx.syncLookupPresentation);
     ctx.desktopWorkbench.addEventListener("change", ctx.syncLookupPresentation);
     stackedConditions.addEventListener("change", ctx.syncLookupPresentation);
     ctx.syncLookupPresentation();
@@ -869,25 +867,39 @@ async function startVehicleIndex() {
 
     const dockScroller = document.getElementById("appScroll");
     const dockTopbar = document.getElementById("appTopbar");
-    let dockRaf = 0;
-    function syncFloatingExpandDockFrame() {
-      dockRaf = 0;
+    // Both fixed chrome and the scroll root share the viewport's top edge when search is closed.
+    const topbarObserverMargin = () => dockTopbar?.offsetHeight || 0;
+    const isAboveBand = entry => !entry.isIntersecting && entry.rootBounds &&
+      entry.boundingClientRect.height > 0 && entry.boundingClientRect.bottom <= entry.rootBounds.top + 1;
+    let expandOffscreen = false;
+    syncFloatingExpandDock = () => {
       if (!floatingExpandDock) return;
       const activeCards = ctx.state.view === "cards" && lastFilteredCount > 0 && !expandSwitch.hidden;
-      if (!activeCards) {
-        floatingExpandDock.hidden = true;
-        return;
-      }
-      const topEdge = dockTopbar ? dockTopbar.getBoundingClientRect().bottom : 58;
-      const expandOffscreen = expandSwitch.getBoundingClientRect().bottom <= topEdge + 1;
-      floatingExpandDock.hidden = !expandOffscreen;
-    }
-    syncFloatingExpandDock = () => {
-      if (!dockRaf) dockRaf = requestAnimationFrame(syncFloatingExpandDockFrame);
+      floatingExpandDock.hidden = !(activeCards && expandOffscreen);
     };
-    if (floatingExpandDock && dockScroller) {
-      dockScroller.addEventListener("scroll", syncFloatingExpandDock, { passive: true });
-      window.addEventListener("resize", syncFloatingExpandDock, { passive: true });
+    if (floatingExpandDock && dockScroller && "IntersectionObserver" in window) {
+      let expandThreshold;
+      let lastTop = null;
+      const observeExpandThreshold = () => {
+        if (document.body.classList.contains("search-overlay-open")) return;
+        const top = topbarObserverMargin();
+        if (top === lastTop) return;
+        lastTop = top;
+        expandThreshold?.disconnect();
+        expandThreshold = new IntersectionObserver(entries => {
+          expandOffscreen = Boolean(isAboveBand(entries.at(-1)));
+          syncFloatingExpandDock();
+        }, {root: dockScroller, rootMargin: "-" + top + "px 0px 0px", threshold: 0});
+        expandThreshold.observe(expandSwitch);
+      };
+      observeExpandThreshold();
+      if ("ResizeObserver" in window && dockTopbar) new ResizeObserver(observeExpandThreshold).observe(dockTopbar);
+      let expandViewportWidth = window.innerWidth;
+      window.addEventListener("resize", () => {
+        if (window.innerWidth === expandViewportWidth) return;
+        expandViewportWidth = window.innerWidth;
+        observeExpandThreshold();
+      }, {passive: true});
     }
 
     const viewSwitch = document.querySelector(".view-switch");
@@ -1024,406 +1036,154 @@ async function startVehicleIndex() {
     const vaHero = document.getElementById("vaHeroSearch");
     if (appScrollEl && topbar && vaHero) {
       const searchTrackEl = document.getElementById("searchTrack");
-      const searchContentEl = document.getElementById("searchContent");
       const brandEl = document.getElementById("brandHome");
       const actionsEl = document.getElementById("actionsSlot");
       const lookupTitle = document.querySelector("#vaIntro h1");
       const toolbarEl = document.getElementById("resultToolbar");
-      const ENTER_EDGE = 6;   // hero bottom within 6px of the topbar line -> dock
-      const EXIT_EDGE = 18;   // hero bottom 18px below the line -> release (12px hysteresis)
-      const clamp01 = v => (v < 0 ? 0 : v > 1 ? 1 : v);
-      const lerp = (a, b, t) => a + (b - a) * t;
-      const seg = (a, b, x) => {
-        const t = clamp01((x - a) / Math.max(1e-4, b - a));
-        return t * t * (3 - 2 * t);
+      const body = document.body;
+      const overlayOpen = () => body.classList.contains("search-overlay-open");
+      const inPortal = () => body.classList.contains("is-portal-view");
+      const desktop = () => ctx.desktopWorkbench.matches;
+      const dockTiming = ctx.motion.springTiming(.28, 1);
+      topbar.classList.add("e01-native-dock");
+      topbar.style.setProperty("--e01-dock-time", dockTiming.duration + "ms");
+      topbar.style.setProperty("--e01-dock-ease", dockTiming.easing);
+
+      // The sentinel is part of the natural hero button, never a fixed proxy.
+      const sentinel = document.createElement("span");
+      sentinel.className = "e01-dock-sentinel";
+      sentinel.setAttribute("aria-hidden", "true");
+      vaHero.append(sentinel);
+      const garageSentinel = document.createElement("span");
+      garageSentinel.className = "e01-garage-sentinel";
+      garageSentinel.setAttribute("aria-hidden", "true");
+      document.getElementById("garageView")?.prepend(garageSentinel);
+
+      let mobileObserver;
+      let garageObserver;
+      let lastMargin = null;
+      let above = false;
+      let garageScrolled = false;
+      const applyThreshold = () => {
+        if (desktop() || inPortal() || overlayOpen()) return;
+        const garage = ctx.garage.isActive();
+        const docked = above && !garage;
+        body.classList.toggle("s1-docked", docked);
+        body.classList.toggle("va-scrolled", garage && garageScrolled);
+        const tab = docked ? 0 : -1;
+        if (searchInput.tabIndex !== tab) searchInput.tabIndex = tab;
       };
-      const overlayOpen = () => document.body.classList.contains("search-overlay-open");
+      const observeThreshold = () => {
+        if (!("IntersectionObserver" in window)) return;
+        if (desktop()) {
+          mobileObserver?.disconnect();
+          garageObserver?.disconnect();
+          lastMargin = null;
+          return;
+        }
+        const edge = topbarObserverMargin();
+        if (lastMargin === edge) return;
+        lastMargin = edge;
+        mobileObserver?.disconnect();
+        garageObserver?.disconnect();
+        mobileObserver = new IntersectionObserver(entries => {
+          above = Boolean(isAboveBand(entries.at(-1)));
+          applyThreshold();
+        }, {root: appScrollEl, rootMargin: "-" + edge + "px 0px 0px", threshold: 0});
+        mobileObserver.observe(sentinel);
+        if (garageSentinel.isConnected) {
+          garageObserver = new IntersectionObserver(entries => {
+            garageScrolled = Boolean(isAboveBand(entries.at(-1)));
+            applyThreshold();
+          }, {root: appScrollEl, rootMargin: "-" + (edge + 4) + "px 0px 0px", threshold: 0});
+          garageObserver.observe(garageSentinel);
+        }
+      };
 
-      let phase = "s0";   // s0 | morph | s1
-      let slot = null;
-      let carrier = null;
-      let vaRaf = 0;
-      let dockProgress = 0;
-      let dockBasis = null;
-
-      const measureDockBasis = () => {
-        const scrollTop = appScrollEl.scrollTop;
-        const hero = vaHero.getBoundingClientRect();
+      // The desktop workbench uses its existing inline-search geometry.
+      // Register this listener only at desktop widths; mobile lookup never reads
+      // scrollTop or element rectangles from an appScroll scroll event.
+      let desktopFrame = 0;
+      const desktopSearchLayout = () => {
+        desktopFrame = 0;
+        if (!desktop() || inPortal() || overlayOpen()) return;
+        const scrolled = appScrollEl.scrollTop > 4;
+        if (ctx.garage.isActive()) {
+          body.classList.toggle("va-scrolled", scrolled);
+          body.classList.remove("va-toolbar-stuck", "va-search-docked");
+          return;
+        }
         const bar = topbar.getBoundingClientRect();
-        const icon = vaHero.querySelector("svg");
-        const caption = vaHero.querySelector("span");
-        const iconRect = icon?.getBoundingClientRect();
-        const captionRect = caption?.getBoundingClientRect();
-        const iconStyle = icon ? getComputedStyle(icon) : null;
-        const captionStyle = caption ? getComputedStyle(caption) : null;
-        dockBasis = {
-          x: hero.left, y: hero.top + scrollTop, width: hero.width, height: hero.height,
-          barTop: bar.top, barBottom: bar.bottom,
-          titleBottom: lookupTitle ? lookupTitle.getBoundingClientRect().bottom + scrollTop : Infinity,
-          icon, iconOffset: iconRect ? iconRect.left - hero.left : 12,
-          iconWidth: iconStyle?.width, iconHeight: iconStyle?.height, sourceIconH: iconRect?.height || 20,
-          caption: caption?.textContent, textOffset: captionRect ? captionRect.left - hero.left : 32,
-          captionFont: captionStyle?.font, captionSize: captionStyle?.fontSize,
-          captionWeight: captionStyle?.fontWeight, captionFamily: captionStyle?.fontFamily,
-          captionColor: captionStyle?.color, captionTracking: captionStyle?.letterSpacing,
-          captionWidth: captionRect?.width || 150
-        };
-        measureSlot();
-      };
-
-      const heroRect = () => vaHero.getBoundingClientRect();
-
-      const syncBrandVisibility = (bar, docking = false, anchor = null) => {
-        if (!lookupTitle) return;
-        const visible = topbar.classList.contains("has-passed-title");
-        const titlePassed = lookupTitle.getBoundingClientRect().bottom <= bar.top + (visible ? 16 : 6);
-        const searchIsDocking = docking || (anchor || heroRect()).bottom <= bar.bottom + (visible ? EXIT_EDGE : ENTER_EDGE);
-        topbar.classList.toggle("has-passed-title", titlePassed && searchIsDocking);
-      };
-
-      // Keep the search against the logo, with space reserved for the utility buttons.
-      const measureSlot = () => {
-        const track = searchTrackEl.getBoundingClientRect();
-        const brand = brandEl.getBoundingClientRect();
-        const actions = actionsEl.getBoundingClientRect();
-        const padLeft = parseFloat(getComputedStyle(searchInput).paddingInlineStart) || 0;
-        const icon = searchContentEl.querySelector(".search-icon");
-        const availableLeft = Math.max(track.left, brand.right + 4);
-        const availableRight = Math.min(track.right, actions.left - 4);
-        const width = Math.min(184, Math.max(1, availableRight - availableLeft));
-        const left = availableLeft;
-        const desktop = ctx.desktopWorkbench.matches;
-        slot = {
-          left: desktop ? track.left : left,
-          top: track.top,
-          width: desktop ? track.width : width,
-          height: track.height,
-          contentShift: Math.max(0, left - track.left),
-          contentRight: Math.max(0, track.right - left - width),
-          iconLeft: parseFloat(getComputedStyle(icon).left) || 10,
-          iconH: icon.getBoundingClientRect().height || 20,
-          textPad: padLeft
-        };
-      };
-
-      const applyRestGeometry = () => {
-        if (!slot) return;
-        searchTrackEl.style.setProperty("--content-shift", `${slot.contentShift.toFixed(2)}px`);
-        searchTrackEl.style.setProperty("--content-right", `${slot.contentRight.toFixed(2)}px`);
-      };
-      const clearRestGeometry = () => {
-        ["--content-shift", "--content-right"].forEach(prop => searchTrackEl.style.removeProperty(prop));
-      };
-
-      // ---- Dock carrier: one search box riding hero ⇄ topbar slot ----
-      const dropCarrier = () => {
-        if (!carrier) return;
-        carrier.el.remove();
-        carrier = null;
-      };
-
-      const buildCarrier = () => {
-        if (carrier) return carrier;
-        const el = document.createElement("div");
-        el.className = "e01-dock";
-        el.setAttribute("aria-hidden", "true");
-        const box = document.createElement("div");
-        box.className = "e01-dock-box";
-        const paper = document.createElement("div");
-        paper.className = "e01-dock-paper";
-        const source = dockBasis;
-        const canvasWidth = Math.max(1, source.width, slot.width);
-        const canvasHeight = Math.max(1, source.height, slot.height);
-        paper.style.width = canvasWidth + "px";
-        paper.style.height = canvasHeight + "px";
-        box.appendChild(paper);
-        const icon = source.icon ? source.icon.cloneNode(true) : document.createElement("span");
-        icon.classList.add("e01-dock-icon");
-        if (source.icon) {
-          icon.style.width = source.iconWidth;
-          icon.style.height = source.iconHeight;
-        }
-        const big = document.createElement("span");
-        big.className = "e01-dock-big";
-        big.textContent = source.caption || "搜索车辆、品牌或现实原型";
-        if (source.captionFont) big.style.font = source.captionFont;
-        else {
-          big.style.fontSize = source.captionSize;
-          big.style.fontWeight = source.captionWeight;
-          big.style.fontFamily = source.captionFamily;
-        }
-        big.style.color = source.captionColor;
-        big.style.letterSpacing = source.captionTracking;
-        const small = document.createElement("span");
-        small.className = "e01-dock-small";
-        small.textContent = searchInput.value || searchInput.placeholder || "车名/品牌/原型";
-        box.append(icon, big, small);
-        el.appendChild(box);
-        document.body.appendChild(el);
-        carrier = {
-          el, box, paper, icon, big, small, canvasWidth, canvasHeight,
-          sourceIconH: source.sourceIconH, iconOffset: source.iconOffset, textOffset: source.textOffset,
-          bigWidth: source.captionWidth, rect: null
-        };
-        return carrier;
-      };
-
-      const paintDock = (rawQ, hero) => {
-        if (!carrier || !slot) return;
-        const q = clamp01(rawQ);
-        dockProgress = q;
-        const size = clamp01(q / .70);
-        const x = lerp(hero.left, slot.left, size);
-        const w = Math.max(1, lerp(hero.width, slot.width, size));
-        const startY = slot.top + 112;
-        const y = lerp(startY, slot.top, size);
-        const h = Math.max(1, lerp(hero.height, slot.height, size));
-        carrier.rect = { left: x, top: y, width: w, height: h, right: x + w, bottom: y + h };
-        carrier.box.style.transform = "translate3d(" + x.toFixed(3) + "px," + y.toFixed(3) + "px,0)";
-        carrier.paper.style.clipPath = "inset(0 " + Math.max(0, carrier.canvasWidth - w).toFixed(3) + "px " +
-          Math.max(0, carrier.canvasHeight - h).toFixed(3) + "px 0 round " + (h / 2).toFixed(3) + "px)";
-        carrier.paper.style.opacity = seg(0, .16, q).toFixed(3);
-
-        const labelInset = lerp(carrier.iconOffset, slot.iconLeft, size);
-        const centerY = h / 2;
-        carrier.icon.style.transform = `translate3d(${labelInset.toFixed(2)}px, ${(centerY - carrier.sourceIconH / 2).toFixed(2)}px, 0)`;
-        const textInset = lerp(carrier.textOffset, slot.textPad, size);
-        carrier.big.style.transform = `translate3d(${textInset.toFixed(2)}px, ${centerY.toFixed(2)}px, 0) translateY(-50%)`;
-        carrier.big.style.opacity = (1 - seg(0.18, 0.64, q)).toFixed(3);
-        const clippedWidth = Math.max(0, carrier.bigWidth + textInset + 6 - w);
-        carrier.big.style.clipPath = `inset(0 ${clippedWidth.toFixed(2)}px 0 0)`;
-        const shortFade = seg(0.28, 0.74, q);
-        const shortY = lerp(centerY, slot.top + slot.height / 2 - y, shortFade);
-        const shortX = lerp(textInset, slot.left + slot.textPad - x, shortFade);
-        carrier.small.style.transform = `translate3d(${shortX.toFixed(2)}px, ${shortY.toFixed(2)}px, 0) translateY(-50%)`;
-        carrier.small.style.opacity = shortFade.toFixed(3);
-
-        document.body.classList.toggle("s1-catch", q > 0.08);
-        // Both magnifiers share the slot geometry once the size curve ends.
-        const handoff = seg(.70, .98, q);
-        carrier.el.style.opacity = String(1 - handoff);
-        searchTrackEl.style.opacity = String(handoff);
-        searchContentEl.style.pointerEvents = "none";
-      };
-
-      const hitsCarrier = event => {
-        const rect = carrier?.rect;
-        return rect?.width > 0 && event.clientX >= rect.left && event.clientX <= rect.right &&
-          event.clientY >= rect.top && event.clientY <= rect.bottom;
-      };
-      let dockPress = null;
-      // Remember where the gesture started. The search box can land before
-      // pointerup, while a native pan cancels the press without opening search.
-      document.addEventListener("pointerdown", event => {
-        if (!event.isPrimary || event.button !== 0) return;
-        dockPress = { hits: Boolean(carrier && hitsCarrier(event)), x: event.clientX, y: event.clientY };
-      }, { capture: true, passive: true });
-      document.addEventListener("pointercancel", () => { dockPress = null; }, { capture: true, passive: true });
-      document.addEventListener("click", event => {
-        if (!event.detail) return;
-        const press = dockPress;
-        dockPress = null;
-        if (event.defaultPrevented || overlayOpen() || ctx.overlays.getOpenLayer()) return;
-        const tapOnSearch = press
-          ? press.hits && Math.hypot(event.clientX - press.x, event.clientY - press.y) <= 10
-          : hitsCarrier(event);
-        if (!tapOnSearch) return;
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        if (phase === "s0" || dockProgress < 0.35) vaHero.click();
-        else searchInput.focus({ preventScroll: true });
-      }, { capture: true });
-
-      const settleDocked = () => {
-        dockProgress = 1;
-        phase = "s1";
-        searchInput.tabIndex = 0;
-        dropCarrier();
-        document.body.classList.remove("s1-catch");
-        document.body.classList.add("s1-docked", "va-scrolled");
-        searchTrackEl.style.removeProperty("opacity");
-        searchContentEl.style.removeProperty("pointer-events");
-        applyRestGeometry();
-        vaHero.style.visibility = "hidden";
-      };
-
-      const settleUndocked = () => {
-        dockProgress = 0;
-        phase = "s0";
-        searchInput.tabIndex = -1;
-        dropCarrier();
-        document.body.classList.remove("s1-catch", "s1-docked", "va-scrolled", "va-search-docked");
-        searchTrackEl.style.removeProperty("opacity");
-        searchContentEl.style.removeProperty("pointer-events");
-        clearRestGeometry();
-        resetDesktopLayoutCache();
-        vaHero.style.visibility = "";
-      };
-
-      const enterMorph = (q, anchor) => {
-        if (phase !== "morph" || !carrier) {
-          phase = "morph";
-          searchInput.tabIndex = 0;
-          applyRestGeometry();
-          document.body.classList.remove("s1-docked", "va-scrolled");
-          vaHero.style.visibility = "hidden";
-          buildCarrier();
-        }
-        paintDock(q, anchor);
-      };
-
-      let dLeft = "";
-      let dTop = "";
-      let dWidth = "";
-      let dScrolled = null;
-      let dDocked = null;
-      let dToolbarStuck = null;
-      let dPassedTitle = null;
-
-      function resetDesktopLayoutCache() {
-        dLeft = dTop = dWidth = "";
-        dScrolled = dDocked = dToolbarStuck = dPassedTitle = null;
-      }
-
-      const desktopSearchLayout = bar => {
-        const frame = heroRect();
+        const frame = vaHero.getBoundingClientRect();
         const dockedTop = (bar.height - frame.height) / 2;
         const top = Math.max(dockedTop, frame.top - bar.top);
-        const scrolled = appScrollEl.scrollTop > 4;
         const docked = top <= dockedTop + 4;
-        const nextLeft = (frame.left - bar.left).toFixed(1) + "px";
-        const nextTop = top.toFixed(2) + "px";
-        const nextWidth = frame.width.toFixed(1) + "px";
-        if (nextLeft !== dLeft) { searchTrackEl.style.setProperty("--workspace-search-left", dLeft = nextLeft); }
-        if (nextTop !== dTop) { searchTrackEl.style.setProperty("--workspace-search-y", dTop = nextTop); }
-        if (nextWidth !== dWidth) { searchTrackEl.style.setProperty("--workspace-search-width", dWidth = nextWidth); }
+        const passed = lookupTitle && lookupTitle.getBoundingClientRect().bottom <= bar.bottom + 8;
+        const stuck = scrolled && toolbarEl && toolbarEl.getBoundingClientRect().top <= bar.bottom + 1;
+        searchTrackEl.style.setProperty("--workspace-search-left", (frame.left - bar.left).toFixed(1) + "px");
+        searchTrackEl.style.setProperty("--workspace-search-y", top.toFixed(2) + "px");
+        searchTrackEl.style.setProperty("--workspace-search-width", frame.width.toFixed(1) + "px");
         if (searchInput.tabIndex !== 0) searchInput.tabIndex = 0;
-        if (scrolled !== dScrolled) document.body.classList.toggle("va-scrolled", dScrolled = scrolled);
-        if (docked !== dDocked) document.body.classList.toggle("va-search-docked", dDocked = docked);
-        const stuck = scrolled && !!toolbarEl && toolbarEl.getBoundingClientRect().top <= bar.bottom + 1;
-        if (stuck !== dToolbarStuck) document.body.classList.toggle("va-toolbar-stuck", dToolbarStuck = stuck);
-        if (lookupTitle) {
-          const passed = lookupTitle.getBoundingClientRect().bottom <= bar.bottom + 8;
-          if (passed !== dPassedTitle) topbar.classList.toggle("has-passed-title", dPassedTitle = passed);
-        } else {
-          syncBrandVisibility(bar, docked);
-        }
+        body.classList.toggle("va-scrolled", scrolled);
+        body.classList.toggle("va-search-docked", docked);
+        body.classList.toggle("va-toolbar-stuck", Boolean(stuck));
+        topbar.classList.toggle("has-passed-title", Boolean(passed));
       };
-
-      const syncDock = () => {
-        vaRaf = 0;
-        if (document.body.classList.contains("is-portal-view") || overlayOpen()) return;
-        if (ctx.garage.isActive()) {
-          resetDesktopLayoutCache();
-          document.body.classList.toggle("va-scrolled", appScrollEl.scrollTop > 4);
-          document.body.classList.remove("va-toolbar-stuck", "va-search-docked");
-          return;
-        }
-        if (ctx.desktopWorkbench.matches) { desktopSearchLayout(topbar.getBoundingClientRect()); return; }
-        if (!dockBasis) measureDockBasis();
-        const {x, y, width, height, barTop, barBottom, titleBottom} = dockBasis;
-        const scrollTop = appScrollEl.scrollTop;
-        const hero = {left: x, top: y - scrollTop, width, height};
-        const q = clamp01((slot.top + 112 - hero.top) / 150);
-        const shown = topbar.classList.contains("has-passed-title");
-        topbar.classList.toggle("has-passed-title",
-          titleBottom - scrollTop <= barTop + (shown ? 16 : 6) &&
-          (q > .20 || hero.top + height <= barBottom + (shown ? EXIT_EDGE : ENTER_EDGE)));
-        if (q <= 0 || (ctx.reducedMotion.matches && q < .5)) {
-          if (phase !== "s0") settleUndocked();
-        } else if (q >= 1 || ctx.reducedMotion.matches) {
-          if (phase !== "s1") settleDocked();
-        } else enterMorph(q, hero);
+      const scheduleDesktop = () => {
+        if (!desktopFrame) desktopFrame = requestAnimationFrame(desktopSearchLayout);
       };
-      const scheduleDockSync = () => {
-        if (!document.body.classList.contains("is-portal-view") && !vaRaf) vaRaf = requestAnimationFrame(syncDock);
-      };
-
       const restoreDockState = () => {
-        if (document.body.classList.contains("is-portal-view") || overlayOpen()) return;
-        if (ctx.garage.isActive()) {
-          resetDesktopLayoutCache();
-          document.body.classList.toggle("va-scrolled", appScrollEl.scrollTop > 4);
-          document.body.classList.remove("va-toolbar-stuck", "va-search-docked");
-          return;
+        if (inPortal() || overlayOpen()) return;
+        observeThreshold();
+        if (desktop()) {
+          body.classList.remove("s1-docked");
+          scheduleDesktop();
+        } else {
+          topbar.classList.remove("has-passed-title");
+          body.classList.remove("va-toolbar-stuck", "va-search-docked");
+          applyThreshold();
         }
-        const bar = topbar.getBoundingClientRect();
-        if (ctx.desktopWorkbench.matches) {
-          settleUndocked();
-          desktopSearchLayout(bar);
-          return;
-        }
-        document.body.classList.remove("va-toolbar-stuck", "va-search-docked");
-        measureDockBasis();
-        syncDock();
-        // Closing the overlay clears its inline geometry even when the scroll remains docked.
-        if (phase === "s1") applyRestGeometry();
       };
-
-      let scrollWarmTimer = 0;
-      appScrollEl.addEventListener("scroll", () => {
-        scheduleDockSync();
-        ctx.drawer.cancelVisibleWarm?.();
-        clearTimeout(scrollWarmTimer);
-        scrollWarmTimer = setTimeout(() => ctx.drawer.scheduleVisibleWarm?.(120), 550);
-      }, { passive: true });
-
-      ctx.desktopWorkbench.addEventListener("change", restoreDockState);
-      const invalidateDock = () => {
-        if (overlayOpen()) return;
-        dockBasis = null;
-        if (carrier) dropCarrier();
-        scheduleDockSync();
+      const bindWidth = () => {
+        appScrollEl.removeEventListener("scroll", scheduleDesktop);
+        if (desktop()) appScrollEl.addEventListener("scroll", scheduleDesktop, {passive: true});
+        restoreDockState();
       };
+      ctx.desktopWorkbench.addEventListener("change", bindWidth);
+      let dockViewportWidth = window.innerWidth;
+      window.addEventListener("resize", () => {
+        if (window.innerWidth === dockViewportWidth) return;
+        dockViewportWidth = window.innerWidth;
+        restoreDockState();
+      }, {passive: true});
       if ("ResizeObserver" in window) {
-        const observer = new ResizeObserver(invalidateDock);
-        observer.observe(vaHero);
-        observer.observe(topbar);
+        const dimension = new WeakMap();
+        const ro = new ResizeObserver(entries => {
+          let changed = false;
+          for (const entry of entries) {
+            const size = (entry.borderBoxSize?.[0]?.inlineSize ?? entry.contentRect.width) + ":" +
+              (entry.borderBoxSize?.[0]?.blockSize ?? entry.contentRect.height);
+            if (dimension.get(entry.target) !== size) {
+              dimension.set(entry.target, size);
+              changed = true;
+            }
+          }
+          if (changed) restoreDockState();
+        });
+        ro.observe(topbar);
+        ro.observe(actionsEl);
       }
-      window.addEventListener("resize", invalidateDock, { passive: true });
-
+      appScrollEl.addEventListener("scrollend", () => ctx.drawer.scheduleVisibleWarm?.(650), {passive: true});
+      const restoreAfterSearch = () => restoreDockState();
       ctx.searchDock = {
-        getHeroAnchor() {
-          if (!dockBasis) return null;
-          return { left: dockBasis.x, top: dockBasis.y - appScrollEl.scrollTop,
-            width: dockBasis.width, height: dockBasis.height };
-        },
-        readTakeOver() {
-          return carrier && {
-            rect: carrier.rect,
-            icon: carrier.icon.getBoundingClientRect(),
-            labelFrames: [carrier.big, carrier.small].map(label => ({
-              left: label.getBoundingClientRect().left,
-              opacity: Number(label.style.opacity)
-            }))
-          };
-        },
-        takeOver() {
-          dropCarrier();
-          document.body.classList.remove("s1-catch");
-          searchTrackEl.style.removeProperty("opacity");
-          searchContentEl.style.removeProperty("pointer-events");
-          applyRestGeometry();
-        },
-        restGeometry() {
-          // Side slots are translated by the search overlay. Measure the compact
-          // destination in layout coordinates while that visual motion stays intact.
-          const brandTransform = brandEl.style.transform;
-          const actionsTransform = actionsEl.style.transform;
-          brandEl.style.transform = "none";
-          actionsEl.style.transform = "none";
-          measureSlot();
-          brandEl.style.transform = brandTransform;
-          actionsEl.style.transform = actionsTransform;
-          return { shift: slot.contentShift, right: slot.contentRight };
-        },
-        resumeAfterSearch() {
-          if (phase === "s1" && slot) applyRestGeometry();
-          if (dockBasis) scheduleDockSync();
-          else requestAnimationFrame(restoreDockState);
-        },
+        getHeroAnchor: () => vaHero.getBoundingClientRect(),
+        readTakeOver: () => null,
+        takeOver() {},
+        restGeometry: () => ({shift: 0, right: 0}),
+        resumeAfterSearch: restoreAfterSearch,
         restore: restoreDockState
       };
+      bindWidth();
 
       if (ctx.garage.isActive()) restoreDockState();
       ctx.syncLookupLayout = () => {

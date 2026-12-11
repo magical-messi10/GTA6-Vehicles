@@ -51,6 +51,8 @@
     let allBrandsSignature = "";
     const brandDirectories = new Map();
     const mobileBrands = matchMedia("(max-width: 720px)");
+    const wideBrandGrid = matchMedia("(min-width: 1100px)");
+    const narrowBrandDirectory = matchMedia("(max-width: 355px)");
     let brandDirectoryOpen = false;
     let sheetSpring;
     const directoryPositions = { game: 0, real: 0 };
@@ -137,6 +139,34 @@
       else setTimeout(run, 250);
     }
 
+    // Mirror the existing grid breakpoints; row tagging needs no geometry read on select.
+    function syncBrandPeers(rail, directory) {
+      function dimRow(container, columns) {
+        let index = 0;
+        let selected = null;
+        const positions = [];
+        for (const node of container.children) {
+          if (!node.hasAttribute("data-brand-key")) {
+            // Mobile directory headings span the complete grid and start a new row.
+            index = Math.ceil(index / columns) * columns;
+            continue;
+          }
+          if (node.hidden) {
+            if (node.hasAttribute("data-brand-peer")) node.removeAttribute("data-brand-peer");
+            continue;
+          }
+          const row = Math.floor(index++ / columns);
+          positions.push([node, row]);
+          if (node.getAttribute("aria-pressed") === "true") selected = row;
+        }
+        for (const [node, row] of positions) {
+          node.toggleAttribute("data-brand-peer", row === selected && node.getAttribute("aria-pressed") !== "true");
+        }
+      }
+      if (rail.firstElementChild) dimRow(rail.firstElementChild, mobileBrands.matches ? 4 : wideBrandGrid.matches ? 2 : 8);
+      dimRow(directory, mobileBrands.matches ? 4 : wideBrandGrid.matches || narrowBrandDirectory.matches ? 3 : 4);
+    }
+
     function renderBrandOptions() {
       const mode = ctx.state.brandMode;
       const group = brandModes[mode];
@@ -217,6 +247,7 @@
           if (!tile.hidden) updateTile(tile, false);
         }
       }
+      syncBrandPeers(rail, all);
       if (focusKey && (fromDirectory || !focused.isConnected)) {
         const target = fromDirectory && brandDirectoryOpen ? all : rail;
         const tile = Array.from(target.querySelectorAll("[data-brand-key]")).find(item => !item.hidden && item.dataset.brandKey === focusKey);
@@ -226,7 +257,7 @@
 
     function bindBrandEvents() {
       const surface = document.documentElement.style;
-      const timing = ctx.motion.springTiming(.36);
+      const timing = ctx.motion.springTiming(.30, .78);
       surface.setProperty("--brand-badge-duration", timing.duration + "ms");
       surface.setProperty("--brand-badge-ease", timing.easing);
       const segmentTiming = ctx.motion.springTiming(.30, .94);
@@ -337,6 +368,8 @@
         renderBrandOptions();
       }
       mobileBrands.addEventListener("change", syncDirectoryBreakpoint);
+      wideBrandGrid.addEventListener("change", () => syncBrandPeers(rail, all));
+      narrowBrandDirectory.addEventListener("change", () => syncBrandPeers(rail, all));
       if ("ResizeObserver" in window) new ResizeObserver(syncDirectoryBreakpoint).observe(document.documentElement);
       directory.addEventListener("keydown", event => {
         if (event.key === "Escape") {

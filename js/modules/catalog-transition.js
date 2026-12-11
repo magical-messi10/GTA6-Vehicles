@@ -7,16 +7,24 @@
     const viewport = document.getElementById("appScroll");
     const chrome = document.getElementById("appTopbar");
     let outgoing = null;
+    let outgoingState = null;
     let incoming = [];
     let entryObserver = null;
 
     function clear() {
       entryObserver?.disconnect();
       entryObserver = null;
+      outgoingState?.motion?.cancel();
       outgoing?.remove();
       outgoing = null;
+      outgoingState = null;
       for (const motion of incoming) motion.cancel();
       incoming = [];
+    }
+
+    function storyIdentity() {
+      const mode = ctx.state.brandMode;
+      return mode + ":" + (ctx.state.brandFilters[mode] || "");
     }
 
     function captureStory(root) {
@@ -30,12 +38,27 @@
       const groups = grouped ? Array.from(oldRoot.children) : [];
       const visible = grouped ? [...ctx.motion.gridsInViewport(groups, top, scroller.bottom)] : [];
       return {
-        brandStory: true, oldRoot, bounds, scroller, top, scroll: viewport.scrollTop,
+        brandStory: true, oldRoot, bounds, scroller, top, scroll: viewport.scrollTop, identity: storyIdentity(),
         groups, visible: new Set(visible), originTop: visible[0]?.getBoundingClientRect().top ?? bounds.top
       };
     }
 
     function retainStory(story, root) {
+      const previous = outgoingState;
+      // On a quick A → B → A, the same decoded A cards re-enter. Catch their
+      // current outgoing pose instead of shielding B then restarting A at zero.
+      if (previous && previous.identity === storyIdentity() && Math.abs(previous.scroll - story.scroll) < 2) {
+        const elapsed = Number(previous.motion?.currentTime ?? 0);
+        const progress = Math.min(1, Math.max(0, (elapsed - previous.delay) / 140));
+        if (progress < 1) {
+          const keys = Array.from(outgoing.querySelectorAll(".lookup-card")).slice(0, 5)
+            .filter(card => {
+              const photo = card.querySelector(".card-visual img");
+              return photo?.complete && photo.naturalWidth;
+            }).map(card => card.dataset.cardKey);
+          story.recatch = { keys: new Set(keys), opacity: 1 - progress, y: -4 * progress };
+        }
+      }
       clear();
       if (!story.oldRoot || story.scroller.bottom <= story.top || story.bounds.bottom < story.top) return;
       const { oldRoot, bounds, scroller, top } = story;
@@ -59,26 +82,46 @@
       // Attach once the new container is mounted, preserving its existing CSS scope.
       story.attachOutgoing = () => root.append(layer);
       outgoing = layer;
+      outgoingState = {identity: story.identity, scroll: story.scroll, motion: null, delay: 0};
     }
 
     function playStory(root, story) {
       if (ctx.reducedMotion.matches) return;
       story.attachOutgoing?.();
       const timing = ctx.motion.springTiming(.40);
-      if (outgoing) {
-        const layer = outgoing;
+      const layer = outgoing;
+      const lead = layer ? 34 : 0;
+      function fadeOutgoing() {
+        if (!layer || outgoing !== layer) return;
         const exit = layer.animate([
           {opacity: 1, transform: "translate3d(0,0,0)"},
           {opacity: 0, transform: "translate3d(0,-4px,0)"}
-        ], {duration: 140, easing: "linear", fill: "both"});
-        exit.onfinish = () => { layer.remove(); if (outgoing === layer) outgoing = null; };
+        ], {duration: 140, delay: lead + 25, easing: "linear", fill: "both"});
+        outgoingState.motion = exit;
+        outgoingState.delay = lead + 25;
+        exit.onfinish = () => {
+          layer.remove();
+          if (outgoing === layer) {
+            outgoing = null;
+            outgoingState = null;
+          }
+        };
       }
-      const lead = outgoing ? 34 : 0;
       const enter = subjects => {
-        incoming = subjects.map((card, i) => card.animate([
-          {opacity: 0, transform: "translate3d(0,12px,0) scale(.98)"},
-          {opacity: 1, transform: "translate3d(0,0,0) scale(1)"}
-        ], {...timing, delay: lead + i * 12, fill: "backwards"}));
+        incoming = subjects.flatMap((card, i) => {
+          // Leave entry response, delay, and displacement alone. Only the photo zooms.
+          const options = {...timing, delay: lead + i * 12, fill: "backwards"};
+          const returning = story.recatch?.keys.has(card.dataset.cardKey) ? story.recatch : null;
+          const entrance = card.animate([
+            {opacity: returning?.opacity ?? 0, transform: "translate3d(0," + (returning?.y ?? 12) + "px,0)"},
+            {opacity: 1, transform: "translate3d(0,0,0)"}
+          ], options);
+          const photo = card.querySelector(".card-visual");
+          return photo && !returning ? [entrance, photo.animate([
+            {transform: "scale(.975)"}, {transform: "scale(1)"}
+          ], options)] : [entrance];
+        });
+        fadeOutgoing();
       };
       const cards = Array.from(root.firstElementChild?.querySelectorAll(".lookup-card") || []);
       if (!cards.length) {
@@ -86,12 +129,14 @@
       } else if (story.scroll <= 140 || !("IntersectionObserver" in window)) {
         enter(cards.slice(0, 5));
       } else {
-        entryObserver = new IntersectionObserver(entries => {
-          entryObserver?.disconnect();
+        const observer = new IntersectionObserver(entries => {
+          if (entryObserver !== observer) return;
+          observer.disconnect();
           entryObserver = null;
           enter(entries.filter(e => e.isIntersecting).slice(0, 5).map(e => e.target));
         }, {root: viewport});
-        for (const card of cards) entryObserver.observe(card);
+        entryObserver = observer;
+        for (const card of cards) observer.observe(card);
       }
     }
 

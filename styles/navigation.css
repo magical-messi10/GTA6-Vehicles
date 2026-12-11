@@ -395,7 +395,6 @@ body.search-overlay-open .topbar {
 .search-overlay {
   position: fixed;
   inset: 0;
-  height: 100lvh;
   z-index: 38;
   pointer-events: none;
   --so-fg: var(--ink-primary);
@@ -602,3 +601,35 @@ html[data-focus-input="pointer"] .topbar .search-input:focus-visible { outline: 
 
 /* Fixed-size rounded carriers: only their clip and translation change. */
 .e01-flight-paper, .e01-dock-paper { background: color-mix(in srgb, var(--paper-canvas) 82%, transparent); border: 0; will-change: transform, opacity, clip-path; }
+
+/* Native E01 search scene: open geometry is established once before focus. */
+@media (max-width: 1099px) {
+  body.search-overlay-open #appTopbar #searchContent {
+    left: 0;
+    right: var(--e01-search-end-reserve, 56px);
+  }
+  body.search-overlay-open #appTopbar :is(#brandHome, #actionsSlot, #cancelSlot),
+  body.search-overlay-open .lookup-intro-heading {
+    transition: none;
+  }
+}
+body .e01-flight-line {
+  border: 0;
+  transform-origin: left center;
+  will-change: transform, opacity;
+}
+@media (max-width: 1099px) {
+  body.search-overlay-open #appTopbar.e01-native-dock #searchContent {
+    background: transparent;
+    border: 0;
+    z-index: 1;
+  }
+}
+.e01-search-native-rule {
+  position: absolute;
+  inset: auto var(--e01-search-end-reserve, 56px) 0 0;
+  height: 0.5px;
+  background: var(--e01-search-rule, rgba(60, 60, 67, 0.17));
+  transform-origin: left center;
+  pointer-events: none;
+}
