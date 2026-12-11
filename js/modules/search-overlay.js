@@ -391,6 +391,7 @@
     const noMove = "translate3d(0,0,0)";
     const visible = { opacity: 1 };
     const hidden = { opacity: 0 };
+    const contentExitMs = 80;
     const readBox = el => {
       const { left, top, width, height } = el.getBoundingClientRect();
       return { left, top, width, height };
@@ -401,7 +402,6 @@
     let motionVersion = 0;
     let pressedHero = null;
     let pendingHero = null;
-    let returnBridge = null;
 
     function readHeroOrigin() {
       if (!vaHero) return null;
@@ -455,28 +455,9 @@
       ) };
     }
 
-    function makeStraightRule(from, to, fromHero) {
-      if (from.width < 2 || to.width < 2 || !to.height) return null;
-      const rule = document.createElement("span");
-      rule.className = "e01-search-native-rule";
-      rule.setAttribute("aria-hidden", "true");
-      searchTrack.prepend(rule);
-      const x = fromHero ? 0 : from.left - to.left;
-      const y = fromHero ? 0 : from.top + from.height - to.top - to.height;
-      const tail = " scaleX(" + (fromHero ? 1 : from.width / to.width) + ")";
-      const spec = {
-        el: rule,
-        a: { opacity: fromHero ? 0 : 1, transform: move(x, y, tail) },
-        b: { opacity: 1, transform: noMove + " scaleX(1)" },
-        ruleAnchor: {x, y, tail},
-        heroRule: fromHero
-      };
-      return {el: rule, spec};
-    }
     function createScene(origin) {
       const cancelWidth = cancelSlot.getBoundingClientRect().width || 48;
       const compactIcon = readBox(liveIcon);
-      const compactRect = readBox(searchContent);
       savedAppScrollTop = appScrollEl?.scrollTop || 0;
       // The viewport target below is the first and only read of the final layout.
       // Reserve cancel space once here, and leave it untouched until teardown.
@@ -492,29 +473,27 @@
       const originMove = move(originDx, originDy);
       const centeredRest = "translate3d(0,-50%,0)";
       const specs = [
-        { el: tint, a: hidden, b: visible, revealAt: .13 },
-        { el: searchScroll, a: { opacity: 0, transform: move(0, 7) }, b: { opacity: 1, transform: noMove }, revealAt: .53 },
+        { el: tint, a: hidden, b: visible, curtain: true },
+        { el: searchScroll, a: { opacity: 0, transform: move(0, 7) }, b: { opacity: 1, transform: noMove }, contentPlane: true },
         { el: regionRecentSearch, a: { opacity: 0, transform: move(0, 12) }, b: { opacity: 1, transform: noMove }, revealAt: .24 },
         { el: regionRecentViewed, a: { opacity: 0, transform: move(0, 12) }, b: { opacity: 1, transform: noMove }, revealAt: .32 },
-        { el: brandSlot, a: { opacity: 1, transform: noMove }, b: { opacity: 0, transform: move(-18, 0, " scale(.93)") }, exitBy: .56 },
-        { el: actionsSlot, a: { opacity: 1, transform: noMove }, b: { opacity: 0, transform: move(16, 0, " scale(.94)") }, exitBy: .56 },
-        { el: cancelSlot, a: { opacity: 0, transform: "translate3d(8px,-50%,0)" }, b: { opacity: 1, transform: centeredRest }, revealAt: .26 },
+        { el: brandSlot, a: visible, b: hidden, exitBy: .56 },
+        { el: actionsSlot, a: visible, b: hidden, navRail: true },
+        { el: cancelSlot, a: { opacity: 0, transform: "translate3d(8px,-50%,0)" }, b: { opacity: 1, transform: centeredRest }, cancelAction: true },
         { el: searchContent, a: { opacity: origin ? 0 : 1, transform: originMove },
           b: { opacity: 1, transform: noMove }, entersHero: Boolean(origin), liveControl: true }
       ];
-      const rule = makeStraightRule(origin?.rect || compactRect, rect, Boolean(origin));
-      if (rule) specs.push(rule.spec);
       if (carrier) {
         specs.push({ el: carrier.fg, a: { opacity: 1, transform: noMove },
           b: { opacity: 0, transform: move(carrier.dx, carrier.dy) }, heroCarrier: true, carrierIcon: true });
         specs.push({ el: carrier.icon, a: { transform: "scale(1)" }, b: { transform: "scale(" + carrier.iconScale + ")" }, heroCapsuleMotion: true });
         specs.push({ el: carrier.label, a: visible, b: hidden, heroCaption: true });
         specs.push({ el: carrier.paper, a: { opacity: 1, transform: noMove + " scaleX(1)" },
-          b: { opacity: 0, transform: carrier.lineAim }, heroCarrier: true });
+          b: { opacity: 0, transform: carrier.lineAim }, heroUnderline: true });
         if (heroHeading) specs.push({ el: heroHeading, a: { opacity: 1, transform: noMove },
           b: { opacity: 0, transform: move(0, -5) }, heroLogo: true });
       }
-      return { origin, carrier, rule, specs, originDx, originDy, vvStartTop: vvLast?.top || 0 };
+      return { origin, carrier, specs, originDx, originDy, vvStartTop: vvLast?.top || 0 };
     }
 
     function writeVisual(el, values) {
@@ -533,33 +512,6 @@
       sceneTween = null;
     }
 
-    function clearReturnScene() {
-      if (!returnBridge) return;
-      const { ghost, source, target, sourceVisibility, targetVisibility } = returnBridge;
-      ghost.remove();
-      source.style.visibility = sourceVisibility;
-      target.style.visibility = targetVisibility;
-      returnBridge = null;
-    }
-
-    function beginNativeReturn(duration, easing) {
-      if (!returnBridge) return null;
-      const { ghost, source, target, start, end } = returnBridge;
-      if (!ghost.complete || !ghost.naturalWidth || !source.isConnected || !target.isConnected) {
-        clearReturnScene();
-        return null;
-      }
-      ghost.style.removeProperty("visibility");
-      source.style.visibility = "hidden";
-      target.style.visibility = "hidden";
-      return ghost.animate([
-        { opacity: 0, transform: noMove + " scale(1,1)" },
-        { opacity: 1, transform: noMove + " scale(1,1)", offset: .25 },
-        { opacity: 1, transform: move(end.left - start.left, end.top - start.top) +
-          " scale(" + (end.width / start.width) + "," + (end.height / start.height) + ")" }
-      ], { duration, easing, fill: "both" });
-    }
-
     function playScene(opening) {
       if (!scene) return;
       const current = scene;
@@ -575,6 +527,7 @@
       brandSlot.inert = true;
       actionsSlot.inert = true;
       cancelSlot.inert = !opening;
+      searchScroll.inert = !opening;
       cancelSlot.style.pointerEvents = opening ? "auto" : "none";
       if (current.carrier) {
         vaHero.style.opacity = "0";
@@ -582,9 +535,8 @@
         vaHero.classList.remove("is-pressing");
       }
       for (const [i, spec] of current.specs.entries()) {
-        const atOrigin = !vvShift ? spec.a : spec.liveControl ?
-          { ...spec.a, transform: move(current.originDx, current.originDy - vvShift) } : spec.ruleAnchor ?
-          { ...spec.a, transform: move(spec.ruleAnchor.x, spec.ruleAnchor.y - vvShift, spec.ruleAnchor.tail) } : spec.a;
+        const atOrigin = vvShift && spec.liveControl ?
+          { ...spec.a, transform: move(current.originDx, current.originDy - vvShift) } : spec.a;
         const atSearch = spec.carrierIcon && vvShift ?
           { ...spec.b, transform: move(current.carrier.dx, current.carrier.dy + vvShift) } : spec.b;
         const start = from?.[i] || (opening ? atOrigin : atSearch);
@@ -595,7 +547,29 @@
         let duration = timing.duration;
         let delay = 0;
         let easing = timing.easing;
-        if (spec.heroLogo) {
+        if (spec.contentPlane) {
+          if (opening) {
+            // Never expose search content over an unfinished catalogue curtain.
+            frames = [start, { ...start, offset: .53 }, end];
+          } else {
+            // Only opacity changes for the first beat; the fully hidden panel
+            // is repositioned by its endpoint styles after teardown.
+            duration = contentExitMs;
+            easing = "cubic-bezier(.25,0,.65,1)";
+            frames = [start, { ...start, opacity: 0 }];
+          }
+        } else if (spec.curtain) {
+          if (opening) {
+            frames = [start, { ...start, offset: .12 }, { ...end, offset: .47 }, end];
+          } else {
+            delay = contentExitMs;
+            duration = Math.max(1, timing.duration - delay);
+          }
+        } else if (spec.navRail || spec.cancelAction) {
+          const departing = opening ? spec.navRail : spec.cancelAction;
+          frames = departing ? [start, { ...end, offset: .30 }, end] :
+            [start, { ...start, offset: .36 }, end];
+        } else if (spec.heroLogo) {
           duration = 120;
           delay = opening ? 0 : Math.max(0, timing.duration - duration);
           easing = opening ? "cubic-bezier(.22,1,.36,1)" : "cubic-bezier(.22,.61,.36,1)";
@@ -616,19 +590,16 @@
         } else if (spec.heroCapsuleMotion && !from) {
           if (opening) delay = 60;
           frames = opening ? [start, { ...end, offset: .69 }, end] : [start, { ...start, offset: .42 }, end];
-        } else if (spec.heroRule && !from) {
+        } else if (spec.heroUnderline && !from) {
+          // The underline belongs to the hero, not the field in the header.
           if (opening) delay = 60;
-          frames = opening ? [start, { ...start, offset: .66 }, end] : [start, { ...end, offset: .34 }, end];
+          frames = opening ? [start, { ...end, offset: .44 }, end] : [start, { ...start, offset: .70 }, end];
         } else if (opening && !from && spec.revealAt) {
           frames = [start, { ...start, offset: spec.revealAt }, end];
         } else if (opening && !from && spec.exitBy) {
           frames = [start, { ...end, offset: spec.exitBy }, end];
         }
         motions.push(spec.el.animate(frames, { duration, delay, easing, fill: "both" }));
-      }
-      if (!opening && canAnimate) {
-        const car = beginNativeReturn(timing.duration, timing.easing);
-        if (car) motions.push(car);
       }
       if (motions.length) sceneTween = { motions, direction: opening ? "open" : "close" };
       const settled = () => {
@@ -638,7 +609,6 @@
           finishCloseOverlay();
           return;
         }
-        clearReturnScene();
         if (appMainEl && !ctx.overlays.getOpenLayer()) appMainEl.inert = true;
         syncVisualViewport();
         if (queuedBatch) {
@@ -654,13 +624,11 @@
 
     function discardScene() {
       cancelSceneMotion();
-      clearReturnScene();
       if (scene) {
         for (const spec of scene.specs) {
           for (const key of visualKeys(spec)) spec.el.style.removeProperty(key);
         }
         scene.carrier?.layer.remove();
-        scene.rule?.el.remove();
       }
       scene = null;
       searchTrack.style.removeProperty("--e01-search-end-reserve");
@@ -672,63 +640,6 @@
       cancelSlot.inert = true;
       cancelSlot.style.removeProperty("pointer-events");
     }
-
-    const pictureBounds = image => {
-      const box = image.getBoundingClientRect();
-      const bounds = { left: box.left, top: box.top, width: box.width, height: box.height };
-      if (getComputedStyle(image).objectFit === "contain" && image.naturalWidth && image.naturalHeight) {
-        const size = Math.min(box.width / image.naturalWidth, box.height / image.naturalHeight);
-        bounds.width = image.naturalWidth * size;
-        bounds.height = image.naturalHeight * size;
-        bounds.left += (box.width - bounds.width) / 2;
-        bounds.top += (box.height - bounds.height) / 2;
-      }
-      return bounds;
-    };
-    const beginReturnScene = () => {
-      clearReturnScene();
-      if (isReduced() || searchResults.hidden || !appScrollEl) return;
-      // Match an already painted cutout on both surfaces, by ID and source.
-      // Limit this to one on-screen image; rows, badges and text never fly.
-      const threshold = topbarEl.getBoundingClientRect().bottom + 8;
-      const viewport = window.visualViewport;
-      if (viewport && (viewport.height < innerHeight * .84 || viewport.offsetTop > 12)) return;
-      const edge = (viewport?.height || innerHeight) * .92;
-      const isPainted = img => img && !img.hidden && img.complete && img.naturalWidth > 0;
-      const inFrame = box => box.top >= threshold && box.top + box.height <= edge &&
-        box.left >= -1 && box.left + box.width <= innerWidth + 1 && box.width >= 26 && box.height >= 16;
-      for (const row of Array.from(searchResultGrid.children).slice(0, 8)) {
-        const source = row.querySelector(".search-row-thumb img.vehicle-mini-cutout");
-        if (!row.dataset.id || !isPainted(source)) continue;
-        const start = pictureBounds(source);
-        if (!inFrame(start)) continue;
-        const selector = "#contentRoot .lookup-card[data-id=" + CSS.escape(row.dataset.id) + "] .card-visual.has-cutout img";
-        let match;
-        for (const target of document.querySelectorAll(selector)) {
-          if (!isPainted(target) || source.currentSrc !== target.currentSrc) continue;
-          const end = pictureBounds(target);
-          if (!inFrame(end) || Math.abs(start.width / start.height - end.width / end.height) > .12 ||
-              Math.abs(end.left - start.left) > innerWidth * .18 || Math.abs(end.top - start.top) > 100) continue;
-          match = { target, end };
-          break;
-        }
-        if (!match) continue;
-        const { target, end } = match;
-        const ghost = document.createElement("img");
-        ghost.className = "e01-return-car";
-        ghost.alt = "";
-        ghost.setAttribute("aria-hidden", "true");
-        ghost.src = source.currentSrc;
-        Object.assign(ghost.style, { position: "fixed", pointerEvents: "none", zIndex: "42",
-          left: start.left + "px", top: start.top + "px", width: start.width + "px",
-          height: start.height + "px", maxWidth: "none", transformOrigin: "0 0",
-          willChange: "transform, opacity", visibility: "hidden" });
-        document.body.append(ghost);
-        returnBridge = { ghost, source, target, start, end,
-          sourceVisibility: source.style.visibility, targetVisibility: target.style.visibility, active: false };
-        break;
-      }
-    };
 
     const settleClosingQuery = () => {
       if (!clearQueryOnReturn) return;
@@ -780,7 +691,6 @@
       pendingHero = null;
       const reopening = overlayVisible;
       if (reopening) {
-        clearReturnScene();
         settleClosingQuery();
       } else {
         scene = createScene(origin);
@@ -812,7 +722,6 @@
       if (!isSearchOpen && !overlayVisible) return;
       if (!isSearchOpen && !forNavigation) return;
       ++searchInputTurn;
-      if (isSearchOpen && !forNavigation && !sceneTween) beginReturnScene();
       stopResultBatches();
       restoreSearchFocus = restoreFocus && ownsDepartingSearchFocus(document.activeElement);
       isSearchOpen = false;
@@ -834,7 +743,6 @@
     ctx.reducedMotion.addEventListener("change", () => {
       if (!overlayVisible || !isReduced() || !scene) return;
       clearPlaneMotion();
-      clearReturnScene();
       playScene(isSearchOpen);
     });
 

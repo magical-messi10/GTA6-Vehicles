@@ -758,9 +758,21 @@ body.is-garage-view.va-scrolled #appTopbar::before {
 #appMain #expandSwitch .stat-toggle,
 #floatingExpandDock .floating-expand-btn { background: transparent; }
 
-:is(#brandBrowser, #brandSheet) .brand-choice::before { content: none; }
+/* No selection or touch plate: only the centered contents of the tile move. */
+:is(#brandBrowser, #brandSheet) .brand-choice {
+  -webkit-tap-highlight-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+  transition: none;
+}
+:is(#brandBrowser, #brandSheet) .brand-choice::before,
+:is(#brandBrowser, #brandSheet) .brand-choice::after {
+  content: none;
+  display: none;
+}
 /* Press the same centered badge that settles into selection; keep the hit area still. */
-:is(#brandBrowser, #brandSheet) .brand-choice:not(:disabled):active .brand-badge-group {
+:is(#brandBrowser, #brandSheet) .brand-choice:not(:disabled):is(:active, [data-brand-touch]) .brand-badge-group {
   transform: scale(.90);
   transition: transform 70ms linear;
 }
@@ -774,6 +786,7 @@ body.is-garage-view.va-scrolled #appTopbar::before {
 :is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"] .brand-primary,
 #brandBrowser .brand-rail .brand-choice[aria-pressed="true"] .brand-primary {
   color: var(--selection-ink);
+  font-weight: 650;
 }
 :is(#brandBrowser, #brandSheet) .brand-choice .emblem,
 :is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"] .emblem,
@@ -794,19 +807,17 @@ body.is-garage-view.va-scrolled #appTopbar::before {
 @supports not (grid-template-rows: subgrid) {
   :is(#brandBrowser, #brandSheet) .brand-choice .brand-badge-group { grid-template-rows: auto auto; }
 }
-/* Text and mark share one center and one spring. Only same-row marks mute. */
-:is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"]:not(:active) .brand-badge-group {
-  transform: scale(1.22);
+/* Text and mark share one center and one spring; all other marks remain at full opacity. */
+:is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"]:not(:is(:active, [data-brand-touch])) .brand-badge-group {
+  transform: scale(1.19);
 }
 :is(#brandBrowser, #brandSheet) .brand-choice .brand-badge-group .emblem {
-  transition: opacity 170ms var(--ease-out);
-}
-:is(#brandBrowser, #brandSheet) .brand-choice[data-brand-peer] .brand-badge-group .emblem {
-  opacity: .62;
+  opacity: 1;
+  background: transparent;
 }
 @media (prefers-reduced-motion: reduce) {
   :is(#brandBrowser, #brandSheet) .brand-choice .brand-badge-group { transition: none; }
-  :is(#brandBrowser, #brandSheet) .brand-choice:not(:disabled):active .brand-badge-group {
+  :is(#brandBrowser, #brandSheet) .brand-choice:not(:disabled):is(:active, [data-brand-touch]) .brand-badge-group {
     transform: none;
     transition: none;
   }
@@ -1002,16 +1013,4 @@ body.is-garage-view.va-scrolled #appTopbar::before {
 html:has(#appScroll.e02-bg-active),
 body:has(#appScroll.e02-bg-active) {
   background: var(--lookup-corner-glow, none) no-repeat, var(--paper-ground);
-}
-
-
-:is(#brandBrowser, #brandSheet) .brand-choice { position: relative; }
-:is(#brandBrowser, #brandSheet) .brand-choice::after {
-  content: ""; position: absolute; inset: 2px; border-radius: 8px;
-  pointer-events: none; background: currentColor; opacity: 0;
-  transition: opacity 70ms linear;
-}
-:is(#brandBrowser, #brandSheet) .brand-choice:active::after { opacity: .045; }
-@media (prefers-reduced-motion: reduce) {
-  :is(#brandBrowser, #brandSheet) .brand-choice::after { transition: none; }
 }

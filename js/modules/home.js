@@ -33,6 +33,10 @@
     let navRevision = 0;
     let homeReady = false;
     const themeColor = document.querySelector('meta[name="theme-color"]');
+    const lookupTheme = () => ctx.desktopWorkbench.matches ? "#f1f0ee" : "#f7f8fa";
+    ctx.desktopWorkbench.addEventListener("change", () => {
+      if (themeColor && currentView === "lookup") themeColor.content = lookupTheme();
+    });
 
     function focusAfterViewChange(view, opts = {}) {
       if (view === "lookup") {
@@ -74,7 +78,7 @@
       const isPortal = next !== "lookup" && next !== "garage";
       document.body.classList.toggle("is-garage-view", next === "garage");
       document.title = next === "garage" ? "我的车库 · GTA 6 车辆速查" : "GTA 6 车辆速查";
-      if (themeColor) themeColor.content = !isPortal ? "#f1f0ee" : next === "prototypes" ? "#f4f1ec" : "#111222";
+      if (themeColor) themeColor.content = next === "lookup" ? lookupTheme() : !isPortal ? "#f1f0ee" : next === "prototypes" ? "#f4f1ec" : "#111222";
       document.body.classList.toggle("is-home-view", isHome);
       document.body.classList.toggle("is-portal-view", isPortal);
       ctx.syncLookupPresentation?.();

@@ -51,8 +51,6 @@
     let allBrandsSignature = "";
     const brandDirectories = new Map();
     const mobileBrands = matchMedia("(max-width: 720px)");
-    const wideBrandGrid = matchMedia("(min-width: 1100px)");
-    const narrowBrandDirectory = matchMedia("(max-width: 355px)");
     let brandDirectoryOpen = false;
     let sheetSpring;
     const directoryPositions = { game: 0, real: 0 };
@@ -139,34 +137,6 @@
       else setTimeout(run, 250);
     }
 
-    // Mirror the existing grid breakpoints; row tagging needs no geometry read on select.
-    function syncBrandPeers(rail, directory) {
-      function dimRow(container, columns) {
-        let index = 0;
-        let selected = null;
-        const positions = [];
-        for (const node of container.children) {
-          if (!node.hasAttribute("data-brand-key")) {
-            // Mobile directory headings span the complete grid and start a new row.
-            index = Math.ceil(index / columns) * columns;
-            continue;
-          }
-          if (node.hidden) {
-            if (node.hasAttribute("data-brand-peer")) node.removeAttribute("data-brand-peer");
-            continue;
-          }
-          const row = Math.floor(index++ / columns);
-          positions.push([node, row]);
-          if (node.getAttribute("aria-pressed") === "true") selected = row;
-        }
-        for (const [node, row] of positions) {
-          node.toggleAttribute("data-brand-peer", row === selected && node.getAttribute("aria-pressed") !== "true");
-        }
-      }
-      if (rail.firstElementChild) dimRow(rail.firstElementChild, mobileBrands.matches ? 4 : wideBrandGrid.matches ? 2 : 8);
-      dimRow(directory, mobileBrands.matches ? 4 : wideBrandGrid.matches || narrowBrandDirectory.matches ? 3 : 4);
-    }
-
     function renderBrandOptions() {
       const mode = ctx.state.brandMode;
       const group = brandModes[mode];
@@ -247,7 +217,6 @@
           if (!tile.hidden) updateTile(tile, false);
         }
       }
-      syncBrandPeers(rail, all);
       if (focusKey && (fromDirectory || !focused.isConnected)) {
         const target = fromDirectory && brandDirectoryOpen ? all : rail;
         const tile = Array.from(target.querySelectorAll("[data-brand-key]")).find(item => !item.hidden && item.dataset.brandKey === focusKey);
@@ -368,8 +337,6 @@
         renderBrandOptions();
       }
       mobileBrands.addEventListener("change", syncDirectoryBreakpoint);
-      wideBrandGrid.addEventListener("change", () => syncBrandPeers(rail, all));
-      narrowBrandDirectory.addEventListener("change", () => syncBrandPeers(rail, all));
       if ("ResizeObserver" in window) new ResizeObserver(syncDirectoryBreakpoint).observe(document.documentElement);
       directory.addEventListener("keydown", event => {
         if (event.key === "Escape") {
@@ -432,7 +399,7 @@
         const previous = ctx.state.brandMode;
         if (mode === previous) return;
         const fromSheet = ctx.overlays.getOpenLayer() === "brandSheet";
-        const layoutBefore = fromSheet ? null : ctx.captureBrandCatalog();
+        const layoutBefore = ctx.captureBrandCatalog();
         const directoryScroller = mobileBrands.matches ? sheetBody : brandScrollEl;
         if (brandDirectoryOpen) directoryPositions[previous] = directoryScroller.scrollTop;
         const animateRail = !ctx.reducedMotion.matches && rail.getClientRects().length && typeof rail.animate === "function";
@@ -477,12 +444,12 @@
         const nextKey = chosen.getAttribute("aria-pressed") === "true" ? "" : key;
         const fromDirectory = all.contains(chosen);
         const fromSheet = ctx.overlays.getOpenLayer() === "brandSheet";
-        const layoutBefore = fromSheet ? null : ctx.captureBrandCatalog();
+        const layoutBefore = ctx.captureBrandCatalog();
         paintBrandSelection(nextKey);
         {
           ctx.state.brandFilters[mode] = nextKey;
           if (fromSheet) {
-            ctx.renderMain({ reason: "brand" });
+            ctx.renderMain({ reason: "brand", layoutBefore });
             const replacement = rail.querySelector(`[data-brand-key="${CSS.escape(key)}"][aria-pressed="true"]`);
             if (replacement) ctx.overlays.setReturnFocus(replacement);
             ctx.overlays.closeOverlay();
@@ -497,7 +464,28 @@
           directory.classList.remove("is-layout-committing");
         }
       }
-      document.getElementById("brandBrowser").addEventListener("click", handleBrandClick);
+      // Touch devices can defer CSS :active until the tap is recognized.
+      // Set the visual press immediately without blocking native scrolling.
+      let touchPress = null;
+      function clearTouchPress(event) {
+        if (!touchPress || (event && event.pointerId !== touchPress.id)) return;
+        touchPress.tile.removeAttribute("data-brand-touch");
+        touchPress = null;
+      }
+      function pressTouch(event) {
+        if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
+        const tile = event.target.closest(".brand-choice:not(:disabled)");
+        if (!tile) return;
+        clearTouchPress();
+        touchPress = {tile, id: event.pointerId};
+        tile.setAttribute("data-brand-touch", "");
+      }
+      const browser = document.getElementById("brandBrowser");
+      for (const root of [browser, sheet]) root.addEventListener("pointerdown", pressTouch, {passive: true});
+      window.addEventListener("pointerup", clearTouchPress, {passive: true, capture: true});
+      window.addEventListener("pointercancel", clearTouchPress, {passive: true, capture: true});
+      window.addEventListener("blur", () => clearTouchPress());
+      browser.addEventListener("click", handleBrandClick);
       sheet.addEventListener("click", handleBrandClick);
 
       const scroller = document.getElementById("appScroll");

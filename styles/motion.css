@@ -203,19 +203,3 @@
 
 
 .card-visual > img[data-photo-pending] { visibility: hidden; }
-
-/* Live outgoing container; never clone each vehicle for a handoff. */
-.brand-catalog-outgoing {
-  position: fixed;
-  z-index: 7;
-  overflow: hidden;
-  contain: layout paint;
-  pointer-events: none;
-  will-change: transform, opacity;
-}
-
-/* Keep a single readable heading and set of captions through the handoff.
-   The retiring container contributes only its moving car silhouettes. */
-.brand-catalog-outgoing :is(.brand-gallery-head, .card-copy, .card-panels, .empty-state) {
-  visibility: hidden;
-}

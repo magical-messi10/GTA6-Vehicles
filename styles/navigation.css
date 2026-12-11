@@ -604,6 +604,12 @@ html[data-focus-input="pointer"] .topbar .search-input:focus-visible { outline: 
 
 /* Native E01 search scene: open geometry is established once before focus. */
 @media (max-width: 1099px) {
+  /* The global reduced-motion rule supplies a nonzero transition duration.
+     Keep it from transitioning hidden dock visibility (and blocking focus). */
+  body.search-overlay-open #appTopbar.e01-native-dock :is(#searchTrack, #searchContent, #searchInput) {
+    visibility: visible;
+    transition-property: none !important;
+  }
   body.search-overlay-open #appTopbar #searchContent {
     left: 0;
     right: var(--e01-search-end-reserve, 56px);
@@ -624,12 +630,4 @@ body .e01-flight-line {
     border: 0;
     z-index: 1;
   }
-}
-.e01-search-native-rule {
-  position: absolute;
-  inset: auto var(--e01-search-end-reserve, 56px) 0 0;
-  height: 0.5px;
-  background: var(--e01-search-rule, rgba(60, 60, 67, 0.17));
-  transform-origin: left center;
-  pointer-events: none;
 }

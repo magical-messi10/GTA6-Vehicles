@@ -1061,6 +1061,7 @@ async function startVehicleIndex() {
 
       let mobileObserver;
       let garageObserver;
+      let titleObserver;
       let lastMargin = null;
       let above = false;
       let garageScrolled = false;
@@ -1078,6 +1079,8 @@ async function startVehicleIndex() {
         if (desktop()) {
           mobileObserver?.disconnect();
           garageObserver?.disconnect();
+          titleObserver?.disconnect();
+          topbar.classList.remove("e01-title-near-dock");
           lastMargin = null;
           return;
         }
@@ -1086,11 +1089,20 @@ async function startVehicleIndex() {
         lastMargin = edge;
         mobileObserver?.disconnect();
         garageObserver?.disconnect();
+        titleObserver?.disconnect();
         mobileObserver = new IntersectionObserver(entries => {
           above = Boolean(isAboveBand(entries.at(-1)));
           applyThreshold();
         }, {root: appScrollEl, rootMargin: "-" + edge + "px 0px 0px", threshold: 0});
         mobileObserver.observe(sentinel);
+        if (lookupTitle) {
+          // This guard does not drive docking. It only prevents a finishing
+          // fade from crossing the large title during a fast return to top.
+          titleObserver = new IntersectionObserver(entries => {
+            topbar.classList.toggle("e01-title-near-dock", entries.at(-1).isIntersecting);
+          }, {root: appScrollEl, rootMargin: "8px 0px 0px", threshold: 0});
+          titleObserver.observe(lookupTitle);
+        }
         if (garageSentinel.isConnected) {
           garageObserver = new IntersectionObserver(entries => {
             garageScrolled = Boolean(isAboveBand(entries.at(-1)));
