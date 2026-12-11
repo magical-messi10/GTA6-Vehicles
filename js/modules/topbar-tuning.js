@@ -11,8 +11,8 @@
   const status = panel.querySelector("[role=status]");
   const copyBox = panel.querySelector("textarea");
   const key = "vice-index.topbar-glass.v1";
-  const defaults = {glassBlur: 18, glassSaturation: 100, glassTint: 0};
-  const units = {glassBlur: " px", glassSaturation: "%", glassTint: "%"};
+  const defaults = {glassBlur: 18, glassSaturation: 100, glassTint: 0, glassOpacity: 100};
+  const units = {glassBlur: " px", glassSaturation: "%", glassTint: "%", glassOpacity: "%"};
   const inputs = [...panel.querySelectorAll('input[type="range"]')];
   let state = {...defaults}, restoreScroll, previewScroll, returnFocus = false;
   function clamp(input, n) {
@@ -32,6 +32,8 @@
     else bar.style.setProperty("--e01-glass-filter", filter());
     if (state.glassTint) bar.style.setProperty("--e01-glass-tint", tint());
     else bar.style.removeProperty("--e01-glass-tint");
+    if (state.glassOpacity === 100) bar.style.removeProperty("--e01-glass-opacity");
+    else bar.style.setProperty("--e01-glass-opacity", String(state.glassOpacity / 100));
     for (const item of inputs) {
       item.value = String(state[item.id]);
       const value = state[item.id] + units[item.id];
@@ -80,7 +82,7 @@
     status.textContent = "已恢复：18px 模糊，无叠色";
   });
   panel.querySelector("[data-glass-copy]").addEventListener("click", async () => {
-    const value = "backdrop-filter: " + filter() + ";\nbackground-color: " + tint() + ";";
+    const value = "backdrop-filter: " + filter() + ";\nbackground-color: " + tint() + ";\nopacity: " + state.glassOpacity / 100 + ";";
     try { await navigator.clipboard.writeText(value); status.textContent = "已复制"; }
     catch { copyBox.value = value; copyBox.hidden = false; copyBox.focus(); copyBox.select(); status.textContent = "参数已选中，可手动复制"; }
   });

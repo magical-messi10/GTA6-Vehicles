@@ -391,8 +391,8 @@ body.is-garage-view.va-scrolled #appTopbar::before {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  body:is(.s1-docked, .search-overlay-open):not(.is-portal-view, .is-garage-view) #appTopbar.e01-native-dock::before {
-    opacity: 1;
+  body.s1-docked:not(.is-portal-view, .is-garage-view) #appTopbar.e01-native-dock::before {
+    opacity: var(--e01-glass-opacity, 1);
   }
   body.search-overlay-open:not(.is-portal-view, .is-garage-view) #appTopbar.e01-native-dock::before {
     background-color: transparent;
