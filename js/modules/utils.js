@@ -463,7 +463,7 @@
     }
 
     function compareButton(v) {
-      const selected = ctx.state.comparePoolIds.includes(v.id);
+      const selected = ctx.state.compareIds.includes(v.id);
       return `<button type="button" class="compare-car" aria-pressed="${selected}" data-compare-id="${escHtml(v.id)}" aria-label="${compareButtonLabel(selected)} ${escHtml(vehicleDisplayName(v))}">${compareButtonContent(selected)}</button>`;
     }
 

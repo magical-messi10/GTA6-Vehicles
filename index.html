@@ -20,13 +20,45 @@
 <link rel="preload" href="data/vehicle-media.json?v=20261208-official-gallery" as="fetch" crossorigin>
 <link rel="preload" href="data/brands.json?v=20261206-brand-directory" as="fetch" crossorigin>
 <link rel="stylesheet" href="styles/title-tuning.css?v=20261209-title-tuner-optical">
+<link rel="stylesheet" href="styles/daylight.css?v=exposure-2">
 <link rel="stylesheet" href="styles/topbar-tuning.css?v=20261211-glass-tuner">
+<link rel="stylesheet" href="styles/edition.css?v=folio-1">
+<link rel="stylesheet" href="styles/print-edition.css?v=print-1">
 </head>
 <body class="va-mode-d is-home-view is-portal-view">
 <script>(function(){var h=location.hash.slice(1),b=document.body;var t=document.querySelector('meta[name="theme-color"]');if(location.search||h==="lookup"){t.content=h!=="garage"&&matchMedia("(max-width: 1099px)").matches?"#f7f8fa":"#f1f0ee";b.classList.remove("is-home-view","is-portal-view");}else if(h==="brands"||h==="prototypes"||h==="modshops"){if(h==="prototypes")t.content="#f4f1ec";b.classList.remove("is-home-view");}})();</script>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
+    <!-- The cover, catalogue and motion mask share a 100 × 48 master. -->
+    <linearGradient id="vi-porcelain" gradientUnits="userSpaceOnUse" x1="34" y1="2" x2="41" y2="45">
+      <stop stop-color="#fffaf1"/>
+      <stop offset=".44" stop-color="#fffcfb"/>
+      <stop offset=".78" stop-color="#f5f0ff"/>
+      <stop offset="1" stop-color="#dce7ff"/>
+    </linearGradient>
+    <linearGradient id="vi-ink" gradientUnits="userSpaceOnUse" x1="31" y1="3" x2="36" y2="45">
+      <stop stop-color="#121522"/>
+      <stop offset=".53" stop-color="#1c1c31"/>
+      <stop offset="1" stop-color="#3a3555"/>
+    </linearGradient>
+    <g id="vi-nameplate">
+      <path fill-rule="evenodd" d="M3 3H18.03L22.26 13.4L26.58 3H46.25V45H40.8V4.7L22.26 45Z M41.96 31H45.09V43.86H41.96Z"/>
+      <path d="M68.47 12.35H60.55V10.18C60.55 8.62 59.8 7.95 58.32 7.95S56.08 8.62 56.08 10.18V21.5C56.08 23.03 56.84 23.78 58.32 23.78S60.55 23.03 60.55 21.5V19.08H68.47V21.2C68.47 26.31 64.86 29.1 58.32 29.1S48.21 26.31 48.21 21.2V10.5C48.21 5.42 51.78 2.6 58.32 2.6S68.47 5.42 68.47 10.5Z"/>
+      <path d="M70.52 3H89.36V8.46H78.4V13.03H84.91V18.4H78.4V23.26H89.36V28.72H70.52Z"/>
+    </g>
+    <g id="vi-subline" fill-rule="evenodd">
+      <path d="M48.32 31H52.02L54.26 36.88V31H57.72V45H54.07L51.78 39.05V45H48.32Z
+               M49.4 32.07V43.93H50.7V33.54L54.81 43.93H56.64V32.07H55.34V42.31L51.28 32.07Z"/>
+      <path d="M59.76 31H63.92Q68.49 31 68.49 35.28V40.72Q68.49 45 63.92 45H59.76Z
+               M60.86 32.08V43.92H63.92Q67.39 43.92 67.39 40.65V35.35Q67.39 32.08 63.92 32.08Z
+               M62.67 33.88H63.86Q65.59 33.88 65.59 35.65V40.35Q65.59 42.12 63.86 42.12H62.67Z
+               M63.68 34.89V41.11H63.89Q64.58 41.11 64.58 40.35V35.65Q64.58 34.89 63.89 34.89Z"/>
+      <path d="M70.52 31H78.05V34.49H74.13V36.3H76.96V39.67H74.13V41.51H78.05V45H70.52Z
+               M71.6 32.07V43.93H76.97V42.58H73.05V38.6H75.88V37.37H73.05V33.42H76.97V32.07Z"/>
+      <path d="M79.68 31H83.66L84.56 33.44L85.43 31H89.36L86.67 37.84L89.36 45H85.41L84.5 42.33L83.54 45H79.61L82.35 37.84Z
+               M81.23 32.07L83.53 37.83L81.16 43.93H82.8L84.52 39.15L86.17 43.93H87.83L85.49 37.83L87.8 32.07H86.18L84.57 36.54L82.92 32.07Z"/>
+    </g>
     <symbol id="vice-lockup-mark" viewBox="0 0 53.04 48">
       <path d="M3 3 H19.7 L24.4 13.4 L29.2 3 H61 V45 H45 V4.7 L24.4 45 Z" transform="translate(.3) scale(.9 1)"/>
     </symbol>
@@ -81,21 +113,24 @@
           <svg class="hero-lockup hero-lockup--outline" viewBox="-3 0 100 48" width="100" height="48" aria-hidden="true" focusable="false">
             <g class="hero-lockup-vice" data-hero-monogram>
               <use href="#vice-lockup-mark" width="53.04" height="48"/>
+              <g class="vi-letterpress"><use href="#vi-nameplate"/></g>
               <path class="hero-outline-mark" d="M3 3H19.7L24.4 13.4 29.2 3H51.05556V31H45V4.7L24.4 45Z" transform="translate(.3) scale(.9 1)"/>
               <g class="hero-lettered-ce"><text y="28.72" transform="translate(48.05) scale(1.26747 1)" style="font-weight: 800; font-size: 37.6px;"><tspan x="-0.588">C</tspan><tspan x="16.695">E</tspan></text></g>
             </g>
             <g class="hero-lockup-index" data-hero-index>
               <use href="#vice-lockup-foot" width="53.04" height="48"/>
+              <g class="vi-letterpress"><use href="#vi-subline"/></g>
               <path class="hero-outline-foot" d="M40.8 31H42.03V43.77H45.02V31H46.25V45H40.8Z"/>
               <g class="hero-lettered-ndex"><text y="44.63" style="font-weight: 800; font-size: 18.5px;"><tspan x="47.997">N</tspan><tspan x="59.439">D</tspan><tspan x="69.823">E</tspan><tspan x="80.119">X</tspan></text></g>
             </g>
           </svg>
         </h1>
         <button type="button" class="hero-entry-wrap" id="heroEntryTrigger" aria-label="进入车辆速查" aria-keyshortcuts="F">
-          按 <kbd class="entry-key hud-key">F</kbd> 进入 <svg class="entry-arrow" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+          <kbd class="entry-key hud-key">F</kbd> <span>进入速查</span> <svg class="entry-arrow" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
         </button>
       </div>
     </div>
+    <button type="button" class="folio-next" data-scroll-to="section-prototypes" aria-label="查看原型"><svg width="28" height="18" viewBox="0 0 28 18" aria-hidden="true"><path d="m2 3 12 8 12-8" stroke="currentColor" stroke-width="2.4" fill="none"/></svg></button>
   </section>
 
   <section class="slant-band band-prototypes" id="section-prototypes">
@@ -354,9 +389,11 @@
   <div class="lookup-intro-heading">
     <div class="kicker">雷奥奈达公路志</div>
     <h1 class="lookup-lockup-title" aria-label="VICE INDEX">
-      <svg class="lookup-lockup lookup-lockup--lettered" viewBox="-3 0 100 48" width="100" height="48" aria-hidden="true" focusable="false">          <g class="lookup-lettered-vice" data-lettered-upper>           <use href="#vice-lockup-mark" width="53.04" height="48"/>
-          <path class="hero-outline-mark" d="M3 3H19.7L24.4 13.4 29.2 3H51.05556V31H45V4.7L24.4 45Z" transform="translate(.3) scale(.9 1)"/>           <g class="hero-lettered-ce"><text y="28.72" transform="translate(48.05) scale(1.26747 1)" style="font-weight: 800; font-size: 37.6px;"><tspan x="-0.588">C</tspan><tspan x="16.695">E</tspan></text></g>         </g>         <g class="lookup-lettered-index" data-lettered-lower>           <use href="#vice-lockup-foot" width="53.04" height="48"/>
-          <path class="hero-outline-foot" d="M40.8 31H42.03V43.77H45.02V31H46.25V45H40.8Z"/>           <g class="hero-lettered-ndex"><text y="44.63" style="font-weight: 800; font-size: 18.5px;"><tspan x="47.997">N</tspan><tspan x="59.439">D</tspan><tspan x="69.823">E</tspan><tspan x="80.119">X</tspan></text></g>         </g>       </svg>
+      <svg class="lookup-lockup lookup-lockup--lettered" viewBox="-3 0 100 48" width="100" height="48" aria-hidden="true" focusable="false">          <g class="lookup-lettered-vice" data-lettered-upper>           <use href="#vice-lockup-mark" width="53.04" height="48"/>
+          <g class="vi-letterpress"><use href="#vi-nameplate"/></g>
+              <path class="hero-outline-mark" d="M3 3H19.7L24.4 13.4 29.2 3H51.05556V31H45V4.7L24.4 45Z" transform="translate(.3) scale(.9 1)"/>           <g class="hero-lettered-ce"><text y="28.72" transform="translate(48.05) scale(1.26747 1)" style="font-weight: 800; font-size: 37.6px;"><tspan x="-0.588">C</tspan><tspan x="16.695">E</tspan></text></g>         </g>         <g class="lookup-lettered-index" data-lettered-lower>           <use href="#vice-lockup-foot" width="53.04" height="48"/>
+          <g class="vi-letterpress"><use href="#vi-subline"/></g>
+              <path class="hero-outline-foot" d="M40.8 31H42.03V43.77H45.02V31H46.25V45H40.8Z"/>           <g class="hero-lettered-ndex"><text y="44.63" style="font-weight: 800; font-size: 18.5px;"><tspan x="47.997">N</tspan><tspan x="59.439">D</tspan><tspan x="69.823">E</tspan><tspan x="80.119">X</tspan></text></g>         </g>       </svg>
     </h1>
 
   </div>
@@ -623,14 +660,14 @@
 <div id="compareModalBackdrop" inert class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="compareTitle">
   <div class="modal-box">
     <header class="modal-head">
-      <h2 class="modal-title" id="compareTitle">车辆对比 <span id="compareCount"></span></h2>
+      <h2 class="modal-title" id="compareTitle">本次对比 <span id="compareCount"></span></h2>
       <div class="compare-head-actions"><button type="button" id="btnToggleComparePicker" class="btn btn-ghost" aria-controls="comparePicker" aria-expanded="false">编辑选车</button><button type="button" id="btnClearCompare" class="btn btn-ghost" hidden>清空</button><button type="button" class="btn btn-ghost close-layer" id="btnCloseCompareModal" aria-label="关闭对比"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
     </header>
     <div class="picker" id="comparePicker" hidden>
       <div id="compareSelected" role="group" aria-label="对比车辆槽位"></div>
       <input type="search" id="compareSearch" aria-label="搜索要对比的车辆" placeholder="搜索车名、品牌或现实原型" autocomplete="off">
-      <div class="compare-list" role="region" aria-label="候选车辆" tabindex="0"><div id="compareCandidates"></div><p id="pickerMessage" role="status"></p></div>
-      <footer class="compare-picker-foot"><button type="button" id="btnFinishCompare" class="btn" disabled>完成 · 开始对比 (0 / 4)</button></footer>
+      <div class="compare-list" role="region" aria-label="候选车辆" tabindex="0"><p id="pickerMessage" role="status"></p><div id="compareCandidates"></div></div>
+      <footer class="compare-picker-foot"><button type="button" id="btnFinishCompare" class="btn" disabled>开始对比 <svg width="21" height="17" viewBox="0 0 21 17" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1 8.5H19M12 2L19 8.5 12 15"/></svg></button></footer>
     </div>
     <div id="compareControls" class="compare-controls" hidden>
       <button type="button" class="compare-switch" id="btnCompareBest" aria-pressed="true">突出最优值</button>
@@ -704,24 +741,25 @@
 
 
 <script src="js/e02-drawer-motion.js?v=20261211-handoff2"></script>
-<script src="js/motion.js?v=20261211-vice-fluid"></script>
+<script src="js/motion.js?v=vi-daylight-1"></script>
 <script src="js/e04-card-motion.js?v=20261209-unhurried-motion"></script>
-<script src="js/modules/utils.js?v=20261209-compare-pool"></script>
-<script src="js/modules/brands.js?v=20261211-search-visual-fix"></script>
+<script src="js/modules/utils.js?v=vi-daylight-1"></script>
+<script src="js/modules/brands.js?v=exposure-2"></script>
 <script src="js/modules/filters.js?v=20261211-handoff2"></script>
-<script src="js/modules/catalog.js?v=20261211-vice-fluid"></script>
+<script src="js/modules/catalog.js?v=print-1"></script>
 <script src="js/modules/catalog-tuning.js?v=20261209-garage-grid"></script>
-<script src="js/modules/catalog-transition.js?v=20261211-search-visual-fix"></script>
-<script src="js/modules/compare.js?v=20261210-compare-motion"></script>
-<script src="js/modules/vehicle-gallery.js?v=20261210-photo-motion"></script>
-<script src="js/modules/detail-drawer.js?v=20261211-handoff2"></script>
-<script src="js/modules/search-overlay.js?v=20261211-search-visual-fix"></script>
-<script src="js/modules/overlays.js?v=20261211-fog-clear"></script>
+<script src="js/modules/catalog-transition.js?v=rhythm-b-1"></script>
+<script src="js/modules/compare.js?v=print-1"></script>
+<script src="js/modules/vehicle-gallery.js?v=exposure-2"></script>
+<script src="js/modules/detail-drawer.js?v=exposure-2"></script>
+<script src="js/modules/search-overlay.js?v=print-1"></script>
+<script src="js/modules/overlays.js?v=exposure-2"></script>
 <script src="js/modules/atlas.js?v=20261209-round9-candidate"></script>
-<script src="js/modules/home.js?v=20261211-search-visual-fix"></script>
-<script src="js/modules/garage.js?v=20261209-garage-brand-count"></script>
+<script src="js/modules/cover-film.js?v=rhythm-b-1"></script>
+<script src="js/modules/home.js?v=folio-1"></script>
+<script src="js/modules/garage.js?v=print-1"></script>
 <script src="js/app.js?v=20261211-search-visual-fix"></script>
 <script src="js/modules/title-tuning.js?v=20261209-lookup-lettered"></script>
-<script src="js/modules/topbar-tuning.js?v=20261211-glass-opacity"></script>
+<script src="js/modules/topbar-tuning.js?v=vi-daylight-1"></script>
 </body>
 </html>

@@ -12,6 +12,8 @@
     { key: "ubermacht", en: "Übermacht", zh: "绝品", real: "BMW", color: "#ffa948", warm: true, logo: "assets/logos/vi/game/ubermacht.png" }
   ];
 
+  GTA_APP.marqueColors = new Map(VICE_MARQUES.map(item => [item.key, item.color]));
+
   const COUNTY_POSTCARDS = [
     { img: "assets/site/home/pc_vice_city.webp", title: "VICE CITY · 罪恶戴尔郡", sub: "罪恶城改车王 / 欧式汽车坊 / 百轮炸街等 7 家工坊", county: "罪恶戴尔郡" },
     { img: "assets/site/home/pc_leonida_keys.webp", title: "LEONIDA KEYS · 马里亚纳郡", sub: "海岸汽车护理 / 卡普里经典", county: "马里亚纳郡" },
@@ -188,6 +190,7 @@
       const copy = node.cloneNode(true);
       for (const el of [copy, ...copy.querySelectorAll("[id]")]) el.removeAttribute("id");
       if (copy instanceof SVGElement) {
+        copy.querySelector("[data-film-plate]")?.remove();
         copy.style.width = "100%";
         copy.style.height = "100%";
       }
@@ -249,7 +252,7 @@
     function readPortalArt() {
       const collage = document.getElementById("heroCollage");
       const rect = collage?.getBoundingClientRect();
-      if (!canFly(rect) || ![...collage.querySelectorAll("img")].every(img => img.complete && img.naturalWidth)) return null;
+      if (!canFly(rect) || !collage.querySelector(".tile-cheetah img")?.naturalWidth) return null;
       // Keep a bounded, inert copy of only the five cover images. It keeps
       // the photo wall alive for the opening beat, not a blank dark screen.
       const layer = snapshotLayer(collage, rect, "morph-cover-plate");
@@ -262,116 +265,83 @@
       return layer;
     }
 
+    function readCoverChrome() {
+      const pieces = [];
+      for (const node of document.querySelectorAll("#homeNav,#heroEntryTrigger,.folio-next,#section-prototypes .band-head")) {
+        const rect = node.getBoundingClientRect();
+        if (!canFly(rect)) continue;
+        const cue = node.id === "heroEntryTrigger";
+        const layer = snapshotLayer(node,rect,cue ? "vi-film-key" : "vi-film-chrome");
+        Object.assign(layer.style,{left:rect.left+"px",top:rect.top+"px",transformOrigin:"50% 50%"});
+        const copy = layer.firstElementChild;
+        Object.assign(copy.style,{position:"relative",inset:"auto",width:"100%",height:"100%",
+          margin:"0",animation:"none",pointerEvents:"none"});
+        pieces.push(layer);
+      }
+      return pieces;
+    }
+
     function stagePortalCatalogue() {
       const flight = activeNavigation;
       const portal = flight?.portal;
       if (!portal || flight.next !== "lookup" || portal.rows) return;
-      portal.rows = true;
       const root = document.getElementById("contentRoot");
-      const group = root?.querySelector(".brand-group");
-      const heading = group?.querySelector(".brand-gallery-head");
-      const cards = [...(group || root)?.querySelectorAll(".lookup-card") || []].slice(0, 2);
-      const markAtRail = portal.showPage + 12;
+      if (!root) return;
+      portal.rows = true;
       const elapsed = Number(portal.clock.currentTime || 0);
-      const add = (node, ms, beat, y, ink) => {
-        if (!node || elapsed >= beat + ms) return;
-        const clip = node.animate([
-          { opacity: ink, translate: "0 " + y + "px" },
-          { opacity: 1, translate: "0 0" }
-        ], navSpec(ms, Math.max(0, beat - elapsed), "cubic-bezier(.29,.68,.28,1)"));
-        if (elapsed > beat) clip.currentTime = elapsed - beat;
-        flight.animations.push(clip);
+      const add = (el,ms,at,frames,curve="cubic-bezier(.17,.75,.16,1)") => {
+        if (!el || elapsed >= at+ms) return;
+        const animation = el.animate(frames, navSpec(ms,at,curve));
+        animation.currentTime = elapsed;
+        flight.animations.push(animation);
       };
-      add(heading, 142, markAtRail, 4, .88);
-      for (const [i, card] of cards.entries()) {
-        add(card, 178, markAtRail + 17 + Math.min(i, 4) * 5, 7, .79);
-      }
+      const cadence = (index,limit) => limit*(1-Math.exp(-index*.255));
+      const lift = (el,ms,at,x,y) => add(el,ms,at,[
+        {opacity:0,translate:x+"px "+y+"px"},{opacity:1,translate:"0 0"}
+      ]);
+      lift(document.getElementById("appTopbar"),370,1180,0,-6);
+      lift(document.querySelector("#vaIntro .kicker"),324,1240,-12,0);
+      const search = document.getElementById(ctx.desktopWorkbench.matches ? "searchTrack" : "vaHeroSearch");
+      add(search,430,1270,[
+        {opacity:0,clipPath:"inset(-5px 100% -5px -5px)"},{opacity:1,clipPath:"inset(-5px -5px -5px -5px)"}
+      ],"cubic-bezier(.23,.33,.13,1)");
+      lift(search?.querySelector("span"),373,1284,-16,0);
+      lift(document.getElementById("brandBrowser"),356,1225,0,13);
+      lift(document.getElementById("resultToolbar"),365,1322,0,13);
+      lift(document.querySelector("#appMain .lookup-sidebar > :last-child:not(.lookup)"),360,1340,0,14);
+      const choices = [...document.querySelectorAll("#quickBrands .brand-choice")].slice(0,12);
+      choices.forEach((el,i) => {
+        add(el.querySelector(".emblem"),380,1235+cadence(i,145),[
+          {opacity:0,scale:.77,translate:"0 12px"},{opacity:1,scale:1,translate:"0 0"}
+        ],"cubic-bezier(.22,.49,.12,1)");
+        lift(el.querySelector(".brand-copy"),310,1281+cadence(i,145),0,9);
+      });
+      lift(root,326,1304,0,8);
+      const cards = [...root.querySelectorAll(".lookup-card")].slice(0,16);
+      const visible = cards.filter(card => card.getBoundingClientRect().top < innerHeight+12);
+      visible.forEach((card,i) => {
+        const at = 1351 + cadence(i,151);
+        add(card.querySelector(".card-visual"),390,at,[
+          {opacity:0,translate:"-16px 9px",scale:.93},{opacity:1,translate:"0 0",scale:1}
+        ],"cubic-bezier(.21,.45,.12,1)");
+        lift(card.querySelector(".card-copy"),301,at+88,0,10);
+      });
     }
 
-    function playPortalFlight(old, next, opts) {
+    function playPortalFlight(old,next,opts,deferred = false) {
       const target = readLockup(next);
       if (!target) return false;
       const home = next === "home";
-      const photoLanding = home && innerWidth <= 760;
-      const catalogueRelay = !home && innerWidth >= 352 && innerWidth <= 760;
-      const duration = home ? 326 : 380;
-      const showPage = home ? 86 : old.art ? 107 : 65;
-      const inkSwap = showPage / duration;
-      const start = old.rect, end = target.rect;
-      const cue = document.getElementById(home ? "heroEntryTrigger" : "vaHeroSearch");
-      const cueRect = cue?.getBoundingClientRect();
-      const cueVisible = canFly(cueRect) && getComputedStyle(cue).visibility !== "hidden";
-      // Settle far enough up before unveiling the search control. The
-      // title moves continuously; its box never passes over readable input.
-      const clearFraction = !home && cueVisible && start.bottom > end.bottom
-        ? Math.min(.98, Math.max(0, (start.bottom - cueRect.top + 7) / (start.bottom - end.bottom))) : 0;
-      const risePower = clearFraction > .1 ? Math.max(3.2, Math.log(1 - clearFraction) / Math.log(1 - inkSwap)) : 0;
-      const { stage, matte } = mountStage(home ? (photoLanding ? "rgba(247,248,250,.49)" : "var(--lookup-results-ground, #f7f8fa)") : "var(--night-elevated)");
-      // The outgoing cover stays on its opaque plate; it cannot ghost over
-      // the target catalog. Only the shared title sits above both surfaces.
-      const neutral = document.createElement("div");
-      Object.assign(neutral.style, { position: "absolute", inset: "0",
-        background: home ? "#555661" : "#b2b3b8" });
-      if (!photoLanding) matte.append(neutral);
-      if (old.art) matte.append(old.art);
-      const lighting = document.createElement("div");
-      Object.assign(lighting.style, { position: "absolute", inset: "0", zIndex: 0,
-        background: home ? (photoLanding ? "rgba(247,248,250,.10)" : "rgba(247,248,250,.28)") : "rgba(20,25,38,.30)" });
-      matte.style.zIndex = "1";
-      stage.append(lighting, old.layer, target.layer);
-      const at = (r, width, height) => "translate3d(" + r.left + "px," + r.top + "px,0) scale(" +
-        r.width / width + "," + r.height / height + ")";
-      const travel = layer => {
-        const r = layer === old.layer ? start : end;
-        if (risePower > 0) {
-          const points = Array.from(new Set([...Array.from({ length: 17 }, (_, i) => i / 16), inkSwap])).sort((a, b) => a - b);
-          const frames = points.map(offset => {
-            const p = 1 - (1 - offset) ** risePower;
-            const box = Object.fromEntries(["left", "top", "width", "height"].map(k => [k, start[k] + (end[k] - start[k]) * p]));
-            return { transform: at(box, r.width, r.height), offset };
-          });
-          return layer.animate(frames, navSpec(duration, 0, "linear"));
-        }
-        return layer.animate([{ transform: at(start, r.width, r.height) }, { transform: at(end, r.width, r.height) }],
-          navSpec(duration, 0, "cubic-bezier(.25,.6,.25,1)"));
-      };
-      target.svg.classList.add("morph-hidden-target");
-      const animations = [
-        travel(old.layer), travel(target.layer),
-        old.layer.animate([{ opacity: 1, easing: "step-end" }, { opacity: 0, offset: inkSwap }, { opacity: 0 }], navSpec(duration, 0, "linear")),
-        target.layer.animate([{ opacity: 0, easing: "step-end" }, { opacity: 1, offset: inkSwap }, { opacity: 1 }], navSpec(duration, 0, "linear")),
-        // Keep the photo and live catalog exclusive, but match the neutral
-        // lighting on either side of the same cut instead of flashing the pane.
-        matte.animate([{ opacity: 1, easing: "step-end" }, { opacity: 0 }], navSpec(showPage, 0, "linear")),
-        neutral.animate([{ opacity: 0 },
-          { opacity: 0, offset: .37, easing: "cubic-bezier(.32,.12,.26,1)" },
-          { opacity: 1 }], navSpec(showPage, 0, "linear")),
-        lighting.animate([{ opacity: 1 }, { opacity: 0 }], navSpec(97, showPage, handoffEase))
-      ];
-      if (old.art) animations.push(old.art.animate([
-        { opacity: 1, scale: 1 },
-        { opacity: .78, scale: .991, offset: .78, easing: "step-end" },
-        { opacity: 0, scale: .991 }
-      ], navSpec(showPage, 0, "linear")));
-      if (cueVisible) {
-        animations.push(cue.animate([
-          { opacity: 0, translate: "0 " + (home ? 5 : 7) + "px" },
-          { opacity: 1, translate: "0 0px" }
-        ], navSpec(home ? 150 : 142, Math.max(0, showPage - 52))));
+      const { stage,matte } = mountStage(home ? "#f7f8fa" : "var(--night-grad,#111222)");
+      const { animations,clock } = GTA_APP.modules.createCoverFilm({stage,matte,old,target,home});
+      if (!home) {
+        // This clock also owns the catalogue animations added after first render.
+        animations.push(stage.animate([{visibility:"visible"},{visibility:"visible"}],navSpec(1900)));
       }
-      if (catalogueRelay) {
-        for (const [i, rail] of [document.getElementById("brandBrowser"), document.getElementById("resultToolbar")].entries()) {
-          if (!rail) continue;
-          animations.push(rail.animate([
-            { opacity: .84, translate: "0 5px" },
-            { opacity: 1, translate: "0 0" }
-          ], navSpec(154, showPage - 5 + i * 12)));
-        }
-      }
-      trackNavigation(next, opts, stage, animations, target.svg, [old.layer, target.layer]);
-      if (catalogueRelay && activeNavigation) {
-        activeNavigation.portal = { showPage, clock: animations[0], rows: false };
-        if (document.querySelector("#contentRoot .lookup-card")) stagePortalCatalogue();
+      trackNavigation(next,opts,stage,animations,target.svg,[old.layer,target.layer]);
+      if (!home && activeNavigation) {
+        activeNavigation.portal = {clock,rows:false};
+        if (!deferred) stagePortalCatalogue();
       }
       return true;
     }
@@ -415,7 +385,7 @@
           animations.push(incomingHeading.animate([
             { opacity: enter ? .78 : .91, translate: enter ? "-7px 1px" : "0 -7px" },
             { opacity: 1, translate: "0 0" }
-          ], navSpec(184, 0, cadence)));
+          ], navSpec(362, 0, cadence)));
         }
         const actualRail = enter ? garageHeader : surface.querySelector("#resultToolbar");
         const railRect = actualRail?.getBoundingClientRect();
@@ -441,7 +411,16 @@
                 clipPath: bite ? "inset(0 -12px -20px)" : "none" }
             ];
             animations.push(item.animate(motion,
-              navSpec(first ? 230 : 190, begin + (first ? Math.min(i, 4) * 6 : 0), softStop)));
+              navSpec(first ? 387 : 331, begin + Math.min(i,4)*18, softStop)));
+            const photo = item.querySelector(".card-visual");
+            const words = item.querySelector(".card-copy");
+            if (photo) animations.push(photo.animate([
+              {scale: enter ? .89 : 1.05,opacity:.22,translate:enter ? "16px 0" : "-9px 0"},
+              {scale:1,opacity:1,translate:"0 0"}
+            ],navSpec(517,begin+i*22,cadence)));
+            if (words) animations.push(words.animate([
+              {opacity:0,translate:"0 13px"},{opacity:1,translate:"0 0"}
+            ],navSpec(357,begin+67+i*18,cadence)));
           }
           rowNumber++;
         }
@@ -449,7 +428,7 @@
         if (empty) animations.push(empty.animate([
           { opacity: .76, translate: "0 9px" },
           { opacity: 1, translate: "0 0" }
-        ], navSpec(216, 30, softStop)));
+        ], navSpec(419, 48, softStop)));
       } else {
         // The chapter changes beneath a fixed navigation rail. Fade only a
         // single flat matte and move the new page on a short, directional axis.
@@ -468,7 +447,19 @@
         if (part) animations.push(part.animate([
           { opacity: .84, translate: (direction * (viewport.width <= 720 ? 6 : 10)) + "px 0px" },
           { opacity: 1, translate: "0px 0px" }
-        ], navSpec(264)));
+        ],navSpec(449)));
+        if (chapter) {
+          const title = surface.querySelector(".subpage-title");
+          if (title) animations.push(title.animate([
+            {opacity:0,translate:direction*28+"px 0"},{opacity:1,translate:"0 0"}
+          ],navSpec(471)));
+          const pieces = [...surface.querySelectorAll(".marque-swatch,.real-archive-card,.modshop-card")]
+            .slice(0,15).filter(node=>node.getBoundingClientRect().top<innerHeight);
+          pieces.forEach((node,i)=>animations.push(node.animate([
+            {opacity:0,translate:direction*16+"px 22px",scale:.965},
+            {opacity:1,translate:"0 0",scale:1}
+          ],navSpec(503,63+i*21))));
+        }
       }
       trackNavigation(next, opts, stage, animations, undefined, undefined, viewport);
     }
@@ -488,7 +479,25 @@
       grid.setAttribute("data-topic-navigation-motion", "");
     }
 
+    let leavingLookup = null;
+    function releaseLookup(next,opts) {
+      const elements = ["#appMain","#vaHeroSearch","#appTopbar","#vaIntro .kicker"];
+      const clips = elements.map((q,i) => document.querySelector(q)?.animate([
+        {opacity:1,translate:"0 0"},
+        {opacity:0,translate:i<2 ? "0 17px" : "0 -8px"}
+      ],navSpec(163-i*10,i*8,"cubic-bezier(.36,0,.61,1)"))).filter(Boolean);
+      leavingLookup = clips;
+      Promise.allSettled(clips.map(a=>a.finished)).then(()=>{
+        if (leavingLookup!==clips) return;
+        transitionToView(next,{...opts,released:true});
+      });
+    }
+
     function transitionToView(targetView, opts = {}) {
+      if (leavingLookup) {
+        leavingLookup.forEach(a=>a.cancel());
+        leavingLookup = null;
+      }
       const next = VALID_VIEWS.has(targetView) ? targetView : "home";
       const previous = currentView;
       const inFlight = activeNavigation;
@@ -507,7 +516,22 @@
       const scroller = document.getElementById("appScroll");
       const scrollNearTop = previous === "home" ? window.scrollY <= innerHeight * .45 : (scroller?.scrollTop || 0) <= 180;
       const old = portalPair && !reduce && !opts.curtain && scrollNearTop ? readLockup(previous, inFlight?.frames) : null;
-      if (old && previous === "home" && !inFlight) old.art = readPortalArt();
+      if (old && next==="home" && !inFlight && !opts.released && !ctx.searchOverlay?.isOpen()) {
+        releaseLookup(next,opts);
+        return;
+      }
+      if (old && previous === "home" && !inFlight) {
+        old.art = readPortalArt();
+        const camera = old.art?.querySelector(".tile-cheetah img");
+        const photo = document.querySelector("#heroCollage .tile-cheetah img");
+        if (camera && photo) {
+          const r = photo.getBoundingClientRect();
+          const w = Math.max(r.width,r.height*16/9), h = w*9/16;
+          const [x,y] = getComputedStyle(photo).objectPosition.split(" ").map(s => parseFloat(s)/100);
+          old.camera = {x:r.left+(r.width-w)*x+w/2,y:r.top+(r.height-h)*y+h/2,w,h};
+        }
+        old.chrome = readCoverChrome();
+      }
       if (inFlight) finishNavigation(inFlight, false);
       if (portalPair && next === "home" && !opts.fromHistory) ctx.drawer?.clearRequest?.();
       // Hydrate static topics while the destination is still hidden. This
@@ -534,7 +558,7 @@
       // before the synchronous first catalog build. Deep links, filters and
       // reduced motion still render immediately. Leaving invalidates the work.
       const deferredCatalog = old && next === "lookup" && !opts.brandMode && !opts.brandKey &&
-        !opts.openCarId && !opts.expandBrands && !opts.resetFilters && playPortalFlight(old, next, opts);
+        !opts.openCarId && !opts.expandBrands && !opts.resetFilters && playPortalFlight(old, next, opts, true);
       if (deferredCatalog) {
         requestAnimationFrame(() => requestAnimationFrame(() => {
           if (currentView === "lookup" && navRevision === revision) {

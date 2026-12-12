@@ -91,6 +91,19 @@
       });
     }
 
+    // Offset the actual content inside a moving sheet. No second spring
+    // competes with its gesture-controlled outer surface.
+    function revealControls(panel,selector,side=false) {
+      if (ctx.reducedMotion.matches) return;
+      const nodes = [...panel.querySelectorAll(selector)].filter(el=>!el.hidden).slice(0,10);
+      for (const [i,el] of nodes.entries()) {
+        el.getAnimations().filter(a=>a.id==="vi-rail").forEach(a=>a.cancel());
+        el.animate([
+          {opacity:.08,translate:side ? "19px 0" : "0 15px"},{opacity:1,translate:"0 0"}
+        ],{duration:446,delay:55+Math.min(i,7)*29,easing:"cubic-bezier(.18,.74,.19,1)",fill:"backwards",id:"vi-rail"});
+      }
+    }
+
     function openOverlay(id, trigger, closeId) {
       if (closingSheet) finishSheetClose(closingSheet.id, true);
       ctx.compare.hideCompareNotice();
@@ -116,6 +129,8 @@
       if (id === "detailDrawer") detailSpring?.open(startY);
       if (id === "filterDrawer") ctx.filters.getSpring()?.open();
       if (id === "sortDrawer") sortSpring?.open();
+      if (id === "sortDrawer") revealControls(layer,"#sortDrawerFields > *,#sortDrawerDirection");
+      if (id === "filterDrawer") revealControls(layer,"#filterDrawerBody .filter-choice-row");
       if (id === "brandSheet") ctx.brands.getSheetSpring()?.open();
     }
 
@@ -351,6 +366,7 @@
         ctx.compare.hideCompareNotice();
         trigger.focus({ preventScroll: true });
         panel.showModal();
+        revealControls(panel,".personal-atlas-title,.personal-atlas-btn,.personal-actions > .personal-action",true);
         trigger.setAttribute("aria-expanded", "true");
       });
       panel.addEventListener("close", () => {

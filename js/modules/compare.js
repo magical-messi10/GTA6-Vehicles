@@ -222,7 +222,7 @@
     }
 
     function syncCompareButton(button, vehicle) {
-      const on = ctx.state.comparePoolIds.includes(vehicle.id);
+      const on = ctx.state.compareIds.includes(vehicle.id);
       if (button.getAttribute("aria-pressed") === String(on)) return;
       button.setAttribute("aria-pressed", String(on));
       button.setAttribute("aria-label", U.compareButtonLabel(on) + " " + U.vehicleDisplayName(vehicle));
@@ -326,6 +326,10 @@
 
     const pickerRows = new Map();
     let pickerQuery, pickerMatches;
+    function slotNumber(id) {
+      return String(pickerSlots.indexOf(id) + 1).padStart(2, "0");
+    }
+
     function renderPicker() {
       const input = document.getElementById("compareSearch");
       const query = U.normalizeText(input.value).trim();
@@ -367,20 +371,45 @@
         pickerRows.set(v.id, row);
         return row;
       });
+      list.querySelectorAll(".vi-remove").forEach(node => node.remove());
       reconcileChildren(list, choices, node => node.dataset.pick);
       while (pickerRows.size > 48) pickerRows.delete(pickerRows.keys().next().value);
-      for (const button of list.children) {
+      for (const button of Array.from(list.children)) {
         const selected = ctx.state.compareIds.includes(button.dataset.pick);
         if (button.getAttribute("aria-pressed") !== String(selected)) {
           button.setAttribute("aria-pressed", String(selected));
-          button.querySelector("i").textContent = selected ? "" : "+";
         }
+        const marker = button.querySelector(".compare-candidate-action");
+        const symbol = selected ? slotNumber(button.dataset.pick) : "+";
+        if (marker.textContent !== symbol) marker.textContent = symbol;
         button.disabled = !selected && ctx.state.compareIds.length === 4;
+
+        if (!query && !selected) {
+          const remove = document.createElement("button");
+          remove.className = "vi-remove";
+          remove.textContent = "×";
+          remove.setAttribute("aria-label", "从候选删除 " + button.querySelector("strong").textContent);
+          remove.onclick = () => {
+            const id = button.dataset.pick;
+            if (ctx.state.compareIds.includes(id) || !confirm("从长期候选清单中删除这辆车？")) return;
+            ctx.state.comparePoolIds = ctx.state.comparePoolIds.filter(key => key !== id);
+            syncComparison();
+          };
+          button.after(remove);
+        }
       }
       if (focused && document.activeElement !== focused) (focused.isConnected ? focused : input).focus({ preventScroll: true });
-      document.getElementById("pickerMessage").textContent = query
-        ? (!limited.length ? "没有找到车辆，试试品牌或英文车名。" : matches.length > limited.length ? "显示前 " + limited.length + " 辆，点选后也会加入对比清单" : "点选后也会加入对比清单")
-        : (limited.length ? "对比清单 · " + limited.length + " 辆" : "对比清单还是空的。可以在详情页加入，也可以在这里搜车点选。");
+      const message = document.getElementById("pickerMessage");
+      message.classList.toggle("pool-count", !query && limited.length > 0);
+      if (!query && limited.length) {
+        const total = document.createElement("span");
+        total.textContent = limited.length + " 辆";
+        message.replaceChildren("候选清单", total);
+        return;
+      }
+      message.textContent = query
+        ? (!limited.length ? "没有找到车辆，试试品牌或英文车名。" : matches.length > limited.length ? "显示前 " + limited.length + " 辆，点选后也会加入候选清单" : "点选后也会加入候选清单")
+        : "候选清单还是空的。可以在详情页加入，也可以在这里搜车点选。";
     }
 
     function syncCompareViewport() {
@@ -446,7 +475,8 @@
           if (id) {
             const v = ctx.runtime.VEHICLE_MAP[id];
             const name = U.escHtml(U.vehicleDisplayName(v));
-            markup = '<div class="picked-car" data-slot-id="' + U.escHtml(id) + '">' + compareThumbnail(v) + '<div class="picked-name">' + ctx.runtime.emblem("game", v.gameBrandKey) +
+            markup = '<div class="picked-car" data-slot-id="' + U.escHtml(id) + '"><span class="slot-num">' + slotNumber(id) + '</span>' +
+              compareThumbnail(v) + '<div class="picked-name">' + ctx.runtime.emblem("game", v.gameBrandKey) +
               "<b>" + U.vehicleNameMarkup(v.nameZh || v.nameEn) + "</b></div>" +
               '<button type="button" data-drop="' + U.escHtml(id) + '" aria-label="移除 ' + name + '">×</button></div>';
           }
@@ -458,14 +488,14 @@
         });
         const finish = document.getElementById("btnFinishCompare");
         finish.disabled = count < 2;
-        finish.textContent = "完成 · 开始对比 (" + count + " / 4)";
+        finish.setAttribute("aria-label", "开始对比，已选 " + count + " 辆，最多 4 辆");
         renderPicker();
         syncCompareViewport();
         return;
       }
       const base = ctx.runtime.VEHICLE_MAP[ctx.state.baselineId];
       const ids = ctx.state.compareIds;
-      const signature = ids.join("|");
+      const signature = JSON.stringify([ids, pickerSlots]);
       if (comparisonMembers === signature) {
         syncComparisonBaseline();
         restoreComparison();
@@ -479,7 +509,7 @@
         const isBase = id === base.id;
         const picture = ctx.catalog.getVehiclePhoto(v) ? compareThumbnail(v, true) :
           v.gameBrandKey !== U.unlabeledBrand ? ctx.runtime.emblem("game", v.gameBrandKey) : compareThumbnail(v);
-        return `<th scope="col" class="vehicle-heading"><button type="button" class="baseline-button" data-base-id="${U.escHtml(id)}" aria-pressed="${isBase}" aria-label="${name}，${isBase ? "当前基准车" : "设为基准车"}">
+        return `<th scope="col" class="vehicle-heading"><span class="head-num">${slotNumber(id)}</span><button type="button" class="baseline-button" data-base-id="${U.escHtml(id)}" aria-pressed="${isBase}" aria-label="${name}，${isBase ? "当前基准车" : "设为基准车"}">
         <span class="compare-head-card">${picture}<span class="compare-head-text"><strong>${U.vehicleNameMarkup(v.nameZh || v.nameEn)}</strong><span class="baseline-label">${isBase ? "基准车" : "设为基准"}</span></span></span></button><button type="button" class="compare-remove" data-drop="${U.escHtml(id)}" aria-label="移除 ${name}">×</button></th>`;
       }).join("");
       const groups = comparisonGroups.map(group => {
@@ -860,7 +890,7 @@
         [{ opacity: .24 }, { opacity: 1 }], { ...settle, duration: 192, delay: 36 }));
     }
 
-    let previousPoolIds = new Set();
+    let previousSelectedIds = new Set();
     function syncComparison({ save = true } = {}) {
       pickerSlots = pickerSlots.map(id => ctx.state.compareIds.includes(id) ? id : null);
       for (const id of ctx.state.compareIds) {
@@ -868,21 +898,47 @@
       }
       if (!ctx.state.compareIds.includes(ctx.state.baselineId)) ctx.state.baselineId = ctx.state.compareIds[0] || null;
       if (save) ctx.runtime.saveCompare();
-      const count = ctx.state.comparePoolIds.length;
+      const count = ctx.state.compareIds.length;
       const badge = document.getElementById("resultCompareCount");
       const entrance = document.getElementById("btnCompareResults");
       badge.hidden = !count;
       ctx.motion.rollText(badge, count);
       ctx.garage?.render();
       entrance.classList.toggle("has-selection", count > 0);
-      entrance.setAttribute("aria-label", count ?  "车辆对比，清单有 " + count + " 辆" : "车辆对比");
-      const selected = new Set(ctx.state.comparePoolIds);
-      const changed = [...previousPoolIds].filter(id => !selected.has(id));
-      for (const id of selected) if (!previousPoolIds.has(id)) changed.push(id);
+      entrance.setAttribute("aria-label", count ?  "车辆对比，本次已选 " + count + " 辆" : "车辆对比");
+      const selected = new Set(ctx.state.compareIds);
+      const changed = [...previousSelectedIds].filter(id => !selected.has(id));
+      for (const id of selected) if (!previousSelectedIds.has(id)) changed.push(id);
       ctx.catalog.syncTableCompareIds(changed);
-      previousPoolIds = selected;
+      previousSelectedIds = selected;
       if (ctx.state.activeDrawerId) ctx.drawer.updateDrawerCompareBtn();
       if (ctx.overlays.getOpenLayer() === "compareModalBackdrop") renderComparison();
+    }
+
+    // The candidate stays in the pool. Move the new slot's actual photo
+    // from the source rectangle, so there is no detached copy to clean up.
+    function liftSelection(item,rect) {
+      if (!rect?.width || ctx.reducedMotion.matches || !ctx.state.compareIds.includes(item.dataset.pick)) return;
+      const slot = [...document.querySelectorAll("#compareSelected .picked-car")]
+        .find(el=>el.dataset.slotId===item.dataset.pick);
+      const image = slot?.querySelector("img");
+      if (!image || !image.getClientRects().length) return;
+      partFlights.get(slot)?.cancel();
+      const r = image.getBoundingClientRect();
+      if (!r.width || r.top>innerHeight || rect.bottom<0) return;
+      const dx = rect.left+rect.width/2-r.left-r.width/2;
+      const dy = rect.top+rect.height/2-r.top-r.height/2;
+      const shift = (x,y) => x+"px "+y+"px";
+      const selected = image.animate([
+        {translate:shift(dx,dy),scale:rect.width/r.width,opacity:.55},
+        {translate:shift(dx*.32,dy*.46),scale:1.15,opacity:1,offset:.44},
+        {translate:"0 0",scale:1,opacity:1}
+      ],{duration:492,easing:"cubic-bezier(.23,.65,.23,1)"});
+      trackFlight(partFlights,image,selected);
+      const name = slot.querySelector(".picked-name");
+      if (name) trackFlight(partFlights,name,name.animate([
+        {opacity:0,translate:"0 8px"},{opacity:1,translate:"0 0"}
+      ],{duration:280,delay:183,easing:compareEase,fill:"backwards"}));
     }
 
     function toggleSelection(id) {
@@ -905,20 +961,19 @@
 
     function toggleCompare(id) {
       if (!ctx.runtime.VEHICLE_MAP[id]) return;
-      const saved = ctx.state.comparePoolIds.includes(id);
-      if (saved) {
-        ctx.state.comparePoolIds = ctx.state.comparePoolIds.filter(vehicleId => vehicleId !== id);
-        if (ctx.state.compareIds.includes(id)) {
-          rememberComparison();
-          ctx.state.compareIds = ctx.state.compareIds.filter(vehicleId => vehicleId !== id);
-        }
-      } else ctx.state.comparePoolIds.push(id);
-      syncComparison();
+      const saved = ctx.state.compareIds.includes(id);
+      if (!saved && ctx.state.compareIds.length >= 4) {
+        if (!ctx.state.comparePoolIds.includes(id)) ctx.state.comparePoolIds.push(id);
+        syncComparison();
+        ctx.runtime.showToast("本次已满，已存入候选");
+        return;
+      }
+      toggleSelection(id);
       if (ctx.overlays.getOpenLayer()) return;
       const notice = document.getElementById("compareNotice");
       notice.hidden = false;
       document.getElementById("toast").classList.remove("show", "has-action");
-      document.getElementById("compareNoticeText").textContent = saved ? "已移出对比清单" : "已加入对比清单 · 共 " + ctx.state.comparePoolIds.length + " 辆";
+      document.getElementById("compareNoticeText").textContent = saved ? "已移出本次对比，保留候选" : "已加入本次对比 · 共 " + ctx.state.compareIds.length + " 辆";
       clearTimeout(compareNoticeTimer);
       compareNoticeTimer = setTimeout(() => {
         if (notice.contains(document.activeElement)) document.getElementById("btnCompareResults").focus({ preventScroll: true });
@@ -941,6 +996,19 @@
       document.getElementById("compareSearch").value = "";
       resetClearArm();
       setComparePickerOpen(true);
+      if (!ctx.reducedMotion.matches) {
+        const arrive = (el,frames,duration,delay) => {
+          trackFlight(partFlights,el,el.animate(frames,{duration,delay,fill:"backwards",easing:compareEase}));
+        };
+        const slots = document.querySelectorAll("#compareSelected > div");
+        slots.forEach((item,i)=>arrive(item,[
+          {translate:"0 18px",opacity:0,scale:.94},{translate:"0 0",opacity:1,scale:1}
+        ],432,59+38*i));
+        const list = document.querySelectorAll("#compareSearch,#comparePicker .compare-list,#comparePicker .compare-picker-foot");
+        list.forEach((item,i)=>arrive(item,[
+          {translate:"0 14px",opacity:.04},{translate:"0 0",opacity:1}
+        ],399,129+i*43));
+      }
       ctx.overlays.openOverlay("compareModalBackdrop", trigger, "btnCloseCompareModal");
       if (fromDrawer) {
         detailSheet.inert = true;
@@ -1029,7 +1097,7 @@
           duration: 5000,
           onAction: () => {
             if (!lastClearedCompare) return;
-            ctx.state.compareIds = lastClearedCompare.ids.filter(id => ctx.runtime.VEHICLE_MAP[id]);
+            ctx.state.compareIds = lastClearedCompare.ids.filter(id => ctx.runtime.VEHICLE_MAP[id] && ctx.state.comparePoolIds.includes(id));
             pickerSlots = lastClearedCompare.slots;
             ctx.state.baselineId = ctx.state.compareIds.includes(lastClearedCompare.baselineId)
               ? lastClearedCompare.baselineId
@@ -1118,7 +1186,10 @@
         if (!item || item.disabled) return;
         const list = event.currentTarget.parentElement;
         const scroll = list.scrollTop;
+        const source = !ctx.reducedMotion.matches && !ctx.state.compareIds.includes(item.dataset.pick)
+          ? item.querySelector("img")?.getBoundingClientRect() : null;
         toggleSelection(item.dataset.pick);
+        if (source) liftSelection(item,source);
         event.currentTarget.querySelector('[data-pick="' + CSS.escape(item.dataset.pick) + '"]')?.focus({ preventScroll: true });
         list.scrollTop = scroll;
       });

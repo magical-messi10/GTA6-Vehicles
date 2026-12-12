@@ -1,0 +1,176 @@
+/* VICE INDEX | Daylight edition */
+@media(max-width:760px){
+  #heroEntryTrigger .hud-key{--hud-key-size:29px;font-size:16px}
+  #heroEntryTrigger:active .hud-key::before{border-color:#ffb2c6}
+}
+@media(max-width:1099px){
+  body.s1-docked:not(.is-portal-view,.is-garage-view,.search-overlay-open) #appScroll:not(.e02-bg-active){
+    --vi-feed:linear-gradient(to bottom,#0000001a, rgb(0 0 0/.16) calc(var(--nav-inset) - 28px),rgb(0 0 0/.42) calc(var(--nav-inset) - 8px),rgb(0 0 0/.6) calc(var(--nav-inset) - .5px),black var(--nav-inset));
+    -webkit-mask-image:var(--vi-feed);mask-image:var(--vi-feed)
+  }
+  body.s1-docked:not(.is-portal-view,.is-garage-view,.search-overlay-open) #appTopbar.e01-native-dock::before{
+    background-image:linear-gradient(#1919230f,#1919230f)
+  }
+  #detailDrawer #vehiclePager{background:rgb(241 242 245/.78);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+  @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+    body.s1-docked:not(.is-portal-view,.search-overlay-open) #appTopbar.e01-native-dock::before,#detailDrawer #vehiclePager{background:#f7f8fa}
+  }
+}
+body:not(.is-portal-view) #vaHeroSearch:not(.is-pressing){transition-property:color,border-color,transform}
+@media(min-width:1100px){
+  #appMain #resultToolbar{background:#f7f8fa}
+  body.va-toolbar-stuck #appMain #resultToolbar{box-shadow:0 1px #1919231a}
+}
+#appMain .brand-gallery-head.vi-chapter{
+  min-height:54px;gap:10px;padding-block:14px 1px;align-items:center
+}
+#appMain .vi-chapter .brand-gallery-title{gap:0;overflow-wrap:anywhere}
+#appMain .vi-chapter .brand-gallery-title small{
+  order:-1;color:#191923;font:800 23px/1 var(--font-barlow);letter-spacing:.012em;
+  transform:skewX(-6deg);transform-origin:left bottom
+}
+#appMain .vi-chapter .brand-gallery-title strong{font-size:13px;line-height:16px;font-weight:600}
+#appMain .vi-chapter .brand-gallery-count{margin-inline-start:auto;font-size:12px}
+
+@media(min-width:721px){
+  #appMain .brand-gallery-head.vi-chapter{min-height:56px;padding-block:5px}
+  #appMain .vi-chapter .brand-gallery-title small{font-size:26px}
+  #appMain .vi-chapter .brand-gallery-title strong{font-size:14px;line-height:18px}
+
+  #appMain .vi-chapter .brand-gallery-count{font-size:14px}
+}
+@media(min-width:1100px){
+  #appMain .brand-gallery-head.vi-chapter{min-height:64px}
+  #appMain .vi-chapter .brand-gallery-title small{font-size:32px}
+}
+
+.vi-chapter .brand-gallery-rule{display:none}
+@media(prefers-reduced-motion:no-preference){
+ #appMain .vi-chapter .brand-gallery-title small{
+   background:linear-gradient(108deg,#191923 25%,color-mix(in srgb,#191923 38%,var(--marque-color)) 48%,#191923 72%) 100% 0/420% 100%;
+   -webkit-background-clip:text;background-clip:text;
+   animation:viPrint 320ms 40ms cubic-bezier(.2,.7,.24,1) backwards,viInk 560ms 40ms cubic-bezier(.38,.08,.36,1)
+ }
+}
+@keyframes viInk{from{color:transparent;background-position:100% 0}to{color:transparent;background-position:0 0}}
+@keyframes viPrint{from{translate:-8px;opacity:0}}
+:is(#appMain,#garageView) .vi-name-unit{display:inline-block;vertical-align:baseline;max-width:100%;overflow-wrap:anywhere;text-wrap:pretty;word-break:keep-all}
+:is(#appMain,#garageView) .lookup-card .prototype-line>span:last-child{word-break:keep-all;text-wrap:pretty}
+#appMain #contentRoot .lookup-card .result-card-name,#garageView .lookup-card .result-card-name{
+  text-wrap:wrap;overflow:visible;line-height:1.32
+}
+#appMain #contentRoot .lookup-card .card-copy{padding-inline:4px}
+#detailDrawer .prototype-showcase{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center
+}
+#detailDrawer .prototype-head{display:contents}
+#detailDrawer .prototype-label,#detailDrawer .vi-price-caption{font-size:12px;font-weight:450;color:#524f61;grid-row:1}
+#detailDrawer .prototype-label{grid-column:1}
+#detailDrawer .prototype-price{display:contents;font-size:15px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+#detailDrawer .vi-price-caption{grid-column:2}
+#detailDrawer .prototype-models{grid-area:2/1;align-self:center;margin:0;font-weight:600;font-size:16px}
+#detailDrawer .prototype-models .prototype-line{font-size:inherit;font-weight:inherit}
+#detailDrawer .prototype-showcase:has(.prototype-price.is-missing) .prototype-price{grid-area:2/2;display:block;font-size:12px}
+#compareModalBackdrop #pickerMessage{padding-block:14px 8px;font-size:13px;font-weight:600}
+#compareModalBackdrop #compareCandidates{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0}
+#compareCandidates .search-row:not(:has(+ .vi-remove)){grid-column:1/-1}
+#compareCandidates .vi-remove{width:44px;height:44px;color:#524f61;font-size:21px;background:transparent;border:none;cursor:pointer}
+#compareCandidates .vi-remove:hover{color:#a13654}
+#garageView .garage-heading-main{justify-content:flex-start;gap:clamp(20px,5vw,76px)}
+#garageView.vi-solo #garageFavoriteGrid{grid-template-columns:1fr}
+#garageView.vi-solo #garageFavoriteGrid .garage-card:has(.has-cutout){max-width:min(100%,460px)}
+#garageView.vi-solo .garage-card .result-card-name{font-size:clamp(18px,2vw,26px)}
+#garageView.vi-solo .garage-card .card-en{font-size:15px}
+#garageView.vi-solo .garage-heading-main{display:grid;gap:24px}
+#garageView.vi-solo #garageTitle{font-size:clamp(34px,5vw,72px);letter-spacing:-.045em}
+@media(min-width:1000px){
+  #garageView.vi-solo:not([hidden]){display:grid;grid-template-columns:5fr 7fr;align-items:center;min-height:65vh}
+  #garageView.vi-solo .garage-heading{margin:0}
+  #garageView.vi-solo #garageContents{min-width:0}
+}
+@media(max-width:365px){
+  #detailDrawer .prototype-showcase{display:flex;flex-direction:column;align-items:stretch}
+  #detailDrawer .prototype-price{display:flex;order:3;justify-content:space-between;align-items:center}
+}
+
+@media(min-width:1000px){
+ #garageView.vi-solo .garage-heading{grid-area:1/1}
+ #garageView.vi-solo #garageContents{grid-area:1/2}
+ #garageView.vi-solo .e01-garage-sentinel{position:absolute;top:0}
+}
+#garageView.vi-solo #garageFavoriteGrid .garage-card .result-card-name{font-size:clamp(18px,2vw,26px)}
+#compareModalBackdrop #compareSelected .picked-car{grid-template-columns:minmax(0,1fr) 44px;grid-template-rows:auto auto;padding:6px 8px;gap:2px;background:#edeef4}
+#compareSelected .picked-car :is(img,.compare-no-photo){width:80px;justify-self:center;object-fit:contain}
+#compareSelected .picked-car [data-drop]{grid-area:1/2}
+#compareSelected .picked-car .picked-name{grid-column:1/-1;justify-content:center}
+#compareSelected .picked-car .picked-name b{display:block;text-wrap:pretty;overflow:visible;word-break:keep-all}
+#compareSelected .compare-empty-slot{height:100%}
+@media(max-height:680px){#compareSelected .picked-car :is(img,.compare-no-photo){width:54px}}
+#appMain .car-words .result-card-name{margin-bottom:var(--vi-align,0px)}
+
+
+/* Cover exposure. All optical layers are confined to the temporary stage. */
+.vi-film .morph-cover-plate,.vi-film .vi-film-chrome,.vi-film .vi-film-key{
+  color:var(--paper-cream,#fff1dc);--portal-nav-ink:var(--paper-cream,#fff1dc)
+}
+.vi-film .vi-film-lamp{
+  background:radial-gradient(ellipse 23% 2% at 60% 47%,#fff9dfed,#ffd6b46b 27%,transparent 100%),
+             radial-gradient(ellipse 19% 34% at 60% 47%,#fffcf5,#ffdfb9ad 10%,#ffa88633 43%,transparent);
+  transform-origin:60% 47%;mix-blend-mode:screen
+}
+.vi-film .vi-film-day{background:#f7f8fa}
+.vi-film .vi-film-cast{inset:-14%!important;background:
+  radial-gradient(ellipse 60% 65% at 12% 85%,#8aacc367,transparent),
+  radial-gradient(ellipse 54% 80% at 79% 4%,#dc98b46b,transparent),
+  radial-gradient(ellipse 66% 50% at 35% 15%,#ffc69f6b,transparent)}
+.vi-film .vi-film-halo{background:
+  radial-gradient(ellipse closest-side at 52% 48%,#fff,#fffbebdd 26%,#ffd9bc80 54%,#ffd8e321 80%,transparent)}
+@media(max-width:760px){
+ .vi-film-key .hud-key{--hud-key-size:29px;font-size:16px}
+}
+
+/* The ground stays still. As the vehicle crosses the lower edge, the
+   photograph settles a little before its caption, following actual scroll. */
+@media (prefers-reduced-motion:no-preference) {
+  @supports (animation-timeline:view()) {
+    #contentRoot .lookup-card .card-visual > img:not([data-photo-pending]),
+    #contentRoot .lookup-card .car-words {
+      animation:viApproach linear backwards;
+      animation-timeline:view(block);
+      animation-range:entry 0% entry 80%
+    }
+    #contentRoot .lookup-card .car-words {
+      animation-name:viCaption;
+      animation-range:entry 0% entry 95%
+    }
+  }
+  #detailDrawer .gallery-slide {overflow:hidden}
+  #personalDrawer[open] .personal-atlas-btn .personal-index {animation:viPageNumber 442ms 82ms cubic-bezier(.16,.76,.24,1) backwards}
+}
+@keyframes viApproach{from{translate:0 10px;scale:.963;opacity:.64}to{translate:0 0;scale:1;opacity:1}}
+@keyframes viCaption{from{translate:0 7px;opacity:.69}to{translate:0 0;opacity:1}}
+@keyframes viPageNumber{from{translate:0 8px;opacity:0}to{translate:0 0;opacity:1}}
+
+#compareSelected .picked-car img {position:relative;z-index:2;pointer-events:none}
+
+/* The original adjustable lettering remains available in the title editor. */
+.vi-letterpress{display:none}
+:is(.hero-lockup--outline,.lookup-lockup--lettered):not([data-title-tuned]) :is(.hero-outline-mark,.hero-outline-foot,.hero-lettered-ce,.hero-lettered-ndex){display:none}
+:is(.hero-lockup--outline,.lookup-lockup--lettered):not([data-title-tuned]) .vi-letterpress{display:inline}
+.hero-lockup--outline:not([data-title-tuned]){
+  color:#fffbf6;
+  filter:drop-shadow(0 1px 1px rgb(11 13 30/.34)) drop-shadow(0 4px 12px rgb(15 12 34/.26))
+}
+.hero-lockup--outline .vi-letterpress{
+  fill:url(#vi-porcelain) #fffbf6;
+  paint-order:stroke fill;
+  stroke:#181527;
+  stroke-width:.55;
+  stroke-opacity:.94;
+  stroke-linejoin:round
+}
+.hero-lockup--outline:not([data-title-tuned]) .hero-lockup-index{filter:none}
+.hero-lockup--outline .hero-lockup-index .vi-letterpress{stroke-width:.36}
+.lookup-lockup--lettered:not([data-title-tuned]){color:#19192c}
+.lookup-lockup--lettered .vi-letterpress{fill:url(#vi-ink) #19192c}
+.lookup-lockup--lettered [data-film-plate] .vi-letterpress{fill:white;stroke:none}

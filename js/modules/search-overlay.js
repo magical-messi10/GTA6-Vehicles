@@ -38,6 +38,25 @@
       for (const motion of searchPlaneMotions) motion.cancel();
       searchPlaneMotions = [];
     };
+    function revealAnswers(rows,first) {
+      if (!isSearchOpen || isReduced()) return;
+      // Rows are pooled. A recycled thumbnail never inherits the last
+      // vehicle's delay when the next keystroke arrives.
+      searchPlaneMotions = searchPlaneMotions.filter(a=>a.playState==="running" || a.pending);
+      rows.slice(0,9).forEach((row,i)=>{
+        const play = (el,initial,delay,duration)=>{
+          if (!el) return;
+          el.getAnimations().filter(a=>a.id==="vi-answer").forEach(a=>a.cancel());
+          const a = el.animate([initial,{translate:"0 0",opacity:1,scale:1}],
+            {duration,delay,easing:"cubic-bezier(.17,.74,.21,1)",fill:"backwards",id:"vi-answer"});
+          searchPlaneMotions.push(a);
+        };
+        const beat = Math.min(i,6)*(first?18:8);
+        play(row.querySelector(".search-row-thumb"),{opacity:.1,translate:first?"-18px 3px":"-6px 0",scale:first ? .88 : .97},beat,first?427:264);
+        play(row.querySelector(".search-row-copy"),{opacity:.15,translate:"0 9px",scale:1},beat+(first?38:6),first?350:225);
+        play(row.querySelector(".search-row-year"),{opacity:0,translate:"9px 0",scale:1},beat+(first?75:15),319);
+      });
+    }
     function preparePlaneSwap(next) {
       if (activeSearchPlane() === next) return null;
       clearPlaneMotion();
@@ -54,6 +73,7 @@
         if (next === searchResults) searchPlaneMotions.push(searchResultCountTitle.animate([
           { opacity: 0 }, { opacity: 1 }
         ], timing));
+        if (next === searchResults) revealAnswers([...searchResultGrid.children],true);
       };
     }
 
@@ -96,7 +116,7 @@
     const idleEmptyEl = document.createElement("p");
     idleEmptyEl.className = "search-empty-box";
     idleEmptyEl.hidden = true;
-    idleEmptyEl.textContent = "输入车名、品牌或现实原型开始搜索";
+    idleEmptyEl.textContent = "试试「911」，查找对应的游戏车型";
     searchIdle.appendChild(idleEmptyEl);
 
     const loadStoredList = (key, maxLen, filterFn) => {
@@ -165,6 +185,7 @@
         '<span class="search-row-thumb"><img decoding="async" draggable="false" alt="" hidden><span class="search-row-empty" hidden>暂无车图</span></span>' +
         '<span class="search-row-copy">' +
           '<strong class="search-row-title"></strong>' +
+          '<small class="search-original" lang="en" hidden></small>' +
           '<span class="search-row-proto"></span>' +
         '</span><span class="search-row-year"></span>';
       const img = btn.querySelector(".search-row-thumb > img");
@@ -181,6 +202,7 @@
         img,
         empty,
         title: btn.querySelector(".search-row-title"),
+        original: btn.querySelector(".search-original"),
         proto: btn.querySelector(".search-row-proto"),
         year: btn.querySelector(".search-row-year"),
         pendingPhoto: ""
@@ -197,6 +219,8 @@
       entry.btn.dataset.id = v.id;
       entry.btn.setAttribute("aria-label", `查看 ${name} 详情`);
       entry.title.innerHTML = U.vehicleNameMarkup(name);
+      entry.original.textContent = v.nameEn && v.nameEn !== name ? U.formatVehicleName(v.nameEn) : "";
+      entry.original.hidden = !entry.original.textContent;
       const year = entry.title.querySelector(".vehicle-model-year");
       entry.year.textContent = year?.textContent.replace(/[()（）]/g, "").trim() || "";
       entry.proto.innerHTML = ctx.catalog.prototypeRows(v, true);
@@ -369,12 +393,7 @@
         }
       }
       reveal?.();
-      if (changedRows.length && !isReduced()) {
-        const timing = ctx.motion.springTiming(.30);
-        searchPlaneMotions.push(...changedRows.map(row => row.animate([
-          {opacity: 0, transform: "translate3d(0,8px,0)"}, {opacity: 1, transform: "translate3d(0,0,0)"}
-        ], timing)));
-      }
+      if (changedRows.length) revealAnswers(changedRows,false);
       lastRenderedQuery = raw;
     };
 
@@ -550,7 +569,7 @@
         if (spec.contentPlane) {
           if (opening) {
             // Never expose search content over an unfinished catalogue curtain.
-            frames = [start, { ...start, offset: .53 }, end];
+            frames = [start, { ...start, offset: current.carrier ? .78 : .53 }, end];
           } else {
             // Only opacity changes for the first beat; the fully hidden panel
             // is repositioned by its endpoint styles after teardown.

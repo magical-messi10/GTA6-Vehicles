@@ -32,18 +32,29 @@
     const clampIndex = index => Math.max(0, Math.min(index, photos.length - 1));
     const transform = x => "translate3d(" + x + "px, 0, 0)";
 
-    function paintRail(x) {
+    // Derive the depth of each photo from the carriage position. The same
+    // function runs for direct manipulation, release, and mid-flight catches.
+    const depthAt = (i,x,width) => {
+      const offset = Math.max(-1,Math.min(1,i+x/width));
+      const scale = 1 + Math.abs(offset)*.128;
+      return "translate3d("+(-offset*5.8)+"%,0,0) scale("+scale+")";
+    };
+    function paintRail(x,width) {
       railX = x;
       track.style.transform = transform(x);
+      images.forEach((image,i)=>{
+        image.style.transform = reducedMotion.matches || !width ? "" : depthAt(i,x,width);
+      });
     }
 
     function stopRail() {
       if (!railMotion) return;
-      const { motion, sample } = railMotion;
+      const { motion, sample, depth, width } = railMotion;
       const x = sample(Number(motion.currentTime) || 0);
       motion.cancel();
+      depth.forEach(a=>a.cancel());
       railMotion = null;
-      paintRail(x);
+      paintRail(x,width);
     }
 
     const loadSlideCallbacks = [];
@@ -162,7 +173,7 @@
 
     function paintDrag(x, width) {
       const edge = Math.max(-(photos.length - 1) * width, Math.min(0, x));
-      paintRail(edge + Math.max(-24, Math.min(24, (x - edge) * .3)));
+      paintRail(edge + Math.max(-24, Math.min(24, (x - edge) * .3)),width);
     }
 
     function releaseVelocity(gesture, event) {
@@ -200,7 +211,14 @@
         const i = Math.floor(phase);
         return i === segments ? to : positions[i] + (positions[i + 1] - positions[i]) * (phase - i);
       };
-      return { motion, sample };
+      const depth = [];
+      images.forEach((image,i)=>{
+        const left = Math.min(from,to)+i*width;
+        const right = Math.max(from,to)+i*width;
+        if (left>=width || right<=-width) return;
+        depth.push(image.animate(positions.map(x=>({transform:depthAt(i,x,width)})),{duration}));
+      });
+      return { motion, sample, depth, width };
     }
 
     function goTo(index, animate, velocity = 0) {
@@ -211,7 +229,7 @@
       const width = Math.max(1, viewport.clientWidth);
       const to = -index * width;
       clearDragging();
-      paintRail(to);
+      paintRail(to,width);
       const changingSlide = index !== active;
       update(index);
       if (!animate || reducedMotion.matches || Math.abs(from - to) < 1) return;

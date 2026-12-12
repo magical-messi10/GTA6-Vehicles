@@ -294,11 +294,19 @@
           const r = node.getBoundingClientRect();
           return r.height && r.bottom >= vp.top && r.top <= vp.bottom;
         }) : Array.from(nodes);
-        const timing = ctx.motion.springTiming(.36);
-        return visible.map((node, i) => node.animate([
-          {opacity: 0, transform: "translate3d(0,10px,0)"},
-          {opacity: 1, transform: "translate3d(0,0,0)"}
-        ], { ...timing, delay: Math.min(50, i * 12), fill: "backwards", composite: "add" }));
+        const columns = ctx.desktopWorkbench.matches ? 2 : 4;
+        return visible.flatMap((node,i) => {
+          const delay = Math.min(150,Math.floor(i/columns)*34 + i%columns*17);
+          const settings = {duration:402,delay,easing:"cubic-bezier(.15,.74,.18,1)",fill:"backwards"};
+          const group = node.animate([
+            {opacity:0,translate:"0 12px"},{opacity:1,translate:"0 0"}
+          ],settings);
+          const logo = node.querySelector(".emblem");
+          if (!logo) return [group];
+          return [group,logo.animate([
+            {scale:.72},{scale:1.047,offset:.6},{scale:1}
+          ],{...settings,duration:456,easing:"cubic-bezier(.25,.63,.27,1)"})];
+        });
       }
       let directoryFlights = [];
       function revealDirectory(viewportEl) {

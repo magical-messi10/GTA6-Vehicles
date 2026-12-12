@@ -324,7 +324,19 @@
     </div>`;
     }
 
-    function cardTitleMarkup(name) {
+    function cardTitleMarkup(name, vehicle) {
+      const normalized = U.formatVehicleName(name);
+      const year = normalized.match(/^'\d{2}\s+/)?.[0] || "";
+      const brand = [vehicle.brandZh, vehicle.brandEn].find(b => b && normalized.startsWith(year + b + " "));
+      if (brand) {
+        const make = year + brand;
+        const model = normalized.slice(make.length + 1);
+        const note = model.match(/\s*[(（][^()（）]+[)）]$/)?.[0] || "";
+        const part = text => '<span class="vi-name-unit">' + U.vehicleNameMarkup(text) + '</span>';
+        return part(make) + " " + '<span class="vi-name-unit">' +
+          part(model.slice(0, model.length - note.length)) +
+          (note ? (note.startsWith(" ") ? " " : "") + part(note.trim()) : "") + "</span>";
+      }
       // A short year/edition note should move to the next line as a unit.
       return U.vehicleNameMarkup(name).replace(
         /[（(]<span class="vehicle-model-year" lang="en">&#39;[0-9]{2}<\/span>[，,][^（）()<>]{1,8}[）)]$/u,
@@ -345,13 +357,32 @@
       const isReference = getVehiclePhoto(v)?.reference;
       const descriptions = [v.nameZh && englishId, pricesId, favorite && "favorite-" + suffix].filter(Boolean).join(" ");
       return `<article class="lookup-card${garage ? ' garage-card" data-garage-card-id="' + U.escHtml(v.id) : ""}" data-id="${U.escHtml(v.id)}" data-card-key="${U.escHtml(cardKey)}"${paint}>
-      ${cardFaceMarkup({ suffix, name, descriptions, visual: cardPhoto(v, garage), title: cardTitleMarkup(v.nameZh || v.nameEn),
+      ${cardFaceMarkup({ suffix, name, descriptions, visual: cardPhoto(v, garage), title: cardTitleMarkup(v.nameZh || v.nameEn, v),
         english: v.nameZh ? U.vehicleNameMarkup(v.nameEn) : "", isReference, facts, favorite, garageId: garage ? v.id : null })}
       ${garage ? "" : '<div class="card-panels" hidden></div>'}
     </article>`;
     }
 
+    // Match the secondary baselines using only the intrinsic title height.
+    const alignNames = new ResizeObserver(entries => {
+      const grids = new Set(entries.map(entry => entry.target.closest(".cards-grid")).filter(grid => grid?.isConnected));
+      const updates = [];
+      for (const grid of grids) {
+        const columns = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+        const titles = [...grid.querySelectorAll(".result-card-name")];
+        // A full-width five-car spread reserves the first cell for its heading.
+        const offset = getComputedStyle(grid).getPropertyValue("--chapter-cell").trim() === "1" ? 1 : 0;
+        for (let start = -offset; start < titles.length; start += columns) {
+          const row = titles.slice(Math.max(0, start), start + columns);
+          const tallest = Math.max(...row.map(el => el.offsetHeight));
+          for (const el of row) updates.push([el, tallest - el.offsetHeight]);
+        }
+      }
+      for (const [el, gap] of updates) el.style.setProperty("--vi-align", gap + "px");
+    });
+
     function registerCardNode(cardKey, vehicle, node) {
+      alignNames.observe(node.querySelector(".result-card-name"));
       const entry = {
         key: cardKey,
         id: vehicle.id,
@@ -547,6 +578,13 @@
           } else if (logos && remaining > 0) {
             refs.head.classList.remove("is-logo-pending");
           }
+          const active = ctx.state.brandFilters[mode] === group.key;
+          refs.head.classList.toggle("vi-chapter", active);
+          const searching = Boolean(ctx.state.search.trim());
+          const shortName = group.brand?.secondary && group.brand.secondary.length <= 12;
+          section.classList.toggle("brand-spread", active && !searching && !!shortName && group.vehicles.length === 5);
+          section.classList.toggle("query-pair", searching && list.length === 2 && group.vehicles.length === 2);
+          if (active) refs.head.style.setProperty("--marque-color", mode === "game" ? GTA_APP.marqueColors.get(group.key) || "#5a5589" : "#5a5589");
           const count = group.vehicles.length + " 辆";
           if (refs.countEl.textContent !== count) refs.countEl.textContent = count;
           remaining = hydrateCardsGrid(refs.grid, group.vehicles, sectionKey, remaining);
@@ -783,7 +821,7 @@
         if (btn.textContent !== nextLabel) btn.textContent = nextLabel;
       }
       const compareSync = ctx.compare?.syncCompareButton;
-      const compareSet = new Set(ctx.state.comparePoolIds);
+      const compareSet = new Set(ctx.state.compareIds);
       const idsKey = list.map(v => v.id).join("\0");
       const orderChanged = idsKey !== lastTableIdsKey;
       const isComplete = tableTbody.children.length === list.length && !orderChanged;
@@ -816,7 +854,7 @@
         if (!slice.length) return;
         createMissingTableRows(slice);
         const latestCompareSync = ctx.compare?.syncCompareButton;
-        const latestCompareSet = new Set(ctx.state.comparePoolIds);
+        const latestCompareSet = new Set(ctx.state.compareIds);
         const frag = document.createDocumentFragment();
         for (const v of slice) {
           const entry = syncTableRowState(v, latestCompareSet, latestCompareSync);
@@ -886,6 +924,13 @@
     }
 
     return {
+      pagerList() {
+        const list = ctx.filters.getFilteredVehicles();
+        if (ctx.state.view !== "cards" || ctx.state.sortField !== "default") return list;
+        const ordered = groupVehiclesByBrand(list).flatMap(group => group.vehicles);
+        // Keep the existing unique sequence when multiple real marques share a car.
+        return ordered.length === list.length ? ordered : list;
+      },
       prepareHandoffPhoto,
       revealHandoffPhoto,
       settleVisibleCardExpansions,

@@ -92,7 +92,7 @@
         if (anchor) ctx.filters.restoreScrollAnchor(anchor);
         if (shouldFlip && prevRects?.size) {
           ctx.motion.playFlip(document.querySelectorAll("#contentRoot .lookup-card"), prevRects, {
-            keyOf: el => el.dataset.cardKey, viewportEl: scroller, maxItems: 20, duration: 340, scaleSize: true
+            keyOf: el => el.dataset.cardKey, viewportEl: scroller, maxItems: 20, duration: 340, scaleSize: true, wrapRows: open ? 1 : -1
           });
         }
         if (exitingWidth) {
@@ -322,7 +322,7 @@
       const domain = U.vehicleDomain(v);
       const domainTone = !domain ? "missing" : (domain === "无" ? "none" : "value");
       return '<section class="prototype-showcase" aria-label="现实原型"><div class="prototype-head"><span class="prototype-label">现实原型</span>' +
-        '<span class="prototype-price' + (price ? "" : " is-missing") + '">' + (price ? "参考价 " + U.escHtml(price) : "暂无报价") +
+        '<span class="prototype-price' + (price ? "" : " is-missing") + '">' + (price ? '<span class="vi-price-caption">参考价</span>' + U.escHtml(price) : "暂无报价") +
         '</span></div><div class="prototype-models">' + ctx.catalog.prototypeRows(v) + "</div></section>" +
         '<section class="spec-performance" aria-label="车辆性能">' + U.STAT_DEFS.map(metric).join("") + ranks +
         '<div class="spec-rating"><strong>评级</strong><span class="spec-rating-values"><span class="spec-rating-item" aria-label="柏油评级 ' + (v.ratingOnRoad ?? "暂无") + '">' + U.ratingValueMarkup(v.ratingOnRoad, U.roadGlyph) + '</span><span class="spec-rating-item" aria-label="越野评级 ' + (v.ratingOffRoad ?? "暂无") + '">' + U.ratingValueMarkup(v.ratingOffRoad, U.terrainGlyph) + "</span></span></div></section>" +
@@ -356,20 +356,22 @@
     function updateDrawerCompareBtn() {
       const btn = document.getElementById("drawerCompareBtn");
       const pagerBtn = document.getElementById("pagerCompareBtn");
-      const selected = ctx.state.comparePoolIds.includes(ctx.state.activeDrawerId);
+      const selected = ctx.state.compareIds.includes(ctx.state.activeDrawerId);
+      const stored = ctx.state.comparePoolIds.includes(ctx.state.activeDrawerId);
+      const label = selected ? "已加入对比" : stored ? "已存候选" : "加入对比";
       const openBtn = document.getElementById("btnShowDrawerCompare");
       openBtn.hidden = ctx.state.comparePoolIds.length < 2;
-      if (presentedCompare === selected) return;
-      presentedCompare = selected;
+      if (presentedCompare === label) return;
+      presentedCompare = label;
       const svg = selected ? U.compareSelectedGlyph : U.compareGlyph;
-      btn.innerHTML = svg + "<span>" + (selected ? "已加入对比" : "加入对比") + "</span>";
+      btn.innerHTML = svg + "<span>" + (label) + "</span>";
       btn.setAttribute("aria-pressed", String(selected));
-      btn.setAttribute("aria-label", selected ? "从对比移除此车" : "加入对比");
-      btn.title = selected ? "已加入对比" : "加入对比";
+      btn.setAttribute("aria-label", selected ? "移出本次对比，保留候选" : "加入对比");
+      btn.title = label;
       if (pagerBtn) {
-        pagerBtn.textContent = selected ? "已加入对比" : "加入对比";
+        pagerBtn.textContent = label;
         pagerBtn.setAttribute("aria-pressed", String(selected));
-        pagerBtn.setAttribute("aria-label", selected ? "从对比移除此车" : "加入对比");
+        pagerBtn.setAttribute("aria-label", selected ? "移出本次对比，保留候选" : "加入对比");
         pagerBtn.title = btn.title;
       }
     }
@@ -537,7 +539,7 @@
       const overlays = [];
       const copies = [];
       const photosVisible = Boolean(frame.old[1] || isDrawerPhotoVisible(photo, body.getBoundingClientRect()));
-      const distance = photosVisible ? Math.min(64, body.clientWidth * .12) : 20;
+      const distance = photosVisible ? Math.min(88,body.clientWidth*.16) : 20;
       const direction = Math.sign(step);
       const easing = getComputedStyle(document.documentElement).getPropertyValue("--ease-out").trim();
       const initialScroll = body.scrollTop;
@@ -574,7 +576,7 @@
           motions.push(clone.animate([
             { transform: "translateX(0)", opacity: old.opacity },
             { transform: `translateX(${-distance * direction}px)`, opacity: 0 }
-          ], { duration: 165, easing, fill: "both" }));
+          ], { duration: index ? 206 : 143, easing, fill: "both" }));
         }
         if (!node || (index === 1 && !isDrawerPhotoVisible(node, body.getBoundingClientRect()))) continue;
         const from = frame.returning[index];
@@ -583,7 +585,14 @@
         motions.push(node.animate([
           { transform: `translateX(${delta}px)`, opacity },
           { transform: "translateX(0)", opacity: 1 }
-        ], { duration: 310, delay: opacity ? 0 : 48, easing, fill: "both" }));
+        ], { duration:index ? 469 : 374, delay:opacity ? 0 : index ? 64 : 46, easing, fill:"both" }));
+        if (index && !opacity) {
+          const detail = body.querySelector(".prototype-showcase");
+          if (detail) motions.push(detail.animate([
+            {opacity:.14,translate:direction*22+"px 0"},
+            {opacity:1,translate:"0 0"}
+          ],{duration:386,delay:99,easing,fill:"backwards"}));
+        }
       }
       pagerHandoff = { id: previousId, copies, finish };
       body.addEventListener("scroll", cancelOnScroll, { passive: true });
@@ -633,7 +642,7 @@
         (!isDrawerPhotoVisible(body.querySelector(".vehicle-photo"), body.getBoundingClientRect()) ? drawerReadingAnchor(body) : null) : null;
       const actions = detailSheet.querySelector(".drawer-actions");
       actions.hidden = false;
-      updateDockedPager((ctx.garage.isActive() ? ctx.garage.list() : ctx.filters.getFilteredVehicles()), id, step);
+      updateDockedPager((ctx.garage.isActive() ? ctx.garage.list() : ctx.catalog.pagerList()), id, step);
       ctx.state.activeDrawerId = id;
       syncInspectedCard(id);
       ctx.syncUrlState();
@@ -789,7 +798,20 @@
         }
       }
       if (motionFrame) playPagerHandoff(motionFrame, body, title, photoFigure, step, previousId);
-      if (!switching && !auto && docked) ctx.motion.revealGroup(Array.from(body.children).filter(panel => !panel.matches(".vehicle-photo, .vehicle-gallery")), 3);
+      // E02 owns the sheet, data bars and drag physics. The inner frame
+      // alone changes focal length; horizontal gallery motion remains free.
+      if (!auto && !instant && !anchor && !isFastSwitch && !ctx.reducedMotion.matches) {
+        const lens = photoFigure?.querySelector(".gallery-track") || photoFigure?.querySelector("img");
+        if (lens && !motionFrame?.returning?.[1]) lens.animate([
+          {scale:paging ? 1.046 : 1.085},{scale:1}
+        ],{duration:paging ? 583 : 749,easing:"cubic-bezier(.16,.68,.21,1)"});
+        if (docked && !paging) {
+          const facts = body.querySelectorAll(".prototype-showcase,.spec-facts,.personal-record");
+          facts.forEach((el,i)=>el.animate([
+            {translate:"0 11px",opacity:.24},{translate:"0 0",opacity:1}
+          ],{duration:396,delay:44+i*47,fill:"backwards",easing:"cubic-bezier(.17,.77,.23,1)"}));
+        }
+      }
     }
 
     function syncInspectorMode() {
@@ -816,7 +838,7 @@
         vehiclePager.hidden = false;
         setDesktopInspectorOpen(!desktopInspectorClosed);
         if (!desktopInspectorClosed) {
-          const list = (ctx.garage.isActive() ? ctx.garage.list() : ctx.filters.getFilteredVehicles());
+          const list = (ctx.garage.isActive() ? ctx.garage.list() : ctx.catalog.pagerList());
           const targetId = list.some(v => v.id === ctx.state.activeDrawerId) ? ctx.state.activeDrawerId : list[0]?.id;
           if (targetId) openDrawer(targetId, null, { auto: true, force: true });
           else renderEmptyInspector();
@@ -1086,7 +1108,7 @@
         }
         const button = event.target.closest("button[data-step]");
         if (!button || button.disabled) return;
-        const list = (ctx.garage.isActive() ? ctx.garage.list() : ctx.filters.getFilteredVehicles());
+        const list = (ctx.garage.isActive() ? ctx.garage.list() : ctx.catalog.pagerList());
         if (!list.length) return;
         const step = Number(button.dataset.step);
         const index = list.findIndex(v => v.id === (drawerRequest?.id ?? ctx.state.activeDrawerId));

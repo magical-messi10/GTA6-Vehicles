@@ -362,7 +362,7 @@
   function playFlip(items, prevRects, {
     keyOf = item => item.dataset.id, viewportEl, maxItems = 20, duration = panel, ordered = false,
     enter = ui, enterDelay = 0, enterOpacity = .75, enterY = 8, fallback,
-    layoutEasing = easeSnap, maxDistance = Infinity, retainVelocity = false, scaleSize = false, measurements
+    layoutEasing = easeSnap, maxDistance = Infinity, retainVelocity = false, scaleSize = false, wrapRows = 0, measurements
   } = {}) {
     if (reduced.matches || !items || !prevRects) return;
     for (const { item, rect: last } of measurements ?? visibleFlipItems(items, viewportEl, maxItems, ordered)) {
@@ -376,7 +376,20 @@
         const sx = scaleSize && last.width ? first.width / last.width : 1;
         const sy = scaleSize && last.height ? first.height / last.height : 1;
         const resized = Math.abs(sx - 1) + Math.abs(sy - 1) > .01;
-        if (distance <= maxDistance && (distance > 0.5 || resized || first.opacity < .99 ||
+        if (wrapRows && Math.abs(dx) > last.width * .85 && Math.abs(dy) > last.height * .55) {
+          // A row break is a cut. Keep both ends local instead of flying across another vehicle.
+          const dir = wrapRows;
+          const full = "polygon(-12% 0,112% 0,100% 100%,-24% 100%)";
+          const cut = dir > 0 ? "polygon(112% 0,112% 0,100% 100%,100% 100%)" : "polygon(-12% 0,-12% 0,-24% 100%,-24% 100%)";
+          const enter = dir < 0 ? "polygon(112% 0,112% 0,100% 100%,100% 100%)" : "polygon(-12% 0,-12% 0,-24% 100%,-24% 100%)";
+          const firstPose = x => "translate3d(" + (dx + x) + "px," + dy + "px,0) scale(" + sx + "," + sy + ")";
+          anim = item.animate([
+            { transform:firstPose(0), clipPath:full, opacity:first.opacity, easing:"ease-in" },
+            { transform:firstPose(dir*20), clipPath:cut, opacity:0, offset: .404 },
+            { transform:"translateX(" + (-dir*20) + "px)", clipPath:enter, opacity:0, offset:.405, easing:layoutEasing },
+            { transform:"none", clipPath:full, opacity:1 }
+          ].map(frame => ({...frame,transformOrigin:"top left"})), {duration:420});
+        } else if (distance <= maxDistance && (distance > 0.5 || resized || first.opacity < .99 ||
             (retainVelocity && Math.hypot(first.vx || 0, first.vy || 0) > .01))) {
           anim = retainVelocity && !resized
             ? moveLayout(item, { x: dx, y: dy, vx: first.vx, vy: first.vy, duration })

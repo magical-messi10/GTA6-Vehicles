@@ -11,7 +11,7 @@
   const status = panel.querySelector("[role=status]");
   const copyBox = panel.querySelector("textarea");
   const key = "vice-index.topbar-glass.v1";
-  const defaults = {glassBlur: 18, glassSaturation: 100, glassTint: 0, glassOpacity: 100};
+  const defaults = {glassBlur: 18, glassSaturation: 115, glassTint: 44, glassOpacity: 100};
   const units = {glassBlur: " px", glassSaturation: "%", glassTint: "%", glassOpacity: "%"};
   const inputs = [...panel.querySelectorAll('input[type="range"]')];
   let state = {...defaults}, restoreScroll, previewScroll, returnFocus = false;

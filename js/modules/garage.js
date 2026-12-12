@@ -19,6 +19,64 @@
 
     const list = () => ctx.vehicles.filter(vehicle => U.isFavorite(ctx.state.garage[vehicle.id]));
 
+    // Keep the original card, button and caption so focus, detail paging and
+    // the existing card transitions survive a one-to-many collection change.
+    const failedGalleries = new Set();
+    const typeMeasure = document.createElement("canvas").getContext("2d");
+    function fitDisplayType(label, text, maxSize, width) {
+      if (!text || !typeMeasure) return;
+      typeMeasure.font = '800 100px "Barlow Condensed"';
+      const length = typeMeasure.measureText(text.toUpperCase()).width;
+      label.style.setProperty("--display-size", Math.min(maxSize, 100 * width / length).toFixed(2) + "cqw");
+    }
+
+    function composeCard(node, vehicle, solo) {
+      const art = node.querySelector(".card-visual");
+      const photos = solo && !failedGalleries.has(vehicle.id)
+        ? (ctx.vehicleGalleries[vehicle.id] || []).filter(photo =>
+            photo.src && Math.abs(photo.width / photo.height - 16 / 9) < .01).slice(0, 3)
+        : [];
+      const thumbnail = ctx.catalog.getVehicleThumbnail(vehicle);
+      const layout = photos.length === 3 ? "triptych" : thumbnail?.transparent ? "poster" : "photo";
+      const edition = (solo ? "single-" : "set-") + layout;
+      if (node.dataset.edition === edition) return;
+      node.dataset.edition = edition;
+      node.dataset.make = vehicle.brandEn || "";
+      const copy = node.querySelector(".card-copy");
+      copy.querySelector(".garage-crest")?.remove();
+      const original = copy.querySelector(".card-en");
+      if (solo) {
+        const crest = ctx.runtime.emblem("game", vehicle.gameBrandKey);
+        if (crest) copy.insertAdjacentHTML("afterbegin", '<span class="garage-crest">' + crest + '</span>');
+        fitDisplayType(original, original.textContent, 10.4, 80);
+      } else original.style.removeProperty("--display-size");
+
+      art.className = "card-visual garage-art " + layout;
+      art.removeAttribute("style");
+      art.replaceChildren();
+      if (layout === "poster") {
+        const make = vehicle.brandEn || "";
+        const english = (vehicle.nameEn || "").replace(/^'\d{2}\s+/, "");
+        const model = english.startsWith(make + " ") ? english.slice(make.length + 1) : english;
+        const heading = document.createElement("b");
+        heading.setAttribute("aria-hidden", "true");
+        heading.textContent = solo && make && make !== U.unlabeledBrand ? make : model;
+        fitDisplayType(heading, heading.textContent, solo ? 32 : 29, 93);
+        art.append(heading);
+      }
+      const sources = layout === "triptych" ? photos : thumbnail?.src ? [thumbnail] : [];
+      if (!sources.length) art.textContent = "暂无车图";
+      for (const source of sources) {
+        const img = new Image();
+        img.alt = "";
+        img.draggable = false;
+        img.decoding = "async";
+        img.loading = solo ? "eager" : "lazy";
+        img.src = source.src;
+        art.append(img);
+      }
+    }
+
     function totalEstimate(vehicles) {
       let sum = 0, priced = 0;
       for (const vehicle of vehicles) {
@@ -39,6 +97,7 @@
       const prevCards = rendered && !ctx.reducedMotion.matches
         ? ctx.motion.captureFlip(grid.children, { keyOf: el => el.dataset.garageCardId, viewportEl: scroller }) : null;
       rendered = signature;
+      root.classList.toggle("vi-solo", saved.length === 1);
       const existing = new Map(Array.from(grid.children, el => [el.dataset.garageCardId, el]));
       const wanted = new Set(saved.map(v => v.id));
       for (const [id, node] of existing) if (!wanted.has(id)) node.remove();
@@ -50,6 +109,7 @@
           template.innerHTML = ctx.catalog.garageCardMarkup(vehicle);
           node = template.content.firstElementChild;
         }
+        composeCard(node, vehicle, saved.length === 1);
         if (node === cursor) cursor = cursor.nextElementSibling;
         else grid.insertBefore(node, cursor);
       }
@@ -121,6 +181,14 @@
     }
 
     function bind() {
+      // A direct visit to #garage may precede the local display font.
+      document.fonts.load('800 100px "Barlow Condensed"').then(() => {
+        for (const label of contents.querySelectorAll(".poster b")) {
+          fitDisplayType(label, label.textContent, root.classList.contains("vi-solo") ? 32 : 29, 93);
+        }
+        const original = root.querySelector(".vi-solo .card-en");
+        if (original) fitDisplayType(original, original.textContent, 10.4, 80);
+      }).catch(() => {});
       const menu = document.getElementById("personalDrawer");
       for (const link of document.querySelectorAll("[data-open-garage]")) link.addEventListener("click", event => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -163,6 +231,13 @@
         if (id) ctx.drawer.warmVehiclePhoto?.(id);
       });
       contents.addEventListener("error", event => {
+        if (event.target.matches(".garage-art.triptych img")) {
+          const node = event.target.closest(".garage-card");
+          const id = node.dataset.garageCardId;
+          failedGalleries.add(id);
+          composeCard(node, ctx.runtime.VEHICLE_MAP[id], true);
+          return;
+        }
         if (event.target.matches(".garage-art img, .garage-slot-thumb img")) event.target.hidden = true;
       }, true);
       window.addEventListener("storage", event => {
