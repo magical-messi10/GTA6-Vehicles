@@ -546,6 +546,7 @@
 
     function cancelSceneMotion() {
       ++motionVersion;
+      searchContent.classList.remove("is-carrying-caret");
       if (sceneTween) for (const motion of sceneTween.motions) motion.cancel();
       sceneTween = null;
     }
@@ -558,6 +559,8 @@
       const generation = motionVersion;
       const timing = ctx.motion.springTiming(opening ? .38 : .32, 1);
       const canAnimate = !isReduced() && typeof searchContent.animate === "function";
+      if (opening && canAnimate && !isComposing && !searchInput.value)
+        searchContent.classList.add("is-carrying-caret");
       const motions = [];
       // If the keyboard moved the visual viewport after the opening settled,
       // rebase only the two foreground anchors before the native reverse.
@@ -939,6 +942,7 @@
       else document.activeElement.blur();
     });
     searchInput.addEventListener("compositionstart", () => {
+      searchContent.classList.remove("is-carrying-caret");
       isComposing = true;
     });
     // Desktop shares the catalog view. Restore the old selection on clear
