@@ -252,10 +252,11 @@ body.is-garage-view #brandHome .brand-badge { opacity: 1; transform: none; }
 }
 
 
-/* Typing changes input modality. Keep one steady baseline throughout editing. */
+/* In the mobile overlay the caret marks focus. Keep keyboard focus visible
+   on the cancel and history controls and preserve the resting search line. */
 @media not (forced-colors: active) {
   #appTopbar #searchInput:focus { outline: none; }
-  #appTopbar #searchContent:has(#searchInput:focus),
+  body:not(.search-overlay-open) #appTopbar #searchContent:has(#searchInput:focus),
   #comparePicker #compareSearch:focus,
   #view-prototypes #protoBrandSearch:focus,
   #detailDrawer #drawerNoteInput:focus,
@@ -297,7 +298,6 @@ body.is-garage-view #brandHome .brand-badge { opacity: 1; transform: none; }
   .search-row-year:empty, #searchOverlay .search-row-title .vehicle-model-year { display: none; }
   #searchOverlay .search-scroll { padding-top: 19px; }
   #searchOverlay .block-head { margin-block-end: 8px; }
-  body.search-overlay-open #searchContent { border-bottom: 1px solid var(--line-control); }
 }
 
 @media (min-width: 1100px) {
@@ -399,7 +399,7 @@ body.is-garage-view #brandHome .brand-badge { opacity: 1; transform: none; }
 
 /* Keep semantic focus on dialog entry and return without painting a
    keyboard ring after a pointer action, even if Safari matches :focus-visible. */
-:root[data-focus-input="pointer"] :focus-visible:not(:where(
+:root :focus-visible[data-pointer-focus]:not(:where(
   textarea, select, [contenteditable]:not([contenteditable="false"]),
   input:not([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="range"])
 )) { outline-style: none !important; }
@@ -433,28 +433,6 @@ body.is-garage-view #brandHome .brand-badge { opacity: 1; transform: none; }
   #appMain .brand-rail .brand-choice .emblem { --logo-height: 24px; }
 }
 
-#searchOverlay .search-scope-bar {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0 12px;
-  min-height: 44px;
-  margin-block-end: 6px;
-  color: var(--ink-muted);
-  font-size: .875rem;
-}
-#searchOverlay #searchAllVehicles {
-  min-height: 44px;
-  color: var(--lookup-accent-ink);
-}
-#searchOverlay #searchAllVehicles[hidden] { display: none; }
-#searchOverlay #searchAllVehicles.is-empty-action {
-  display: inline-flex;
-  align-items: center;
-  margin-block-start: 4px;
-}
-#searchOverlay #searchAllVehicles.is-empty-action[hidden] { display: none; }
 #searchOverlay #searchEmpty:not([hidden]) {
   text-align: start;
   display: grid;
@@ -649,8 +627,7 @@ body.is-garage-view #brandHome .brand-badge { opacity: 1; transform: none; }
   border-bottom: 1px solid var(--quiet-rule);
 }
 #vaHeroSearch:hover:not(:focus-visible),
-body:not(.is-garage-view) #appTopbar #searchTrack,
-body.search-overlay-open #searchContent {
+body:not(.is-garage-view) #appTopbar #searchTrack {
   border-bottom-color: var(--quiet-rule);
 }
 body:not(.is-garage-view) #appTopbar #searchTrack:focus-within {
@@ -700,8 +677,6 @@ body.va-search-docked:not(.is-garage-view) #appTopbar #searchTrack {
 .search-row,
 .search-row:last-child,
 .rank-table :is(th, td),
-#searchOverlay .history-chip:not(:hover):not(:focus-visible),
-#searchOverlay .history-chip:not(:hover):not(:focus-visible)::before,
 #displayOptions .toolbar-controls select:not(:focus),
 .real-archive-search input:not(:focus),
 .real-archive-card,
@@ -1019,8 +994,26 @@ body.is-garage-view.va-scrolled #appTopbar::before {
   opacity: .52;
 }
 #sortDrawer #sortDrawerDirection:disabled label { cursor: default; }
-/* Extend the same paper underneath the retreating viewport, including corners. */
-html:has(#appScroll.e02-bg-active),
-body:has(#appScroll.e02-bg-active) {
-  background: var(--lookup-corner-glow, none) no-repeat, var(--paper-ground);
+/* E02 moves the content by 5px at .988 scale. Extend only the painted
+   surfaces past the clip, keeping the original content box and scroll range. */
+@media (max-width: 1099px) {
+  .e02-bg-active {
+    --drawer-bleed: 10px;
+    --drawer-outset: calc(-1 * var(--drawer-bleed));
+  }
+  #appScroll.e02-bg-active {
+    margin: var(--drawer-outset);
+    width: calc(100% + 2 * var(--drawer-bleed));
+    padding: calc(var(--nav-inset) + var(--drawer-bleed)) var(--drawer-bleed) var(--drawer-bleed);
+  }
+  #appScroll.e02-bg-active #vaIntro::before {
+    top: calc(var(--lookup-intro-rise) - var(--nav-inset) - var(--drawer-bleed));
+    inset-inline: var(--drawer-outset);
+  }
+  body #appTopbar.topbar.e02-bg-active::before {
+    inset: var(--drawer-outset) var(--drawer-outset) 0;
+  }
+  #searchOverlay.e02-bg-active > .search-overlay-tint {
+    inset: var(--drawer-outset);
+  }
 }

@@ -1828,7 +1828,7 @@
     pointer-events: none;
   }
   .sort-choices input:checked + span { background: var(--surface-pill); color: var(--ink-pill); font-weight: 600; }
-  .sort-choices input:focus-visible:where(html:not([data-focus-input="pointer"]) *) + span { outline: 2px solid currentColor; outline-offset: -3px; }
+  .sort-choices input:focus-visible:where(:not([data-pointer-focus])) + span { outline: 2px solid currentColor; outline-offset: -3px; }
   #sortDrawer .filter-drawer-apply { min-height: 46px; border: 0; background: var(--surface-pill); color: var(--ink-pill); }
 
   .note-textarea {
@@ -2211,7 +2211,7 @@
   }
   .compare-notice button { min-height: 44px; padding-inline: 9px; font-weight: 600; color: var(--accent); white-space: nowrap; }
   @media (max-width: 960px) {
-    body:has(#floatingExpandDock:not([hidden])) .compare-notice { bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
+    .compare-notice.above-dock { bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
   }
   /* --- Floating Toast --- */
   .toast {

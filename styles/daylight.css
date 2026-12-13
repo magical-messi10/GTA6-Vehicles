@@ -4,8 +4,9 @@
   #heroEntryTrigger:active .hud-key::before{border-color:#ffb2c6}
 }
 @media(max-width:1099px){
-  body.s1-docked:not(.is-portal-view,.is-garage-view,.search-overlay-open) #appScroll:not(.e02-bg-active){
-    --vi-feed:linear-gradient(to bottom,#0000001a, rgb(0 0 0/.16) calc(var(--nav-inset) - 28px),rgb(0 0 0/.42) calc(var(--nav-inset) - 8px),rgb(0 0 0/.6) calc(var(--nav-inset) - .5px),black var(--nav-inset));
+  body.s1-docked:not(.is-portal-view,.is-garage-view,.search-overlay-open) #appScroll.app-scroll{
+    --feed-edge:calc(var(--nav-inset) + var(--drawer-bleed, 0px));
+    --vi-feed:linear-gradient(to bottom,#0000001a, rgb(0 0 0/.16) calc(var(--feed-edge) - 28px),rgb(0 0 0/.42) calc(var(--feed-edge) - 8px),rgb(0 0 0/.6) calc(var(--feed-edge) - .5px),black var(--feed-edge));
     -webkit-mask-image:var(--vi-feed);mask-image:var(--vi-feed)
   }
   body.s1-docked:not(.is-portal-view,.is-garage-view,.search-overlay-open) #appTopbar.e01-native-dock::before{

@@ -1117,14 +1117,16 @@
       const mode = ctx.state.brandMode;
       // Only predict an untouched, default lookup. A filtered or sorted
       // destination uses its live catalog loader and makes no speculative requests.
-      if (!ctx.catalog || typeof requestIdleCallback !== "function" || connection?.saveData ||
+      if (!ctx.catalog || connection?.saveData ||
           /(^|-)2g$/.test(connection?.effectiveType || "") || currentView !== "home" ||
           ctx.state.view !== "cards" || ctx.state.sortField !== "default" || ctx.state.favoritesOnly ||
           ctx.state.search.trim() || ctx.state.brandFilters[mode] || ctx.filters.advancedFilterCount()) return;
       const hero = viewEl.querySelector(".tile-cheetah img");
       const revision = navRevision;
-      hero?.decode().then(() => requestIdleCallback(() => {
+      const idle = window.requestIdleCallback || (fn => setTimeout(fn, 350));
+      hero?.decode().then(() => idle(() => {
         if (currentView !== "home" || navRevision !== revision || document.hidden) return;
+        ctx.brands.warmBrandArt(mode);
         const group = ctx.brands.modes[mode].pinned.find(key => (ctx.brands.staticBrandCounts[mode].get(key) || 0) >= 3);
         const first = ctx.brands.brandMembers[mode].get(group);
         if (!first) return;
@@ -1147,12 +1149,10 @@
       if (currentView !== "lookup" || network?.saveData ||
           /(^|-)2g$/.test(network?.effectiveType || "") || document.hidden) return;
       const limit = innerWidth <= 720 ? 4 : 8;
-      let offered = 0;
-      for (const car of ctx.vehicles) {
-        if (!GTA_APP.utils.isFavorite(ctx.state.garage[car.id])) continue;
-        if (++offered > limit) break;
-        const photo = ctx.catalog.getVehiclePhoto(car);
-        const src = photo?.cutout || photo?.thumb || photo?.src;
+      const saved = ctx.garage.list();
+      for (const car of saved.slice(0, limit)) {
+        const src = ctx.garage.garagePhotos(car, saved.length === 1)[0]?.src ||
+          ctx.catalog.getVehicleThumbnail(car)?.src;
         if (!src || warmedLookupPhotos.has(src) || new URL(src, document.baseURI).origin !== location.origin) continue;
         warmedLookupPhotos.add(src);
         const image = new Image();
@@ -1183,7 +1183,9 @@
       bindHomeEvents();
       document.getElementById('personalTrigger')?.addEventListener('pointerenter', warmGarageOnIntent, { passive: true });
       document.getElementById('personalTrigger')?.addEventListener('focus', warmGarageOnIntent);
-      document.getElementById('siteMenuTrigger')?.addEventListener('click', warmGarageOnIntent, { capture: true });
+      document.querySelectorAll('[data-open-garage]').forEach(link => {
+        link.addEventListener('pointerdown', warmGarageOnIntent, { passive: true });
+      });
     }
 
     return {

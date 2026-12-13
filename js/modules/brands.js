@@ -109,32 +109,43 @@
     const warmedBrandArt = new Set();
     let queuedBrandWarm = false;
 
-    function warmAlternateBrandArt(currentMode) {
-      if (queuedBrandWarm || navigator.connection?.saveData) return;
+    function warmBrandArt(mode) {
       const sheet = [...document.styleSheets].find(s => s.href?.includes("/styles/brand-logos.css"));
       if (!sheet) return;
+      let rules;
+      try { rules = sheet.cssRules; } catch { return; }
+      const pinned = brandModes[mode].pinned.slice(0, 8);
+      const ids = new Set(pinned.map(key => ctx.brandArt[mode][key]?.id).filter(Boolean));
+      for (const rule of rules) {
+        const id = /^\.emblem\.([\w-]+)$/.exec(rule.selectorText || "")?.[1];
+        if (!ids.has(id)) continue;
+        const source = rule.style.getPropertyValue("--art").match(/url\((?:"([^"]+)"|\x27([^\x27]+)\x27|([^\s)]+))\)/);
+        if (!source) continue;
+        const url = new URL(source[1] || source[2] || source[3], sheet.href);
+        if (url.origin !== location.origin || !url.pathname.includes("/assets/logos/") || warmedBrandArt.has(url.href)) continue;
+        warmedBrandArt.add(url.href);
+        const img = new Image();
+        img.fetchPriority = "low";
+        img.src = url.href;
+      }
+    }
+
+    function warmAlternateBrandArt(currentMode) {
+      if (queuedBrandWarm || navigator.connection?.saveData || /(^|-)2g$/.test(navigator.connection?.effectiveType || "")) return;
       queuedBrandWarm = true;
-      const alternative = currentMode === "game" ? "real" : "game";
       const run = () => {
-        if (document.hidden || ctx.state.brandMode !== currentMode) return;
-        const pinned = brandModes[alternative].pinned.slice(0, 8);
-        const ids = new Set(pinned.map(key => ctx.brandArt[alternative][key]?.id).filter(Boolean));
-        for (const rule of sheet.cssRules) {
-          const id = /^\.emblem\.([\w-]+)$/.exec(rule.selectorText || "")?.[1];
-          if (!ids.has(id)) continue;
-          const source = rule.style.getPropertyValue("--art").match(/url\((?:"([^"]+)"|\x27([^\x27]+)\x27|([^\s)]+))\)/);
-          if (!source) continue;
-          const url = new URL(source[1] || source[2] || source[3], sheet.href);
-          if (url.origin !== location.origin || !url.pathname.includes("/assets/logos/") || warmedBrandArt.has(url.href)) continue;
-          warmedBrandArt.add(url.href);
-          const img = new Image();
-          img.fetchPriority = "low";
-          img.src = url.href;
+        if (document.hidden || ctx.state.brandMode !== currentMode) {
+          queuedBrandWarm = false;
+          return;
         }
+        warmBrandArt(currentMode === "game" ? "real" : "game");
       };
-      // Let visible assets win the first frame; request only the alternate pinned rail.
-      if (typeof requestIdleCallback === "function") requestIdleCallback(run, { timeout: 850 });
-      else setTimeout(run, 250);
+      const schedule = () => {
+        if (typeof requestIdleCallback === "function") requestIdleCallback(run, { timeout: 850 });
+        else setTimeout(run, 250);
+      };
+      if (document.readyState === "complete") schedule();
+      else window.addEventListener("load", schedule, { once: true });
     }
 
     function renderBrandOptions() {
@@ -535,6 +546,7 @@
       staticBrandCounts,
       brandMembers,
       sortedBrandList,
+      warmBrandArt,
       renderBrandOptions,
       bindBrandEvents,
       isDirectoryOpen: () => brandDirectoryOpen,

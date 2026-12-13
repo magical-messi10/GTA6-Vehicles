@@ -16,7 +16,8 @@
     const track = document.createElement("div");
     track.className = "gallery-track";
     viewport.append(track);
-    const phone = matchMedia("(max-width: 1099px)");
+    const network = navigator.connection;
+    const canPrefetch = !network?.saveData && !/(^|-)2g$/.test(network?.effectiveType || "");
 
     const images = [];
     const dots = [];
@@ -81,7 +82,7 @@
       if (photo.original) image.dataset.original = photo.original; else delete image.dataset.original;
       if (index > 0) {
         image.decoding = "async";
-        image.fetchPriority = index === 1 && phone.matches ? "auto" : "low";
+        image.fetchPriority = "low";
       }
       const alreadyReady = index === 0 && image.complete && image.naturalWidth > 0;
       if (alreadyReady) {
@@ -114,7 +115,7 @@
             image.setAttribute("aria-hidden", "true");
           });
         };
-        if (index <= 1) {
+        if (index === 0) {
           startDecode();
         } else {
           loadSlideCallbacks[index] = startDecode;
@@ -124,21 +125,19 @@
       images.push(image);
     });
 
-    if (photos.length > 2) {
-      let next = 2;
-      const schedule = fn => typeof requestIdleCallback === "function"
-        ? requestIdleCallback(fn, { timeout: 900 }) : setTimeout(fn, 100);
-      const warmNext = () => {
-        if (!gallery.isConnected) return;
-        while (next < photos.length && !loadSlideCallbacks[next]) next++;
-        if (next >= photos.length) return;
-        ensureSlideLoaded(next++);
-        if (next < photos.length) setTimeout(() => schedule(warmNext), 150);
-      };
-      setTimeout(() => schedule(warmNext), 140);
-    }
-
     if (photos.length === 1) return gallery;
+
+    // Wait for the visible photo before spending bandwidth on a neighbor.
+    function warmAdjacent(index) {
+      if (!canPrefetch) return;
+      const warm = () => {
+        if (!gallery.isConnected || document.hidden || index !== active) return;
+        ensureSlideLoaded(index + 1);
+        ensureSlideLoaded(index - 1);
+      };
+      GTA_APP.utils.decodeImage(images[index]).then(warm, warm);
+    }
+    warmAdjacent(0);
 
     const controls = document.createElement("div");
     controls.className = "gallery-dots";
@@ -152,9 +151,9 @@
 
     function update(index) {
       if (index === active) return;
+      images[index].fetchPriority = "high";
       ensureSlideLoaded(index);
-      ensureSlideLoaded(index + 1);
-      ensureSlideLoaded(index - 1);
+      warmAdjacent(index);
       const restoreFocus = images[active] === document.activeElement;
       images[active].tabIndex = -1;
       images[active].parentElement.setAttribute("aria-hidden", "true");
@@ -333,6 +332,7 @@
         // When catching a rail already in flight, hold the captured pose on
         // the first claimed event; later events follow the pointer 1:1.
         drag.left = railX + (catching ? delta : 0);
+        ensureSlideLoaded(drag.index + Math.sign(delta));
         drag.moved = true;
         viewport.setPointerCapture(event.pointerId);
         viewport.classList.add("is-dragging");

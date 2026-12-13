@@ -226,10 +226,10 @@ body.is-garage-view.va-scrolled #appTopbar::before {
     mask-image: linear-gradient(#000 60%, rgb(0 0 0 / .9) 78%, transparent);
   }
   body.is-garage-view.va-scrolled #appTopbar::before { border-bottom: 0; }
-  body:is(.s1-catch, .va-scrolled):not(.search-overlay-open):has(#searchInput:focus) #appTopbar::before {
+  body:is(.s1-catch, .va-scrolled):not(.search-overlay-open) #appTopbar:has(#searchInput:focus)::before {
     opacity: 0;
   }
-  body:is(.s1-catch, .va-scrolled):not(.search-overlay-open):not(:has(#searchInput:focus)) #appTopbar::before {
+  body:is(.s1-catch, .va-scrolled):not(.search-overlay-open) #appTopbar:not(:has(#searchInput:focus))::before {
     -webkit-backdrop-filter: blur(22px) saturate(1.2);
     backdrop-filter: blur(22px) saturate(1.2);
   }
@@ -261,10 +261,9 @@ body.is-garage-view.va-scrolled #appTopbar::before {
 /* Classic mobile navigation sheet, scoped to the lookup workbench. */
 @media (width < 1100px) {
   body:not(.is-portal-view, .is-garage-view) { --nav-height: 52px; }
-  /* Let the transparent header sample the same page canvas as the catalog.
-     Exclude the detail drawer's independent retreat surface. */
-  :root:not([data-theme="dark"]):has(> body:not(.is-portal-view, .is-garage-view)):not(:has(#appScroll.e02-bg-active)),
-  :root:not([data-theme="dark"]) body:not(.is-portal-view, .is-garage-view):not(:has(#appScroll.e02-bg-active)) {
+  /* Keep the viewport on the same canvas throughout the drawer motion. */
+  :root:not([data-theme="dark"]):has(> body:not(.is-portal-view, .is-garage-view)),
+  :root:not([data-theme="dark"]) body:not(.is-portal-view, .is-garage-view) {
     background-color: var(--lookup-cool-canvas, #f7f8fa);
   }
   body:not(.is-portal-view, .is-garage-view) #appTopbar.e01-native-dock {
@@ -487,13 +486,14 @@ body.is-garage-view.va-scrolled #appTopbar::before {
 }
 
 body.search-overlay-open .topbar .search-track,
-body:has(.topbar input:focus) .topbar .search-track,
+body .topbar:has(input:focus) .search-track,
 body.s1-docked .topbar .search-track,
 body.s1-catch .topbar .search-track {
   opacity: 1;
 }
 
-:is(body.s1-docked, body.search-overlay-open, body:has(.topbar input:focus)) .topbar .search-content {
+:is(body.s1-docked, body.search-overlay-open) .topbar .search-content,
+body .topbar:has(input:focus) .search-content {
   pointer-events: auto;
 }
 
@@ -1543,9 +1543,11 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
     padding-bottom: 56px;
     box-shadow: 0 -10px 28px rgba(32, 22, 42, .13);
   }
-  /* Native vertical scroll (120Hz on iOS); the sheet only takes over on a pull-down at the top. */
+  /* Keep native momentum within bounds. Rubber-banding past the bottom
+     can race a reverse drag while Safari is still restoring the offset. */
   #detailDrawer .drawer-body {
     touch-action: pan-y;
+    overscroll-behavior-y: none;
   }
 
   #detailDrawer.e02-sheet-active .drawer-header {
@@ -1694,7 +1696,7 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   background: var(--bg-surface-3);
 }
 
-.search-row:focus-visible:where(html:not([data-focus-input="pointer"]) *) {
+.search-row:focus-visible:where(:not([data-pointer-focus])) {
   outline: 2px solid var(--lookup-accent);
   outline-offset: -2px;
   background: var(--surface-chip);
@@ -2487,15 +2489,13 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   box-shadow: none;
 }
 
-#activeFilterChips,
-#searchOverlay .chips-row {
+#activeFilterChips {
   min-width: 0;
   row-gap: 12px;
   padding-block: 6px;
 }
 
-#activeFilterChips button,
-#searchOverlay .history-chip {
+#activeFilterChips button {
   position: relative;
   min-width: 44px;
   min-height: 32px;
@@ -2519,37 +2519,6 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   content: "";
   position: absolute;
   inset: -6px 0;
-}
-
-/* Keep the hit area on the history button itself so clipped labels remain tappable. */
-#searchOverlay .history-chip {
-  isolation: isolate;
-  display: block;
-  min-height: 44px;
-  height: 44px;
-  margin-block: -6px;
-  border: 0;
-  background: transparent;
-  box-shadow: none;
-  font-family: var(--font-outfit);
-}
-
-#searchOverlay .history-chip::before {
-  content: "";
-  position: absolute;
-  inset: 6px 0;
-  z-index: -1;
-  border: 1px solid var(--line-chip);
-  background: var(--surface-chip);
-  pointer-events: none;
-}
-
-#searchOverlay .history-chip:active {
-  color: var(--lookup-accent-ink);
-}
-
-#searchOverlay .history-chip:active::before {
-  background: var(--surface-wash);
 }
 
 #btnResetFilters {
@@ -2730,14 +2699,6 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   #detailDrawer .drawer-actions button:not([aria-pressed="true"]):hover svg,
   #compareModalBackdrop .close-layer:hover svg {
     transform: scale(1.08);
-  }
-
-  #searchOverlay .history-chip:hover {
-    color: var(--lookup-accent-ink);
-  }
-
-  #searchOverlay .history-chip:hover::before {
-    border-color: var(--lookup-accent);
   }
 
   #compareModalBackdrop .compare-switch:not([aria-pressed="true"]):hover {

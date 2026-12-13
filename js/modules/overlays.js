@@ -127,7 +127,7 @@
       const bgKeys = id === "compareModalBackdrop" && ctx.desktopWorkbench.matches
         ? ["appTopbar", "appMain", "detailDrawer"]
         : keepSearchBackdrop
-          ? ["appTopbar", "appMain", "searchOverlay"]
+          ? ["appTopbar", "searchOverlay"]
           : ["appTopbar", "appMain"];
       bgKeys.forEach(key => { document.getElementById(key).inert = true; });
       document.getElementById("garageView").inert = true;

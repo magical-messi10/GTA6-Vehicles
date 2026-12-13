@@ -445,7 +445,6 @@ async function startVehicleIndex() {
     ctx.filters.syncFilterOptions(filtered.length);
 
     ctx.filters.renderActiveFilters();
-    ctx.searchOverlay?.syncSearchScope();
     document.getElementById("btnResetFilters").hidden = ctx.filters.advancedFilterCount() === 0;
 
     const focusedCompareId = root.contains(document.activeElement) ? document.activeElement.dataset.compareId : null;
@@ -480,12 +479,10 @@ async function startVehicleIndex() {
           <h3>没有找到符合条件的载具</h3>
           <p>换个关键词，或清除部分筛选条件。</p>
           ${recentKey ? '<button type="button" class="btn btn-cyan" id="emptyUndoFilterBtn">移除最近的筛选</button>' : ""}
-          ${ctx.desktopWorkbench.matches && ctx.state.search.trim() && ctx.filters.searchScope().limited ? '<button type="button" class="btn btn-cyan" id="searchAllEmptyBtn">清除筛选，搜全部</button>' : ""}
           <button type="button" class="btn" id="emptyResetBtn">重置全部筛选</button>
         </div>
       `;
       document.getElementById("emptyResetBtn").addEventListener("click", ctx.filters.resetFiltersAndFocusResults);
-      document.getElementById("searchAllEmptyBtn")?.addEventListener("click", ctx.searchOverlay.searchAcrossCatalog);
       document.getElementById("emptyUndoFilterBtn")?.addEventListener("click", () => {
         Array.from(document.querySelectorAll("#activeFilterChips button"))
           .find(chip => chip.dataset.filterKey === recentKey)?.click();
@@ -633,8 +630,7 @@ async function startVehicleIndex() {
     const conditions = document.querySelector("#appMain .active-filters");
     const tools = toolbar.querySelector(".result-tools");
     ctx.syncLookupPresentation = () => {
-      if (ctx.searchOverlay) ctx.searchOverlay.syncSearchScope();
-      else searchInput.placeholder = ctx.searchPlaceholder();
+      searchInput.placeholder = ctx.searchPlaceholder();
       const active = document.activeElement;
       const conditionFocused = conditions.contains(active);
       if (stackedConditions.matches && conditions.parentElement === tools) toolbar.after(conditions);
@@ -782,7 +778,7 @@ async function startVehicleIndex() {
       if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !document.getElementById("quickBrands").contains(e.target)) {
         if (!ctx.desktopWorkbench.matches && ctx.overlays.getOpenLayer() !== "detailDrawer") return;
         if (ctx.garage.isActive() && ctx.desktopWorkbench.matches && ctx.drawer.isDesktopInspectorClosed()) return;
-        const list = ctx.garage.isActive() ? ctx.garage.list() : ctx.filters.getFilteredVehicles();
+        const list = ctx.garage.isActive() ? ctx.garage.list() : ctx.searchOverlay?.pagerResults() ?? ctx.filters.getFilteredVehicles();
         if (!list.length) return;
         e.preventDefault();
         const step = e.key === "ArrowRight" ? 1 : -1;
@@ -875,7 +871,11 @@ async function startVehicleIndex() {
     syncFloatingExpandDock = () => {
       if (!floatingExpandDock) return;
       const activeCards = ctx.state.view === "cards" && lastFilteredCount > 0 && !expandSwitch.hidden;
-      floatingExpandDock.hidden = !(activeCards && expandOffscreen);
+      const hidden = !(activeCards && expandOffscreen);
+      if (floatingExpandDock.hidden !== hidden) {
+        floatingExpandDock.hidden = hidden;
+        document.getElementById("compareNotice")?.classList.toggle("above-dock", !hidden);
+      }
     };
     if (floatingExpandDock && dockScroller && "IntersectionObserver" in window) {
       let expandThreshold;
@@ -1019,8 +1019,17 @@ async function startVehicleIndex() {
 
     ctx.compare.bindCompareEvents();
 
-    const markPointerFocus = () => { document.documentElement.dataset.focusInput = "pointer"; };
-    const restoreNativeFocus = () => { delete document.documentElement.dataset.focusInput; };
+    // Keep modality on the focused control. A flag on <html> invalidates
+    // the entire vehicle catalogue before the search field can move.
+    let pointerFocus = false;
+    const tagFocusedControl = () => {
+      const node = document.activeElement;
+      if (node && node !== document.body) node.toggleAttribute("data-pointer-focus", pointerFocus);
+    };
+    const markPointerFocus = () => { pointerFocus = true; tagFocusedControl(); };
+    const restoreNativeFocus = () => { pointerFocus = false; tagFocusedControl(); };
+    document.addEventListener("focusin", tagFocusedControl, true);
+    document.addEventListener("focusout", event => event.target.removeAttribute("data-pointer-focus"), true);
     document.addEventListener("pointerdown", markPointerFocus, { passive: true, capture: true });
     document.addEventListener("click", event => {
       // Some touch activations reach the dialog as a synthesized mouse click.

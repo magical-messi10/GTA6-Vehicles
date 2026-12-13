@@ -6,13 +6,13 @@
 <meta name="theme-color" content="#111222">
 <title>GTA 6 车辆速查</title>
 
-<link rel="stylesheet" href="styles/base.css?v=20261209-compare-list">
+<link rel="stylesheet" href="styles/base.css?v=perf-1213">
 <link rel="stylesheet" href="styles/motion.css?v=motion-1213">
 <link rel="stylesheet" href="styles/brand-logos.css?v=20261207-ink">
-<link rel="stylesheet" href="styles/navigation.css?v=20261211-search-visual-fix">
-<link rel="stylesheet" href="styles/va02.css?v=20261211-glass-opacity">
+<link rel="stylesheet" href="styles/navigation.css?v=global-1213">
+<link rel="stylesheet" href="styles/va02.css?v=bleed-1213">
 <link rel="stylesheet" href="styles/home.css?v=motion-1213">
-<link rel="stylesheet" href="styles/workspace.css?v=feedback-1213">
+<link rel="stylesheet" href="styles/workspace.css?v=bleed-1213">
 <link rel="stylesheet" href="styles/catalog-tuning.css?v=20261209-garage-grid">
 <link rel="preload" href="assets/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/noto-sans-sc-400-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -20,10 +20,32 @@
 <link rel="preload" href="data/vehicle-media.json?v=20261208-official-gallery" as="fetch" crossorigin>
 <link rel="preload" href="data/brands.json?v=20261206-brand-directory" as="fetch" crossorigin>
 <link rel="stylesheet" href="styles/title-tuning.css?v=20261209-title-tuner-optical">
-<link rel="stylesheet" href="styles/daylight.css?v=motion-1213">
+<link rel="stylesheet" href="styles/daylight.css?v=bleed-1213">
 <link rel="stylesheet" href="styles/topbar-tuning.css?v=20261211-glass-tuner">
-<link rel="stylesheet" href="styles/edition.css?v=folio-1">
-<link rel="stylesheet" href="styles/print-edition.css?v=index-5">
+<link rel="stylesheet" href="styles/edition.css?v=perf-1213">
+<link rel="stylesheet" href="styles/print-edition.css?v=global-1213">
+<script>
+  // On direct entry the first row is known before the catalogue scripts run.
+  (() => {
+    const network = navigator.connection;
+    if (document.hidden || network?.saveData || /(^|-)2g$/.test(network?.effectiveType || "") || location.search) return;
+    const lookup = location.hash === "#lookup";
+    if (!lookup && location.hash && location.hash !== "#home") return;
+    const paths = lookup ? [
+      "logos/vi/game/pegassi.webp", "logos/vi/game/grotti.webp",
+      "vehicles/cutouts-shadow-preview/32-vapid-hustler.webp",
+      "vehicles/cutouts-shadow-preview/56-vapid-slamvan.webp",
+      "logos/game/vapid.webp", "logos/vi/game/declasse.webp",
+      "logos/vi/game/bravado.webp", "logos/vi/game/karin.webp",
+      "logos/vi/game/ubermacht.png", "logos/game/pfister.webp"
+    ] : ["site/home/hero_cheetah_front.webp"];
+    for (const path of paths) {
+      const image = new Image();
+      image.fetchPriority = lookup ? "auto" : "high";
+      image.src = "assets/" + path;
+    }
+  })();
+</script>
 </head>
 <body class="va-mode-d is-home-view is-portal-view">
 <script>(function(){var h=location.hash.slice(1),b=document.body;var t=document.querySelector('meta[name="theme-color"]');if(location.search||h==="lookup"){t.content=h!=="garage"&&matchMedia("(max-width: 1099px)").matches?"#f7f8fa":"#f1f0ee";b.classList.remove("is-home-view","is-portal-view");}else if(h==="brands"||h==="prototypes"||h==="modshops"){if(h==="prototypes")t.content="#f4f1ec";b.classList.remove("is-home-view");}})();</script>
@@ -570,17 +592,13 @@
 <section class="search-overlay" id="searchOverlay" inert aria-hidden="true" aria-label="车辆搜索">
   <div class="search-scroll" id="searchScroll">
     <div id="searchContentPlane">
-      <div class="search-scope-bar" id="searchScopeBar">
-        <span id="searchScopeLabel"></span>
-        <span id="searchScopeAction"><button type="button" class="text-action" id="searchAllVehicles" hidden>清除筛选，搜全部</button></span>
-      </div>
       <div id="searchIdle">
         <div class="region-block region-recent-search" id="regionRecentSearch">
           <div class="block-head">
             <h3>最近搜索</h3>
             <button type="button" class="text-action" id="clearHistoryBtn">清除</button>
           </div>
-          <div class="chips-row" id="recentChips"></div>
+          <div class="history-list" id="recentSearchList"></div>
         </div>
 
         <div class="region-block region-recent-viewed" id="regionRecentViewed">
@@ -740,25 +758,25 @@
 
 
 
-<script src="js/e02-drawer-motion.js?v=motion-1213"></script>
+<script src="js/e02-drawer-motion.js?v=bottom-1213"></script>
 <script src="js/motion.js?v=motion-1213"></script>
 <script src="js/e04-card-motion.js?v=motion-1213"></script>
 <script src="js/modules/utils.js?v=vi-daylight-1"></script>
-<script src="js/modules/brands.js?v=feedback-1213"></script>
-<script src="js/modules/filters.js?v=motion-1213"></script>
-<script src="js/modules/catalog.js?v=brand-title-1213"></script>
+<script src="js/modules/brands.js?v=perf-1213"></script>
+<script src="js/modules/filters.js?v=global-1213"></script>
+<script src="js/modules/catalog.js?v=global-1213"></script>
 <script src="js/modules/catalog-tuning.js?v=index-4"></script>
 <script src="js/modules/catalog-transition.js?v=feedback-1213"></script>
 <script src="js/modules/compare.js?v=motion-1213"></script>
-<script src="js/modules/vehicle-gallery.js?v=motion-1213"></script>
-<script src="js/modules/detail-drawer.js?v=motion-1213"></script>
-<script src="js/modules/search-overlay.js?v=motion-1213"></script>
-<script src="js/modules/overlays.js?v=motion-1213"></script>
+<script src="js/modules/vehicle-gallery.js?v=perf-1213"></script>
+<script src="js/modules/detail-drawer.js?v=perf-1213"></script>
+<script src="js/modules/search-overlay.js?v=global-1213"></script>
+<script src="js/modules/overlays.js?v=perf-1213"></script>
 <script src="js/modules/atlas.js?v=index-5"></script>
 <script src="js/modules/cover-film.js?v=rhythm-b-1"></script>
-<script src="js/modules/home.js?v=motion-1213"></script>
-<script src="js/modules/garage.js?v=motion-1213"></script>
-<script src="js/app.js?v=20261211-search-visual-fix"></script>
+<script src="js/modules/home.js?v=perf-1213b"></script>
+<script src="js/modules/garage.js?v=perf-1213"></script>
+<script src="js/app.js?v=global-1213"></script>
 <script src="js/modules/title-tuning.js?v=20261209-lookup-lettered"></script>
 <script src="js/modules/topbar-tuning.js?v=vi-daylight-1"></script>
 </body>

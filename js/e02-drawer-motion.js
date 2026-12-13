@@ -769,6 +769,12 @@
           drag.scrollDirty = false;
         }
 
+        // While only the body scrolls, keep its compositing tree stable.
+        // Promote the sheet and its layers only after crossing the top edge.
+        if (drag.bodyOnly && !drag.sheet) {
+          dragRaf = 0;
+          return;
+        }
         const paused = (now - drag.time) > 32;
         if (paused) v = 0;
         stepSecondaryOnState({ p, v, layers: layerStates, bars: barStates }, dt, target, true, paused, drag.scrollPos);
@@ -846,7 +852,16 @@
       drag.samples.push({ t: now, p });
       while (drag.samples.length > 2 && now - drag.samples[0].t > 70) drag.samples.shift();
 
-      drag.scrollVel = 0.35 * drag.scrollVel + 0.65 * ((scrollMove / dt) * 1000);
+      // A short correction or reversal isn't a fling. Discard momentum from
+      // the previous direction, including when we hit a scroll boundary.
+      if (!scrollMove || scrollMove * drag.scrollVel < 0 || dt > 100) {
+        drag.scrollVel = 0;
+        drag.scrollSteps = 0;
+      }
+      if (scrollMove) {
+        drag.scrollSteps++;
+        drag.scrollVel = 0.35 * drag.scrollVel + 0.65 * ((scrollMove / dt) * 1000);
+      }
       drag.moved = true;
     }
 
@@ -869,10 +884,12 @@
         time: now,
         vel: 0,
         scrollVel: 0,
-        scrollPos: scrollEl ? scrollEl.scrollTop : 0,
+        scrollSteps: 0,
+        scrollPos: scrollEl ? clamp(scrollEl.scrollTop, 0, geom.maxScroll) : 0,
         scrollDirty: false,
         maxScroll: geom.maxScroll,
         samples: [{ t: now, p }],
+        bodyOnly: fromContent && detailBody && !hadFlight && p === 1,
         head: isHeadTarget(targetNode),
         moved: false,
         sheet: p < 0.999,
@@ -882,8 +899,10 @@
       v = 0;
       a = 0;
       if ((hadFlight || p > 0) && !isOpen()) onReopen?.();
-      paintInline(p);
-      startDragLoop();
+      if (!drag.bodyOnly) {
+        paintInline(p);
+        startDragLoop();
+      }
       return true;
     }
 
@@ -909,6 +928,7 @@
       drag.y = clientY;
       drag.time = now;
       applyDragDelta(dy, dt, now);
+      if (drag.bodyOnly) startDragLoop();
     }
 
     function computeReleaseVelocity(d) {
@@ -958,8 +978,8 @@
       }
 
       // Sheet stayed open at p = 1; apply smooth momentum glide to body scroll if swiped
-      finish(1);
-      if (isCommit && !d.head && scrollEl && recent && Math.abs(d.scrollVel) > 80 && !isReducedMotion()) {
+      if (!d.bodyOnly) finish(1);
+      if (isCommit && !d.head && scrollEl && recent && d.scrollSteps >= 2 && Math.abs(d.scrollVel) > 80 && !isReducedMotion()) {
         let scrollSpeed = clamp(d.scrollVel, -2400, 2400);
         let lastTs = performance.now();
         function glide(ts) {
@@ -984,6 +1004,8 @@
     // scroll->sheet handoff), or immediately when grabbed by its header/grabber/pager, when it is
     // already partially open, or when a flight is in progress (mid-flight takeover).
     let touchTrack = null;
+    const detailBody = scrollEl?.id === "drawerBody";
+    const guardBottom = detailBody && !CSS.supports("overscroll-behavior-y", "none");
 
     function findTouch(list, id) {
       for (let i = 0; i < list.length; i++) if (list[i].identifier === id) return list[i];
@@ -1004,6 +1026,9 @@
 
     sheet.addEventListener("touchstart", e => {
       if (e.touches.length !== 1 || !isEnabled()) return;
+      // Stop synthetic momentum even if this touch stays native.
+      cancelAnimationFrame(inertiaRaf);
+      inertiaRaf = 0;
       suppressClickUntil = 0;
       const t = e.touches[0];
       const immediate = isHeadTarget(e.target) || Boolean(activeFlight) || p < 0.999;
@@ -1015,7 +1040,7 @@
         // Native upward/horizontal input is untouched. A fresh downward gesture
         // is eligible even right after scrolling: drain remaining body scroll
         // first, then apply only the excess pixels to the sheet.
-        touchTrack = { id: t.identifier, handedOff: false, x: t.clientX, y: t.clientY };
+        touchTrack = { id: t.identifier, handedOff: false, started: performance.now(), x: t.clientX, y: t.clientY };
       }
     }, { passive: true, signal: events.signal });
 
@@ -1031,11 +1056,19 @@
       const dy = t.clientY - touchTrack.y;
       const dx = t.clientX - touchTrack.x;
       if (Math.abs(dy) < slop && Math.abs(dx) < slop) return;
-      if (dy < slop || Math.abs(dx) > Math.abs(dy) * 1.25 || !e.cancelable) {
+      // Older engines without CSS overscroll control: only claim an upward
+      // push already at the limit. Let native scrolling reach it normally.
+      const atBottom = guardBottom && dy <= -slop && Math.abs(dx) < -dy &&
+        scrollEl.scrollTop >= geom.maxScroll - 0.5;
+      if ((dy < slop && !atBottom) || Math.abs(dx) > Math.abs(dy) * 1.25 || !e.cancelable) {
         touchTrack = null;
         return;
       }
       if (beginDrag("touch", touchTrack.id, touchTrack.x, touchTrack.y, e.target, true)) {
+        // The first delta includes all travel since touchstart. beginDrag
+        // runs on touchmove here, so its own timestamp would give an 8ms dt.
+        drag.time = touchTrack.started;
+        drag.samples[0].t = touchTrack.started;
         touchTrack.handedOff = true;
         moveDrag(t.clientX, t.clientY, e);
       } else {

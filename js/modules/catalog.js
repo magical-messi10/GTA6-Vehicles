@@ -943,6 +943,8 @@
 
     return {
       pagerList() {
+        const results = ctx.searchOverlay?.pagerResults();
+        if (results) return results;
         const list = ctx.filters.getFilteredVehicles();
         if (ctx.state.view !== "cards" || ctx.state.sortField !== "default") return list;
         const ordered = groupVehiclesByBrand(list).flatMap(group => group.vehicles);

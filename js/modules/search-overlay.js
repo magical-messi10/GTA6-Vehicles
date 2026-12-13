@@ -19,7 +19,7 @@
     const searchScroll = document.getElementById("searchScroll");
     const searchIdle = document.getElementById("searchIdle");
     const regionRecentSearch = document.getElementById("regionRecentSearch");
-    const recentChips = document.getElementById("recentChips");
+    const recentSearchList = document.getElementById("recentSearchList");
     const clearHistoryBtn = document.getElementById("clearHistoryBtn");
     const regionRecentViewed = document.getElementById("regionRecentViewed");
     const recentViewedGrid = document.getElementById("recentViewedGrid");
@@ -28,9 +28,6 @@
     const searchResultCountTitle = document.getElementById("searchResultCountTitle");
     const searchResultGrid = document.getElementById("searchResultGrid");
     const searchEmpty = document.getElementById("searchEmpty");
-    const searchScopeLabel = document.getElementById("searchScopeLabel");
-    const searchAllVehicles = document.getElementById("searchAllVehicles");
-    const searchScopeAction = document.getElementById("searchScopeAction");
     let searchPlaneMotions = [];
     const searchPlanes = [searchIdle, searchResults, searchEmpty];
     const activeSearchPlane = () => searchPlanes.find(plane => !plane.hidden);
@@ -38,6 +35,7 @@
       for (const motion of searchPlaneMotions) motion.cancel();
       searchPlaneMotions = [];
     };
+    const answerMotion = new WeakMap();
     function revealAnswers(rows,first) {
       if (!isSearchOpen || isReduced()) return;
       // Rows are pooled. A recycled thumbnail never inherits the last
@@ -46,9 +44,10 @@
       rows.slice(0,9).forEach((row,i)=>{
         const play = (el,initial,delay,duration)=>{
           if (!el) return;
-          el.getAnimations().filter(a=>a.id==="vi-answer").forEach(a=>a.cancel());
+          answerMotion.get(el)?.cancel();
           const a = el.animate([initial,{translate:"0 0",opacity:1,scale:1}],
             {duration,delay,easing:"cubic-bezier(.17,.74,.21,1)",fill:"backwards",id:"vi-answer"});
+          answerMotion.set(el,a);
           searchPlaneMotions.push(a);
         };
         const beat = Math.min(i,5)*(first?15:6);
@@ -77,34 +76,6 @@
       };
     }
 
-    function setSearchEmptyLayout(empty) {
-      const slot = empty ? searchEmpty : searchScopeAction;
-      if (searchAllVehicles.parentElement !== slot) slot.append(searchAllVehicles);
-      searchAllVehicles.classList.toggle("is-empty-action", empty);
-      document.getElementById("searchEmptyMessage").textContent = ctx.filters.searchScope().limited
-        ? "当前筛选范围内没有匹配的载具。"
-        : "未找到匹配载具，试试其他车名、品牌或原型";
-    }
-
-    function syncSearchScope() {
-      const { limited, label } = ctx.filters.searchScope();
-      const placeholder = ctx.desktopWorkbench.matches && limited ? label : ctx.searchPlaceholder();
-      const accessible = limited ? label : "搜索全部车辆、品牌或现实原型";
-      if (searchInput.placeholder !== placeholder) searchInput.placeholder = placeholder;
-      if (searchInput.getAttribute("aria-label") !== accessible) searchInput.setAttribute("aria-label", accessible);
-      if (searchScopeLabel.textContent !== label) searchScopeLabel.textContent = label;
-      if (searchAllVehicles.hidden === limited) searchAllVehicles.hidden = !limited;
-    }
-
-    function searchAcrossCatalog() {
-      const query = searchInput.value;
-      const desktop = ctx.desktopWorkbench.matches;
-      ctx.filters.resetFilters({ flip: false, search: desktop ? query : "", inputValue: query, includeFavorites: true });
-      syncSearchScope();
-      if (!desktop) renderSearchResults(true);
-      searchInput.focus({ preventScroll: true });
-    }
-    searchAllVehicles.addEventListener("click", searchAcrossCatalog);
     const appScrollEl = document.getElementById("appScroll");
     const appMainEl = document.getElementById("appMain");
     const vaHero = document.getElementById("vaHeroSearch");
@@ -233,16 +204,17 @@
     };
 
     const renderRecentSearches = () => {
-      const fragChips = document.createDocumentFragment();
+      const historyItems = document.createDocumentFragment();
       recentSearches.forEach(term => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "history-chip";
+        btn.className = "history-term";
         btn.dataset.query = term;
-        btn.textContent = term;
-        fragChips.appendChild(btn);
+        btn.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v5h5M3.5 10a9 9 0 1 1 1.8 7.8M12 7v5l3.5 2"/></svg><span></span>';
+        btn.lastElementChild.textContent = term;
+        historyItems.appendChild(btn);
       });
-      recentChips.replaceChildren(fragChips);
+      recentSearchList.replaceChildren(historyItems);
       regionRecentSearch.hidden = recentSearches.length === 0;
       syncIdleEmptyState();
     };
@@ -265,6 +237,22 @@
 
     let isSearchOpen = false;
     let overlayVisible = false;
+    // The fixed overlay blocks taps and our focus trap owns Tab. Switching
+    // inert on the entire catalog would restyle thousands of descendants.
+    let previousMainAria;
+    function isolateCatalog() {
+      if (!appMainEl || previousMainAria !== undefined) return;
+      previousMainAria = appMainEl.getAttribute("aria-hidden");
+      appMainEl.setAttribute("aria-hidden", "true");
+    }
+    function releaseCatalog() {
+      if (previousMainAria === undefined) return;
+      if (appMainEl.getAttribute("aria-hidden") === "true") {
+        if (previousMainAria === null) appMainEl.removeAttribute("aria-hidden");
+        else appMainEl.setAttribute("aria-hidden", previousMainAria);
+      }
+      previousMainAria = undefined;
+    }
     let searchInputTurn = 0;
     let restoreSearchFocus = false;
     let returningSearchFocus = false;
@@ -274,12 +262,24 @@
     let lastRenderedQuery = "\x00";
     let searchScrollOffset = 0;
     searchScroll.addEventListener("scroll", () => { searchScrollOffset = searchScroll.scrollTop; }, {passive: true});
+    let firstScreen = 8;
     let renderedMatches = [];
     let resultBatchFrame = 0;
+    let resultBatchTimer = 0;
     let queuedBatch = null;
+    // Observe the last mounted row, leaving enough runway for a swipe.
+    const resultTail = window.IntersectionObserver && new IntersectionObserver(entries => {
+      if (!isSearchOpen || searchResults.hidden) return;
+      if (entries.some(e => e.isIntersecting && e.target === searchResultGrid.lastElementChild)) {
+        appendResultBatch(renderedMatches, 8);
+      }
+    }, { root: searchScroll, rootMargin: "0px 0px 560px" });
 
     const stopResultBatches = () => {
       queuedBatch = null;
+      resultTail?.disconnect();
+      clearTimeout(resultBatchTimer);
+      resultBatchTimer = 0;
       if (resultBatchFrame) cancelAnimationFrame(resultBatchFrame);
       resultBatchFrame = 0;
     };
@@ -295,12 +295,26 @@
         additions.append(entry.btn);
       }
       searchResultGrid.append(additions);
-      if (end < matches.length) queueResultBatch(matches);
+      resultTail?.disconnect();
+      if (end === matches.length) return;
+      // Give the next keystroke priority over constructing offscreen rows.
+      if (end <= 12 && !sceneTween) {
+        resultBatchTimer = setTimeout(() => {
+          resultBatchTimer = 0;
+          queueResultBatch(matches);
+        }, 170);
+      } else queueResultBatch(matches);
     };
 
     const queueResultBatch = matches => {
+      if (resultBatchFrame || !isSearchOpen || searchResults.hidden ||
+          matches !== renderedMatches || searchResultGrid.childElementCount >= matches.length) return;
       if (sceneTween) {
         queuedBatch = matches;
+        return;
+      }
+      if (resultTail) {
+        resultTail.observe(searchResultGrid.lastElementChild);
         return;
       }
       resultBatchFrame = requestAnimationFrame(() => {
@@ -310,9 +324,15 @@
           queuedBatch = matches;
           return;
         }
-        appendResultBatch(matches, 20);
+        appendResultBatch(matches, 8);
       });
     };
+    searchResultGrid.addEventListener("focusin", event => {
+      if (isSearchOpen && event.target === searchResultGrid.lastElementChild &&
+          searchResultGrid.childElementCount < renderedMatches.length) {
+        appendResultBatch(renderedMatches, 8);
+      }
+    });
     let isComposing = false;
     let pendingCompositionRender = false;
     let recentPhotoFrame = 0;
@@ -334,8 +354,8 @@
 
     const showSearchIdle = () => {
       stopResultBatches();
-      syncSearchScope();
-      setSearchEmptyLayout(false);
+      searchResultGrid.replaceChildren();
+      renderedMatches = [];
       const reveal = preparePlaneSwap(searchIdle);
       searchIdle.hidden = false;
       searchResults.hidden = true;
@@ -358,11 +378,10 @@
       const resetScroll = (forceScrollReset || searchScrollKey(raw) !== searchScrollKey(lastRenderedQuery)) &&
         searchScrollOffset > 0;
       if (resetScroll) { searchScrollOffset = 0; searchScroll.scrollTop = 0; }
-      const matches = U.normalizeText(trimmed).trim() ? ctx.filters.getFilteredVehicles({ query: trimmed }) : [];
+      const matches = U.normalizeText(trimmed).trim() ? ctx.filters.getFilteredVehicles({ query: trimmed, globalSearch: true }) : [];
       const empty = matches.length === 0;
       const reveal = preparePlaneSwap(empty ? searchEmpty : searchResults);
       let changedRows = [];
-      setSearchEmptyLayout(empty);
       searchIdle.hidden = true;
       if (matches.length === 0) {
         stopResultBatches();
@@ -385,10 +404,10 @@
           while (searchResultGrid.childElementCount > prefix) searchResultGrid.lastElementChild.remove();
           renderedMatches = matches;
         }
-        if (!resultBatchFrame && searchResultGrid.childElementCount < renderedMatches.length) {
+        if ((changed || !searchResultGrid.childElementCount) && searchResultGrid.childElementCount < renderedMatches.length) {
           // Paint more than a full screen, then let offscreen rows yield between batches.
           const alreadyMounted = searchResultGrid.childElementCount;
-          appendResultBatch(renderedMatches, 12);
+          appendResultBatch(renderedMatches, firstScreen);
           if (changed && !reveal) changedRows = Array.from(searchResultGrid.children).slice(alreadyMounted, alreadyMounted + 5);
         }
       }
@@ -628,7 +647,6 @@
           finishCloseOverlay();
           return;
         }
-        if (appMainEl && !ctx.overlays.getOpenLayer()) appMainEl.inert = true;
         syncVisualViewport();
         if (queuedBatch) {
           const matches = queuedBatch;
@@ -684,16 +702,16 @@
       clearPlaneMotion();
       discardScene();
       searchOverlay.classList.remove("is-visible");
+      // Detach the pooled rows so the next opening never lays out the old query.
+      searchResultGrid.replaceChildren();
+      renderedMatches = [];
       searchOverlay.setAttribute("aria-hidden", "true");
       searchOverlay.inert = true;
       document.body.classList.remove("search-overlay-open");
-      if (appMainEl) appMainEl.inert = false;
+      releaseCatalog();
       if (appScrollEl && appScrollEl.scrollTop !== savedAppScrollTop) appScrollEl.scrollTop = savedAppScrollTop;
       if (!forNavigation) ctx.searchDock?.resumeAfterSearch();
-      if (!forNavigation && ctx.state.search) {
-        ctx.state.search = "";
-        ctx.renderMain({ flip: false, reason: "clear-search" });
-      }
+      if (!forNavigation && ctx.state.search) applyCatalogQuery("", false);
       if (!forNavigation && restoreSearchFocus && ownedFocusBeforeTeardown &&
           ownsDepartingSearchFocus(document.activeElement) && !ctx.overlays.getOpenLayer()) {
         returningSearchFocus = true;
@@ -726,7 +744,7 @@
       const inputTurn = ++searchInputTurn;
       queueMicrotask(() => {
         if (inputTurn !== searchInputTurn || !isSearchOpen) return;
-        if (!ctx.overlays.getOpenLayer() && appMainEl) appMainEl.inert = true;
+        isolateCatalog();
         if (searchInput.value.trim()) {
           if (lastRenderedQuery !== searchInput.value) renderSearchResults(true);
         } else {
@@ -797,11 +815,7 @@
       brandSlot.inert = false;
       actionsSlot.inert = false;
       cancelSlot.inert = true;
-      const currentQ = searchInput.value;
-      if (ctx.state.search !== currentQ) {
-        ctx.state.search = currentQ;
-        ctx.renderMain({ flip: false, reason: "search-input" });
-      }
+      applyCatalogQuery(searchInput.value);
       ctx.searchDock?.restore();
     };
 
@@ -821,6 +835,9 @@
       }
       const vv = window.visualViewport;
       const h = Math.round(vv ? vv.height : window.innerHeight);
+      // Size the first batch outside input events; avoid a forced style read
+      // after editing the DOM. Allow for the header and 112px minimum rows.
+      firstScreen = Math.max(5, Math.ceil((h - 80) / 112));
       const top = Math.round(vv ? vv.offsetTop : 0);
       const kb = Math.max(0, Math.round(window.innerHeight - h - top));
       if (vvLast?.top === top && vvLast?.kb === kb) return;
@@ -893,7 +910,11 @@
     });
 
     document.addEventListener("keydown", event => {
-      if (event.key !== "Tab" || event.defaultPrevented || !isSearchOpen || ctx.overlays.getOpenLayer()) return;
+      if (event.key !== "Tab" || event.defaultPrevented || !overlayVisible || ctx.overlays.getOpenLayer()) return;
+      if (!isSearchOpen) {
+        event.preventDefault();
+        return;
+      }
       const links = "button, a[href], input, [tabindex]";
       const controls = [searchInput, ...searchContent.querySelectorAll("button"),
         cancelBtn, ...searchOverlay.querySelectorAll(links)];
@@ -913,21 +934,42 @@
     });
 
     appMainEl?.addEventListener("focusin", () => {
-      if (isSearchOpen && !ctx.overlays.getOpenLayer()) searchInput.focus({ preventScroll: true });
+      if (!overlayVisible || ctx.overlays.getOpenLayer()) return;
+      if (isSearchOpen) searchInput.focus({ preventScroll: true });
+      else document.activeElement.blur();
     });
     searchInput.addEventListener("compositionstart", () => {
       isComposing = true;
     });
-    const applyDesktopQuery = q => {
-      if (ctx.state.search === q) return;
-      ctx.state.search = q;
-      ctx.renderMain({ flip: false, reason: "search-input" });
-    };
+    // Desktop shares the catalog view. Restore the old selection on clear
+    // unless the user has chosen new filters while browsing the results.
+    let savedFilters = null;
+    function applyCatalogQuery(q, flip = false) {
+      const state = ctx.state;
+      if (state.search === q) return;
+      const filtered = state.favoritesOnly || state.brandFilters[state.brandMode] || ctx.filters.advancedFilterCount();
+      if (q.trim()) {
+        if (!state.search.trim()) savedFilters = null;
+        if (filtered) {
+          const { brandFilters, domains, types, trackers, favoritesOnly, brandMode } = state;
+          savedFilters = { brandFilters, domains, types, trackers, favoritesOnly, brandMode };
+          Object.assign(state, {
+            brandFilters: { game: "", real: "" }, favoritesOnly: false,
+            domains: new Set(), types: new Set(), trackers: new Set()
+          });
+        }
+      } else {
+        if (savedFilters && !filtered && state.brandMode === savedFilters.brandMode) Object.assign(state, savedFilters);
+        savedFilters = null;
+      }
+      state.search = q;
+      ctx.renderMain({ flip, reason: q ? "search-input" : "clear-search" });
+    }
     searchInput.addEventListener("compositionend", () => {
       isComposing = false;
       if (!pendingCompositionRender) return;
       pendingCompositionRender = false;
-      if (ctx.desktopWorkbench.matches) applyDesktopQuery(searchInput.value);
+      if (ctx.desktopWorkbench.matches) applyCatalogQuery(searchInput.value);
       else if (isSearchOpen) requestAnimationFrame(() => {
         if (!isComposing && isSearchOpen) renderSearchResults(false);
       });
@@ -949,10 +991,10 @@
       renderRecentViewed();
     });
 
-    recentChips.addEventListener("click", (e) => {
-      const chip = e.target.closest(".history-chip[data-query]");
-      if (!chip) return;
-      searchInput.value = chip.dataset.query;
+    recentSearchList.addEventListener("click", (e) => {
+      const term = e.target.closest(".history-term[data-query]");
+      if (!term) return;
+      searchInput.value = term.dataset.query;
       syncSearchClearUI(true);
       renderSearchResults(true);
       searchInput.focus({ preventScroll: true });
@@ -981,7 +1023,7 @@
 
     let touchStartX = 0, touchStartY = 0, touchIgnore = false;
     searchScroll.addEventListener("touchstart", (e) => {
-      if (e.touches.length !== 1 || e.target.closest(".chips-row")) {
+      if (e.touches.length !== 1) {
         touchIgnore = true;
         return;
       }
@@ -1011,10 +1053,11 @@
 
     return {
       isOpen: () => isSearchOpen || overlayVisible,
+      pagerResults: () => isSearchOpen
+        ? (searchResults.hidden ? ctx.filters.getFilteredVehicles({ globalSearch: true, query: "" }) : renderedMatches)
+        : null,
       close: closeSearch,
       recordViewed,
-      syncSearchScope,
-      searchAcrossCatalog,
       onDesktopEnter,
       handleInput: (q) => {
         syncSearchClearUI(q.length > 0);
@@ -1025,7 +1068,7 @@
           return;
         }
         if (isComposing) { pendingCompositionRender = true; return; }
-        applyDesktopQuery(q);
+        applyCatalogQuery(q);
       },
       handleClear: () => {
         searchInput.value = "";
@@ -1036,9 +1079,8 @@
           searchInput.focus({ preventScroll: true });
           return;
         }
-        ctx.state.search = "";
         searchInput.focus();
-        ctx.renderMain({ flip: true, reason: "clear-search" });
+        applyCatalogQuery("", true);
       },
       submitEnter: () => {
         commitRecentSearch(searchInput.value);

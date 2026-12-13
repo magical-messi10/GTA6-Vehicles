@@ -272,7 +272,7 @@
       }));
     }
 
-    function updateDockedPager(list, id, step = 0) {
+    function updateDockedPager(list, id, step = 0, photoReady) {
       vehiclePager.hidden = false;
       const index = list.findIndex(item => item.id === id);
       const countText = index < 0 ? (list.length ? "— / " + list.length : "0 / 0") : (index + 1) + " / " + list.length;
@@ -282,7 +282,11 @@
       vehiclePager.querySelectorAll("button[data-step]").forEach(button => {
         button.disabled = list.length < 1 || (index >= 0 && list.length < 2);
       });
-      warmDrawerNeighbors(list, index);
+      const network = navigator.connection;
+      if (network?.saveData || /(^|-)2g$/.test(network?.effectiveType || "")) return;
+      Promise.resolve(photoReady).then(() => {
+        if (ctx.state.activeDrawerId === id && !document.hidden) warmDrawerNeighbors(list, index);
+      });
     }
 
     function renderEmptyInspector() {
@@ -642,7 +646,7 @@
         (!isDrawerPhotoVisible(body.querySelector(".vehicle-photo"), body.getBoundingClientRect()) ? drawerReadingAnchor(body) : null) : null;
       const actions = detailSheet.querySelector(".drawer-actions");
       actions.hidden = false;
-      updateDockedPager((ctx.garage.isActive() ? ctx.garage.list() : ctx.catalog.pagerList()), id, step);
+      updateDockedPager((ctx.garage.isActive() ? ctx.garage.list() : ctx.catalog.pagerList()), id, step, photoReady);
       ctx.state.activeDrawerId = id;
       syncInspectedCard(id);
       ctx.syncUrlState();

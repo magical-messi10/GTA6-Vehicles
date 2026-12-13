@@ -75,12 +75,17 @@
       art.dataset.tone = tones.get(key);
     }
 
-    function composeCard(node, vehicle, solo) {
-      const art = node.querySelector(".card-visual");
+    function garagePhotos(vehicle, solo) {
       const photos = solo && !failedGalleries.has(vehicle.id)
         ? (ctx.vehicleGalleries[vehicle.id] || []).filter(photo =>
             photo.src && Math.abs(photo.width / photo.height - 16 / 9) < .01).slice(0, 3)
         : [];
+      return photos.length === 3 ? photos : [];
+    }
+
+    function composeCard(node, vehicle, solo) {
+      const art = node.querySelector(".card-visual");
+      const photos = garagePhotos(vehicle, solo);
       const thumbnail = ctx.catalog.getVehicleThumbnail(vehicle);
       const layout = photos.length === 3 ? "triptych" : thumbnail?.transparent ? "poster" : "photo";
       const edition = (solo ? "single-" : "set-") + layout;
@@ -116,6 +121,7 @@
         img.alt = "";
         img.draggable = false;
         img.decoding = "async";
+        if (solo && source === sources[0]) img.fetchPriority = "high";
         img.loading = solo ? "eager" : "lazy";
         if (layout === "poster") img.addEventListener("load", () => tonePoster(img, art), { once: true });
         img.src = source.src;
@@ -296,7 +302,7 @@
       });
     }
 
-    return { bind, enter, leave, restoreLookup, restoreDetailFocus, list, render, isActive: () => !root.hidden };
+    return { bind, enter, leave, restoreLookup, restoreDetailFocus, list, garagePhotos, render, isActive: () => !root.hidden };
   }
 
   GTA_APP.modules.createGarageModule = createGarageModule;

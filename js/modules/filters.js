@@ -30,9 +30,11 @@
       const tokens = U.normalizeText(query).trim().split(/\s+/).filter(Boolean);
 
       const matchesSearch = U.searchMatcher(tokens);
-      const list = brandScope(ignoreBrandMode).filter(function (v) {
-        if (ctx.state.favoritesOnly && !U.isFavorite(ctx.state.garage[v.id])) return false;
+      const pool = options.globalSearch ? ctx.vehicles : brandScope(ignoreBrandMode);
+      const list = pool.filter(function (v) {
         if (!matchesSearch(v._searchNorm, v._searchCompact)) return false;
+        if (options.globalSearch) return true;
+        if (ctx.state.favoritesOnly && !U.isFavorite(ctx.state.garage[v.id])) return false;
         if (excludeDim !== "domains" && ctx.state.domains.size > 0 && !ctx.state.domains.has(U.vehicleDomain(v))) return false;
         if (excludeDim !== "types" && ctx.state.types.size > 0 && !ctx.state.types.has(v.type || "未分类")) return false;
         if (excludeDim !== "trackers" && ctx.state.trackers.size > 0) {
@@ -130,16 +132,6 @@
 
     function hasActiveFilters() {
       return Boolean(ctx.state.search.trim() || ctx.state.brandFilters[ctx.state.brandMode] || advancedFilterCount());
-    }
-
-    function searchScope() {
-      const mode = ctx.state.brandMode;
-      const key = ctx.state.brandFilters[mode];
-      const brand = key ? ctx.brands.modes[mode].brands.get(key)?.primary : "";
-      if (ctx.state.favoritesOnly) return { limited: true, label: "在收藏中搜索" };
-      if (brand && !advancedFilterCount()) return { limited: true, label: `在「${brand}」中搜索` };
-      if (key || advancedFilterCount()) return { limited: true, label: "在当前筛选中搜索" };
-      return { limited: false, label: "搜索全部车辆" };
     }
 
     function syncFilterOptions(resultCount) {
@@ -365,7 +357,6 @@
     return {
       VALID_FILTER_SETS,
       getFilteredVehicles,
-      searchScope,
       initFilterControls,
       syncFilterOptions,
       bindFilterOptions,
