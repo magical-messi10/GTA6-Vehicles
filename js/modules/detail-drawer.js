@@ -648,10 +648,10 @@
       ctx.syncUrlState();
 
       const typeSub = U.escHtml(v.type || "");
-      const subParts = [v.nameZh ? `<span lang="en">${U.vehicleNameMarkup(v.nameEn)}</span>` : "", typeSub].filter(Boolean).join(" · ");
+      const subParts = v.nameZh ? `<span lang="en">${U.vehicleNameMarkup(v.nameEn)}</span>` : "";
       title.getAnimations?.().forEach(a => a.cancel());
       title.innerHTML = `
-      ${ctx.runtime.emblem("game", v.gameBrandKey)}<span><strong>${U.vehicleNameMarkup(v.nameZh || v.nameEn)}</strong>
+      ${ctx.runtime.emblem("game", v.gameBrandKey)}<span><strong>${U.vehicleNameMarkup(v.nameZh || v.nameEn)}${typeSub ? ` <span class="vehicle-class">${typeSub}</span>` : ""}</strong>
       ${subParts ? `<small>${subParts}</small>` : ""}</span>`;
       updateDrawerCompareBtn();
       updateFavoriteButton();
@@ -774,7 +774,7 @@
         const slideX = step !== 0 ? (step > 0 ? 1 : -1) * (isFastSwitch ? 4 : 10) : 0;
         const slideY = step === 0 ? 6 : 0;
         const slideDur = isFastSwitch ? 180 : 310;
-        const slideOpts = { duration: slideDur, easing: "cubic-bezier(.16, 1, .3, 1)" };
+        const slideOpts = { id:"vi-detail", duration: slideDur, easing: "cubic-bezier(.16, 1, .3, 1)" };
         title.animate?.(
           [{ opacity: step ? 0.45 : 0.68, transform: `translate3d(${slideX}px, ${slideY}px, 0)` }, { opacity: 1, transform: "none" }],
           slideOpts
@@ -803,13 +803,13 @@
       if (!auto && !instant && !anchor && !isFastSwitch && !ctx.reducedMotion.matches) {
         const lens = photoFigure?.querySelector(".gallery-track") || photoFigure?.querySelector("img");
         if (lens && !motionFrame?.returning?.[1]) lens.animate([
-          {scale:paging ? 1.046 : 1.085},{scale:1}
-        ],{duration:paging ? 583 : 749,easing:"cubic-bezier(.16,.68,.21,1)"});
+          {scale:paging ? 1.025 : 1.054},{scale:1}
+        ],{id:"vi-detail",duration:paging ? 420 : 560,easing:"cubic-bezier(.16,.68,.21,1)"});
         if (docked && !paging) {
           const facts = body.querySelectorAll(".prototype-showcase,.spec-facts,.personal-record");
           facts.forEach((el,i)=>el.animate([
-            {translate:"0 11px",opacity:.24},{translate:"0 0",opacity:1}
-          ],{duration:396,delay:44+i*47,fill:"backwards",easing:"cubic-bezier(.17,.77,.23,1)"}));
+            {translate:"0 7px",opacity:.42},{translate:"0 0",opacity:1}
+          ],{id:"vi-detail",duration:320,delay:32+i*32,fill:"backwards",easing:"cubic-bezier(.17,.77,.23,1)"}));
         }
       }
     }
@@ -1199,6 +1199,13 @@
       });
       ctx.reducedMotion.addEventListener("change", () => {
         if (lightboxFlight || lightboxClosing) settleLightbox();
+        if (!ctx.reducedMotion.matches) return;
+        stopPagerHandoff();
+        const drawer = document.getElementById("detailDrawer");
+        drawer.querySelector(".vehicle-gallery")?.dispatchEvent(new Event("vi-settle-gallery"));
+        for (const animation of drawer.getAnimations({ subtree:true })) {
+          if (animation.id === "vi-detail") animation.cancel();
+        }
       });
 
       ctx.desktopWorkbench.addEventListener("change", syncInspectorMode);

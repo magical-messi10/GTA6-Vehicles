@@ -363,9 +363,18 @@
     </article>`;
     }
 
-    // Match the secondary baselines using only the intrinsic title height.
+    // Reading offscreen offsetHeight here can force skipped cards to lay out
+    // during ResizeObserver delivery. Use the reported boxes instead.
+    const titleHeights = new WeakMap();
     const alignNames = new ResizeObserver(entries => {
-      const grids = new Set(entries.map(entry => entry.target.closest(".cards-grid")).filter(grid => grid?.isConnected));
+      const grids = new Set();
+      for (const entry of entries) {
+        const title = entry.target;
+        const height = entry.borderBoxSize?.[0]?.blockSize ?? entry.contentRect.height;
+        titleHeights.set(title, Math.round(height));
+        const grid = title.closest(".cards-grid");
+        if (grid?.isConnected && height > 0) grids.add(grid);
+      }
       const updates = [];
       for (const grid of grids) {
         const columns = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
@@ -374,11 +383,16 @@
         const offset = getComputedStyle(grid).getPropertyValue("--chapter-cell").trim() === "1" ? 1 : 0;
         for (let start = -offset; start < titles.length; start += columns) {
           const row = titles.slice(Math.max(0, start), start + columns);
-          const tallest = Math.max(...row.map(el => el.offsetHeight));
-          for (const el of row) updates.push([el, tallest - el.offsetHeight]);
+          const tallest = Math.max(...row.map(el => titleHeights.get(el) || 0));
+          for (const el of row) {
+            const height = titleHeights.get(el);
+            if (height) updates.push([el, tallest - height]);
+          }
         }
       }
-      for (const [el, gap] of updates) el.style.setProperty("--vi-align", gap + "px");
+      for (const [el, gap] of updates) {
+        if (el.style.getPropertyValue("--vi-align") !== gap + "px") el.style.setProperty("--vi-align", gap + "px");
+      }
     });
 
     function registerCardNode(cardKey, vehicle, node) {
@@ -563,12 +577,12 @@
             section.className = "brand-group";
             section.dataset.brandGroup = sectionKey;
             const head = document.createElement("header");
-            head.className = "brand-gallery-head";
+            head.className = "brand-gallery-head vi-chapter";
             if (logos && remaining === 0) head.classList.add("is-logo-pending");
             const mark = group.key === "__other__" ? "" : ctx.runtime.emblem(mode, group.key);
-            const primary = U.escHtml(group.brand?.primary || group.key);
-            const secondary = group.brand?.secondary ? `<small lang="en">${U.escHtml(group.brand.secondary)}</small>` : "";
-            head.innerHTML = `${mark}<div class="brand-gallery-title"><strong>${primary}</strong>${secondary}</div><span class="brand-gallery-rule" aria-hidden="true"></span><span class="brand-gallery-count"></span>`;
+            // Brands without a Chinese alias already store the English name as primary.
+            const name = group.brand?.secondary || (mode === "game" && group.brand?.primary) || "Unknown";
+            head.innerHTML = `${mark}<div class="brand-gallery-title"><small lang="en">${U.escHtml(name)}</small></div><span class="brand-gallery-rule" aria-hidden="true"></span><span class="brand-gallery-count"></span>`;
             const grid = document.createElement("div");
             grid.className = "cards-grid";
             section.append(head, grid);
@@ -579,14 +593,18 @@
             refs.head.classList.remove("is-logo-pending");
           }
           const active = ctx.state.brandFilters[mode] === group.key;
-          refs.head.classList.toggle("vi-chapter", active);
+          refs.head.classList.toggle("is-current-brand", active);
           const searching = Boolean(ctx.state.search.trim());
           const shortName = group.brand?.secondary && group.brand.secondary.length <= 12;
           section.classList.toggle("brand-spread", active && !searching && !!shortName && group.vehicles.length === 5);
           section.classList.toggle("query-pair", searching && list.length === 2 && group.vehicles.length === 2);
           if (active) refs.head.style.setProperty("--marque-color", mode === "game" ? GTA_APP.marqueColors.get(group.key) || "#5a5589" : "#5a5589");
           const count = group.vehicles.length + " 辆";
-          if (refs.countEl.textContent !== count) refs.countEl.textContent = count;
+          if (refs.countEl.textContent !== count) {
+            const number = document.createElement("b");
+            number.textContent = group.vehicles.length;
+            refs.countEl.replaceChildren(number, " 辆");
+          }
           remaining = hydrateCardsGrid(refs.grid, group.vehicles, sectionKey, remaining);
           if (logos && refs.head.classList.contains("is-logo-pending")) logos.observe(refs.head);
           return section;

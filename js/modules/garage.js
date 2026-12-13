@@ -30,6 +30,51 @@
       label.style.setProperty("--display-size", Math.min(maxSize, 100 * width / length).toFixed(2) + "cqw");
     }
 
+    // Sample the painted body, skipping transparent pixels, tyres and glare.
+    // Only local poster cutouts are sampled. Reuse the result across grid rebuilds.
+    const tones = new Map();
+    let sampler;
+    function tonePoster(img, art) {
+      if (img.parentNode !== art) return;
+      const key = img.src;
+      if (!tones.has(key)) {
+        if (!sampler) {
+          const canvas = document.createElement("canvas");
+          canvas.width = 24;
+          canvas.height = 16;
+          sampler = canvas.getContext("2d", { willReadFrequently: true });
+        }
+        if (!sampler) return;
+        let data;
+        try {
+          sampler.clearRect(0, 0, 24, 16);
+          sampler.drawImage(img, 0, 0, 24, 16);
+          data = sampler.getImageData(4, 5, 16, 6).data;
+        } catch {
+          // File previews or cross-origin images may disallow pixel reads.
+          sampler = null;
+          return;
+        }
+        let r = 0, g = 0, b = 0, weight = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          const high = Math.max(data[i], data[i+1], data[i+2]);
+          if (data[i+3] < 190 || high < 64 || high > 249) continue;
+          const chroma = high - Math.min(data[i], data[i+1], data[i+2]);
+          const w = 1 + chroma * chroma / 1600;
+          weight += w;
+          r += data[i] * w;
+          g += data[i+1] * w;
+          b += data[i+2] * w;
+        }
+        const warm = (r - b) / (weight || 1);
+        const light = (r + g + b) / (3 * (weight || 1));
+        const tone = warm > 32 ? (r - g > weight * 60 ? "rose" : "dusk")
+          : warm < -17 ? "lagoon" : light > 130 ? "coast" : light < 112 ? "sand" : "lilac";
+        tones.set(key, tone);
+      }
+      art.dataset.tone = tones.get(key);
+    }
+
     function composeCard(node, vehicle, solo) {
       const art = node.querySelector(".card-visual");
       const photos = solo && !failedGalleries.has(vehicle.id)
@@ -41,7 +86,7 @@
       const edition = (solo ? "single-" : "set-") + layout;
       if (node.dataset.edition === edition) return;
       node.dataset.edition = edition;
-      node.dataset.make = vehicle.brandEn || "";
+      delete art.dataset.tone;
       const copy = node.querySelector(".card-copy");
       copy.querySelector(".garage-crest")?.remove();
       const original = copy.querySelector(".card-en");
@@ -72,6 +117,7 @@
         img.draggable = false;
         img.decoding = "async";
         img.loading = solo ? "eager" : "lazy";
+        if (layout === "poster") img.addEventListener("load", () => tonePoster(img, art), { once: true });
         img.src = source.src;
         art.append(img);
       }
@@ -154,7 +200,6 @@
       root.hidden = true;
     }
 
-    let returnMotion;
     function restoreLookup() {
       ctx.renderMain({ reason: "garage-return" });
       if (lookup?.vehicle && ctx.desktopWorkbench.matches && ctx.runtime.VEHICLE_MAP[lookup.vehicle]) {
@@ -163,14 +208,7 @@
       }
       scroller.scrollTop = lookup?.top || 0;
       ctx.syncLookupLayout?.();
-      returnMotion?.cancel();
-      if (!ctx.reducedMotion.matches) {
-        const catalog = document.getElementById("appMain");
-        returnMotion = catalog.animate([
-          { opacity: .58 },
-          { opacity: 1 }
-        ], { duration: 210, easing: "cubic-bezier(.16,1,.3,1)" });
-      }
+      // The route transition already animates the restored rows.
       const trigger = document.getElementById("personalTrigger");
       (trigger.getClientRects().length ? trigger : document.getElementById("siteMenuTrigger")).focus({ preventScroll: true });
     }

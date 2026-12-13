@@ -255,12 +255,7 @@
         filterBackdropEl.classList.add("open");
         mobileTrigger.setAttribute("aria-expanded", "true");
         ctx.overlays.openOverlay("filterDrawer", mobileTrigger, "btnCloseFilterDrawer");
-        ctx.motion.spatialReveal(filterDrawerEl.querySelectorAll(".filter-option"), {
-          origin: "top-center",
-          scale: 0.96,
-          y: -3,
-          maxDelay: 80
-        });
+        // The sheet reveals each group once, including its options.
       });
       document.getElementById("btnCloseFilterDrawer").addEventListener("click", () => ctx.overlays.closeOverlay());
       ctx.overlays.bindSheetBackdrop("filterDrawer");

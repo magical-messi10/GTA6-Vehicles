@@ -396,12 +396,12 @@
         let rowNumber = 0;
         for (const [rowY, items] of rows) {
           const first = Math.abs(rowY - firstY) < 12;
-          const travel = enter ? (first ? 19 : 7) : (first ? 19 : 9);
-          const offset = (first || !enter) ? -travel : travel;
+          const travel = first ? 13 : 6;
+          const offset = enter ? travel : -travel;
           // Sample the actual gap; never erase a partially visible top row or
           // crop the vehicle independently of its name and underlying metadata.
           const gap = Math.max(0, rowY - rail);
-          const bite = first && gap > 3 ? Math.max(0, travel - gap) : 0;
+          const bite = !enter && first && gap > 3 ? Math.max(0, travel - gap) : 0;
           const begin = (incomingHeading ? (enter ? 25 : 29) : 0) + Math.min(rowNumber, 2) * 23;
           for (const [i, item] of items.entries()) {
             const motion = [
@@ -411,16 +411,16 @@
                 clipPath: bite ? "inset(0 -12px -20px)" : "none" }
             ];
             animations.push(item.animate(motion,
-              navSpec(first ? 387 : 331, begin + Math.min(i,4)*18, softStop)));
+              navSpec(first ? 348 : 300, begin + Math.min(i,4)*18, softStop)));
             const photo = item.querySelector(".card-visual");
             const words = item.querySelector(".card-copy");
             if (photo) animations.push(photo.animate([
-              {scale: enter ? .89 : 1.05,opacity:.22,translate:enter ? "16px 0" : "-9px 0"},
+              {scale: enter ? .95 : 1.025,opacity:.48,translate:enter ? "7px 0" : "-5px 0"},
               {scale:1,opacity:1,translate:"0 0"}
-            ],navSpec(517,begin+i*22,cadence)));
+            ],navSpec(425,begin+i*16,cadence)));
             if (words) animations.push(words.animate([
-              {opacity:0,translate:"0 13px"},{opacity:1,translate:"0 0"}
-            ],navSpec(357,begin+67+i*18,cadence)));
+              {opacity:.18,translate:"0 7px"},{opacity:1,translate:"0 0"}
+            ],navSpec(312,begin+42+i*14,cadence)));
           }
           rowNumber++;
         }
@@ -444,21 +444,25 @@
         // or contains a fixed/sticky navigation system.
         const part = next === "lookup" ? document.querySelector("#vaIntro")
           : next === "home" ? document.getElementById("heroFloatingCenter") : surface;
-        if (part) animations.push(part.animate([
+        if (part && !chapter) animations.push(part.animate([
           { opacity: .84, translate: (direction * (viewport.width <= 720 ? 6 : 10)) + "px 0px" },
           { opacity: 1, translate: "0px 0px" }
         ],navSpec(449)));
         if (chapter) {
           const title = surface.querySelector(".subpage-title");
           if (title) animations.push(title.animate([
-            {opacity:0,translate:direction*28+"px 0"},{opacity:1,translate:"0 0"}
-          ],navSpec(471)));
-          const pieces = [...surface.querySelectorAll(".marque-swatch,.real-archive-card,.modshop-card")]
-            .slice(0,15).filter(node=>node.getBoundingClientRect().top<innerHeight);
+            {opacity:.24,translate:direction*18+"px 0"},{opacity:1,translate:"0 0"}
+          ],navSpec(365)));
+          // The workshop ledger has its own CSS entrance, including county swaps.
+          const pieces = [...surface.querySelectorAll(".marque-swatch,.real-archive-card:not([hidden])")]
+            .slice(0,15).filter(node => {
+              const rect = node.getBoundingClientRect();
+              return rect.top < innerHeight && rect.bottom > clipTop;
+            });
           pieces.forEach((node,i)=>animations.push(node.animate([
-            {opacity:0,translate:direction*16+"px 22px",scale:.965},
+            {opacity:.2,translate:direction*9+"px 12px",scale:next === "brands" ? .978 : 1},
             {opacity:1,translate:"0 0",scale:1}
-          ],navSpec(503,63+i*21))));
+          ],navSpec(386,32+Math.min(i*16,106)))));
         }
       }
       trackNavigation(next, opts, stage, animations, undefined, undefined, viewport);

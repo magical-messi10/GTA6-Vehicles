@@ -11,6 +11,15 @@
   const panel = parseFloat(tokens.getPropertyValue("--dur-panel")) || 380;
   const ui = parseFloat(tokens.getPropertyValue("--dur-ui")) || 280;
 
+  reduced.addEventListener("change", event => {
+    if (!event.matches) return;
+    for (const animation of flipActive.values()) animation.cancel();
+    flipActive.clear();
+    for (const animation of document.getAnimations()) {
+      if (animation.id === "vi-count" || animation.id === "vi-reveal") animation.cancel();
+    }
+  });
+
   function cancelElementMotion(el) {
     const anim = active.get(el);
     if (anim) {
@@ -72,10 +81,10 @@
       for (const span of animated) {
         span.animate(
           [
-            { opacity: 0.35, transform: `translateY(${direction * 8}px)` },
+            { opacity: 0.35, transform: `translateY(${direction * 5}px)` },
             { opacity: 1, transform: "none" }
           ],
-          { duration: ui, easing: easeSnap }
+          { duration: 236, easing: easeSnap, id: "vi-count" }
         );
       }
       return;
@@ -90,10 +99,10 @@
       element,
       element.animate(
         [
-          { opacity: 0.58, transform: `translateY(${direction * 6}px)` },
+          { opacity: 0.58, transform: `translateY(${direction * 4}px)` },
           { opacity: 1, transform: "none" }
         ],
-        { duration: ui, easing: easeSnap }
+        { duration: 226, easing: easeSnap, id: "vi-count" }
       )
     );
   }
@@ -225,7 +234,7 @@
           { opacity: opacityFrom, transform: `translate3d(${x}px, ${y}px, 0) scale(${scale})` },
           { opacity: 1, transform: "none" }
         ],
-        { duration, delay, fill: "backwards", easing }
+        { duration, delay, fill: "backwards", easing, id: "vi-reveal" }
       );
       active.set(item, anim);
       anim.onfinish = anim.oncancel = () => {

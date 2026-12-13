@@ -18,7 +18,7 @@
   to { opacity: 0; transform: translateX(110%) skewX(-25deg); }
 }
 @keyframes personal-arrive {
-  from { transform: translate3d(24px, 0, 0); opacity: .78; }
+  from { transform: translate3d(32px, 0, 0); opacity: .72; }
 }
 @keyframes personal-leave {
   from { transform: var(--personal-close-transform, none); opacity: var(--personal-close-opacity, 1); }
@@ -154,11 +154,11 @@
 #detailDrawer .spec-meter:nth-child(5) i { transition-delay: 88ms; }
 #detailDrawer .spec-performance.is-fast-switch .spec-meter i { transition-delay: 0ms; }
 .metric-delta.is-delta-flipped { animation: delta-flip-pulse 200ms var(--ease-back); }
-#personalDrawer[open] { animation: personal-arrive var(--dur-panel) var(--ease-out) both; }
-#personalDrawer[open].is-leaving { animation: personal-leave 260ms cubic-bezier(.4, 0, .78, .95) both; }
-#personalDrawer[open]::backdrop { animation: scrim-arrive var(--dur-panel) var(--ease-out) both; }
-#personalDrawer[open].is-leaving::backdrop { animation: scrim-leave 260ms var(--ease-out) both; }
-.compare-notice:not([hidden]) { animation: catalog-reveal var(--dur-ui) var(--ease-out) both; }
+#personalDrawer[open] { animation: personal-arrive 365ms var(--ease-out) both; }
+#personalDrawer[open].is-leaving { animation: personal-leave 225ms cubic-bezier(.4, 0, .78, .95) both; }
+#personalDrawer[open]::backdrop { animation: scrim-arrive 330ms var(--ease-out) both; }
+#personalDrawer[open].is-leaving::backdrop { animation: scrim-leave 225ms var(--ease-out) both; }
+.compare-notice:not([hidden]) { animation: catalog-reveal 245ms var(--ease-out) both; }
 ::view-transition-old(root) {
   animation: none;
   z-index: 1;
@@ -170,12 +170,21 @@
 }
 :root[data-skin-dir="to-ios"]::view-transition-new(root) { animation-name: vt-wipe-right; }
 :root[data-skin-dir="to-sunset"]::view-transition-new(root) { animation-name: vt-wipe-left; }
+@media (prefers-reduced-motion: no-preference) {
+  #compareModalBackdrop { --dur-panel: 210ms; --dur-ui: 185ms; }
+  #compareModalBackdrop.open { --dur-panel: 335ms; --dur-ui: 260ms; }
+  #compareModalBackdrop:not(.open) .modal-box { transition-timing-function: cubic-bezier(.4,0,.75,1); }
+  :is(#filterDrawer, #sortDrawer, #filterShell) { --dur-ui: 185ms; }
+  #detailDrawer .spec-performance { --dur-panel: 405ms; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: .01ms !important;
     animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: .01ms !important;
+    transition-delay: 0ms !important;
+    transition-property: none !important;
     scroll-behavior: auto !important;
   }
   .modal-backdrop, .modal-backdrop * { transition-property: none; }

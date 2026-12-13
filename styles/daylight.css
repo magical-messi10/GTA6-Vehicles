@@ -46,10 +46,10 @@ body:not(.is-portal-view) #vaHeroSearch:not(.is-pressing){transition-property:co
 
 .vi-chapter .brand-gallery-rule{display:none}
 @media(prefers-reduced-motion:no-preference){
- #appMain .vi-chapter .brand-gallery-title small{
+ #appMain .vi-chapter.is-current-brand .brand-gallery-title small{
    background:linear-gradient(108deg,#191923 25%,color-mix(in srgb,#191923 38%,var(--marque-color)) 48%,#191923 72%) 100% 0/420% 100%;
    -webkit-background-clip:text;background-clip:text;
-   animation:viPrint 320ms 40ms cubic-bezier(.2,.7,.24,1) backwards,viInk 560ms 40ms cubic-bezier(.38,.08,.36,1)
+   animation:viPrint 270ms 20ms cubic-bezier(.2,.7,.24,1) backwards,viInk 470ms 25ms cubic-bezier(.38,.08,.36,1)
  }
 }
 @keyframes viInk{from{color:transparent;background-position:100% 0}to{color:transparent;background-position:0 0}}
@@ -145,10 +145,10 @@ body:not(.is-portal-view) #vaHeroSearch:not(.is-pressing){transition-property:co
     }
   }
   #detailDrawer .gallery-slide {overflow:hidden}
-  #personalDrawer[open] .personal-atlas-btn .personal-index {animation:viPageNumber 442ms 82ms cubic-bezier(.16,.76,.24,1) backwards}
+  #personalDrawer[open] .personal-atlas-btn .personal-index {animation:viPageNumber 330ms 52ms cubic-bezier(.16,.76,.24,1) backwards}
 }
-@keyframes viApproach{from{translate:0 10px;scale:.963;opacity:.64}to{translate:0 0;scale:1;opacity:1}}
-@keyframes viCaption{from{translate:0 7px;opacity:.69}to{translate:0 0;opacity:1}}
+@keyframes viApproach{from{translate:0 7px;scale:.982;opacity:.76}to{translate:0 0;scale:1;opacity:1}}
+@keyframes viCaption{from{translate:0 5px;opacity:.78}to{translate:0 0;opacity:1}}
 @keyframes viPageNumber{from{translate:0 8px;opacity:0}to{translate:0 0;opacity:1}}
 
 #compareSelected .picked-car img {position:relative;z-index:2;pointer-events:none}

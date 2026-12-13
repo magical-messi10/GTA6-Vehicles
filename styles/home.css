@@ -1881,7 +1881,7 @@ kbd.hud-key::before {
 }
 
 @keyframes pcTossSwap {
-  0% { opacity: 0; transform: translate3d(-18px, 24px, 0) rotate(-5deg) scale(0.94); }
+  0% { opacity: 0; transform: translate3d(-10px, 14px, 0) rotate(-3.6deg) scale(0.966); }
   100% { opacity: 1; transform: translate3d(0, 0, 0) rotate(-1.2deg) scale(1); }
 }
 
@@ -2148,7 +2148,7 @@ kbd.hud-key::before {
 .modshop-pc-card {
   display: grid;
   gap: 10px;
-  animation: pcTossSwap 540ms var(--ease-back) backwards;
+  animation: pcTossSwap 430ms var(--ease-out) backwards;
   transition: transform 240ms var(--ease-out);
   will-change: transform;
 }
@@ -2202,8 +2202,8 @@ kbd.hud-key::before {
   border-bottom: 1px solid rgba(255, 241, 220, 0.12);
   display: grid;
   gap: 8px;
-  animation: subItemIn 420ms var(--ease-out) backwards;
-  animation-delay: calc(min(var(--si, 0), 14) * 32ms);
+  animation: subItemIn 350ms var(--ease-out) backwards;
+  animation-delay: calc(min(var(--si, 0), 6) * 21ms);
   transition: transform 240ms var(--ease-out), background-color 200ms ease;
 }
 

@@ -26,7 +26,13 @@
     ];
     const controls = new Map();
     const profile = () => narrow.matches ? "phone" : "desktop";
-    const defaultsFor = field => field[narrow.matches ? 6 : 5];
+    // The catalogue and poster grid share user overrides, but have separate defaults.
+    const lookupDefaults = {
+      phone: { width: 88, ratio: 215, car: 115, caption: 11, title: 15, row: 36 },
+      desktop: { width: 112, title: 16, meta: 13, row: 42 }
+    };
+    const garageDefault = field => field[narrow.matches ? 6 : 5];
+    const defaultsFor = field => lookupDefaults[profile()][field[0]] ?? garageDefault(field);
     const maximum = field => narrow.matches && field[0] === "width" ? 100 : field[3];
     const css = (n, unit) => unit === "px" ? n + "px" : String(n / 100);
     const labelValue = (n, unit) => unit === "ratio" ? (n / 100).toFixed(2) + "∶1" : n + unit;
@@ -51,7 +57,8 @@
       for (const field of fields) {
         const [id,,,,,,,unit] = field;
         const value = Math.min(chosen[id] ?? defaultsFor(field), maximum(field));
-        for (const surface of [app, garage]) surface.style.setProperty("--tune-" + id, css(value, unit));
+        app.style.setProperty("--tune-" + id, css(value, unit));
+        garage.style.setProperty("--tune-" + id, css(chosen[id] == null ? garageDefault(field) : value, unit));
         const { input, output } = controls.get(id);
         input.max = maximum(field);
         input.value = value;

@@ -929,16 +929,17 @@
       const dx = rect.left+rect.width/2-r.left-r.width/2;
       const dy = rect.top+rect.height/2-r.top-r.height/2;
       const shift = (x,y) => x+"px "+y+"px";
+      const restingScale = parseFloat(getComputedStyle(image).scale) || 1;
       const selected = image.animate([
-        {translate:shift(dx,dy),scale:rect.width/r.width,opacity:.55},
-        {translate:shift(dx*.32,dy*.46),scale:1.15,opacity:1,offset:.44},
-        {translate:"0 0",scale:1,opacity:1}
-      ],{duration:492,easing:"cubic-bezier(.23,.65,.23,1)"});
+        {translate:shift(dx,dy),scale:restingScale*rect.width/r.width,opacity:.55},
+        {translate:shift(dx*.32,dy*.46),scale:restingScale*1.04,opacity:1,offset:.48},
+        {translate:"0 0",scale:restingScale,opacity:1}
+      ],{duration:415,easing:"cubic-bezier(.23,.65,.23,1)"});
       trackFlight(partFlights,image,selected);
       const name = slot.querySelector(".picked-name");
       if (name) trackFlight(partFlights,name,name.animate([
         {opacity:0,translate:"0 8px"},{opacity:1,translate:"0 0"}
-      ],{duration:280,delay:183,easing:compareEase,fill:"backwards"}));
+      ],{duration:230,delay:144,easing:compareEase,fill:"backwards"}));
     }
 
     function toggleSelection(id) {
@@ -1002,12 +1003,12 @@
         };
         const slots = document.querySelectorAll("#compareSelected > div");
         slots.forEach((item,i)=>arrive(item,[
-          {translate:"0 18px",opacity:0,scale:.94},{translate:"0 0",opacity:1,scale:1}
-        ],432,59+38*i));
+          {translate:"0 12px",opacity:.2,scale:.97},{translate:"0 0",opacity:1,scale:1}
+        ],340,34+25*i));
         const list = document.querySelectorAll("#compareSearch,#comparePicker .compare-list,#comparePicker .compare-picker-foot");
         list.forEach((item,i)=>arrive(item,[
-          {translate:"0 14px",opacity:.04},{translate:"0 0",opacity:1}
-        ],399,129+i*43));
+          {translate:"0 9px",opacity:.18},{translate:"0 0",opacity:1}
+        ],310,86+i*25));
       }
       ctx.overlays.openOverlay("compareModalBackdrop", trigger, "btnCloseCompareModal");
       if (fromDrawer) {

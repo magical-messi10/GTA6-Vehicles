@@ -226,9 +226,9 @@
 
     function bindBrandEvents() {
       const surface = document.documentElement.style;
-      const timing = ctx.motion.springTiming(.30, .78);
+      const timing = ctx.motion.springTiming(.235, .31);
       surface.setProperty("--brand-badge-duration", timing.duration + "ms");
-      surface.setProperty("--brand-badge-ease", timing.easing);
+      if (timing.easing.startsWith("linear(")) surface.setProperty("--brand-badge-ease", timing.easing);
       const segmentTiming = ctx.motion.springTiming(.30, .94);
       surface.setProperty("--brand-segment-duration", segmentTiming.duration + "ms");
       surface.setProperty("--brand-segment-ease", segmentTiming.easing);
@@ -296,16 +296,16 @@
         }) : Array.from(nodes);
         const columns = ctx.desktopWorkbench.matches ? 2 : 4;
         return visible.flatMap((node,i) => {
-          const delay = Math.min(150,Math.floor(i/columns)*34 + i%columns*17);
-          const settings = {duration:402,delay,easing:"cubic-bezier(.15,.74,.18,1)",fill:"backwards"};
+          const delay = Math.min(103,Math.floor(i/columns)*24 + i%columns*11);
+          const settings = {duration:320,delay,easing:"cubic-bezier(.15,.74,.18,1)",fill:"backwards"};
           const group = node.animate([
-            {opacity:0,translate:"0 12px"},{opacity:1,translate:"0 0"}
+            {opacity:.18,translate:"0 8px"},{opacity:1,translate:"0 0"}
           ],settings);
           const logo = node.querySelector(".emblem");
           if (!logo) return [group];
           return [group,logo.animate([
-            {scale:.72},{scale:1.047,offset:.6},{scale:1}
-          ],{...settings,duration:456,easing:"cubic-bezier(.25,.63,.27,1)"})];
+            {scale:.86},{scale:1.025,offset:.6},{scale:1}
+          ],{...settings,duration:370,easing:"cubic-bezier(.25,.63,.27,1)"})];
         });
       }
       let directoryFlights = [];
@@ -439,6 +439,9 @@
         if (mode !== ctx.state.brandMode) commitBrandMode(mode);
       }
 
+      // A tap can finish before :active paints. Give these taps the same
+      // compression and release as a held press, on the whole badge.
+      const tapCurve = "linear(0, -.33 5%, -.5 9%, -.39 12%, .46 20%, 1.15 26%, 1.45 31%, 1.49 34%, 1.43 38%, 1.08 48%, .92 56%, .91 60%, .98 70%, 1.025 78%, 1)";
       function handleBrandClick(event) {
         const modeButton = event.target.closest("[data-brand-mode]");
         if (modeButton) {
@@ -453,6 +456,14 @@
         const fromDirectory = all.contains(chosen);
         const fromSheet = ctx.overlays.getOpenLayer() === "brandSheet";
         const layoutBefore = ctx.captureBrandCatalog();
+        if (nextKey && !ctx.reducedMotion.matches) {
+          const group = chosen.querySelector(".brand-badge-group");
+          const transform = getComputedStyle(group).transform;
+          const scale = transform === "none" ? 1 : new DOMMatrixReadOnly(transform).a;
+          const tap = scale > .96 && scale <= 1 && CSS.supports("transition-timing-function", tapCurve);
+          group.style.setProperty("--brand-badge-ease", tap ? tapCurve : "");
+          group.style.setProperty("--brand-badge-duration", tap ? "420ms" : "");
+        }
         paintBrandSelection(nextKey);
         {
           ctx.state.brandFilters[mode] = nextKey;

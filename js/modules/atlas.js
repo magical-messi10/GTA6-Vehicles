@@ -57,9 +57,9 @@
         return `<div class="marque-swatch" style="--si:${i}">
           <button type="button" class="marque-chip${toneClass}" style="--chip-color:${color}" data-bval="${U.escHtml(b.key)}" aria-label="在速查中筛选 ${U.escHtml(name)}，${b.count} 辆">
             <div class="marque-chip-center">${hasArt ? mark : `<strong class="marque-chip-mono">${enLabel}</strong>`}</div>
-            <div class="marque-chip-foot">${hasArt ? `<span>${enLabel}</span>` : ""}<small>${b.count} 辆</small></div>
+            <div class="marque-chip-foot">${hasArt ? `<span>${enLabel}</span>` : ""}</div>
           </button>
-          ${hasTranslation ? `<div class="marque-meta-below"><span class="marque-meta-zh">${U.escHtml(b.zh)}</span></div>` : ""}
+          <div class="marque-meta-below"><span class="marque-meta-zh">${U.escHtml(b.zh)}</span><small>${b.count} 辆</small></div>
         </div>`;
       }).join("");
 
@@ -101,6 +101,7 @@
       const list = [...byBrand.values()].sort((a, b) => b.count - a.count);
       grid.innerHTML = list.map((b, i) => {
         const mark = ctx.runtime.emblem("real", b.key);
+        const alias = ctx.brands.modes.real.brands.get(b.key)?.secondary;
         const hasArt = mark.includes("has-art");
         const hasPrice = Number.isFinite(b.minRmb) && Number.isFinite(b.maxRmb);
         const minStr = fmtRmbNum(b.minRmb);
@@ -109,8 +110,11 @@
         return `<button type="button" class="real-archive-card${hasArt ? "" : " is-no-logo"}" style="--si:${i}" data-rval="${U.escHtml(b.key)}">
           ${hasArt ? `<div class="real-archive-logo">${mark}</div>` : ""}
           <div class="real-archive-body">
-            <div class="real-archive-name">${U.escHtml(b.key)}</div>
-            ${b.samples.length ? `<div class="real-archive-samples">代表载具：${U.escHtml(b.samples.join(" · "))}</div>` : ""}
+            <div class="real-archive-name">${U.escHtml(b.key)}${alias && alias.toLowerCase() !== b.key.toLowerCase() ? ` <span>${U.escHtml(alias)}</span>` : ""}</div>
+            ${b.samples.length ? `<div class="real-archive-samples">
+              <span>代表载具</span>
+              <span class="real-archive-models">${b.samples.map(name => `<span>${U.escHtml(name)}</span>`).join(" ")}</span>
+            </div>` : ""}
             ${rangeText ? `<div class="real-archive-range">${U.escHtml(rangeText)}</div>` : ""}
           </div>
           <div class="real-archive-count"><strong>${b.count}</strong><span>辆原型</span></div>

@@ -195,8 +195,8 @@
       // then finish at rest without the last few pixels crawling.
       const travel = Math.abs(distance) / width;
       const duration = Math.round(changingSlide
-        ? Math.min(410, 260 + 142 * Math.min(1, travel))
-        : Math.min(250, 152 + 240 * travel));
+        ? 238 + 116 * Math.min(1, travel)
+        : Math.min(220, 138 + 210 * travel));
       const initialSlope = Math.max(0, Math.min(2.8, velocity * duration / distance));
       const segments = Math.ceil(duration / 12);
       const positions = Array.from({ length: segments + 1 }, (_, step) => {
@@ -292,6 +292,9 @@
       }).observe(viewport);
     }
 
+    gallery.addEventListener("vi-settle-gallery", () => {
+      if (!drag) goTo(active, false);
+    });
     gallery.addEventListener("keydown", event => {
       if (event.altKey || event.ctrlKey || event.metaKey || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
       const step = event.key === "ArrowLeft" ? -1 : 1;

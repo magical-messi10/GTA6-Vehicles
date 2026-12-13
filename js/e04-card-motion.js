@@ -457,6 +457,9 @@
 
   let mainScroller = null;
   let mainSession = null;
+  window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", event => {
+    if (event.matches) mainSession?.finish();
+  });
 
   function ensureSession() {
     const scroller = document.getElementById("appScroll");

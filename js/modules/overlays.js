@@ -93,14 +93,20 @@
 
     // Offset the actual content inside a moving sheet. No second spring
     // competes with its gesture-controlled outer surface.
+    const railMotions = new Set();
+    ctx.reducedMotion.addEventListener("change", event => {
+      if (event.matches) for (const motion of railMotions) motion.cancel();
+    });
     function revealControls(panel,selector,side=false) {
       if (ctx.reducedMotion.matches) return;
       const nodes = [...panel.querySelectorAll(selector)].filter(el=>!el.hidden).slice(0,10);
       for (const [i,el] of nodes.entries()) {
         el.getAnimations().filter(a=>a.id==="vi-rail").forEach(a=>a.cancel());
-        el.animate([
-          {opacity:.08,translate:side ? "19px 0" : "0 15px"},{opacity:1,translate:"0 0"}
-        ],{duration:446,delay:55+Math.min(i,7)*29,easing:"cubic-bezier(.18,.74,.19,1)",fill:"backwards",id:"vi-rail"});
+        const motion = el.animate([
+          {opacity:.28,translate:side ? "12px 0" : "0 8px"},{opacity:1,translate:"0 0"}
+        ],{duration:side ? 335 : 295,delay:34+Math.min(i,6)*(side ? 18 : 16),easing:"cubic-bezier(.18,.74,.19,1)",fill:"backwards",id:"vi-rail"});
+        railMotions.add(motion);
+        motion.onfinish = motion.oncancel = () => railMotions.delete(motion);
       }
     }
 

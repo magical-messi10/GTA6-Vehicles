@@ -107,8 +107,6 @@ body.is-garage-view #brandHome { visibility: visible; transition-delay: 0s; }
 body.is-garage-view #brandHome .brand-badge { opacity: 1; transform: none; }
 #appMain .lookup-card.is-inspected { box-shadow: none; }
 #appMain .result-card-main:focus-visible { outline: 2px solid var(--lookup-accent-ink); outline-offset: 3px; }
-#compareSearch:focus { border-color: var(--line-control); outline: 0; }
-#compareSearch:focus-visible:where(html:not([data-focus-input="pointer"]) *) { outline: 2px solid var(--lookup-accent-ink); outline-offset: 0; }
 #detailDrawer .drawer-actions :is(#favoriteToggle, #drawerCompareBtn, #btnCloseDrawer) { box-shadow: none; border-color: transparent; }
 #compareSelected .compare-empty-slot { border: 0; background: transparent; font-weight: 500; }
 #compareSelected .compare-empty-slot:not([data-primary-slot]) { color: var(--ink-muted); opacity: .67; }
@@ -203,8 +201,6 @@ body.is-garage-view #brandHome .brand-badge { opacity: 1; transform: none; }
   #appTopbar #searchContent { pointer-events: auto; inset-inline: 0; }
   #appTopbar #searchInput { border: 0; box-shadow: none; font-size: 1rem; }
   #appTopbar #searchInput::placeholder { font-size: inherit; }
-  #appTopbar #searchInput:focus { outline: 0; }
-  #appTopbar #searchTrack:where(html:not([data-focus-input="pointer"]) *):has(#searchInput:focus-visible) { outline: 2px solid var(--lookup-accent-ink); outline-offset: 2px; }
   #appTopbar .topbar-utilities { margin-inline-start: auto; }
   #appMain .toolbar {
     background: var(--paper-ground);
@@ -256,8 +252,21 @@ body.is-garage-view #brandHome .brand-badge { opacity: 1; transform: none; }
 }
 
 
+/* Typing changes input modality. Keep one steady baseline throughout editing. */
+@media not (forced-colors: active) {
+  #appTopbar #searchInput:focus { outline: none; }
+  #appTopbar #searchContent:has(#searchInput:focus),
+  #comparePicker #compareSearch:focus,
+  #view-prototypes #protoBrandSearch:focus,
+  #detailDrawer #drawerNoteInput:focus,
+  #vaIntro #vaHeroSearch:focus-visible {
+    outline: none;
+    box-shadow: inset 0 -2px var(--lookup-accent-ink);
+  }
+}
 @media (forced-colors: active) {
-  #compareSearch:focus, #appTopbar #searchTrack:has(#searchInput:focus-visible),
+  #appTopbar #searchInput:focus, #compareSearch:focus,
+  #protoBrandSearch:focus, #drawerNoteInput:focus { outline: 2px solid Highlight; }
   #appMain .result-card-main:focus-visible { outline-color: Highlight; }
   #appMain .lookup-card.is-inspected { outline: 2px solid Highlight; outline-offset: -2px; }
   :is(#brandBrowser, #brandSheet) :is([data-brand-mode], .brand-choice)[aria-pressed="true"],
@@ -714,7 +723,7 @@ body.is-garage-view.va-scrolled #appTopbar::before {
 .drawer-pager-copy-clip .vehicle-photo { background-clip: padding-box; }
 
 /* Match the reference baseline on the compare search as well. */
-#compareSearch:not(:focus) {
+#comparePicker #compareSearch {
   border-color: transparent;
   border-bottom-color: var(--quiet-rule);
 }
@@ -771,10 +780,15 @@ body.is-garage-view.va-scrolled #appTopbar::before {
   content: none;
   display: none;
 }
-/* Press the same centered badge that settles into selection; keep the hit area still. */
-:is(#brandBrowser, #brandSheet) .brand-choice:not(:disabled):is(:active, [data-brand-touch]) .brand-badge-group {
-  transform: scale(.90);
-  transition: transform 70ms linear;
+@media (prefers-reduced-motion: no-preference) {
+  /* Press the same centered badge that settles into selection; keep the hit area still. */
+  :is(#brandBrowser, #brandSheet) .brand-choice:not(:disabled):is(:active, [data-brand-touch]) .brand-badge-group {
+    transform: scale(.875);
+    transition: transform 76ms cubic-bezier(.2,.72,.27,1);
+  }
+  :is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"]:not(:disabled):is(:active, [data-brand-touch]) .brand-badge-group {
+    transform: scale(1.03);
+  }
 }
 :is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"] { color: var(--selection-ink); }
 :is(#brandBrowser, #brandSheet) .brand-choice .brand-primary,
@@ -802,25 +816,22 @@ body.is-garage-view.va-scrolled #appTopbar::before {
   align-items: center;
   transform-origin: center;
   transform: scale(1);
-  transition: transform var(--brand-badge-duration, 420ms) var(--brand-badge-ease, cubic-bezier(.22,1,.36,1));
+  transition: transform 215ms cubic-bezier(.2,.8,.22,1);
 }
 @supports not (grid-template-rows: subgrid) {
   :is(#brandBrowser, #brandSheet) .brand-choice .brand-badge-group { grid-template-rows: auto auto; }
 }
 /* Text and mark share one center and one spring; all other marks remain at full opacity. */
-:is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"]:not(:is(:active, [data-brand-touch])) .brand-badge-group {
+:is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"] .brand-badge-group {
   transform: scale(1.19);
+  transition: transform var(--brand-badge-duration, 360ms) var(--brand-badge-ease, cubic-bezier(.2,1.65,.35,1));
 }
 :is(#brandBrowser, #brandSheet) .brand-choice .brand-badge-group .emblem {
   opacity: 1;
   background: transparent;
 }
 @media (prefers-reduced-motion: reduce) {
-  :is(#brandBrowser, #brandSheet) .brand-choice .brand-badge-group { transition: none; }
-  :is(#brandBrowser, #brandSheet) .brand-choice:not(:disabled):is(:active, [data-brand-touch]) .brand-badge-group {
-    transform: none;
-    transition: none;
-  }
+  :is(#brandBrowser, #brandSheet) .brand-choice .brand-badge-group { transition: none !important; }
 }
 :root:not([data-theme="dark"]) :is(#brandBrowser, #brandSheet) .brand-choice[aria-pressed="true"] .emblem.has-art {
   --art-current: var(--art);

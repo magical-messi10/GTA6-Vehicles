@@ -51,10 +51,10 @@
             {duration,delay,easing:"cubic-bezier(.17,.74,.21,1)",fill:"backwards",id:"vi-answer"});
           searchPlaneMotions.push(a);
         };
-        const beat = Math.min(i,6)*(first?18:8);
-        play(row.querySelector(".search-row-thumb"),{opacity:.1,translate:first?"-18px 3px":"-6px 0",scale:first ? .88 : .97},beat,first?427:264);
-        play(row.querySelector(".search-row-copy"),{opacity:.15,translate:"0 9px",scale:1},beat+(first?38:6),first?350:225);
-        play(row.querySelector(".search-row-year"),{opacity:0,translate:"9px 0",scale:1},beat+(first?75:15),319);
+        const beat = Math.min(i,5)*(first?15:6);
+        play(row.querySelector(".search-row-thumb"),{opacity:first ? .22 : .65,translate:first?"-12px 2px":"-3px 0",scale:first ? .94 : .99},beat,first?335:184);
+        play(row.querySelector(".search-row-copy"),{opacity:first ? .26 : .7,translate:first?"0 6px":"0 2px",scale:1},beat+(first?24:0),first?290:168);
+        play(row.querySelector(".search-row-year"),{opacity:0,translate:"9px 0",scale:1},beat+(first?48:6),first?262:170);
       });
     }
     function preparePlaneSwap(next) {
@@ -67,7 +67,7 @@
         const timing = ctx.motion.springTiming(.30);
         const subject = next === searchResults ? searchResultGrid : next;
         searchPlaneMotions = [subject.animate([
-          { opacity: 0, transform: "translate3d(0,8px,0)" },
+          { opacity: next === searchResults ? .72 : 0, transform: next === searchResults ? "translate3d(0,0,0)" : "translate3d(0,6px,0)" },
           { opacity: 1, transform: "translate3d(0,0,0)" }
         ], timing)];
         if (next === searchResults) searchPlaneMotions.push(searchResultCountTitle.animate([
@@ -760,9 +760,9 @@
     };
 
     ctx.reducedMotion.addEventListener("change", () => {
-      if (!overlayVisible || !isReduced() || !scene) return;
+      if (!overlayVisible || !isReduced()) return;
       clearPlaneMotion();
-      playScene(isSearchOpen);
+      if (scene) playScene(isSearchOpen);
     });
 
     searchInput.addEventListener("focusout", () => {

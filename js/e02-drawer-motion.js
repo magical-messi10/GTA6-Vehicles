@@ -1085,6 +1085,13 @@
     sheet.addEventListener("pointercancel", onPointerStop, { signal: events.signal });
     sheet.addEventListener("lostpointercapture", onPointerStop, { signal: events.signal });
 
+    window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", event => {
+      if (!event.matches) return;
+      cancelAnimationFrame(inertiaRaf);
+      inertiaRaf = 0;
+      if (activeFlight) finish(activeFlight.target);
+    }, { signal: events.signal });
+
     if (window.ResizeObserver) {
       const ro = new ResizeObserver(() => {
         if (drag) return;
