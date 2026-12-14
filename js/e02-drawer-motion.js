@@ -1037,9 +1037,12 @@
           touchTrack = { id: t.identifier, handedOff: true, x: t.clientX, y: t.clientY };
         }
       } else {
-        // Native upward/horizontal input is untouched. A fresh downward gesture
-        // is eligible even right after scrolling: drain remaining body scroll
-        // first, then apply only the excess pixels to the sheet.
+        // Keep native 120Hz compositor scrolling whenever the body is scrolled away from the top edge.
+        if (detailBody && scrollEl && scrollEl.scrollTop > 0 &&
+            (!guardBottom || scrollEl.scrollTop < geom.maxScroll - 0.5)) {
+          touchTrack = null;
+          return;
+        }
         touchTrack = { id: t.identifier, handedOff: false, started: performance.now(), x: t.clientX, y: t.clientY };
       }
     }, { passive: true, signal: events.signal });
@@ -1055,11 +1058,15 @@
       }
       const dy = t.clientY - touchTrack.y;
       const dx = t.clientX - touchTrack.x;
-      if (Math.abs(dy) < slop && Math.abs(dx) < slop) return;
       // Older engines without CSS overscroll control: only claim an upward
       // push already at the limit. Let native scrolling reach it normally.
       const atBottom = guardBottom && dy <= -slop && Math.abs(dx) < -dy &&
         scrollEl.scrollTop >= geom.maxScroll - 0.5;
+      if (detailBody && scrollEl && !atBottom && (dy < -2 || scrollEl.scrollTop > 0)) {
+        touchTrack = null;
+        return;
+      }
+      if (Math.abs(dy) < slop && Math.abs(dx) < slop) return;
       if ((dy < slop && !atBottom) || Math.abs(dx) > Math.abs(dy) * 1.25 || !e.cancelable) {
         touchTrack = null;
         return;

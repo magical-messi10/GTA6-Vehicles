@@ -303,8 +303,9 @@ body.is-garage-view.va-scrolled #appTopbar::before {
   }
   body.search-overlay-open:not(.is-portal-view, .is-garage-view) #appTopbar.e01-native-dock #searchTrack {
     position: absolute;
-    inset: 50% var(--e01-bar-pad) auto;
-    transform: translate3d(0,-50%,0);
+    inset: 0 var(--e01-bar-pad);
+    margin-block: auto;
+    transform: none;
     transition: none;
   }
   body.search-overlay-open:not(.is-portal-view, .is-garage-view) #appTopbar.e01-native-dock .e01-search-slot {
@@ -1564,11 +1565,10 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
     padding-bottom: 56px;
     box-shadow: 0 -10px 28px rgba(32, 22, 42, .13);
   }
-  /* Keep native momentum within bounds. Rubber-banding past the bottom
-     can race a reverse drag while Safari is still restoring the offset. */
+  /* Keep native scrolling inside the drawer body while preventing background scroll-chaining. */
   #detailDrawer .drawer-body {
     touch-action: pan-y;
-    overscroll-behavior-y: none;
+    overscroll-behavior-y: contain;
   }
 
   #detailDrawer.e02-sheet-active .drawer-header {

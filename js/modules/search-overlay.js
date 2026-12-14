@@ -710,7 +710,10 @@
       renderedMatches = [];
       searchOverlay.setAttribute("aria-hidden", "true");
       searchOverlay.inert = true;
+      searchTrack.style.transition = "none";
       document.body.classList.remove("search-overlay-open");
+      void searchTrack.offsetWidth;
+      searchTrack.style.removeProperty("transition");
       releaseCatalog();
       if (appScrollEl && appScrollEl.scrollTop !== savedAppScrollTop) appScrollEl.scrollTop = savedAppScrollTop;
       if (!forNavigation) ctx.restoreSearchDock?.();
