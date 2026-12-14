@@ -142,17 +142,27 @@
     const cic = window.cancelIdleCallback || clearTimeout;
     let idleWarmRic = 0;
 
+    // A failed image also reports complete. Never keep that failed request
+    // around for a later tap, but reuse an in-flight download as-is.
+    function cachedDrawerPhoto(id, src) {
+      if (!src) return null;
+      for (const cache of [nearbyDrawerPhotos, warmedPhotos]) {
+        const image = cache.get(id);
+        if (!image) continue;
+        if (image.getAttribute("src") === src && (!image.complete || image.naturalWidth)) return image;
+        cache.delete(id);
+      }
+      return null;
+    }
+
     function warmVehiclePhoto(id, { userIntent = true } = {}) {
       if (userIntent) cancelVisibleWarm();
       const vehicle = ctx.runtime.VEHICLE_MAP[id];
       const photo = getPrimaryDrawerPhoto(vehicle);
       if (!vehicle || !photo?.src) return null;
-      const nearby = nearbyDrawerPhotos.get(id);
-      if (nearby && nearby.getAttribute("src") === photo.src) return nearby;
-      const existing = warmedPhotos.get(id);
-      if (existing && existing.getAttribute("src") === photo.src) {
-        warmedPhotos.delete(id);
-        warmedPhotos.set(id, existing);
+      const existing = cachedDrawerPhoto(id, photo.src);
+      if (existing) {
+        if (warmedPhotos.delete(id)) warmedPhotos.set(id, existing);
         return existing;
       }
       const image = createDrawerImage(vehicle, photo, { fetchPriority: "low" });
@@ -193,8 +203,7 @@
       const root = document.getElementById("contentRoot");
       if (!scroller || !root) return;
       const cards = root.querySelectorAll(".lookup-card[data-id]");
-      const settled = !root.querySelector(".catalog-depth-live");
-      const visible = ctx.motion.visibleFlipItems(cards, scroller, Infinity, settled).map(frame => frame.item);
+      const visible = ctx.motion.visibleFlipItems(cards, scroller, Infinity, true).map(frame => frame.item);
       if (!visible.length) return;
       const pendingVisibleThumb = visible.some(card => {
         const img = card.querySelector(".card-visual img");
@@ -213,9 +222,7 @@
         const id = card.dataset.id;
         if (!id || seen.has(id) || !ctx.vehicleGalleries[id]?.length) continue;
         seen.add(id);
-        const targetSrc = ctx.vehicleGalleries[id][0]?.src;
-        const cached = nearbyDrawerPhotos.get(id) || warmedPhotos.get(id);
-        if (cached && cached.getAttribute("src") === targetSrc) continue;
+        if (cachedDrawerPhoto(id, ctx.vehicleGalleries[id][0]?.src)) continue;
         queue.push(id);
         if (queue.length >= limit) break;
       }
@@ -266,8 +273,7 @@
       ]);
       nearbyDrawerPhotos = new Map(Array.from(neighbors, vehicle => {
         const photo = getPrimaryDrawerPhoto(vehicle);
-        const existing = nearbyDrawerPhotos.get(vehicle.id) || warmedPhotos.get(vehicle.id);
-        const reusable = existing && photo && existing.getAttribute("src") === photo.src ? existing : null;
+        const reusable = cachedDrawerPhoto(vehicle.id, photo?.src);
         return [vehicle.id, reusable || createDrawerImage(vehicle, photo, { fetchPriority: "low" })];
       }));
     }
@@ -624,10 +630,7 @@
       if (!docked && !switching && !trigger?.isConnected) return;
       const galleryPhotos = ctx.vehicleGalleries[id];
       const primaryPhoto = getPrimaryDrawerPhoto(v);
-      const cached = nearbyDrawerPhotos.get(id) || warmedPhotos.get(id);
-      const image = cached && primaryPhoto && cached.getAttribute("src") === primaryPhoto.src
-        ? cached
-        : createDrawerImage(v, primaryPhoto, { fetchPriority: "high" });
+      const image = cachedDrawerPhoto(id, primaryPhoto?.src) || createDrawerImage(v, primaryPhoto, { fetchPriority: "high" });
       if (image) image.fetchPriority = "high";
       const request = fromPager && switching && image && !image.complete ? { id } : null;
       drawerRequest = request;

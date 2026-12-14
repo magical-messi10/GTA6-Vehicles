@@ -97,12 +97,7 @@
       }
     }
 
-    // Generic filter transitions continue to use the existing FLIP path in app.js.
-    function capture(before) { before.brandMode = ctx.state.brandMode; }
-    return {
-      captureStory, retainStory, playStory, clear, capture,
-      captureLiveDepth: () => new Map(), usesBrandHandoff: before => Boolean(before?.brandStory), play: () => {}
-    };
+    return { captureStory, retainStory, playStory, clear };
   }
 
   GTA_APP.modules.createCatalogTransition = createCatalogTransition;

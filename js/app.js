@@ -106,131 +106,67 @@ async function startVehicleIndex() {
     cards: { selector: "#contentRoot .lookup-card", keyOf: el => el.dataset.cardKey, ordered: true, enter: 180, enterOpacity: .55, enterDelay: 40 }
   };
   let chipExit;
-  let chipNameChange;
   let cachedEaseOut = "";
   const getEaseOut = () => (cachedEaseOut ||= getComputedStyle(document.documentElement).getPropertyValue("--ease-out").trim());
   ctx.captureBrandCatalog = () => catalogTransition.captureStory(document.getElementById("contentRoot"));
-  function captureCatalogLayout(crossMode = false, story = false) {
-    chipNameChange?.();
-    chipNameChange = null;
+  function captureCatalogLayout() {
     chipExit?.remove();
     chipExit = null;
     const viewportEl = document.getElementById("appScroll");
-    const liveDepth = catalogTransition.captureLiveDepth();
     const viewportRect = viewportEl?.getBoundingClientRect();
     const parts = Object.fromEntries(Object.entries(catalogMotionParts).map(([name, options]) => {
       const items = document.querySelectorAll(options.selector);
       return [name, ctx.motion.captureFlip(items, { ...options, viewportEl, viewportRect })];
     }));
-    parts.liveDepth = liveDepth;
     if (parts.chips.size) {
       parts.chipNodes = new Map(Array.from(document.querySelectorAll(catalogMotionParts.chips.selector), el => [el.dataset.filterKey, el]));
     }
-    if (crossMode) parts.uniqueCards = uniqueCatalogCards([...parts.cards.values()].map(frame => frame.item));
-    catalogTransition.capture(parts);
-    parts.story = story;
     return parts;
   }
 
-  function uniqueCatalogCards(cards) {
-    const keys = new Map();
-    for (const card of cards) {
-      const id = card.dataset.id;
-      keys.set(id, keys.has(id) ? null : card.dataset.cardKey);
+  // When a filter is removed, a newly visible car may follow the motion of
+  // its own group heading. Existing cards keep their individual FLIP poses.
+  function filterRowFallback(before, groups) {
+    const offsets = new Map();
+    for (const { item, rect } of groups.visible.slice(0, 2)) {
+      const first = before.groups.get(groups.options.keyOf(item));
+      if (first) offsets.set(item.parentElement, { dy: first.top - rect.top, vy: first.vy });
     }
-    return keys;
+    return (item, rect) => {
+      const offset = offsets.get(item.closest(".brand-group"));
+      if (!offset) return;
+      const { dy, vy } = offset;
+      if (Math.abs(dy) > Math.max(rect.height, 80) || (Math.abs(dy) < .5 && !vy)) return;
+      return { left: rect.left, top: rect.top + dy, width: rect.width, height: rect.height, vx: 0, vy };
+    };
   }
 
-  function playCatalogLayout(before, viewportEl) {
+  function playCatalogLayout(before, viewportEl, removingFilter) {
     if (!before || ctx.reducedMotion.matches || ctx.overlays.getOpenLayer() === "brandSheet") return;
-    if (catalogTransition.usesBrandHandoff(before)) {
-      ctx.catalog.settleVisibleCardExpansions(viewportEl);
-    }
     const layoutEasing = getEaseOut();
-    const chipItems = document.querySelectorAll(catalogMotionParts.chips.selector);
-    const noChips = before.chips.size && !chipItems.length;
-    const duration = noChips ? 300 : catalogTransition.usesBrandHandoff(before) ? 300 : 340;
-    const cards = new Map();
-    const cardRects = new Map();
-    const headings = new Map();
-    const chipSwap = swapBrandChip(before, chipItems);
-    const firstBrandChip = before.story && !before.chips.size && chipItems.length === 1
-      && /^(game|real)$/.test(chipItems[0].dataset.filter);
-    if (firstBrandChip) {
-      const chip = chipItems[0];
-      const surface = chip.animate([{ opacity: 0 }, { opacity: 1 }], {
-        delay: 48, duration: 170, easing: layoutEasing, fill: "backwards"
-      });
-      const label = chip.firstElementChild.animate([{ opacity: 0 }, { opacity: 1 }], {
-        delay: 78, duration: 170, easing: layoutEasing, fill: "backwards"
-      });
-      chipNameChange = () => {
-        surface.cancel();
-        label.cancel();
-      };
-      label.onfinish = () => { if (chip.isConnected) chipNameChange = null; };
-    }
     const viewportRect = viewportEl?.getBoundingClientRect();
     const measurements = Object.entries(catalogMotionParts).map(([name, options]) => {
       const elements = document.querySelectorAll(options.selector);
       const visible = ctx.motion.visibleFlipItems(elements, viewportEl, options.maxItems ?? 20, options.ordered, viewportRect);
       return { name, options, elements, visible };
     });
-    const carryPhotos = [];
-    for (const { name, options, visible } of measurements) {
-      if (before.story && (name === "cards" || name === "groups")) {
-        const matches = name === "cards" ? cards : headings;
-        const candidates = name === "groups" ? visible.slice(0, 2) : visible;
-        const unique = before.uniqueCards && name === "cards" && uniqueCatalogCards(visible.map(frame => frame.item));
-        for (const { item, rect } of candidates) {
-          if (name === "cards") cardRects.set(item, rect);
-          let source = before[name].get(options.keyOf(item));
-          if (!source && unique && name === "cards" && unique.get(item.dataset.id) === item.dataset.cardKey) {
-            const old = before.cards.get(before.uniqueCards.get(item.dataset.id));
-            if (old && Math.hypot(old.left - rect.left, old.top - rect.top) <= rect.height) {
-              const oldPhoto = old.item.querySelector(".card-visual img");
-              const newPhoto = item.querySelector(".card-visual img");
-              if (oldPhoto?.naturalWidth && oldPhoto.getAttribute("src") === newPhoto?.dataset.src) {
-                if (!newPhoto.hasAttribute("src")) carryPhotos.push(newPhoto);
-                source = old;
-              }
-            }
-          }
-          matches.set(item, source);
-        }
-      }
-    }
-    for (const photo of carryPhotos) photo.src = photo.dataset.src;
-    const filterRowOrigins = new Map();
-    if (before.isFilterRemoval) {
-      // New cars share the actual moved group's baseline without borrowing another car's identity.
-      const byGroup = new Map(measurements.find(({ name }) => name === "groups").visible.map(({ item, rect }) =>
-        [item.parentElement, { live: rect, first: headings.get(item) }]));
-      for (const [item, first] of cards) {
-        if (first) continue;
-        const shelf = byGroup.get(item.closest(".brand-group"));
-        if (!shelf?.first) continue;
-        const rect = cardRects.get(item);
-        const dy = shelf.first.top - shelf.live.top;
-        if (Math.abs(dy) > Math.max(rect.height, 80) || (Math.abs(dy) < .5 && !shelf.first.vy)) continue;
-        filterRowOrigins.set(item, { left: rect.left, top: rect.top + dy, width: rect.width,
-          height: rect.height, vx: 0, vy: shelf.first.vy });
-      }
-    }
+    const chips = measurements.find(part => part.name === "chips");
+    const duration = before.chips.size && !chips.elements.length ? 300 : 340;
+    const fallback = removingFilter
+      ? filterRowFallback(before, measurements.find(part => part.name === "groups"))
+      : undefined;
     for (const { name, options, elements, visible } of measurements) {
       ctx.motion.playFlip(elements, before[name], {
         ...options, viewportEl, measurements: visible, duration, layoutEasing, enterY: 4, retainVelocity: true,
-        enter: before.story && (name === "cards" || name === "groups") ||
-          ((chipSwap || firstBrandChip) && name === "chips") ? 0 : options.enter,
-        fallback: name === "cards" ? el => cards.get(el) || filterRowOrigins.get(el) : undefined
+        enter: removingFilter && (name === "cards" || name === "groups") ? 0 : options.enter,
+        fallback: name === "cards" ? fallback : undefined
       });
     }
-    if (before.story) catalogTransition.play(before, cards, cardRects, headings, viewportRect);
     const leaving = [...before.chips].filter(([key]) => !before.chipNodes.get(key)?.isConnected);
-    if (leaving.length !== 1 || chipSwap) return;
+    if (leaving.length !== 1) return;
     const [key, rect] = leaving[0];
     // A surviving chip may reflow into this exact slot. Never paint two readable labels there.
-    const occupied = measurements.find(({ name }) => name === "chips")?.visible.some(({ rect: live }) =>
+    const occupied = chips.visible.some(({ rect: live }) =>
       Math.min(live.right, rect.left + rect.width) - Math.max(live.left, rect.left) > 10 &&
       Math.min(live.bottom, rect.top + rect.height) - Math.max(live.top, rect.top) > rect.height * .55);
     if (occupied) return;
@@ -252,40 +188,6 @@ async function startVehicleIndex() {
       layer.remove();
       if (chipExit === layer) chipExit = null;
     };
-  }
-
-  function swapBrandChip(before, next) {
-    if (!before.story || !before.chipNodes || before.chipNodes.size !== next.length) return false;
-    const chip = [...next].find(el => /^(game|real)$/.test(el.dataset.filter) && !before.chips.has(el.dataset.filterKey));
-    const old = [...before.chipNodes.values()].find(el => /^(game|real)$/.test(el.dataset.filter));
-    const first = old && before.chips.get(old.dataset.filterKey);
-    if (!chip || !first || Math.abs(chip.getBoundingClientRect().top - first.top) > 1) return false;
-    const text = chip.firstElementChild;
-    const previous = old.firstElementChild.cloneNode(true);
-    previous.classList.add("catalog-chip-name-old");
-    previous.setAttribute("aria-hidden", "true");
-    const frame = document.createElement("span");
-    frame.className = "catalog-chip-name";
-    text.replaceWith(frame);
-    frame.append(text, previous);
-    const oldFade = previous.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 100, fill: "both" });
-    const brandHandoff = catalogTransition.usesBrandHandoff(before);
-    const frames = brandHandoff ? [{ opacity: 0 }, { opacity: 1 }] : [
-      { opacity: 0, clipPath: "inset(0 0 100% 0)" },
-      { opacity: 1, clipPath: "inset(0)" }
-    ];
-    const newFade = text.animate(frames, {
-      delay: brandHandoff ? 85 : 80, duration: brandHandoff ? 140 : 145, fill: "backwards", easing: "ease-out"
-    });
-    const restore = () => {
-      oldFade.cancel();
-      newFade.cancel();
-      if (frame.parentElement) frame.replaceWith(text);
-      if (chipNameChange === restore) chipNameChange = null;
-    };
-    chipNameChange = restore;
-    newFade.onfinish = restore;
-    return true;
   }
 
   let viewNameFlight;
@@ -385,6 +287,48 @@ async function startVehicleIndex() {
     ctx.reducedMotion.addEventListener("change", finish, { once: true });
   }
 
+  function renderEmptyResults(root) {
+    if (ctx.state.favoritesOnly && !ctx.filters.hasActiveFilters()) {
+      root.innerHTML = '<div class="empty-state"><h3>还没有收藏车辆</h3><p>打开车辆详情，点击收藏即可加入。</p><button type="button" class="btn" id="emptyExitFavBtn">查看全部车辆</button></div>';
+      document.getElementById("emptyExitFavBtn").addEventListener("click", () => {
+        ctx.state.favoritesOnly = false;
+        renderMain({ flip: true, reason: "favorites" });
+      });
+      return;
+    }
+    const recentKey = ctx.filters.getRecentFilterKey();
+    root.innerHTML = `
+      <div class="empty-state">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="color:var(--text-muted)"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <h3>没有找到符合条件的载具</h3>
+        <p>换个关键词，或清除部分筛选条件。</p>
+        ${recentKey ? '<button type="button" class="btn btn-cyan" id="emptyUndoFilterBtn">移除最近的筛选</button>' : ""}
+        <button type="button" class="btn" id="emptyResetBtn">重置全部筛选</button>
+      </div>
+    `;
+    document.getElementById("emptyResetBtn").addEventListener("click", ctx.filters.resetFiltersAndFocusResults);
+    document.getElementById("emptyUndoFilterBtn")?.addEventListener("click", () => {
+      Array.from(document.querySelectorAll("#activeFilterChips button"))
+        .find(chip => chip.dataset.filterKey === recentKey)?.click();
+    });
+  }
+
+  function syncResultInspector(filtered) {
+    if (!ctx.desktopWorkbench.matches || ctx.garage.isActive()) return;
+    if (!filtered.length) {
+      ctx.drawer.renderEmptyInspector();
+      return;
+    }
+    const hasValidCurrent = Boolean(ctx.state.activeDrawerId && ctx.runtime.VEHICLE_MAP[ctx.state.activeDrawerId]);
+    const targetId = hasValidCurrent ? ctx.state.activeDrawerId : filtered[0]?.id;
+    if (targetId && (targetId !== ctx.state.activeDrawerId || !document.getElementById("drawerBody").children.length)) {
+      ctx.drawer.openDrawer(targetId, null, { auto: true, force: true });
+    } else {
+      ctx.drawer.updateDockedPager(filtered, ctx.state.activeDrawerId);
+      ctx.drawer.syncInspectedCard(ctx.state.activeDrawerId);
+    }
+  }
+
   let catalogRendered = false;
   function renderMain({ flip = false, reason = "", skipBrandRail = false, layoutBefore } = {}) {
     const initialRender = !catalogRendered;
@@ -392,20 +336,12 @@ async function startVehicleIndex() {
     viewNameFlight?.finish();
     const root = document.getElementById("contentRoot");
     const scroller = document.getElementById("appScroll");
-    const before = layoutBefore || (flip || reason === "brand-mode" ?
-      captureCatalogLayout(reason === "brand-mode", reason === "chip" || reason === "reset") : null);
+    const before = layoutBefore || (flip || reason === "brand-mode" ? captureCatalogLayout() : null);
     const brandStory = Boolean(before?.brandStory);
-    if (before && (reason === "chip" || reason === "reset")) before.isFilterRemoval = true;
-    if (!before) catalogTransition.clear();
-    if (!before && chipExit) {
-      chipExit.remove();
+    if (!before) {
+      catalogTransition.clear();
+      chipExit?.remove();
       chipExit = null;
-    }
-    function settleResults() {
-      if (brandStory) {
-        if (before.scroll > 0) scroller.scrollTop = before.scroll;
-        catalogTransition.playStory(root, before);
-      } else playCatalogLayout(before, scroller);
     }
     const catalogScrollTop = initialRender ? 0 : reason === "brand" ? scroller.scrollTop : undefined;
     const main = document.getElementById("appMain");
@@ -448,54 +384,14 @@ async function startVehicleIndex() {
     document.getElementById("btnResetFilters").hidden = ctx.filters.advancedFilterCount() === 0;
 
     const focusedCompareId = root.contains(document.activeElement) ? document.activeElement.dataset.compareId : null;
-    const restoreCompareFocus = () => {
-      if (!focusedCompareId) return;
-      const replacement = root.querySelector(`[data-compare-id="${CSS.escape(focusedCompareId)}"]`);
-      (replacement || document.getElementById("btnCompareResults")).focus({ preventScroll: true });
-    };
     if (!filtered.length || ctx.state.view !== "cards") {
       ctx.catalog.clearObservers();
     }
 
     if (brandStory) catalogTransition.retainStory(before, root);
-    if (filtered.length === 0) {
-      if (ctx.state.favoritesOnly && !ctx.filters.hasActiveFilters()) {
-        root.innerHTML = '<div class="empty-state"><h3>还没有收藏车辆</h3><p>打开车辆详情，点击收藏即可加入。</p><button type="button" class="btn" id="emptyExitFavBtn">查看全部车辆</button></div>';
-        document.getElementById("emptyExitFavBtn").addEventListener("click", () => {
-          ctx.state.favoritesOnly = false;
-          renderMain({ flip: true, reason: "favorites" });
-        });
-        restoreCompareFocus();
-        settleResults();
-        if (ctx.desktopWorkbench.matches && !ctx.garage.isActive()) ctx.drawer.renderEmptyInspector();
-        syncFloatingExpandDock();
-        syncUrlState();
-        return;
-      }
-      const recentKey = ctx.filters.getRecentFilterKey();
-      root.innerHTML = `
-        <div class="empty-state">
-          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="color:var(--text-muted)"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <h3>没有找到符合条件的载具</h3>
-          <p>换个关键词，或清除部分筛选条件。</p>
-          ${recentKey ? '<button type="button" class="btn btn-cyan" id="emptyUndoFilterBtn">移除最近的筛选</button>' : ""}
-          <button type="button" class="btn" id="emptyResetBtn">重置全部筛选</button>
-        </div>
-      `;
-      document.getElementById("emptyResetBtn").addEventListener("click", ctx.filters.resetFiltersAndFocusResults);
-      document.getElementById("emptyUndoFilterBtn")?.addEventListener("click", () => {
-        Array.from(document.querySelectorAll("#activeFilterChips button"))
-          .find(chip => chip.dataset.filterKey === recentKey)?.click();
-      });
-      restoreCompareFocus();
-      settleResults();
-      if (ctx.desktopWorkbench.matches && !ctx.garage.isActive()) ctx.drawer.renderEmptyInspector();
-      syncFloatingExpandDock();
-      syncUrlState();
-      return;
-    }
-
-    if (ctx.state.view === "cards") {
+    if (!filtered.length) {
+      renderEmptyResults(root);
+    } else if (ctx.state.view === "cards") {
       ctx.catalog.renderCardsView(root, filtered, before?.scroll ?? catalogScrollTop, brandStory || reason === "brand-mode" || reason === "brand-sheet-mode");
       if (!before && reason === "view-cards") {
         ctx.motion.spatialReveal(root.querySelectorAll(".lookup-card"), { origin: "top-right", scale: 0.98, y: 6, maxDelay: 80, viewportEl: scroller });
@@ -505,27 +401,24 @@ async function startVehicleIndex() {
     } else {
       ctx.catalog.renderTableView(root, filtered);
     }
-    restoreCompareFocus();
-    settleResults();
-    if (ctx.desktopWorkbench.matches && !ctx.garage.isActive()) {
-      const hasValidCurrent = Boolean(ctx.state.activeDrawerId && ctx.runtime.VEHICLE_MAP[ctx.state.activeDrawerId]);
-      const targetId = hasValidCurrent ? ctx.state.activeDrawerId : filtered[0]?.id;
-      if (targetId && (targetId !== ctx.state.activeDrawerId || !document.getElementById("drawerBody").children.length)) {
-        ctx.drawer.openDrawer(targetId, null, { auto: true, force: true });
-      } else {
-        ctx.drawer.updateDockedPager(filtered, ctx.state.activeDrawerId);
-        ctx.drawer.syncInspectedCard(ctx.state.activeDrawerId);
-      }
+    if (focusedCompareId) {
+      const replacement = root.querySelector(`[data-compare-id="${CSS.escape(focusedCompareId)}"]`);
+      (replacement || document.getElementById("btnCompareResults")).focus({ preventScroll: true });
     }
+    if (brandStory) {
+      if (before.scroll > 0) scroller.scrollTop = before.scroll;
+      catalogTransition.playStory(root, before);
+    } else playCatalogLayout(before, scroller, reason === "chip" || reason === "reset");
+    syncResultInspector(filtered);
     syncFloatingExpandDock();
     syncUrlState();
+    if (!filtered.length) return;
     if (ctx.state.view === "cards" && !ctx.garage.isActive()) ctx.drawer.scheduleVisibleWarm?.(650);
     else ctx.drawer.cancelVisibleWarm?.();
   }
 
   ctx.syncUrlState = syncUrlState;
   ctx.renderMain = renderMain;
-  ctx.captureCatalogLayout = captureCatalogLayout;
 
   function restoreStateFromUrl({ search = location.search, replaceLookupFilters = false, keepDrawer = false } = {}) {
     let urlVehicle = null;
@@ -1045,7 +938,6 @@ async function startVehicleIndex() {
     const vaHero = document.getElementById("vaHeroSearch");
     if (appScrollEl && topbar && vaHero) {
       const searchTrackEl = document.getElementById("searchTrack");
-      const brandEl = document.getElementById("brandHome");
       const actionsEl = document.getElementById("actionsSlot");
       const lookupTitle = document.querySelector("#vaIntro h1");
       const toolbarEl = document.getElementById("resultToolbar");
@@ -1195,35 +1087,19 @@ async function startVehicleIndex() {
         ro.observe(actionsEl);
       }
       appScrollEl.addEventListener("scrollend", () => ctx.drawer.scheduleVisibleWarm?.(650), {passive: true});
-      const restoreAfterSearch = () => restoreDockState();
-      ctx.searchDock = {
-        getHeroAnchor: () => vaHero.getBoundingClientRect(),
-        readTakeOver: () => null,
-        takeOver() {},
-        restGeometry: () => ({shift: 0, right: 0}),
-        resumeAfterSearch: restoreAfterSearch,
-        restore: restoreDockState
-      };
+      ctx.restoreSearchDock = restoreDockState;
       bindWidth();
-
       if (ctx.garage.isActive()) restoreDockState();
-      ctx.syncLookupLayout = () => {
-        if (document.body.classList.contains("is-portal-view")) return;
-        ctx.catalog.warmOtherBrandCards();
-        syncView();
-        syncExpandButtonsUI();
-        restoreDockState();
-        ctx.drawer.scheduleVisibleWarm?.(650);
-      };
-    } else {
-      ctx.syncLookupLayout = () => {
-        if (document.body.classList.contains("is-portal-view")) return;
-        ctx.catalog.warmOtherBrandCards();
-        syncView();
-        syncExpandButtonsUI();
-        ctx.drawer.scheduleVisibleWarm?.(650);
-      };
     }
+
+    ctx.syncLookupLayout = () => {
+      if (document.body.classList.contains("is-portal-view")) return;
+      ctx.catalog.warmOtherBrandCards();
+      syncView();
+      syncExpandButtonsUI();
+      ctx.restoreSearchDock?.();
+      ctx.drawer.scheduleVisibleWarm?.(650);
+    };
   }
 
   ctx.drawer.applySavedInspectorWidth();

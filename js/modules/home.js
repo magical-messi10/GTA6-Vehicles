@@ -25,6 +25,33 @@
 
   const VALID_VIEWS = new Set(["home", "lookup", "garage", "brands", "prototypes", "modshops"]);
 
+  // Native lazy loading can fetch both comparison images while the cover is
+  // still downloading. Start them on the first scroll even if data is late.
+  function schedulePeelPhotos() {
+    const stage = document.getElementById("peelStage");
+    if (!stage) return;
+    const events = new AbortController();
+    const release = event => {
+      if (events.signal.aborted) return;
+      events.abort();
+      clearTimeout(deadline);
+      for (const image of stage.querySelectorAll("img[data-src]")) {
+        if (event && document.body.classList.contains("is-home-view")) image.loading = "eager";
+        image.src = image.dataset.src;
+        image.removeAttribute("data-src");
+      }
+    };
+    const deadline = setTimeout(release, 1500);
+    if (!document.body.classList.contains("is-home-view") || window.scrollY > 0) return release();
+    for (const type of ["touchmove", "wheel", "scroll"]) {
+      window.addEventListener(type, release, { passive: true, signal: events.signal });
+    }
+    const pending = [...document.querySelectorAll("#heroCollage img")].filter(img => !img.complete && img.decode);
+    Promise.allSettled(pending.map(GTA_APP.utils.decodeImage)).then(() => release());
+  }
+
+  schedulePeelPhotos();
+
   function createHomeModule(ctx) {
     const viewEl = document.getElementById("view-home");
     if (!viewEl) return null;
@@ -1112,19 +1139,33 @@
     }
 
     const warmedLookupPhotos = new Set();
+    function canWarmPhotos() {
+      const network = navigator.connection;
+      return !network?.saveData && !/(^|-)2g$/.test(network?.effectiveType || "");
+    }
+
+    function warmLocalPhoto(src) {
+      if (!src || warmedLookupPhotos.has(src) || new URL(src, document.baseURI).origin !== location.origin) return;
+      warmedLookupPhotos.add(src);
+      const image = new Image();
+      image.decoding = "async";
+      image.fetchPriority = "low";
+      image.src = src;
+      image.decode().catch(() => warmedLookupPhotos.delete(src));
+    }
+
     function warmPlainLookupEntry() {
-      const connection = navigator.connection;
       const mode = ctx.state.brandMode;
       // Only predict an untouched, default lookup. A filtered or sorted
       // destination uses its live catalog loader and makes no speculative requests.
-      if (!ctx.catalog || connection?.saveData ||
-          /(^|-)2g$/.test(connection?.effectiveType || "") || currentView !== "home" ||
+      if (!ctx.catalog || !canWarmPhotos() || currentView !== "home" ||
           ctx.state.view !== "cards" || ctx.state.sortField !== "default" || ctx.state.favoritesOnly ||
           ctx.state.search.trim() || ctx.state.brandFilters[mode] || ctx.filters.advancedFilterCount()) return;
       const hero = viewEl.querySelector(".tile-cheetah img");
       const revision = navRevision;
       const idle = window.requestIdleCallback || (fn => setTimeout(fn, 350));
-      hero?.decode().then(() => idle(() => {
+      if (!hero?.decode) return;
+      GTA_APP.utils.decodeImage(hero).then(() => idle(() => {
         if (currentView !== "home" || navRevision !== revision || document.hidden) return;
         ctx.brands.warmBrandArt(mode);
         const group = ctx.brands.modes[mode].pinned.find(key => (ctx.brands.staticBrandCounts[mode].get(key) || 0) >= 3);
@@ -1132,34 +1173,19 @@
         if (!first) return;
         const limit = innerWidth < 352 ? 2 : innerWidth <= 720 ? 4 : 8;
         for (const vehicle of [...first].sort((a,b) => a._defaultRank - b._defaultRank).slice(0, limit)) {
-          const src = ctx.catalog.getVehicleThumbnail(vehicle)?.src;
-          if (!src || warmedLookupPhotos.has(src) || new URL(src, document.baseURI).origin !== location.origin) continue;
-          warmedLookupPhotos.add(src);
-          const img = new Image();
-          img.fetchPriority = "low";
-          img.decoding = "async";
-          img.src = src;
-          img.decode().catch(() => warmedLookupPhotos.delete(src));
+          warmLocalPhoto(ctx.catalog.getVehicleThumbnail(vehicle)?.src);
         }
       }), () => {});
     }
 
     function warmGarageOnIntent() {
-      const network = navigator.connection;
-      if (currentView !== "lookup" || network?.saveData ||
-          /(^|-)2g$/.test(network?.effectiveType || "") || document.hidden) return;
+      if (currentView !== "lookup" || !canWarmPhotos() || document.hidden) return;
       const limit = innerWidth <= 720 ? 4 : 8;
       const saved = ctx.garage.list();
       for (const car of saved.slice(0, limit)) {
         const src = ctx.garage.garagePhotos(car, saved.length === 1)[0]?.src ||
           ctx.catalog.getVehicleThumbnail(car)?.src;
-        if (!src || warmedLookupPhotos.has(src) || new URL(src, document.baseURI).origin !== location.origin) continue;
-        warmedLookupPhotos.add(src);
-        const image = new Image();
-        image.decoding = "async";
-        image.fetchPriority = "low";
-        image.src = src;
-        image.decode().catch(() => warmedLookupPhotos.delete(src));
+        warmLocalPhoto(src);
       }
     }
 

@@ -4,9 +4,12 @@
   #heroEntryTrigger:active .hud-key::before{border-color:#ffb2c6}
 }
 @media(max-width:1099px){
-  body.s1-docked:not(.is-portal-view,.is-garage-view,.search-overlay-open) #appScroll.app-scroll{
+  /* Keep inherited values stable across docking and search. Only the mask toggles. */
+  #appScroll.app-scroll{
     --feed-edge:calc(var(--nav-inset) + var(--drawer-bleed, 0px));
     --vi-feed:linear-gradient(to bottom,#0000001a, rgb(0 0 0/.16) calc(var(--feed-edge) - 28px),rgb(0 0 0/.42) calc(var(--feed-edge) - 8px),rgb(0 0 0/.6) calc(var(--feed-edge) - .5px),black var(--feed-edge));
+  }
+  body.s1-docked:not(.is-portal-view,.is-garage-view,.search-overlay-open) #appScroll.app-scroll{
     -webkit-mask-image:var(--vi-feed);mask-image:var(--vi-feed)
   }
   body.s1-docked:not(.is-portal-view,.is-garage-view,.search-overlay-open) #appTopbar.e01-native-dock::before{
@@ -134,7 +137,7 @@ body:not(.is-portal-view) #vaHeroSearch:not(.is-pressing){transition-property:co
    photograph settles a little before its caption, following actual scroll. */
 @media (prefers-reduced-motion:no-preference) {
   @supports (animation-timeline:view()) {
-    #contentRoot .lookup-card .card-visual > img:not([data-photo-pending]),
+    #contentRoot .lookup-card .card-visual > img,
     #contentRoot .lookup-card .car-words {
       animation:viApproach linear backwards;
       animation-timeline:view(block);

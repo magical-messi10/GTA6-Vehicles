@@ -7,8 +7,8 @@
     const U = GTA_APP.utils;
     const cardNodes = new Map();
     const cardNodesByVehicle = new Map();
-    let cardsGrid = document.createElement("div");
-    let brandGroupsRoot = document.createElement("div");
+    const cardsGrid = document.createElement("div");
+    const brandGroupsRoot = document.createElement("div");
     brandGroupsRoot.className = "brand-groups";
     const singleCardColumn = matchMedia("(max-width: 351px)");
     const threeCardColumns = matchMedia("(min-width: 1580px)");
@@ -82,53 +82,6 @@
         }
       }, { root: document.getElementById("appScroll"), rootMargin: "360px 0px" });
       cardPhotoObserver.observe(img);
-    }
-
-    const handoffPhotos = new WeakMap();
-    function revealHandoffPhoto(status) {
-      if (!status) return;
-      if (!status.isConnected || ctx.reducedMotion.matches) {
-        status.remove();
-        return;
-      }
-      status.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 135, fill: "both" })
-        .onfinish = () => status.remove();
-    }
-
-    function prepareHandoffPhoto(card) {
-      const img = card.querySelector(".card-visual img");
-      if (!img) return Promise.resolve();
-      queueCardPhoto(img, true);
-      if (handoffPhotos.has(img)) return handoffPhotos.get(img);
-      let label;
-      function photoStatus(text) {
-        const node = document.createElement("span");
-        node.className = "catalog-photo-status";
-        node.textContent = text;
-        return node;
-      }
-      const pending = !img.complete || !img.naturalWidth;
-      if (pending) img.dataset.photoPending = "";
-      if (pending) img.after(label = photoStatus("车图载入中"));
-      const src = img.getAttribute("src");
-      const task = img.decode().then(() => {
-        if (img.getAttribute("src") !== src || card.dataset.id !== img.closest(".lookup-card")?.dataset.id) return;
-        // The fallback must never sit over the actual vehicle once decoded.
-        label?.remove();
-        delete img.dataset.photoPending;
-        if (pending && img.isConnected && !ctx.reducedMotion.matches) {
-          img.animate([{ opacity: .26 }, { opacity: 1 }], { duration: 144, easing: "cubic-bezier(.2,.72,.25,1)" });
-        }
-      }, () => {
-        if (img.getAttribute("src") !== src) return;
-        delete img.dataset.photoPending;
-        if (img.naturalWidth) { label?.remove(); return; }
-        if (label) label.textContent = "车图暂不可用";
-        else label = photoStatus("车图暂不可用");
-        if (!label.parentElement) img.after(label);
-      });
-      handoffPhotos.set(img, task);
-      return task;
     }
 
     function updateCardStatusIcon(element, favorite) {
@@ -255,18 +208,6 @@
         }
       }, { root: document.getElementById("appScroll"), rootMargin: "420px 0px" });
       cardExpansionObserver.observe(card.node);
-    }
-
-    function settleVisibleCardExpansions(viewportEl) {
-      if (ctx.state.cardExpandMode === "none") return;
-      const cards = document.querySelectorAll("#contentRoot .lookup-card");
-      const visible = ctx.motion.visibleFlipItems(cards, viewportEl, 20, true);
-      for (const { item } of visible) {
-        const card = cardNodes.get(item.dataset.cardKey);
-        cardExpansionObserver?.unobserve(item);
-        pendingCardExpansions.delete(item);
-        cardExpansion(card, ctx.runtime.VEHICLE_MAP[card.id]);
-      }
     }
 
     const valueMarkup = new WeakMap();
@@ -539,16 +480,6 @@
         cardsBuildRaf = 0;
       }
       cardsRenderId++;
-    }
-
-    function rotateCatalogContainer(oldRoot) {
-      // Preserve the original live DOM for the crossfade. The incoming view can
-      // still reuse matching groups/cards, moving them to the new container.
-      if (oldRoot === cardsGrid) cardsGrid = document.createElement("div");
-      if (oldRoot === brandGroupsRoot) {
-        brandGroupsRoot = document.createElement("div");
-        brandGroupsRoot.className = "brand-groups";
-      }
     }
 
     function renderCardsView(root, list, scrollerTop, brandSwitch = false) {
@@ -951,16 +882,12 @@
         // Keep the existing unique sequence when multiple real marques share a car.
         return ordered.length === list.length ? ordered : list;
       },
-      prepareHandoffPhoto,
-      revealHandoffPhoto,
-      settleVisibleCardExpansions,
       warmOtherBrandCards,
       getVehiclePhoto,
       getVehicleThumbnail,
       prototypeRows,
       cardFaceMarkup,
       garageCardMarkup: v => cardMarkup(v, "garage", true),
-      rotateCatalogContainer,
       renderCardsView,
       renderTableView,
       syncGarageBadge,

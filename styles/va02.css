@@ -1083,9 +1083,9 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 @media (max-width: 720px) {
   #appMain #contentRoot .cards-grid { column-gap: 36px; row-gap: 36px; }
 }
-:is(#appMain :is(#contentRoot, .catalog-handoff), #garageView) .lookup-card .card-visual,
-:is(#appMain :is(#contentRoot, .catalog-handoff), #garageView) .lookup-card .card-visual::before,
-:is(#appMain :is(#contentRoot, .catalog-handoff), #garageView) .lookup-card .card-visual > :is(.card-photo-empty, img:not(.photo-contain)) {
+:is(#appMain #contentRoot, #garageView) .lookup-card .card-visual,
+:is(#appMain #contentRoot, #garageView) .lookup-card .card-visual::before,
+:is(#appMain #contentRoot, #garageView) .lookup-card .card-visual > :is(.card-photo-empty, img:not(.photo-contain)) {
   aspect-ratio: 2.1;
 }
 :is(#appMain, #garageView) .card-visual.has-catalog-framing { display: block; }
@@ -1102,14 +1102,14 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   max-width: none;
   aspect-ratio: auto;
 }
-:is(#appMain :is(#contentRoot, .catalog-handoff), #garageView) .lookup-card .card-copy {
+:is(#appMain #contentRoot, #garageView) .lookup-card .card-copy {
   --catalog-name-size: 15px;
   --catalog-meta-size: 12px;
   padding: 16px 12px 9px;
   gap: 0;
 }
-:is(#appMain :is(#contentRoot, .catalog-handoff), #garageView) .lookup-card .car-words { gap: 4px; }
-:is(#appMain :is(#contentRoot, .catalog-handoff), #garageView) .lookup-card .result-card-name {
+:is(#appMain #contentRoot, #garageView) .lookup-card .car-words { gap: 4px; }
+:is(#appMain #contentRoot, #garageView) .lookup-card .result-card-name {
   font-size: var(--catalog-name-size);
   font-weight: 620;
   line-height: 1.28;
@@ -1119,26 +1119,26 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   overflow-wrap: anywhere;
   text-wrap: pretty;
 }
-:is(#appMain :is(#contentRoot, .catalog-handoff), #garageView) .lookup-card .catalog-edition-note { white-space: nowrap; }
-:is(#appMain :is(#contentRoot, .catalog-handoff), #garageView) .lookup-card .card-en {
+:is(#appMain #contentRoot, #garageView) .lookup-card .catalog-edition-note { white-space: nowrap; }
+:is(#appMain #contentRoot, #garageView) .lookup-card .card-en {
   font-size: var(--catalog-meta-size);
   line-height: 1.35;
 }
-:is(#appMain :is(#contentRoot, .catalog-handoff), #garageView) .lookup-card .card-foot { margin-top: 6px; }
-:is(#appMain :is(#contentRoot, .catalog-handoff), #garageView) .lookup-card .card-facts .prototype-line {
+:is(#appMain #contentRoot, #garageView) .lookup-card .card-foot { margin-top: 6px; }
+:is(#appMain #contentRoot, #garageView) .lookup-card .card-facts .prototype-line {
   gap: 5px;
   font-size: var(--catalog-meta-size);
   font-weight: 400;
   line-height: 1.35;
   align-items: flex-start;
 }
-:is(#appMain :is(#contentRoot, .catalog-handoff), #garageView) .lookup-card .card-facts .prototype-line > .emblem {
+:is(#appMain #contentRoot, #garageView) .lookup-card .card-facts .prototype-line > .emblem {
   --logo-height: 14px;
   margin-block-start: 1px;
   opacity: .83;
 }
 @media (max-width: 720px) {
-  :is(#appMain :is(#contentRoot, .catalog-handoff), #garageView) .lookup-card .card-copy {
+  :is(#appMain #contentRoot, #garageView) .lookup-card .card-copy {
     --catalog-name-size: 14px;
     padding: 12px 8px 8px;
   }
@@ -3083,6 +3083,6 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
 :root:not([data-theme="dark"]) body:not(.is-portal-view, .is-garage-view) #appScroll {
   background-color: var(--lookup-cool-canvas);
 }
-:root:not([data-theme="dark"]) body:not(.is-portal-view, .is-garage-view) #appMain :is(#contentRoot, .catalog-handoff) {
+:root:not([data-theme="dark"]) body:not(.is-portal-view, .is-garage-view) #appMain #contentRoot {
   --lookup-results-ground: var(--lookup-cool-canvas);
 }

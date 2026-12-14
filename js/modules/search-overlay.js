@@ -36,25 +36,34 @@
       searchPlaneMotions = [];
     };
     const answerMotion = new WeakMap();
-    function revealAnswers(rows,first) {
-      if (!isSearchOpen || isReduced()) return;
-      // Rows are pooled. A recycled thumbnail never inherits the last
-      // vehicle's delay when the next keystroke arrives.
-      searchPlaneMotions = searchPlaneMotions.filter(a=>a.playState==="running" || a.pending);
-      rows.slice(0,9).forEach((row,i)=>{
-        const play = (el,initial,delay,duration)=>{
-          if (!el) return;
-          answerMotion.get(el)?.cancel();
-          const a = el.animate([initial,{translate:"0 0",opacity:1,scale:1}],
-            {duration,delay,easing:"cubic-bezier(.17,.74,.21,1)",fill:"backwards",id:"vi-answer"});
-          answerMotion.set(el,a);
-          searchPlaneMotions.push(a);
-        };
-        const beat = Math.min(i,5)*(first?15:6);
-        play(row.querySelector(".search-row-thumb"),{opacity:first ? .22 : .65,translate:first?"-12px 2px":"-3px 0",scale:first ? .94 : .99},beat,first?335:184);
-        play(row.querySelector(".search-row-copy"),{opacity:first ? .26 : .7,translate:first?"0 6px":"0 2px",scale:1},beat+(first?24:0),first?290:168);
-        play(row.querySelector(".search-row-year"),{opacity:0,translate:"9px 0",scale:1},beat+(first?48:6),first?262:170);
+    function animateAnswerPart(el, initial, delay, duration) {
+      if (!el) return;
+      answerMotion.get(el)?.cancel();
+      const motion = el.animate([initial, { translate: "0 0", opacity: 1, scale: 1 }], {
+        duration, delay, easing: "cubic-bezier(.17,.74,.21,1)", fill: "backwards", id: "vi-answer"
       });
+      answerMotion.set(el, motion);
+      searchPlaneMotions.push(motion);
+    }
+    function revealAnswers(first, start = 0) {
+      if (!isSearchOpen || isReduced()) return;
+      // Mounted rows are always a prefix of the pool. Only animate the
+      // first few new rows, without copying or querying the entire list.
+      const count = Math.min(first ? 9 : 5, searchResultGrid.childElementCount - start);
+      searchPlaneMotions = searchPlaneMotions.filter(a => a.playState === "running" || a.pending);
+      for (let i = 0; i < count; i++) {
+        const row = resultPool[start + i];
+        const beat = Math.min(i, 5) * (first ? 15 : 6);
+        animateAnswerPart(row.thumb, {
+          opacity: first ? .22 : .65, translate: first ? "-12px 2px" : "-3px 0", scale: first ? .94 : .99
+        }, beat, first ? 335 : 184);
+        animateAnswerPart(row.copy, {
+          opacity: first ? .26 : .7, translate: first ? "0 6px" : "0 2px", scale: 1
+        }, beat + (first ? 24 : 0), first ? 290 : 168);
+        animateAnswerPart(row.year, {
+          opacity: 0, translate: "9px 0", scale: 1
+        }, beat + (first ? 48 : 6), first ? 262 : 170);
+      }
     }
     function preparePlaneSwap(next) {
       if (activeSearchPlane() === next) return null;
@@ -69,10 +78,10 @@
           { opacity: next === searchResults ? .72 : 0, transform: next === searchResults ? "translate3d(0,0,0)" : "translate3d(0,6px,0)" },
           { opacity: 1, transform: "translate3d(0,0,0)" }
         ], timing)];
-        if (next === searchResults) searchPlaneMotions.push(searchResultCountTitle.animate([
-          { opacity: 0 }, { opacity: 1 }
-        ], timing));
-        if (next === searchResults) revealAnswers([...searchResultGrid.children],true);
+        if (next === searchResults) {
+          searchPlaneMotions.push(searchResultCountTitle.animate([{ opacity: 0 }, { opacity: 1 }], timing));
+          revealAnswers(true);
+        }
       };
     }
 
@@ -116,8 +125,10 @@
       const ready = expected && img.currentSrc === expected && img.complete && img.naturalWidth > 0;
       img.style.visibility = ready ? "" : "hidden";
     };
-    const bindThumbnail = (imgEl, emptyEl, v, eager, deferPhoto, entry) => {
+    const bindThumbnail = (entry, v, eager, deferPhoto) => {
+      const { img: imgEl, empty: emptyEl } = entry;
       const photo = ctx.catalog.getVehicleThumbnail(v);
+      entry.pendingPhoto = "";
       if (photo?.src) {
         imgEl.width = photo.width;
         imgEl.height = photo.height;
@@ -126,9 +137,8 @@
         imgEl.classList.toggle("vehicle-mini-cutout", photo.transparent);
         imgEl.loading = eager ? "eager" : "lazy";
         const source = photo.src;
-        if (entry) entry.pendingPhoto = "";
         if (imgEl.getAttribute("src") !== source) {
-          if (deferPhoto && entry) {
+          if (deferPhoto) {
             imgEl.removeAttribute("src");
             entry.pendingPhoto = source;
           } else {
@@ -138,13 +148,12 @@
         const failed = imgEl.hasAttribute("src") && imgEl.complete && !imgEl.naturalWidth;
         imgEl.hidden = failed;
         syncThumbPaint(imgEl);
-        if (emptyEl) emptyEl.hidden = !failed;
+        emptyEl.hidden = !failed;
       } else {
-        if (entry) entry.pendingPhoto = "";
         imgEl.removeAttribute("src");
         imgEl.classList.remove("photo-contain", "is-studio", "vehicle-mini-cutout");
         imgEl.hidden = true;
-        if (emptyEl) emptyEl.hidden = false;
+        emptyEl.hidden = false;
       }
     };
 
@@ -172,17 +181,14 @@
         btn,
         img,
         empty,
+        thumb: img.parentElement,
+        copy: btn.querySelector(".search-row-copy"),
         title: btn.querySelector(".search-row-title"),
         original: btn.querySelector(".search-original"),
         proto: btn.querySelector(".search-row-proto"),
         year: btn.querySelector(".search-row-year"),
         pendingPhoto: ""
       };
-    };
-
-    const acquireRowEntry = (pool, index) => {
-      if (!pool[index]) pool[index] = createSearchRowNode();
-      return pool[index];
     };
 
     const bindSearchRow = (entry, v, eager, deferPhoto = false) => {
@@ -195,8 +201,7 @@
       const year = entry.title.querySelector(".vehicle-model-year");
       entry.year.textContent = year?.textContent.replace(/[()（）]/g, "").trim() || "";
       entry.proto.innerHTML = ctx.catalog.prototypeRows(v, true);
-      bindThumbnail(entry.img, entry.empty, v, eager, deferPhoto, entry);
-      return entry.btn;
+      bindThumbnail(entry, v, eager, deferPhoto);
     };
 
     const syncIdleEmptyState = () => {
@@ -290,7 +295,8 @@
       const additions = document.createDocumentFragment();
       for (let i = start; i < end; i++) {
         const v = matches[i];
-        const entry = acquireRowEntry(resultPool, i);
+        resultPool[i] ??= createSearchRowNode();
+        const entry = resultPool[i];
         if (entry.btn.dataset.id !== v.id) bindSearchRow(entry, v, i < 8);
         additions.append(entry.btn);
       }
@@ -298,7 +304,7 @@
       resultTail?.disconnect();
       if (end === matches.length) return;
       // Give the next keystroke priority over constructing offscreen rows.
-      if (end <= 12 && !sceneTween) {
+      if (end <= 12 && !sceneMotions) {
         resultBatchTimer = setTimeout(() => {
           resultBatchTimer = 0;
           queueResultBatch(matches);
@@ -309,7 +315,7 @@
     const queueResultBatch = matches => {
       if (resultBatchFrame || !isSearchOpen || searchResults.hidden ||
           matches !== renderedMatches || searchResultGrid.childElementCount >= matches.length) return;
-      if (sceneTween) {
+      if (sceneMotions) {
         queuedBatch = matches;
         return;
       }
@@ -320,7 +326,7 @@
       resultBatchFrame = requestAnimationFrame(() => {
         resultBatchFrame = 0;
         if (!isSearchOpen || searchResults.hidden || renderedMatches !== matches) return;
-        if (sceneTween) {
+        if (sceneMotions) {
           queuedBatch = matches;
           return;
         }
@@ -381,9 +387,8 @@
       const matches = U.normalizeText(trimmed).trim() ? ctx.filters.getFilteredVehicles({ query: trimmed, globalSearch: true }) : [];
       const empty = matches.length === 0;
       const reveal = preparePlaneSwap(empty ? searchEmpty : searchResults);
-      let changedRows = [];
       searchIdle.hidden = true;
-      if (matches.length === 0) {
+      if (empty) {
         stopResultBatches();
         searchResults.hidden = true;
         searchEmpty.hidden = false;
@@ -408,11 +413,10 @@
           // Paint more than a full screen, then let offscreen rows yield between batches.
           const alreadyMounted = searchResultGrid.childElementCount;
           appendResultBatch(renderedMatches, firstScreen);
-          if (changed && !reveal) changedRows = Array.from(searchResultGrid.children).slice(alreadyMounted, alreadyMounted + 5);
+          if (changed && !reveal) revealAnswers(false, alreadyMounted);
         }
       }
       reveal?.();
-      if (changedRows.length) revealAnswers(changedRows,false);
       lastRenderedQuery = raw;
     };
 
@@ -436,10 +440,9 @@
     };
 
     let scene = null;
-    let sceneTween = null;
+    let sceneMotions = null;
     let motionVersion = 0;
     let pressedHero = null;
-    let pendingHero = null;
 
     function readHeroOrigin() {
       if (!vaHero) return null;
@@ -495,17 +498,15 @@
 
     function createScene(origin) {
       const cancelWidth = cancelSlot.getBoundingClientRect().width || 48;
-      const compactIcon = readBox(liveIcon);
+      const fromIcon = origin ? origin.iconRect : readBox(liveIcon);
       savedAppScrollTop = appScrollEl?.scrollTop || 0;
       // The viewport target below is the first and only read of the final layout.
       // Reserve cancel space once here, and leave it untouched until teardown.
       searchTrack.style.setProperty("--e01-search-end-reserve", Math.max(54, Math.ceil(cancelWidth + 8)) + "px");
       document.body.classList.add("search-overlay-open");
-      if (origin) document.body.classList.add("e01-hero-origin");
       const rect = readBox(searchContent);
       const icon = readBox(liveIcon);
       const carrier = origin ? makeHeroCarrier(origin, { rect, icon }) : null;
-      const fromIcon = origin ? origin.iconRect : compactIcon;
       const originDx = fromIcon.left - icon.left;
       const originDy = fromIcon.top - icon.top;
       const originMove = move(originDx, originDy);
@@ -547,14 +548,14 @@
     function cancelSceneMotion() {
       ++motionVersion;
       searchContent.classList.remove("is-carrying-caret");
-      if (sceneTween) for (const motion of sceneTween.motions) motion.cancel();
-      sceneTween = null;
+      if (sceneMotions) for (const motion of sceneMotions) motion.cancel();
+      sceneMotions = null;
     }
 
     function playScene(opening) {
       if (!scene) return;
       const current = scene;
-      const from = sceneTween ? current.specs.map(readVisual) : null;
+      const from = sceneMotions ? current.specs.map(readVisual) : null;
       cancelSceneMotion();
       const generation = motionVersion;
       const timing = ctx.motion.springTiming(opening ? .38 : .32, 1);
@@ -642,7 +643,7 @@
         }
         motions.push(spec.el.animate(frames, { duration, delay, easing, fill: "both" }));
       }
-      if (motions.length) sceneTween = { motions, direction: opening ? "open" : "close" };
+      if (motions.length) sceneMotions = motions;
       const settled = () => {
         if (generation !== motionVersion || current !== scene) return;
         cancelSceneMotion();
@@ -674,7 +675,6 @@
       searchTrack.style.removeProperty("--e01-search-end-reserve");
       vaHero?.style.removeProperty("opacity");
       vaHero?.style.removeProperty("pointer-events");
-      document.body.classList.remove("e01-hero-origin");
       brandSlot.inert = false;
       actionsSlot.inert = false;
       cancelSlot.inert = true;
@@ -713,7 +713,7 @@
       document.body.classList.remove("search-overlay-open");
       releaseCatalog();
       if (appScrollEl && appScrollEl.scrollTop !== savedAppScrollTop) appScrollEl.scrollTop = savedAppScrollTop;
-      if (!forNavigation) ctx.searchDock?.resumeAfterSearch();
+      if (!forNavigation) ctx.restoreSearchDock?.();
       if (!forNavigation && ctx.state.search) applyCatalogQuery("", false);
       if (!forNavigation && restoreSearchFocus && ownedFocusBeforeTeardown &&
           ownsDepartingSearchFocus(document.activeElement) && !ctx.overlays.getOpenLayer()) {
@@ -725,10 +725,8 @@
       syncVisualViewport();
     }
 
-    const openSearch = () => {
+    const openSearch = (origin = null) => {
       if (ctx.desktopWorkbench.matches || isSearchOpen) return;
-      const origin = pendingHero;
-      pendingHero = null;
       const reopening = overlayVisible;
       if (reopening) {
         settleClosingQuery();
@@ -791,7 +789,7 @@
       if (document.activeElement === searchInput) return;
       vaHero?.style.removeProperty("opacity");
       vaHero?.style.removeProperty("pointer-events");
-      ctx.searchDock?.restore();
+      ctx.restoreSearchDock?.();
     });
 
     const commitRecentSearch = (rawQuery) => {
@@ -819,14 +817,14 @@
       actionsSlot.inert = false;
       cancelSlot.inert = true;
       applyCatalogQuery(searchInput.value);
-      ctx.searchDock?.restore();
+      ctx.restoreSearchDock?.();
     };
 
     let vvRaf = 0;
     let vvLast = null;
     function syncVisualViewport() {
       vvRaf = 0;
-      if (sceneTween) return;
+      if (sceneMotions) return;
       if (ctx.desktopWorkbench.matches || !overlayVisible) {
         if (vvLast) {
           vvLast = null;
@@ -851,7 +849,7 @@
     }
 
     const scheduleVvSync = () => {
-      if (overlayVisible && !sceneTween && !vvRaf) vvRaf = requestAnimationFrame(syncVisualViewport);
+      if (overlayVisible && !sceneMotions && !vvRaf) vvRaf = requestAnimationFrame(syncVisualViewport);
     };
     window.visualViewport?.addEventListener("resize", scheduleVvSync);
     window.visualViewport?.addEventListener("scroll", scheduleVvSync, { passive: true });
@@ -879,9 +877,9 @@
         searchInput.focus({ preventScroll: true });
         return;
       }
-      pendingHero = pressedHero || readHeroOrigin();
+      const origin = pressedHero || readHeroOrigin();
       pressedHero = null;
-      openSearch();
+      openSearch(origin);
       searchInput.focus({ preventScroll: true });
     });
 
@@ -897,7 +895,6 @@
     searchInput.addEventListener("focus", () => {
       if (returningSearchFocus) return;
       if (ctx.desktopWorkbench.matches) {
-        ctx.searchDock?.takeOver();
         if (vaHero) {
           vaHero.style.opacity = "0";
           vaHero.style.pointerEvents = "none";
@@ -1018,12 +1015,11 @@
       const id = e.target.closest(".search-row[data-id]")?.dataset.id;
       if (id) ctx.drawer.warmVehiclePhoto?.(id);
     };
-    recentViewedGrid.addEventListener("pointerdown", warmSearchCard, { passive: true });
-    searchResultGrid.addEventListener("pointerdown", warmSearchCard, { passive: true });
-    recentViewedGrid.addEventListener("focusin", warmSearchCard);
-    searchResultGrid.addEventListener("focusin", warmSearchCard);
-    recentViewedGrid.addEventListener("click", handleSearchCardClick);
-    searchResultGrid.addEventListener("click", handleSearchCardClick);
+    for (const grid of [recentViewedGrid, searchResultGrid]) {
+      grid.addEventListener("pointerdown", warmSearchCard, { passive: true });
+      grid.addEventListener("focusin", warmSearchCard);
+      grid.addEventListener("click", handleSearchCardClick);
+    }
 
     let touchStartX = 0, touchStartY = 0, touchIgnore = false;
     searchScroll.addEventListener("touchstart", (e) => {

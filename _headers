@@ -1,0 +1,12 @@
+# Reuse artwork on quick return visits. Change its URL for immediate replacement.
+/assets/logos/*
+  Cache-Control: public, max-age=300, must-revalidate
+
+/assets/vehicles/*
+  Cache-Control: public, max-age=300, must-revalidate
+
+/assets/vehicle-galleries/*
+  Cache-Control: public, max-age=300, must-revalidate
+
+/assets/site/home/*
+  Cache-Control: public, max-age=300, must-revalidate

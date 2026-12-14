@@ -63,37 +63,6 @@
   z-index: 1;
   pointer-events: none;
 }
-.catalog-handoff {
-  position: fixed;
-  z-index: 2;
-  overflow: hidden;
-  pointer-events: none;
-}
-.catalog-handoff-copy { position: absolute; }
-.catalog-handoff-card { background: var(--lookup-results-ground, var(--paper-ground)); }
-.catalog-handoff-copy > .lookup-card { width: 100%; }
-.catalog-depth-live { opacity: 0; }
-.catalog-depth-face {
-  transform-origin: 50% 100%;
-  background: var(--lookup-results-ground, var(--paper-ground));
-}
-.catalog-depth-face > .lookup-card {
-  height: 100%;
-  content-visibility: visible;
-  overflow: clip;
-}
-.catalog-photo-status {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-  background: transparent;
-  color: var(--ink-muted);
-  font-size: .75rem;
-}
-.catalog-chip-name { position: relative; }
-.catalog-chip-name-old { position: absolute; inset: 0 auto auto 0; pointer-events: none; }
 .compare-name-flight,
 #compareModalBackdrop .compare-candidates-leaving {
   position: fixed;
@@ -205,10 +174,3 @@
   transform-origin: 0 0;
 }
 .view-name-source { opacity: 0; }
-
-.catalog-art-only { background: transparent; }
-.catalog-art-only > .lookup-card { visibility: hidden; }
-.catalog-art-only .card-visual { visibility: visible; }
-
-
-.card-visual > img[data-photo-pending] { visibility: hidden; }

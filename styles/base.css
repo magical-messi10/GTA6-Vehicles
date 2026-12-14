@@ -914,6 +914,11 @@
     height: var(--art-inline-h, var(--art-current-h));
   }
   .brand-gallery-head.is-logo-pending .emblem.has-art::after { background-image: none; }
+  /* WebKit may fetch offscreen CSS images even with content-visibility.
+     Reuse the card photo's viewport threshold for its prototype badge. */
+  #contentRoot .lookup-card:has(.card-visual > img[data-src]:not([src])) .emblem.has-art::after {
+    background-image: none;
+  }
   .brand-gallery-head .emblem.shape-square { --logo-height: 39px; }
   .brand-gallery-head .emblem.shape-tall { --logo-height: 36px; }
   .brand-gallery-head .emblem.shape-wide { --logo-height: 42px; }
