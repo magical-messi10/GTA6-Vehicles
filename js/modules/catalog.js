@@ -101,14 +101,17 @@
       const baseline = .88;
       const bodyWidth = (x2 - x1 + 1) / w;
       const bodyHeight = (y2 - y1 + 1) / w;
-      const scale = Math.min(bodyWidth < .43 ? 1.17 : 1.13, .72 / bodyWidth, .73 / (aspect * bodyHeight));
+      // Give narrow silhouettes more height without cropping wheels or roof.
+      const narrow = Math.max(0, Math.min(1, (.56 - bodyWidth) / .16));
+      const widthLimit = Math.min(1.13 + .12 * narrow, .72 / bodyWidth);
+      const scale = Math.min(widthLimit, (.73 + .08 * narrow) / (aspect * bodyHeight));
       const pct = n => (n * 100).toFixed(3) + "%";
       const left = .5 - scale * (x1 + x2 + 1) / (2 * w);
       const top = baseline - scale * (y2 + 1) * aspect / w;
       return "--cutout-width:" + pct(scale) + ";--cutout-height:" + pct(scale * h * aspect / w) + ";--cutout-left:" + pct(left) +
         ";--cutout-top:" + pct(top) +
-        ";--cutout-tune-base:" + pct(Math.min(bodyWidth < .43 ? 1.17 : 1.13, .72 / bodyWidth)) +
-        ";--cutout-tune-limit:" + pct(.79 / bodyHeight) +
+        ";--cutout-tune-base:" + pct(widthLimit) +
+        ";--cutout-tune-limit:" + pct((.79 + .04 * narrow) / bodyHeight) +
         ";--cutout-tune-center:" + pct(-(x1 + x2 + 1) / (2 * w)) +
         ";--cutout-tune-tail:" + pct(1 - (y2 + 1) / h);
     }
@@ -482,7 +485,7 @@
       cardsRenderId++;
     }
 
-    function renderCardsView(root, list, scrollerTop, brandSwitch = false) {
+    function renderCardsView(root, list, scrollerTop, brandSwitch = false, viewAnchor) {
       cancelTableBuild();
       cancelCardsBuild();
       const renderId = cardsRenderId;
@@ -554,6 +557,13 @@
           }
         }
 
+        if (viewAnchor && firstCount < groups.length) {
+          let groupIndex = viewAnchor.cardKey
+            ? groups.findIndex(group => viewAnchor.cardKey === mode + ":" + group.key + "|" + viewAnchor.id)
+            : -1;
+          if (groupIndex < 0) groupIndex = groups.findIndex(group => group.vehicles.some(v => v.id === viewAnchor.id));
+          firstCount = Math.max(firstCount, groupIndex + 2);
+        }
         const firstSections = groups.slice(0, firstCount).map(mountGroup);
         const samePrefix = brandGroupsRoot.children.length === firstSections.length &&
           firstSections.every((sec, i) => brandGroupsRoot.children[i] === sec);
@@ -757,7 +767,7 @@
       tableRenderId++;
     }
 
-    function renderTableView(root, list) {
+    function renderTableView(root, list, viewAnchor) {
       ensureTableShell();
       cancelTableBuild();
       const renderId = tableRenderId;
@@ -781,9 +791,9 @@
         return;
       }
 
-      const FIRST_BATCH = 42;
+      const firstBatch = viewAnchor ? Math.max(42, list.findIndex(v => v.id === viewAnchor.id) + 16) : 42;
       const CHUNK_SIZE = 125;
-      const firstSlice = list.slice(0, FIRST_BATCH);
+      const firstSlice = list.slice(0, firstBatch);
       createMissingTableRows(firstSlice);
       const firstFrag = document.createDocumentFragment();
       for (const v of firstSlice) {
@@ -794,8 +804,8 @@
       lastTableIdsKey = idsKey;
       if (tableWrap.parentElement !== root) root.replaceChildren(tableWrap);
 
-      if (list.length <= FIRST_BATCH) return;
-      let offset = FIRST_BATCH;
+      if (list.length <= firstBatch) return;
+      let offset = firstBatch;
       const appendChunk = () => {
         tableBuildRaf = 0;
         if (renderId !== tableRenderId || !tableTbody.isConnected) return;
@@ -873,10 +883,11 @@
     }
 
     return {
-      pagerList() {
+      pagerList(filtered) {
+        if (ctx.garage.isActive()) return ctx.garage.list();
         const results = ctx.searchOverlay?.pagerResults();
         if (results) return results;
-        const list = ctx.filters.getFilteredVehicles();
+        const list = filtered ?? ctx.filters.getFilteredVehicles();
         if (ctx.state.view !== "cards" || ctx.state.sortField !== "default") return list;
         const ordered = groupVehiclesByBrand(list).flatMap(group => group.vehicles);
         // Keep the existing unique sequence when multiple real marques share a car.

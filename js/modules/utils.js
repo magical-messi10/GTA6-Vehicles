@@ -76,7 +76,7 @@
   }
 
   function vehicleClassification(v) {
-    return [v.type, v.domain && v.domain !== "无" ? v.domain : ""].filter(Boolean).join(" · ");
+    return [v.type, v.domain && v.domain !== "无" && v.domain !== v.type ? v.domain : ""].filter(Boolean).join(" · ");
   }
 
   function isFiniteNum(value) {
@@ -176,9 +176,9 @@
     const max = v.realPriceMax;
     if (min == null) return v.realPriceSource || (v.realPriceStatus === "not-public" ? "无公开市价" : null);
     if (max !== null && max !== undefined && max > min) {
-      return trimPriceNum(min) + "–" + trimPriceNum(max) + " 万";
+      return "¥" + trimPriceNum(min) + "–" + trimPriceNum(max) + " 万";
     }
-    return trimPriceNum(min) + " 万";
+    return "¥" + trimPriceNum(min) + " 万";
   }
 
   function saleLabel(v) {

@@ -609,6 +609,9 @@
     function syncComparisonBaseline() {
       const base = ctx.runtime.VEHICLE_MAP[ctx.state.baselineId];
       const header = document.getElementById("comparisonHeader");
+      const axis = header.querySelector(".axis-heading");
+      axis.textContent = "基准 " + slotNumber(base.id);
+      axis.title = "基准车 · " + U.vehicleDisplayName(base);
       const previousId = header.querySelector('[data-base-id][aria-pressed="true"]')?.dataset.baseId;
       const previous = previousId && previousId !== base.id ? ctx.runtime.VEHICLE_MAP[previousId] : null;
       for (const button of header.querySelectorAll("[data-base-id]")) {
@@ -996,8 +999,8 @@
       }
       document.getElementById("compareSearch").value = "";
       resetClearArm();
-      setComparePickerOpen(true);
-      if (!ctx.reducedMotion.matches) {
+      setComparePickerOpen(ctx.state.compareIds.length < 4);
+      if (choosingCompare && !ctx.reducedMotion.matches) {
         const arrive = (el,frames,duration,delay) => {
           trackFlight(partFlights,el,el.animate(frames,{duration,delay,fill:"backwards",easing:compareEase}));
         };

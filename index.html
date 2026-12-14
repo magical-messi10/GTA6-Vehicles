@@ -52,7 +52,7 @@
 <link rel="stylesheet" href="styles/daylight.css?v=refactor-1213">
 <link rel="stylesheet" href="styles/topbar-tuning.css?v=20261211-glass-tuner">
 <link rel="stylesheet" href="styles/edition.css?v=perf-1213">
-<link rel="stylesheet" href="styles/print-edition.css?v=global-1213">
+<link rel="stylesheet" href="styles/print-edition.css?v=review-1214">
 </head>
 <body class="va-mode-d is-home-view is-portal-view">
 <script>(function(){var h=location.hash.slice(1),b=document.body;var t=document.querySelector('meta[name="theme-color"]');if(location.search||h==="lookup"){t.content=h!=="garage"&&matchMedia("(max-width: 1099px)").matches?"#f7f8fa":"#f1f0ee";b.classList.remove("is-home-view","is-portal-view");}else if(h==="brands"||h==="prototypes"||h==="modshops"){if(h==="prototypes")t.content="#f4f1ec";b.classList.remove("is-home-view");}})();</script>
@@ -314,7 +314,7 @@
 <!-- 顶部导航栏 -->
 <header class="topbar" id="appTopbar">
   <div class="topbar-inner" id="topbarStage">
-    <button type="button" class="brand-logo" id="brandHome" aria-label="返回品牌索引"><svg class="brand-badge" viewBox="0 0 64 48" aria-hidden="true" focusable="false"><path d="M3 3 H19.7 L24.4 13.4 L29.2 3 H61 V45 H45 V4.7 L24.4 45 Z" fill="currentColor"/></svg></button>
+    <button type="button" class="brand-logo" id="brandHome" aria-label="返回封面主页"><svg class="brand-badge" viewBox="0 0 64 48" aria-hidden="true" focusable="false"><path d="M3 3 H19.7 L24.4 13.4 L29.2 3 H61 V45 H45 V4.7 L24.4 45 Z" fill="currentColor"/></svg></button>
 
     <div class="search-track" id="searchTrack">
       <div class="search-wrap search-content" id="searchContent">
@@ -364,18 +364,18 @@
         <span class="personal-count" id="personalGarageCount"></span>
         <svg class="personal-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </a>
-      <button type="button" id="btnCatalogTuning" class="personal-action" aria-haspopup="dialog" aria-controls="catalogTuning">
+      <button type="button" id="btnCatalogTuning" data-tuning hidden class="personal-action" aria-haspopup="dialog" aria-controls="catalogTuning">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 7h18M3 17h18M8 4v6M16 14v6"/></svg>
         <span>卡片调校</span>
         <span class="personal-count" aria-hidden="true"></span>
         <svg class="personal-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
-      <button type="button" id="btnTitleTuning" class="personal-action" aria-haspopup="dialog" aria-controls="titleTuning">
+      <button type="button" id="btnTitleTuning" data-tuning hidden class="personal-action" aria-haspopup="dialog" aria-controls="titleTuning">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M12 6v13M8 19h8M4 6v3m16-3v3"/></svg>
         <span>标题调校</span><span class="personal-count" aria-hidden="true"></span>
         <svg class="personal-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </button>
-      <button type="button" id="btnTopbarGlassTuning" class="personal-action" aria-haspopup="dialog" aria-controls="topbarGlassTuning" aria-expanded="false">
+      <button type="button" id="btnTopbarGlassTuning" data-tuning hidden class="personal-action" aria-haspopup="dialog" aria-controls="topbarGlassTuning" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16M8 5v4m7 1v4m-5 1v4"/></svg>
         <span>顶栏调校</span><span aria-hidden="true"></span>
         <svg class="personal-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
@@ -404,7 +404,7 @@
         <h3>车辆图片</h3>
         <p>车图主要整理自 GTABase、Gameta 等公开资料，另有少量其他来源和玩家提供的图片。标有「参考图」的图片用于对照外观，可能来自其他 GTA 作品或社区资料。游戏、品牌标识和图片的权利归各自权利人所有。</p>
         <h3>车辆数据</h3>
-        <p>车辆数据综合参考 GTABase、IGN、Gameta 等资料。现实原型和参考价供对照，游戏数值可能随版本变化。</p>
+        <p>车辆数据综合参考 GTABase、IGN、Gameta 等资料。现实参考价以人民币（¥）计，登记成本和出售价值以游戏币（$）计。游戏数值可能随版本变化。</p>
       </div>
     </details>
       <p lang="en">LEONIDA HIGHWAY ARCHIVE · VICE INDEX</p>
@@ -416,7 +416,7 @@
 <div class="app-scroll" id="appScroll">
 <section id="vaIntro">
   <div class="lookup-intro-heading">
-    <div class="kicker">雷奥奈达公路志</div>
+    <div class="kicker">莱昂尼达公路志</div>
     <h1 class="lookup-lockup-title" aria-label="VICE INDEX">
       <svg class="lookup-lockup lookup-lockup--lettered" viewBox="-3 0 100 48" width="100" height="48" aria-hidden="true" focusable="false">          <g class="lookup-lettered-vice" data-lettered-upper>           <use href="#vice-lockup-mark" width="53.04" height="48"/>
           <g class="vi-letterpress"><use href="#vi-nameplate"/></g>
@@ -550,7 +550,7 @@
       <div class="garage-summary" id="garageSummary" role="group" aria-label="车库概览">
         <div class="garage-stat"><span>收藏车辆</span><strong id="garageCount">0</strong></div>
         <div class="garage-stat"><span>涵盖品牌</span><strong id="garageBrandCount">0</strong></div>
-        <div class="garage-stat"><span>参考总估值</span><strong id="garageEstimate">—</strong></div>
+        <div class="garage-stat"><span>原型参考总价</span><strong id="garageEstimate">—</strong></div>
       </div>
     </div>
   </header>
@@ -562,11 +562,6 @@
     </div>
   </div>
 </section>
-</div>
-
-<div id="floatingExpandDock" class="floating-expand" role="group" aria-label="悬浮切换卡片详情" hidden>
-  <button type="button" class="floating-expand-btn" data-expand-mode="value" aria-pressed="false" aria-label="展开或收起卡片价值"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><g class="state-icon-outline"><path d="M3 5a2 2 0 0 1 2-2h7l8.6 8.6a2 2 0 0 1 0 2.8l-6.2 6.2a2 2 0 0 1-2.8 0L3 12Z" stroke-linejoin="round"/><circle cx="7.5" cy="7.5" r="1"/></g><path class="state-icon-fill" fill="currentColor" stroke="none" fill-rule="evenodd" d="M3 5a2 2 0 0 1 2-2h7l8.6 8.6a2 2 0 0 1 0 2.8l-6.2 6.2a2 2 0 0 1-2.8 0L3 12ZM9 7.5a1.5 1.5 0 1 0-3 0 1.5 1.5 0 0 0 3 0Z"/></svg><span>价值</span></button>
-  <button type="button" class="floating-expand-btn" data-expand-mode="stats" aria-pressed="false" aria-label="展开或收起卡片性能"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="state-icon-outline"><path d="M5 19a9 9 0 1 1 14 0M12 15l4-5"/><circle cx="12" cy="15" r="1.4"/></g><path class="state-icon-fill" fill="currentColor" stroke="none" fill-rule="evenodd" d="M4.7 19.4a9.6 9.6 0 1 1 14.6 0H4.7Zm6.2-5.7 4.7-4.3.8.6-3.3 5.4a1.65 1.65 0 1 1-2.2-1.7Z"/></svg><span>性能</span></button>
 </div>
 
 <!-- 右侧详情抽屉 -->
@@ -671,6 +666,7 @@
     <div id="sortDrawerFields"></div>
     <fieldset id="sortDrawerDirection" disabled>
       <legend>顺序</legend>
+      <p class="sort-direction-hint">选择上方的排序字段后，可调整升降顺序。</p>
       <div class="sort-choices">
         <label><input type="radio" name="direction" value="desc"><span>从高到低</span></label>
         <label><input type="radio" name="direction" value="asc"><span>从低到高</span></label>
@@ -768,22 +764,22 @@
 <script src="js/e02-drawer-motion.js?v=bottom-1213"></script>
 <script src="js/motion.js?v=motion-1213"></script>
 <script src="js/e04-card-motion.js?v=motion-1213"></script>
-<script src="js/modules/utils.js?v=vi-daylight-1"></script>
+<script src="js/modules/utils.js?v=review-1214"></script>
 <script src="js/modules/brands.js?v=perf-1213"></script>
 <script src="js/modules/filters.js?v=global-1213"></script>
-<script src="js/modules/catalog.js?v=refactor-1213"></script>
+<script src="js/modules/catalog.js?v=review-1214"></script>
 <script src="js/modules/catalog-tuning.js?v=index-4"></script>
 <script src="js/modules/catalog-transition.js?v=refactor-1213"></script>
-<script src="js/modules/compare.js?v=motion-1213"></script>
+<script src="js/modules/compare.js?v=review-1214"></script>
 <script src="js/modules/vehicle-gallery.js?v=perf-1213"></script>
-<script src="js/modules/detail-drawer.js?v=refactor-1213"></script>
+<script src="js/modules/detail-drawer.js?v=review-1214"></script>
 <script src="js/modules/search-overlay.js?v=refactor-1213"></script>
 <script src="js/modules/overlays.js?v=perf-1213"></script>
 <script src="js/modules/atlas.js?v=index-5"></script>
 <script src="js/modules/cover-film.js?v=rhythm-b-1"></script>
 <script src="js/modules/home.js?v=refactor-1213"></script>
-<script src="js/modules/garage.js?v=perf-1213"></script>
-<script src="js/app.js?v=refactor-1213"></script>
+<script src="js/modules/garage.js?v=review-1214"></script>
+<script src="js/app.js?v=review-1214"></script>
 <script src="js/modules/title-tuning.js?v=20261209-lookup-lettered"></script>
 <script src="js/modules/topbar-tuning.js?v=vi-daylight-1"></script>
 </body>

@@ -92,7 +92,7 @@
         if (anchor) ctx.filters.restoreScrollAnchor(anchor);
         if (shouldFlip && prevRects?.size) {
           ctx.motion.playFlip(document.querySelectorAll("#contentRoot .lookup-card"), prevRects, {
-            keyOf: el => el.dataset.cardKey, viewportEl: scroller, maxItems: 20, duration: 340, scaleSize: true, wrapRows: open ? 1 : -1
+            keyOf: el => el.dataset.cardKey, viewportEl: scroller, maxItems: 20, duration: 275, scaleSize: false, wrapRows: open ? 1 : -1
           });
         }
         if (exitingWidth) {
@@ -278,6 +278,15 @@
       }));
     }
 
+    function stepVehicle(step, instant = false) {
+      const list = ctx.catalog.pagerList();
+      if (!list.length) return;
+      const index = list.findIndex(v => v.id === (drawerRequest?.id ?? ctx.state.activeDrawerId));
+      const next = index < 0 ? list[0] : list[(index + step + list.length) % list.length];
+      ctx.catalog.syncGarageBadge(ctx.state.activeDrawerId);
+      openDrawer(next.id, ctx.overlays.getReturnFocus(), { fromPager: true, step, instant });
+    }
+
     function updateDockedPager(list, id, step = 0, photoReady) {
       vehiclePager.hidden = false;
       const index = list.findIndex(item => item.id === id);
@@ -332,7 +341,7 @@
       const domain = U.vehicleDomain(v);
       const domainTone = !domain ? "missing" : (domain === "无" ? "none" : "value");
       return '<section class="prototype-showcase" aria-label="现实原型"><div class="prototype-head"><span class="prototype-label">现实原型</span>' +
-        '<span class="prototype-price' + (price ? "" : " is-missing") + '">' + (price ? '<span class="vi-price-caption">参考价</span>' + U.escHtml(price) : "暂无报价") +
+        '<span class="prototype-price' + (price ? "" : " is-missing") + '">' + (price ? '<span class="vi-price-caption">现实参考价</span>' + U.escHtml(price) : "暂无报价") +
         '</span></div><div class="prototype-models">' + ctx.catalog.prototypeRows(v) + "</div></section>" +
         '<section class="spec-performance" aria-label="车辆性能">' + U.STAT_DEFS.map(metric).join("") + ranks +
         '<div class="spec-rating"><strong>评级</strong><span class="spec-rating-values"><span class="spec-rating-item" aria-label="柏油评级 ' + (v.ratingOnRoad ?? "暂无") + '">' + U.ratingValueMarkup(v.ratingOnRoad, U.roadGlyph) + '</span><span class="spec-rating-item" aria-label="越野评级 ' + (v.ratingOffRoad ?? "暂无") + '">' + U.ratingValueMarkup(v.ratingOffRoad, U.terrainGlyph) + "</span></span></div></section>" +
@@ -549,7 +558,7 @@
       const overlays = [];
       const copies = [];
       const photosVisible = Boolean(frame.old[1] || isDrawerPhotoVisible(photo, body.getBoundingClientRect()));
-      const distance = photosVisible ? Math.min(88,body.clientWidth*.16) : 20;
+      const distance = photosVisible ? Math.min(42, body.clientWidth * .09) : 12;
       const direction = Math.sign(step);
       const easing = getComputedStyle(document.documentElement).getPropertyValue("--ease-out").trim();
       const initialScroll = body.scrollTop;
@@ -586,23 +595,23 @@
           motions.push(clone.animate([
             { transform: "translateX(0)", opacity: old.opacity },
             { transform: `translateX(${-distance * direction}px)`, opacity: 0 }
-          ], { duration: index ? 206 : 143, easing, fill: "both" }));
+          ], { duration: index ? 175 : 110, easing: "ease-in-out", fill: "both" }));
         }
         if (!node || (index === 1 && !isDrawerPhotoVisible(node, body.getBoundingClientRect()))) continue;
         const from = frame.returning[index];
         const delta = from?.opacity > .08 ? from.rect.left - node.getBoundingClientRect().left : distance * direction;
-        const opacity = from?.opacity > .08 ? from.opacity : 0;
+        const opacity = from?.opacity > .08 ? from.opacity : index ? .45 : .25;
         motions.push(node.animate([
           { transform: `translateX(${delta}px)`, opacity },
           { transform: "translateX(0)", opacity: 1 }
-        ], { duration:index ? 469 : 374, delay:opacity ? 0 : index ? 64 : 46, easing, fill:"both" }));
-        if (index && !opacity) {
-          const detail = body.querySelector(".prototype-showcase");
-          if (detail) motions.push(detail.animate([
-            {opacity:.14,translate:direction*22+"px 0"},
-            {opacity:1,translate:"0 0"}
-          ],{duration:386,delay:99,easing,fill:"backwards"}));
-        }
+        ], { duration: index ? 295 : 210, easing, fill: "both" }));
+      }
+      const detail = body.querySelector(".prototype-showcase");
+      if (detail && photosVisible) {
+        motions.push(detail.animate([
+          { opacity: .68, translate: direction * 9 + "px 0" },
+          { opacity: 1, translate: "0 0" }
+        ], { duration: 230, easing }));
       }
       pagerHandoff = { id: previousId, copies, finish };
       body.addEventListener("scroll", cancelOnScroll, { passive: true });
@@ -649,7 +658,7 @@
         (!isDrawerPhotoVisible(body.querySelector(".vehicle-photo"), body.getBoundingClientRect()) ? drawerReadingAnchor(body) : null) : null;
       const actions = detailSheet.querySelector(".drawer-actions");
       actions.hidden = false;
-      updateDockedPager((ctx.garage.isActive() ? ctx.garage.list() : ctx.catalog.pagerList()), id, step, photoReady);
+      updateDockedPager(ctx.catalog.pagerList(), id, step, photoReady);
       ctx.state.activeDrawerId = id;
       syncInspectedCard(id);
       ctx.syncUrlState();
@@ -807,16 +816,16 @@
       if (motionFrame) playPagerHandoff(motionFrame, body, title, photoFigure, step, previousId);
       // E02 owns the sheet, data bars and drag physics. The inner frame
       // alone changes focal length; horizontal gallery motion remains free.
-      if (!auto && !instant && !anchor && !isFastSwitch && !ctx.reducedMotion.matches) {
+      if (!paging && !auto && !instant && !anchor && !isFastSwitch && !ctx.reducedMotion.matches) {
         const lens = photoFigure?.querySelector(".gallery-track") || photoFigure?.querySelector("img");
-        if (lens && !motionFrame?.returning?.[1]) lens.animate([
-          {scale:paging ? 1.025 : 1.054},{scale:1}
-        ],{id:"vi-detail",duration:paging ? 420 : 560,easing:"cubic-bezier(.16,.68,.21,1)"});
-        if (docked && !paging) {
+        if (lens) lens.animate([
+          {scale:1.025},{scale:1}
+        ],{id:"vi-detail",duration:360,easing:"cubic-bezier(.16,.68,.21,1)"});
+        if (docked) {
           const facts = body.querySelectorAll(".prototype-showcase,.spec-facts,.personal-record");
           facts.forEach((el,i)=>el.animate([
             {translate:"0 7px",opacity:.42},{translate:"0 0",opacity:1}
-          ],{id:"vi-detail",duration:320,delay:32+i*32,fill:"backwards",easing:"cubic-bezier(.17,.77,.23,1)"}));
+          ],{id:"vi-detail",duration:240,delay:i*18,fill:"backwards",easing:"cubic-bezier(.17,.77,.23,1)"}));
         }
       }
     }
@@ -845,7 +854,7 @@
         vehiclePager.hidden = false;
         setDesktopInspectorOpen(!desktopInspectorClosed);
         if (!desktopInspectorClosed) {
-          const list = (ctx.garage.isActive() ? ctx.garage.list() : ctx.catalog.pagerList());
+          const list = ctx.catalog.pagerList();
           const targetId = list.some(v => v.id === ctx.state.activeDrawerId) ? ctx.state.activeDrawerId : list[0]?.id;
           if (targetId) openDrawer(targetId, null, { auto: true, force: true });
           else renderEmptyInspector();
@@ -1115,13 +1124,7 @@
         }
         const button = event.target.closest("button[data-step]");
         if (!button || button.disabled) return;
-        const list = (ctx.garage.isActive() ? ctx.garage.list() : ctx.catalog.pagerList());
-        if (!list.length) return;
-        const step = Number(button.dataset.step);
-        const index = list.findIndex(v => v.id === (drawerRequest?.id ?? ctx.state.activeDrawerId));
-        const next = index < 0 ? list[0] : list[(index + step + list.length) % list.length];
-        ctx.catalog.syncGarageBadge(ctx.state.activeDrawerId);
-        openDrawer(next.id, ctx.overlays.getReturnFocus(), { fromPager: true, step });
+        stepVehicle(Number(button.dataset.step));
       });
 
       ctx.overlays.bindSheetBackdrop("detailDrawer");
@@ -1225,6 +1228,7 @@
       setDesktopInspectorClosedFlag: val => { desktopInspectorClosed = val; },
       syncInspectedCard,
       setInspectedCardKey: key => { inspectedCardKey = key; },
+      stepVehicle,
       updateDockedPager,
       renderEmptyInspector,
       syncInspectorMode,

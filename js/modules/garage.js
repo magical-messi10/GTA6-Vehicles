@@ -136,7 +136,7 @@
         sum += vehicle.realPriceMin;
         priced++;
       }
-      return priced ? sum.toFixed(2).replace(/\.00$/, "").replace(/(\.\d)0$/, "$1") + " 万" : "—";
+      return priced ? "¥" + sum.toFixed(2).replace(/\.00$/, "").replace(/(\.\d)0$/, "$1") + " 万" : "—";
     }
 
     function render() {

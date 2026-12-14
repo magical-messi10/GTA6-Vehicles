@@ -556,9 +556,9 @@ body.is-garage-view #garageView:not([hidden]){
 }
 #appMain .rank-table .table-car-link{min-height:34px;font-size:15px}
 #appMain .rank-table td:is(:nth-last-child(2),:nth-last-child(3)){font:700 20px/1.1 var(--print-display)}
-#appMain .rank-table :is(th,td):last-child{background:var(--print-paper);box-shadow:-12px 0 14px -10px #25254514}
+#appMain .rank-table :is(th,td):last-child{background:var(--print-paper);box-shadow:-9px 0 10px -6px var(--print-paper),-1px 0 var(--print-rule)}
 #appMain .rank-table td.col-price{font-size:15px;min-width:120px;white-space:normal;text-wrap:balance}
-#appMain .rank-table td:nth-child(5){min-width:118px;word-break:keep-all;text-wrap:balance}
+#appMain .rank-table td:nth-child(5){min-width:130px;word-break:keep-all;text-wrap:balance}
 #appMain .rank-table :is(th,td):nth-child(n+4):not(:last-child){padding-inline:8px}
 #appMain .rank-table .col-price{font-weight:600;color:var(--print-key)}
 #appMain .rank-table td:last-child button{border-radius:2px;font-weight:550}
@@ -578,7 +578,6 @@ body.is-garage-view #garageView:not([hidden]){
 
 @media (min-width:721px) and (max-width:1099px){
  #appMain #resultToolbar{background:var(--print-paper);border-bottom:1px solid var(--print-rule)}
- body:not(.va-toolbar-stuck) #appMain #resultToolbar{background:transparent}
  #appMain #resultToolbar #expandSwitch .stat-toggle{
   white-space:nowrap;flex:0 0 auto;inline-size:auto;min-width:72px;padding-inline:8px
  }
@@ -653,6 +652,30 @@ body.is-garage-view #garageView:not([hidden]){
 
 }
 
+@media(max-width:1099px){
+ #appMain #resultToolbar{box-shadow:0 -3px var(--print-paper)}
+ #appMain #contentRoot .lookup-card{scroll-margin-top:calc(var(--nav-inset,52px) + 56px)}
+}
+/* Keep the four controls in one row instead of covering the last card. */
+@media(max-width:720px){
+ #appMain #resultToolbar{
+   position:sticky;top:0;z-index:8;
+   background:var(--print-paper);padding-block:2px;border-bottom:1px solid var(--print-rule)
+ }
+ #appMain #resultToolbar :is(.stat-toggle,.mobile-filter-trigger,.mobile-sort-trigger){min-height:44px}
+ #appMain #resultToolbar .active-filters:has(#activeFilterChips:empty){display:none}
+}
+#compareModalBackdrop #comparisonHeader .axis-heading{color:var(--print-key);font-weight:650;font-variant-numeric:tabular-nums}
+#compareModalBackdrop #compareScrollHint button{min-height:44px}
+#filterDrawer .filter-row-head button{min-height:40px;min-width:44px}
+#sortDrawerDirection{position:relative}
+#sortDrawerDirection .sort-direction-hint{display:none}
+#sortDrawerDirection:disabled .sort-choices{visibility:hidden}
+#sortDrawerDirection:disabled .sort-direction-hint{
+ display:flex;align-items:center;position:absolute;inset:0;
+ font-size:13px;color:var(--print-soft);margin:0
+}
+
 /* Two display toggles on the leading edge, two result controls on the trailing edge. */
 @media(max-width:649px){
  #appMain #resultToolbar .result-tools{
@@ -708,6 +731,40 @@ body.is-garage-view #garageView:not([hidden]){
 #detailDrawer .drawer-body{padding-inline:16px}
 #detailDrawer .drawer-body .vehicle-gallery{margin-inline:-16px}
 #detailDrawer .drawer-body .gallery-viewport{margin-top:0}
+#detailDrawer .drawer-body .vehicle-photo{
+  max-height:min(38svh,360px);
+  margin-inline:auto
+}
+#detailDrawer .drawer-body .gallery-viewport{
+  width:min(100%,67.55svh,640px)
+}
+@media(min-width:760px) and (max-width:1099px) and (orientation:landscape){
+ #detailDrawer #drawerBody:has(> :is(.vehicle-gallery,.vehicle-photo)){
+   display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);
+   align-content:start;align-items:start;column-gap:28px;padding-inline:24px
+ }
+ #detailDrawer #drawerBody>.vehicle-gallery{margin-inline:0}
+ #detailDrawer #drawerBody>:is(.vehicle-gallery,.vehicle-photo){grid-area:1/1}
+ #detailDrawer #drawerBody>.prototype-showcase{grid-area:2/1}
+ #detailDrawer #drawerBody>.spec-performance{grid-area:1/2/3/3}
+ #detailDrawer #drawerBody>:is(.spec-facts,.personal-record){grid-column:1/-1}
+}
+#detailDrawer .spec-performance{
+  background:transparent;
+  padding-inline:0;
+  border-block:1px solid var(--print-rule);
+  font-variant-numeric:tabular-nums
+}
+#detailDrawer .spec-meter>span{height:4px;background:#dedfe7;margin-top:5px}
+#detailDrawer .spec-meter i{background:var(--print-key)}
+#detailDrawer .spec-meter i::after{box-shadow:0 0 0 1px var(--print-paper)}
+#detailDrawer .spec-meter b{color:var(--print-key);font-weight:650}
+#detailDrawer .spec-performance .spec-meter i{transition-delay:0ms;transition-duration:260ms}
+#detailDrawer #vehiclePager{box-shadow:0 -8px 12px 1px rgb(247 248 250 / .94)}
+#detailDrawer .drawer-body{scroll-padding-bottom:20px}
+@media(prefers-reduced-motion:reduce){
+ #detailDrawer .spec-performance .spec-meter i{transition:none}
+}
 #detailDrawer .prototype-showcase{padding:10px 0 20px;column-gap:10px}
 #detailDrawer .prototype-price:not(.is-missing){font:700 22px/1.1 var(--print-display);color:var(--print-key)}
 #detailDrawer .prototype-showcase :is(.vi-price-caption,.prototype-label){font:500 12px/1.4 Outfit,sans-serif}
@@ -825,6 +882,19 @@ body.is-garage-view #garageView:not([hidden]){
 #view-brands .marque-chip.is-warm::before{background:color-mix(in srgb,var(--chip-color) 57%,#f8e7d0)}
 #view-brands .marque-chip-center .emblem{
  --logo-height:clamp(44px,28cqw,120px);height:var(--logo-height);width:76%;max-width:none;max-height:100%
+}
+#view-brands .marque-chip:not(.is-warm) .emblem.g-western,
+#compareModalBackdrop :is(.picked-car,.baseline-button[aria-pressed="true"]) .emblem.g-western{
+ --art-current-filter:brightness(0) invert(1)
+}
+#view-prototypes .real-archive-logo .emblem:is(.r-ferrari,.r-lamborghini){
+ --art-current-h:98%;--art-current-w:52%
+}
+:is(#appMain,#detailDrawer,#compareModalBackdrop,#garageView) .emblem.r-dodge{
+ --art-inline-ratio:2.1;--art-inline-h:50%
+}
+:is(#appMain,#detailDrawer,#compareModalBackdrop,#garageView) .emblem.r-chrysler{
+ --art-inline-ratio:2.3
 }
 #view-brands .marque-chip-foot{font-size:clamp(18px,13cqw,40px);line-height:1;letter-spacing:-.01em}
 #view-brands .marque-chip-foot>span{overflow-wrap:anywhere;text-wrap:balance}

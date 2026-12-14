@@ -13,8 +13,6 @@ async function startVehicleIndex() {
 
   const vehicles = rawDataset.vehicles || [];
   let suppressUrlSync = false;
-  let lastFilteredCount = vehicles.length;
-  let syncFloatingExpandDock = () => {};
 
   const ctx = {
     rawDataset,
@@ -191,6 +189,7 @@ async function startVehicleIndex() {
   }
 
   let viewNameFlight;
+  let lastViewAnchor;
   const viewVehicleSelector = "#contentRoot .lookup-card[data-id], #contentRoot tbody tr[data-id]";
   const viewNameSelector = ".result-card-name, .table-car-link > span:last-child";
 
@@ -202,12 +201,15 @@ async function startVehicleIndex() {
 
   function readViewName(scroller) {
     const bounds = scroller.getBoundingClientRect();
-    const top = Math.max(bounds.top, document.getElementById("appTopbar").getBoundingClientRect().bottom);
+    const wrap = scroller.querySelector(".table-wrap");
+    const toolbarBottom = document.getElementById("resultToolbar").getBoundingClientRect().bottom;
+    const top = Math.max(bounds.top, toolbarBottom, wrap?.querySelector("th")?.getBoundingClientRect().bottom || 0);
+    const bottom = Math.min(bounds.bottom, wrap?.getBoundingClientRect().bottom ?? Infinity);
     const visible = item => {
       const rect = item.querySelector(viewNameSelector);
       if (!rect) return false;
       const name = viewNameRect(rect);
-      return name.width > 0 && name.top >= top && name.bottom <= bounds.bottom &&
+      return name.width > 0 && name.top >= top && name.bottom <= bottom &&
         name.left >= bounds.left - 1 && name.right <= bounds.right + 1;
     };
     const items = Array.from(document.querySelectorAll(viewVehicleSelector));
@@ -215,16 +217,21 @@ async function startVehicleIndex() {
     const inspected = !ctx.drawer.isDesktopInspectorClosed() && items.find(item => item.dataset.id === ctx.state.activeDrawerId && visible(item));
     const full = item => {
       const rect = item.getBoundingClientRect();
-      return rect.top >= top && rect.bottom <= bounds.bottom && visible(item);
+      return rect.top >= top && rect.bottom <= bottom && visible(item);
     };
     const continuing = viewNameFlight && items.find(item => item.dataset.id === viewNameFlight.anchor.id && visible(item));
-    const item = continuing || focused || inspected || items.find(full);
+    const retained = lastViewAnchor && items.find(el => el.dataset.id === lastViewAnchor.id && visible(el));
+    const item = continuing || focused || inspected || retained || items.find(full) || items.find(visible);
     if (!item) return null;
     if (continuing) return { ...viewNameFlight.anchor, rect: viewNameFlight.visual.getBoundingClientRect() };
     const name = item.querySelector(viewNameSelector);
+    const sameCard = wrap && item === retained && lastViewAnchor?.cardKey;
+    const targetTop = wrap ? toolbarBottom + 10 : item.getBoundingClientRect().top;
     return {
-      id: item.dataset.id, cardKey: item.dataset.cardKey || "",
-      offset: item.getBoundingClientRect().top - bounds.top, rect: viewNameRect(name)
+      id: item.dataset.id,
+      cardKey: item.dataset.cardKey || sameCard || "",
+      offset: sameCard ? lastViewAnchor.offset : targetTop - bounds.top,
+      rect: viewNameRect(name)
     };
   }
 
@@ -319,18 +326,20 @@ async function startVehicleIndex() {
       ctx.drawer.renderEmptyInspector();
       return;
     }
-    const hasValidCurrent = Boolean(ctx.state.activeDrawerId && ctx.runtime.VEHICLE_MAP[ctx.state.activeDrawerId]);
-    const targetId = hasValidCurrent ? ctx.state.activeDrawerId : filtered[0]?.id;
+    const ordered = ctx.catalog.pagerList(filtered);
+    const hasValidCurrent = ordered.some(v => v.id === ctx.state.activeDrawerId);
+    const targetId = hasValidCurrent ? ctx.state.activeDrawerId : ordered[0]?.id;
     if (targetId && (targetId !== ctx.state.activeDrawerId || !document.getElementById("drawerBody").children.length)) {
       ctx.drawer.openDrawer(targetId, null, { auto: true, force: true });
     } else {
-      ctx.drawer.updateDockedPager(filtered, ctx.state.activeDrawerId);
+      ctx.drawer.updateDockedPager(ordered, ctx.state.activeDrawerId);
       ctx.drawer.syncInspectedCard(ctx.state.activeDrawerId);
     }
   }
 
   let catalogRendered = false;
-  function renderMain({ flip = false, reason = "", skipBrandRail = false, layoutBefore } = {}) {
+  function renderMain({ flip = false, reason = "", skipBrandRail = false, layoutBefore, viewAnchor } = {}) {
+    if (!viewAnchor) lastViewAnchor = null;
     const initialRender = !catalogRendered;
     catalogRendered = true;
     viewNameFlight?.finish();
@@ -348,12 +357,11 @@ async function startVehicleIndex() {
     const keepSearchDock = ctx.desktopWorkbench.matches && Boolean(ctx.state.search.trim()) &&
       (main.classList.contains("is-desktop-query") || scroller.scrollTop > 4);
     main.classList.toggle("is-desktop-query", keepSearchDock);
-    if (reason !== "sort" && ctx.state.view === "cards" && ctx.state.sortField !== "default" &&
+    if (reason !== "sort" && reason !== "view-cards" && ctx.state.view === "cards" && ctx.state.sortField !== "default" &&
         !ctx.filters.hasActiveFilters() && !ctx.state.favoritesOnly) {
       resetSortToDefault();
     }
     const filtered = ctx.filters.getFilteredVehicles();
-    lastFilteredCount = filtered.length;
     const filteredActive = ctx.filters.hasActiveFilters();
     const titleTextEl = document.getElementById("resultTitleText");
     const countWrapEl = document.getElementById("resultCountWrap");
@@ -392,14 +400,14 @@ async function startVehicleIndex() {
     if (!filtered.length) {
       renderEmptyResults(root);
     } else if (ctx.state.view === "cards") {
-      ctx.catalog.renderCardsView(root, filtered, before?.scroll ?? catalogScrollTop, brandStory || reason === "brand-mode" || reason === "brand-sheet-mode");
+      ctx.catalog.renderCardsView(root, filtered, before?.scroll ?? catalogScrollTop, brandStory || reason === "brand-mode" || reason === "brand-sheet-mode", viewAnchor);
       if (!before && reason === "view-cards") {
         ctx.motion.spatialReveal(root.querySelectorAll(".lookup-card"), { origin: "top-right", scale: 0.98, y: 6, maxDelay: 80, viewportEl: scroller });
       } else if (!before && reason === "favorites") {
         ctx.motion.spatialReveal(root.querySelectorAll(".lookup-card"), { origin: "top-left", scale: 1, y: 8, maxDelay: 80, viewportEl: scroller });
       }
     } else {
-      ctx.catalog.renderTableView(root, filtered);
+      ctx.catalog.renderTableView(root, filtered, viewAnchor);
     }
     if (focusedCompareId) {
       const replacement = root.querySelector(`[data-compare-id="${CSS.escape(focusedCompareId)}"]`);
@@ -410,7 +418,6 @@ async function startVehicleIndex() {
       catalogTransition.playStory(root, before);
     } else playCatalogLayout(before, scroller, reason === "chip" || reason === "reset");
     syncResultInspector(filtered);
-    syncFloatingExpandDock();
     syncUrlState();
     if (!filtered.length) return;
     if (ctx.state.view === "cards" && !ctx.garage.isActive()) ctx.drawer.scheduleVisibleWarm?.(650);
@@ -514,6 +521,9 @@ async function startVehicleIndex() {
     searchInput.addEventListener("focus", () => { ctx.drawer.clearRequest(); });
     const personalPanel = document.getElementById("personalDrawer");
     ctx.overlays.bindPersonalEvents(personalPanel);
+    if (["localhost", "127.0.0.1", "[::1]"].includes(location.hostname) || location.protocol === "file:") {
+      document.querySelectorAll("#personalDrawer [data-tuning]").forEach(button => { button.hidden = false; });
+    }
     M.bindCatalogTuning(ctx);
     ctx.garage.bind();
     ctx.searchPlaceholder = () => ctx.desktopWorkbench.matches ? "搜索车辆、品牌或现实原型"
@@ -671,14 +681,8 @@ async function startVehicleIndex() {
       if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && !document.getElementById("quickBrands").contains(e.target)) {
         if (!ctx.desktopWorkbench.matches && ctx.overlays.getOpenLayer() !== "detailDrawer") return;
         if (ctx.garage.isActive() && ctx.desktopWorkbench.matches && ctx.drawer.isDesktopInspectorClosed()) return;
-        const list = ctx.garage.isActive() ? ctx.garage.list() : ctx.searchOverlay?.pagerResults() ?? ctx.filters.getFilteredVehicles();
-        if (!list.length) return;
         e.preventDefault();
-        const step = e.key === "ArrowRight" ? 1 : -1;
-        const currentId = ctx.drawer.getRequestId() ?? ctx.state.activeDrawerId;
-        const index = list.findIndex(v => v.id === currentId);
-        const next = index < 0 ? list[0] : list[(index + step + list.length) % list.length];
-        ctx.drawer.openDrawer(next.id, ctx.overlays.getReturnFocus(), { fromPager: true, step, instant: e.repeat });
+        ctx.drawer.stepVehicle(e.key === "ArrowRight" ? 1 : -1, e.repeat);
         return;
       }
       const lower = e.key.toLowerCase();
@@ -706,7 +710,7 @@ async function startVehicleIndex() {
         ctx.searchOverlay.submitEnter();
         return;
       }
-      const first = ctx.filters.getFilteredVehicles()[0];
+      const first = ctx.catalog.pagerList()[0];
       if (first && ctx.desktopWorkbench.matches) {
         ctx.drawer.setInspectedCardKey(null);
         ctx.drawer.openDrawer(first.id, null, { force: ctx.drawer.isDesktopInspectorClosed() });
@@ -722,23 +726,13 @@ async function startVehicleIndex() {
     document.getElementById("btnResetFilters").addEventListener("click", () => ctx.filters.resetFiltersAndFocusResults({ advancedOnly: true }));
 
     const expandSwitch = document.getElementById("expandSwitch");
-    const floatingExpandDock = document.getElementById("floatingExpandDock");
     const expansionButtons = {
       value: document.getElementById("btnToggleCardValue"),
       stats: document.getElementById("btnToggleCardStats")
     };
-    const floatingExpandButtons = floatingExpandDock
-      ? {
-          value: floatingExpandDock.querySelector('[data-expand-mode="value"]'),
-          stats: floatingExpandDock.querySelector('[data-expand-mode="stats"]')
-        }
-      : null;
     function syncExpandButtonsUI() {
       for (const [key, control] of Object.entries(expansionButtons)) {
-        const pressed = String(key === ctx.state.cardExpandMode);
-        for (const button of [control, floatingExpandButtons?.[key]]) {
-          if (button && button.getAttribute("aria-pressed") !== pressed) button.setAttribute("aria-pressed", pressed);
-        }
+        control.setAttribute("aria-pressed", String(key === ctx.state.cardExpandMode));
       }
     }
     function toggleCardExpandMode(mode) {
@@ -749,51 +743,11 @@ async function startVehicleIndex() {
     for (const [mode, button] of Object.entries(expansionButtons)) {
       button.addEventListener("click", () => toggleCardExpandMode(mode));
     }
-    floatingExpandDock?.addEventListener("click", event => {
-      const button = event.target.closest("[data-expand-mode]");
-      if (button) toggleCardExpandMode(button.dataset.expandMode);
-    });
-
-    const dockScroller = document.getElementById("appScroll");
     const dockTopbar = document.getElementById("appTopbar");
     // Both fixed chrome and the scroll root share the viewport's top edge when search is closed.
     const topbarObserverMargin = () => dockTopbar?.offsetHeight || 0;
     const isAboveBand = entry => !entry.isIntersecting && entry.rootBounds &&
       entry.boundingClientRect.height > 0 && entry.boundingClientRect.bottom <= entry.rootBounds.top + 1;
-    let expandOffscreen = false;
-    syncFloatingExpandDock = () => {
-      if (!floatingExpandDock) return;
-      const activeCards = ctx.state.view === "cards" && lastFilteredCount > 0 && !expandSwitch.hidden;
-      const hidden = !(activeCards && expandOffscreen);
-      if (floatingExpandDock.hidden !== hidden) {
-        floatingExpandDock.hidden = hidden;
-        document.getElementById("compareNotice")?.classList.toggle("above-dock", !hidden);
-      }
-    };
-    if (floatingExpandDock && dockScroller && "IntersectionObserver" in window) {
-      let expandThreshold;
-      let lastTop = null;
-      const observeExpandThreshold = () => {
-        if (document.body.classList.contains("search-overlay-open")) return;
-        const top = topbarObserverMargin();
-        if (top === lastTop) return;
-        lastTop = top;
-        expandThreshold?.disconnect();
-        expandThreshold = new IntersectionObserver(entries => {
-          expandOffscreen = Boolean(isAboveBand(entries.at(-1)));
-          syncFloatingExpandDock();
-        }, {root: dockScroller, rootMargin: "-" + top + "px 0px 0px", threshold: 0});
-        expandThreshold.observe(expandSwitch);
-      };
-      observeExpandThreshold();
-      if ("ResizeObserver" in window && dockTopbar) new ResizeObserver(observeExpandThreshold).observe(dockTopbar);
-      let expandViewportWidth = window.innerWidth;
-      window.addEventListener("resize", () => {
-        if (window.innerWidth === expandViewportWidth) return;
-        expandViewportWidth = window.innerWidth;
-        observeExpandThreshold();
-      }, {passive: true});
-    }
 
     const viewSwitch = document.querySelector(".view-switch");
     const syncView = () => {
@@ -804,7 +758,6 @@ async function startVehicleIndex() {
       }
       expandSwitch.hidden = ctx.state.view !== "cards";
       document.querySelector(".tool-sep").hidden = ctx.state.view !== "cards";
-      syncFloatingExpandDock();
     };
     syncView();
     const syncAvailableView = () => {
@@ -833,20 +786,46 @@ async function startVehicleIndex() {
       const btn = event.target.closest(".view-btn[data-view]");
       if (!btn || btn.dataset.view === ctx.state.view) return;
       const scroller = document.getElementById("appScroll");
-      const animate = !ctx.reducedMotion.matches && ctx.tableViewAllowed.matches;
-      const name = animate ? readViewName(scroller) : null;
-      const anchor = ctx.filters.captureScrollAnchor();
+      const anchor = readViewName(scroller) || ctx.filters.captureScrollAnchor();
       ctx.state.view = btn.dataset.view;
       syncView();
-      renderMain({ reason: ctx.state.view === "cards" ? "view-cards" : "view-table" });
-      const target = name && findViewVehicle(name, scroller);
-      if (target) {
-        scroller.scrollTop += target.getBoundingClientRect().top - scroller.getBoundingClientRect().top - name.offset;
-        playViewName(name, target, scroller);
-      } else if (anchor) {
-        ctx.filters.restoreScrollAnchor(anchor);
+      renderMain({ reason: ctx.state.view === "cards" ? "view-cards" : "view-table", viewAnchor: anchor });
+      lastViewAnchor = anchor;
+      const target = anchor && findViewVehicle(anchor, scroller);
+      if (!target) return;
+
+      // Rows scroll inside the table. Keep the header visible and move the
+      // inner scroller to the chosen vehicle, even with reduced motion.
+      const wrap = target.closest(".table-wrap");
+      const bar = document.getElementById("resultToolbar");
+      const top = document.getElementById("appTopbar").getBoundingClientRect().bottom;
+      if (wrap) {
+        scroller.scrollTop += wrap.getBoundingClientRect().top - top - bar.offsetHeight;
+        wrap.scrollLeft = 0;
+        wrap.scrollTop += target.getBoundingClientRect().top - wrap.querySelector("th").getBoundingClientRect().bottom;
+      } else {
+        const y = Math.max(top + bar.offsetHeight + 8, Math.min(
+          scroller.getBoundingClientRect().top + anchor.offset, scroller.getBoundingClientRect().bottom - target.offsetHeight));
+        // content-visibility substitutes estimated heights on remount.
+        // Correct only during layout settlement, never after a user scroll.
+        let expected = scroller.scrollTop;
+        let stableFrames = 0;
+        let remaining = 14;
+        const alignCard = () => {
+          if (lastViewAnchor !== anchor || !target.isConnected || Math.abs(scroller.scrollTop - expected) > 1) return;
+          const delta = target.getBoundingClientRect().top - y;
+          if (Math.abs(delta) > 1) {
+            scroller.scrollTop += delta;
+            stableFrames = 0;
+          } else {
+            stableFrames++;
+          }
+          expected = scroller.scrollTop;
+          if (--remaining && stableFrames < 4) requestAnimationFrame(alignCard);
+        };
+        alignCard();
       }
-      syncFloatingExpandDock();
+      if (!ctx.reducedMotion.matches && anchor.rect) playViewName(anchor, target, scroller);
     });
 
     const contentRoot = document.getElementById("contentRoot");
