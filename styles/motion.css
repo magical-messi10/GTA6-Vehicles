@@ -115,13 +115,7 @@
 .brand-directory-toggle::after {
   transition: transform var(--dur-panel) var(--ease-out);
 }
-#detailDrawer .spec-meter i { transition: width var(--dur-panel) var(--ease-out); }
-#detailDrawer .spec-meter:nth-child(1) i { transition-delay: 0ms; }
-#detailDrawer .spec-meter:nth-child(2) i { transition-delay: 22ms; }
-#detailDrawer .spec-meter:nth-child(3) i { transition-delay: 44ms; }
-#detailDrawer .spec-meter:nth-child(4) i { transition-delay: 66ms; }
-#detailDrawer .spec-meter:nth-child(5) i { transition-delay: 88ms; }
-#detailDrawer .spec-performance.is-fast-switch .spec-meter i { transition-delay: 0ms; }
+#detailDrawer .spec-meter i { transform-origin: left center; }
 .metric-delta.is-delta-flipped { animation: delta-flip-pulse 200ms var(--ease-back); }
 #personalDrawer[open] { animation: personal-arrive 365ms var(--ease-out) both; }
 #personalDrawer[open].is-leaving { animation: personal-leave 225ms cubic-bezier(.4, 0, .78, .95) both; }
@@ -144,7 +138,6 @@
   #compareModalBackdrop.open { --dur-panel: 335ms; --dur-ui: 260ms; }
   #compareModalBackdrop:not(.open) .modal-box { transition-timing-function: cubic-bezier(.4,0,.75,1); }
   :is(#filterDrawer, #sortDrawer, #filterShell) { --dur-ui: 185ms; }
-  #detailDrawer .spec-performance { --dur-panel: 405ms; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

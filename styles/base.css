@@ -1607,6 +1607,7 @@
     transition: width var(--dur-ui) var(--ease-out);
     pointer-events: none;
   }
+  #detailDrawer #vehiclePager.is-instant::before { transition: none; }
   #vehiclePager button { min-height: 44px; font-size: 14px; font-weight: 500; }
   #vehiclePager button:disabled { opacity: .45; }
   #vehiclePager .pager-action { display: none; align-items: center; justify-content: center; width: 44px; padding: 0; }
@@ -1641,12 +1642,6 @@
     border-radius: 20px;
     width: 100%;
     max-height: 220px;
-  }
-  .drawer-pager-copy-clip {
-    position: fixed;
-    z-index: 98;
-    pointer-events: none;
-    overflow: hidden;
   }
   .vehicle-photo:has(.drawer-photo-status) { position: relative; }
   .drawer-photo-status {

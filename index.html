@@ -35,13 +35,13 @@
     }, { once: true });
   })();
 </script>
-<link rel="stylesheet" href="styles/base.css?v=refactor-1213">
-<link rel="stylesheet" href="styles/motion.css?v=refactor-1213">
+<link rel="stylesheet" href="styles/base.css?v=motion-1214b">
+<link rel="stylesheet" href="styles/motion.css?v=motion-1214b">
 <link rel="stylesheet" href="styles/brand-logos.css?v=20261207-ink">
 <link rel="stylesheet" href="styles/navigation.css?v=global-1213">
-<link rel="stylesheet" href="styles/va02.css?v=refactor-1213">
+<link rel="stylesheet" href="styles/va02.css?v=motion-1214b">
 <link rel="stylesheet" href="styles/home.css?v=motion-1213">
-<link rel="stylesheet" href="styles/workspace.css?v=bleed-1213">
+<link rel="stylesheet" href="styles/workspace.css?v=print-1215c">
 <link rel="stylesheet" href="styles/catalog-tuning.css?v=refactor-1213">
 <link rel="preload" href="assets/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/noto-sans-sc-400-700.woff2" as="font" type="font/woff2" crossorigin>
@@ -52,7 +52,7 @@
 <link rel="stylesheet" href="styles/daylight.css?v=refactor-1213">
 <link rel="stylesheet" href="styles/topbar-tuning.css?v=20261211-glass-tuner">
 <link rel="stylesheet" href="styles/edition.css?v=perf-1213">
-<link rel="stylesheet" href="styles/print-edition.css?v=review-1214">
+<link rel="stylesheet" href="styles/print-edition.css?v=print-1215b">
 </head>
 <body class="va-mode-d is-home-view is-portal-view">
 <script>(function(){var h=location.hash.slice(1),b=document.body;var t=document.querySelector('meta[name="theme-color"]');if(location.search||h==="lookup"){t.content=h!=="garage"&&matchMedia("(max-width: 1099px)").matches?"#f7f8fa":"#f1f0ee";b.classList.remove("is-home-view","is-portal-view");}else if(h==="brands"||h==="prototypes"||h==="modshops"){if(h==="prototypes")t.content="#f4f1ec";b.classList.remove("is-home-view");}})();</script>
@@ -564,6 +564,8 @@
 </section>
 </div>
 
+<div id="floatingExpandDock" class="floating-expand" role="group" aria-label="卡片显示选项" hidden></div>
+
 <!-- 右侧详情抽屉 -->
 <div id="drawerBackdrop" class="drawer-backdrop"></div>
 <aside id="detailDrawer" inert class="detail-drawer" role="dialog" aria-modal="true" aria-labelledby="drawerHeaderTitle" aria-hidden="true">
@@ -766,20 +768,20 @@
 <script src="js/e04-card-motion.js?v=motion-1213"></script>
 <script src="js/modules/utils.js?v=review-1214"></script>
 <script src="js/modules/brands.js?v=perf-1213"></script>
-<script src="js/modules/filters.js?v=global-1213"></script>
-<script src="js/modules/catalog.js?v=review-1214"></script>
+<script src="js/modules/filters.js?v=motion-1214b"></script>
+<script src="js/modules/catalog.js?v=print-1215"></script>
 <script src="js/modules/catalog-tuning.js?v=index-4"></script>
 <script src="js/modules/catalog-transition.js?v=refactor-1213"></script>
 <script src="js/modules/compare.js?v=review-1214"></script>
-<script src="js/modules/vehicle-gallery.js?v=perf-1213"></script>
-<script src="js/modules/detail-drawer.js?v=review-1214"></script>
+<script src="js/modules/vehicle-gallery.js?v=motion-1214b"></script>
+<script src="js/modules/detail-drawer.js?v=print-1215"></script>
 <script src="js/modules/search-overlay.js?v=refactor-1213"></script>
 <script src="js/modules/overlays.js?v=perf-1213"></script>
 <script src="js/modules/atlas.js?v=index-5"></script>
 <script src="js/modules/cover-film.js?v=rhythm-b-1"></script>
 <script src="js/modules/home.js?v=refactor-1213"></script>
 <script src="js/modules/garage.js?v=review-1214"></script>
-<script src="js/app.js?v=review-1214"></script>
+<script src="js/app.js?v=print-1215c"></script>
 <script src="js/modules/title-tuning.js?v=20261209-lookup-lettered"></script>
 <script src="js/modules/topbar-tuning.js?v=vi-daylight-1"></script>
 </body>

@@ -583,6 +583,130 @@ body.is-garage-view #garageView:not([hidden]){
  }
 }
 
+/* A single desktop match keeps the original card, button and expandable panels. */
+@media(min-width:1100px){
+ #appMain #contentRoot .cards-grid.single-result{
+   grid-template-columns:minmax(0,1fr);
+   padding-top:clamp(16px,3vh,32px)
+ }
+ #appMain #contentRoot .brand-group:has(>.single-poster)>.vi-chapter{display:none}
+ #appMain #contentRoot .cards-grid.single-poster>.lookup-card{
+   max-width:min(100%,clamp(430px,74vh,720px));
+   container-type:inline-size
+ }
+ #appMain #contentRoot .single-poster .lookup-card .card-visual.has-embedded-shadow{
+   aspect-ratio:2.1;
+   isolation:isolate;
+   overflow:hidden;
+   background:
+     linear-gradient(175deg,transparent 70%,#fff2e5 70.3%,#f6dccf 77%,#bcb0c8),
+     radial-gradient(ellipse 85% 66% at 20% 75%,#ffd5a9,transparent),
+     linear-gradient(162deg,#463e73,#ad729a 51%,#f3a897 78%);
+ }
+ #appMain #contentRoot .single-poster .card-visual.has-embedded-shadow::before{
+   content:attr(data-marque);
+   display:block;
+   position:absolute;
+   inset:5% 0 auto;
+   width:100%;
+   aspect-ratio:auto;
+   height:auto;
+   font:800 var(--poster-type)/.96 var(--print-display);
+   color:#fff3e3;
+   letter-spacing:-.035em;
+   text-transform:uppercase;
+   text-align:center;
+   white-space:nowrap;
+   transform:skewX(-7deg)
+ }
+ #appMain #contentRoot .single-poster .card-visual.has-embedded-shadow>img{
+   width:min(var(--poster-width),var(--poster-limit));
+   bottom:7%;
+   height:auto;
+   left:50%;
+   top:auto;
+   translate:var(--cutout-tune-center) var(--cutout-tune-tail)
+ }
+ #appMain #contentRoot .single-poster .card-visual.has-embedded-shadow::after{
+   content:"";position:absolute;inset:0;pointer-events:none;
+   background:url("../assets/site/grain.png");opacity:.065;mix-blend-mode:multiply
+ }
+ #appMain #contentRoot .single-poster .lookup-card .card-copy{
+   display:grid;
+   grid-template-columns:minmax(0,1fr) minmax(0,39%);
+   align-items:center;
+   padding:18px 2cqw;
+   column-gap:4cqw
+ }
+ #appMain #contentRoot .single-poster .lookup-card :is(.car-words,.result-card-name,.card-en){
+   align-items:flex-start;
+   text-align:left
+ }
+ #appMain #contentRoot .single-poster .lookup-card .result-card-name{font-size:clamp(16px,3.7cqw,23px)}
+ #appMain #contentRoot .single-poster .lookup-card .card-en{font-size:clamp(15px,3.4cqw,22px)}
+ #appMain #contentRoot .single-poster .lookup-card :is(.card-foot,.prototype-line){
+   justify-content:flex-end;
+   text-align:right;
+   font-size:clamp(13px,2.6cqw,16px)
+ }
+}
+
+/* Optical corrections inside the lookup's 1.6:1 badge slots only.
+   Keep the button and the pressed-state motion at their original size. */
+:is(#brandBrowser,#brandSheet) .brand-choice .emblem{
+ --art-w:var(--badge-width,100%);
+ --art-h:var(--badge-height,86%)
+}
+:is(#brandBrowser,#brandSheet) .brand-choice :is(.g-vapid,.r-toyota){--badge-height:69%}
+:is(#brandBrowser,#brandSheet) .brand-choice :is(.g-declasse,.g-bravado,.g-karin,.g-pfister,.g-brute,.g-coil,.r-bmw,.r-lexus){--badge-height:79%}
+:is(#brandBrowser,#brandSheet) .brand-choice :is(.g-bf,.g-invetero,.g-pegassi,.g-albany,.g-willard,.g-principe,.g-fathom,.g-jacksheepe,.r-cizeta,.r-porsche,.r-shelby,.r-lamborghini){--badge-height:82%}
+:is(#brandBrowser,#brandSheet) .brand-choice :is(.g-maibatsu,.r-honda,.r-harley-davidson,.r-international){--badge-height:74%}
+:is(#brandBrowser,#brandSheet) .brand-choice :is(.g-benefactor,.g-dundreary,.g-ubermacht,.g-annis,.g-schyster,.g-buckingham,.g-emperor,.g-lampadati,.g-gallivanter,.g-classique,.r-lincoln,.r-pontiac,.r-ram,.r-brabus,.r-oldsmobile){--badge-height:98%}
+:is(#brandBrowser,#brandSheet) .brand-choice :is(.g-grotti,.g-imponte,.g-ocelot,.g-truffade,.r-ferrari,.r-mercedes-benz,.r-nissan){--badge-height:91%}
+:is(#brandBrowser,#brandSheet) .brand-choice :is(.g-dinka,.r-ford,.r-jeep,.r-ebr,.r-cadillac,.r-clark,.r-kawasaki){--badge-width:84%}
+:is(#brandBrowser,#brandSheet) .brand-choice :is(.r-ktm,.r-can-am,.r-peterbilt,.r-bugatti,.r-amc,.r-polaris){--badge-width:71%}
+:is(#brandBrowser,#brandSheet) .brand-choice :is(.r-infiniti,.r-land-rover,.r-mclaren,.r-mv-agusta){--badge-width:78%}
+:is(#brandBrowser,#brandSheet) .brand-choice .r-subaru{--badge-width:82%}
+:is(#brandBrowser,#brandSheet) .brand-choice :is(.g-mammoth,.g-truffade,.g-western){--art-light-filter:brightness(.76) saturate(1.15)}
+/* These wide marks sit in square PNGs with transparent bands. */
+:is(#brandBrowser,#brandSheet) .brand-choice :is(.g-hvy,.g-jobuilt){--badge-width:76%}
+:is(#brandBrowser,#brandSheet) .brand-choice .g-progen{--badge-width:74%}
+:is(#brandBrowser,#brandSheet) .brand-choice .g-obey{--badge-width:90%}
+:is(#brandBrowser,#brandSheet) .brand-choice .emblem:is(.g-hvy,.g-mtl,.g-obey,.g-jobuilt,.g-progen)::after,
+:is(#appMain .vi-chapter,#detailDrawer .drawer-header-title) .emblem:is(.g-hvy,.g-mtl,.g-obey,.g-jobuilt,.g-progen)::after{
+ background-size:100% auto
+}
+#appMain .vi-chapter .emblem:is(.g-mtl,.g-obey){--art-inline-ratio:1.65}
+#appMain .vi-chapter .emblem:is(.g-hvy,.g-jobuilt,.g-progen){--art-inline-ratio:1.32}
+
+/* Contact shadows only for source cutouts that have none baked in. */
+#appMain .card-visual.has-catalog-framing:not(.has-embedded-shadow):has(img[src])::after{
+ content:"";
+ position:absolute;
+ inset:75% 12% 5%;
+ background:radial-gradient(ellipse closest-side,#14152645,transparent)
+}
+#appMain #contentRoot .lookup-card .card-visual:not(.has-cutout){
+ background:transparent;
+ place-items:center
+}
+#appMain #contentRoot .lookup-card .card-visual:not(.has-cutout)>img{
+ width:100%;
+ height:100%;
+ max-width:154px;
+ max-height:86px;
+ object-fit:contain
+}
+#appMain #contentRoot .card-photo-empty{
+ justify-self:center;
+ width:80%;
+ height:78%;
+ border-block:1px solid var(--print-rule);
+ color:var(--print-soft);
+ font-weight:500
+}
+#appMain #contentRoot .lookup-card.is-inspected .card-photo-empty{color:var(--paper-cream);border-color:#ffffff4d}
+
 /* The plate, marque and model have separate scales. */
 #vaIntro .kicker{letter-spacing:.19em;color:#353548}
 #appMain #quickBrands .brand-choice .brand-primary{font-size:13px;font-weight:500;color:#474a5d}
@@ -652,15 +776,16 @@ body.is-garage-view #garageView:not([hidden]){
 
 }
 
-@media(max-width:1099px){
+@media(min-width:721px) and (max-width:1099px){
  #appMain #resultToolbar{box-shadow:0 -3px var(--print-paper)}
  #appMain #contentRoot .lookup-card{scroll-margin-top:calc(var(--nav-inset,52px) + 56px)}
 }
-/* Keep the four controls in one row instead of covering the last card. */
+/* On phones the full row travels with the catalog. */
 @media(max-width:720px){
+ #appMain.lookup-layout{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
  #appMain #resultToolbar{
-   position:sticky;top:0;z-index:8;
-   background:var(--print-paper);padding-block:2px;border-bottom:1px solid var(--print-rule)
+   position:static;
+   background:transparent;padding-block:2px;border-bottom:1px solid var(--print-rule)
  }
  #appMain #resultToolbar :is(.stat-toggle,.mobile-filter-trigger,.mobile-sort-trigger){min-height:44px}
  #appMain #resultToolbar .active-filters:has(#activeFilterChips:empty){display:none}
@@ -741,6 +866,7 @@ body.is-garage-view #garageView:not([hidden]){
 @media(min-width:760px) and (max-width:1099px) and (orientation:landscape){
  #detailDrawer #drawerBody:has(> :is(.vehicle-gallery,.vehicle-photo)){
    display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);
+   grid-template-rows:max-content max-content;
    align-content:start;align-items:start;column-gap:28px;padding-inline:24px
  }
  #detailDrawer #drawerBody>.vehicle-gallery{margin-inline:0}
@@ -750,21 +876,98 @@ body.is-garage-view #garageView:not([hidden]){
  #detailDrawer #drawerBody>:is(.spec-facts,.personal-record){grid-column:1/-1}
 }
 #detailDrawer .spec-performance{
-  background:transparent;
-  padding-inline:0;
-  border-block:1px solid var(--print-rule);
-  font-variant-numeric:tabular-nums
+ --label-width:6.8em;
+ --score-width:2.8em;
+ container-type:inline-size;
+ color:var(--print-ink);
+ background:transparent;
+ padding:14px 0 0;
+ border-block:1px solid var(--print-rule);
+ font-size:13px;
+ font-variant-numeric:tabular-nums
 }
-#detailDrawer .spec-meter>span{height:4px;background:#dedfe7;margin-top:5px}
+#detailDrawer .spec-performance + .spec-facts{border-top:0}
+#detailDrawer .spec-unavailable{margin:0 0 14px;color:var(--print-soft)}
+#detailDrawer :is(.spec-meter,.meter-scale){
+ display:grid;
+ grid-template-columns:var(--label-width) minmax(0,1fr) var(--score-width);
+ align-items:center;
+ font-size:inherit;
+ margin:0;
+ min-height:31px
+}
+#detailDrawer .meter-scale{
+ grid-template-columns:var(--label-width) repeat(3,minmax(0,1fr)) var(--score-width);
+ min-height:18px;
+ margin-bottom:4px;
+ color:var(--print-soft);
+ font-weight:500
+}
+#detailDrawer .meter-scale span:not(:first-child){font:500 12px/1 Outfit,sans-serif}
+#detailDrawer .meter-scale span:nth-child(3){text-align:center}
+#detailDrawer .meter-scale span:last-child{text-align:right}
+#detailDrawer .spec-meter>.spec-track{
+ position:relative;
+ height:7px;
+ margin:0;
+ background:#dfe1e9
+}
+#detailDrawer .spec-meter>.spec-track::after{
+ content:"";
+ position:absolute;
+ inset:0;
+ background:linear-gradient(to right,transparent calc(100% - 2px),var(--print-paper) 0) 0 0 / 10% 100%;
+ pointer-events:none
+}
 #detailDrawer .spec-meter i{background:var(--print-key)}
-#detailDrawer .spec-meter i::after{box-shadow:0 0 0 1px var(--print-paper)}
-#detailDrawer .spec-meter b{color:var(--print-key);font-weight:650}
-#detailDrawer .spec-performance .spec-meter i{transition-delay:0ms;transition-duration:260ms}
+#detailDrawer .spec-meter i::after{content:none}
+#detailDrawer .spec-meter b{
+ color:var(--print-key);
+ font:650 15px/1 Outfit,sans-serif;
+ font-variant-numeric:tabular-nums;
+ text-align:right
+}
+#detailDrawer .spec-rating{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ padding:12px 0 14px;
+ margin:10px 0 0;
+ border-color:var(--print-rule);
+ gap:0
+}
+#detailDrawer .surface-score{
+ display:grid;
+ grid-template-columns:1fr auto;
+ align-items:center;
+ gap:2px 4px;
+ padding-right:4cqw
+}
+#detailDrawer .surface-score + .surface-score{
+ padding:0 0 0 4cqw;
+ border-left:1px solid var(--print-rule)
+}
+#detailDrawer .surface-score span{
+ display:flex;
+ align-items:center;
+ gap:5px;
+ font-size:13px;
+ font-weight:600
+}
+#detailDrawer .surface-score svg{width:16px;height:16px}
+#detailDrawer .surface-score strong{
+ margin:0;
+ font:700 30px/1 var(--print-display);
+ color:var(--print-key);
+ letter-spacing:-.015em
+}
+#detailDrawer .surface-score small{grid-column:1/-1;color:var(--print-soft);font-size:12px;font-weight:500}
+@container (max-width:300px){
+ #detailDrawer .surface-score strong{font-size:24px}
+ #detailDrawer .surface-score span{gap:3px;font-size:12px}
+ #detailDrawer .surface-score svg{width:13px;height:13px}
+}
 #detailDrawer #vehiclePager{box-shadow:0 -8px 12px 1px rgb(247 248 250 / .94)}
 #detailDrawer .drawer-body{scroll-padding-bottom:20px}
-@media(prefers-reduced-motion:reduce){
- #detailDrawer .spec-performance .spec-meter i{transition:none}
-}
 #detailDrawer .prototype-showcase{padding:10px 0 20px;column-gap:10px}
 #detailDrawer .prototype-price:not(.is-missing){font:700 22px/1.1 var(--print-display);color:var(--print-key)}
 #detailDrawer .prototype-showcase :is(.vi-price-caption,.prototype-label){font:500 12px/1.4 Outfit,sans-serif}

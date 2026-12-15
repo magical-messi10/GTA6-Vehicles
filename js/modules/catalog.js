@@ -101,9 +101,11 @@
       const baseline = .88;
       const bodyWidth = (x2 - x1 + 1) / w;
       const bodyHeight = (y2 - y1 + 1) / w;
-      // Give narrow silhouettes more height without cropping wheels or roof.
-      const narrow = Math.max(0, Math.min(1, (.56 - bodyWidth) / .16));
-      const widthLimit = Math.min(1.13 + .12 * narrow, .72 / bodyWidth);
+      // Equalize the visible area across camera crops. Taller vehicles are
+      // limited by headroom, long silhouettes by the side margins.
+      const shape = bodyWidth / bodyHeight;
+      const narrow = Math.max(0, Math.min(1, (1.95 - shape) / .85));
+      const widthLimit = Math.min(.71, .45 * Math.sqrt(shape)) / bodyWidth;
       const scale = Math.min(widthLimit, (.73 + .08 * narrow) / (aspect * bodyHeight));
       const pct = n => (n * 100).toFixed(3) + "%";
       const left = .5 - scale * (x1 + x2 + 1) / (2 * w);
@@ -111,7 +113,7 @@
       return "--cutout-width:" + pct(scale) + ";--cutout-height:" + pct(scale * h * aspect / w) + ";--cutout-left:" + pct(left) +
         ";--cutout-top:" + pct(top) +
         ";--cutout-tune-base:" + pct(widthLimit) +
-        ";--cutout-tune-limit:" + pct((.79 + .04 * narrow) / bodyHeight) +
+        ";--cutout-tune-limit:" + pct((.79 + .055 * narrow) / bodyHeight) +
         ";--cutout-tune-center:" + pct(-(x1 + x2 + 1) / (2 * w)) +
         ";--cutout-tune-tail:" + pct(1 - (y2 + 1) / h);
     }
@@ -125,7 +127,8 @@
       const embeddedShadow = cutout?.startsWith("assets/vehicles/cutouts-shadow-preview/");
       const thumbnail = getVehicleThumbnail(v);
       const imgClasses = [thumbnail?.transparent || thumbnail?.preserve ? "photo-contain" : "", thumbnail?.studio ? "is-studio" : ""].filter(Boolean).join(" ");
-      const visual = photo ? `<img width="${photo.width}" height="${photo.height}"${imgClasses ? ` class="${imgClasses}"` : ""} ${garage ? 'loading="lazy" src' : "data-src"}="${U.escHtml(cutout || photo.thumb || photo.src)}" decoding="async" draggable="false" alt="">`
+      const [width, height] = photo?.cutoutBounds || [photo?.width, photo?.height];
+      const visual = photo ? `<img width="${width}" height="${height}"${imgClasses ? ` class="${imgClasses}"` : ""} ${garage ? 'loading="lazy" src' : "data-src"}="${U.escHtml(cutout || photo.thumb || photo.src)}" decoding="async" draggable="false" alt="">`
         : '<span class="card-photo-empty">暂无车图</span>';
       return `<span class="card-visual${cutout ? " has-cutout" : ""}${framing ? " has-catalog-framing" : ""}${embeddedShadow ? " has-embedded-shadow" : ""}"${framing ? ' style="' + framing + '"' : ''}>\n      ${visual}\n    </span>`;
     }
@@ -485,6 +488,21 @@
       cardsRenderId++;
     }
 
+    function frameSingleResult(grid, list) {
+      const vehicle = list.length === 1 ? list[0] : null;
+      grid.classList.toggle("single-result", Boolean(vehicle));
+      // Only the studio cutouts have enough clean space for poster framing.
+      const art = vehicle && grid.querySelector(".card-visual.has-catalog-framing.has-embedded-shadow");
+      grid.classList.toggle("single-poster", Boolean(art));
+      if (!art || art.dataset.marque) return;
+      const [w, , left, top, right, bottom] = getVehiclePhoto(vehicle).cutoutBounds;
+      const scale = Math.min(.72 * w / (right - left + 1), .65 * w / (bottom - top + 1) / 2.1);
+      art.dataset.marque = vehicle.brandEn || "";
+      art.style.setProperty("--poster-width", (scale * 100).toFixed(2) + "%");
+      art.style.setProperty("--poster-limit", w + "px");
+      art.style.setProperty("--poster-type", Math.min(21, 169 / art.dataset.marque.length).toFixed(2) + "cqw");
+    }
+
     function renderCardsView(root, list, scrollerTop, brandSwitch = false, viewAnchor) {
       cancelTableBuild();
       cancelCardsBuild();
@@ -540,6 +558,7 @@
             refs.countEl.replaceChildren(number, " 辆");
           }
           remaining = hydrateCardsGrid(refs.grid, group.vehicles, sectionKey, remaining);
+          frameSingleResult(refs.grid, list);
           if (logos && refs.head.classList.contains("is-logo-pending")) logos.observe(refs.head);
           return section;
         };
@@ -613,6 +632,7 @@
 
       cardsGrid.className = "cards-grid is-flat";
       hydrateCardsGrid(cardsGrid, list, "flat", eagerCount);
+      frameSingleResult(cardsGrid, list);
       if (cardsGrid.parentElement !== root) root.replaceChildren(cardsGrid);
     }
 

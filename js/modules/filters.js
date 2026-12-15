@@ -320,10 +320,24 @@
       return recentFilters.at(-1);
     }
 
-    function captureScrollAnchor() {
+    let pendingAlignment;
+    function captureScrollAnchor(card) {
       const scroller = document.getElementById("appScroll");
       if (!scroller) return null;
       const scrollerRect = scroller.getBoundingClientRect();
+      if (card?.isConnected) {
+        const cardKey = card.dataset.cardKey;
+        // An immediate reversal can arrive before lazy rows have their final heights.
+        if (pendingAlignment?.target === card && Math.abs(scroller.scrollTop - pendingAlignment.expected) <= 1) {
+          return { cardKey, offset: pendingAlignment.y - scrollerRect.top };
+        }
+        const rect = card.getBoundingClientRect();
+        const toolbar = document.getElementById("resultToolbar").getBoundingClientRect();
+        if (rect.bottom > Math.max(scrollerRect.top, toolbar.bottom) && rect.top < scrollerRect.bottom) {
+          const y = Math.max(toolbar.bottom + 8, Math.min(rect.top, scrollerRect.bottom - rect.height));
+          return { cardKey, offset: y - scrollerRect.top };
+        }
+      }
       const candidates = scroller.querySelectorAll("#contentRoot .lookup-card[data-card-key], #contentRoot tbody tr[data-id]");
       for (const el of candidates) {
         const rect = el.getBoundingClientRect();
@@ -338,6 +352,39 @@
       return null;
     }
 
+    function alignCard(scroller, target, y, isCurrent = () => true) {
+      // content-visibility substitutes estimated heights during reflow.
+      // Only correct while layout settles and the user hasn't started scrolling.
+      if (pendingAlignment) cancelAnimationFrame(pendingAlignment.frame);
+      const alignment = { target, y, expected: scroller.scrollTop };
+      let stableFrames = 0;
+      let previousHeight;
+      let settleUntil = 0;
+      const deadline = performance.now() + 600;
+      const align = () => {
+        pendingAlignment = null;
+        if (!isCurrent() || !target.isConnected || Math.abs(scroller.scrollTop - alignment.expected) > 1) return;
+        const rect = target.getBoundingClientRect();
+        const now = performance.now();
+        // WebKit can resolve neighboring rows well after the card itself.
+        if (previousHeight !== undefined && Math.abs(previousHeight - rect.height) > 1) settleUntil = now + 350;
+        previousHeight = rect.height;
+        const delta = rect.top - y;
+        if (Math.abs(delta) > 1) {
+          scroller.scrollTop += delta;
+          stableFrames = 0;
+        } else {
+          stableFrames++;
+        }
+        if (now < deadline && (stableFrames < 4 || now < settleUntil)) {
+          alignment.expected = scroller.scrollTop;
+          alignment.frame = requestAnimationFrame(align);
+          pendingAlignment = alignment;
+        }
+      };
+      align();
+    }
+
     function restoreScrollAnchor(anchor) {
       if (!anchor) return;
       const scroller = document.getElementById("appScroll");
@@ -350,8 +397,12 @@
       }
       if (!target) return;
       const scrollerRect = scroller.getBoundingClientRect();
-      const targetRect = target.getBoundingClientRect();
-      scroller.scrollTop += (targetRect.top - scrollerRect.top) - anchor.offset;
+      const y = scrollerRect.top + anchor.offset;
+      if (anchor.cardKey) {
+        alignCard(scroller, target, y, () => ctx.desktopWorkbench.matches && ctx.state.view === "cards");
+      } else {
+        scroller.scrollTop += target.getBoundingClientRect().top - y;
+      }
     }
 
     return {
@@ -368,6 +419,7 @@
       resetFiltersAndFocusResults,
       captureScrollAnchor,
       restoreScrollAnchor,
+      alignCard,
       getBackdrop: () => filterBackdropEl,
       getSpring: () => filterSpring
     };

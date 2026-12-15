@@ -97,20 +97,12 @@
         const startDecode = () => {
           if (index > 0 && !image.getAttribute("src")) image.src = photo.src;
           GTA_APP.utils.decodeImage(image).then(() => {
+            if (image.parentElement !== slide) return;
             slide.classList.add("is-ready");
-            // Decode before replacing the well; reveal only the active/visible
-            // frame, not images warming in neighboring slots.
-            if (!reducedMotion.matches && gallery.isConnected &&
-                (index === active || viewport.classList.contains("is-dragging"))) {
-              status.style.pointerEvents = "none";
-              status.setAttribute("aria-hidden", "true");
-              const unveil = status.animate([{ opacity: 1 }, { opacity: 0 }], {
-                duration: 130, easing: "ease-out", fill: "forwards"
-              });
-              unveil.onfinish = () => status.remove();
-            } else status.remove();
+            status.remove();
             if (index === active) image.tabIndex = 0;
           }, () => {
+            if (image.parentElement !== slide) return;
             status.textContent = "车图暂不可用";
             image.setAttribute("aria-hidden", "true");
           });
@@ -278,9 +270,10 @@
       }, 105);
     }, { passive: false });
 
+    let observer;
     if ("ResizeObserver" in window) {
       let lastWidth = viewport.clientWidth;
-      new ResizeObserver(() => {
+      observer = new ResizeObserver(() => {
         const width = viewport.clientWidth;
         if (!width || width === lastWidth) return;
         lastWidth = width;
@@ -288,8 +281,19 @@
         drag = null;
         if (pointerId != null && viewport.hasPointerCapture?.(pointerId)) viewport.releasePointerCapture(pointerId);
         goTo(active, false);
-      }).observe(viewport);
+      });
+      observer.observe(viewport);
     }
+
+    // The primary image may immediately be reused from the drawer's photo cache.
+    gallery.addEventListener("vi-dispose-gallery", () => {
+      observer?.disconnect();
+      clearWheel();
+      clearTimeout(suppressTimer);
+      drag = null;
+      stopRail();
+      firstImage.style.removeProperty("transform");
+    }, { once: true });
 
     gallery.addEventListener("vi-settle-gallery", () => {
       if (!drag) goTo(active, false);

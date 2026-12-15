@@ -1395,19 +1395,16 @@ body.s1-catch:not(.search-overlay-open) .topbar .search-content {
   max-height: 200px;
 }
 
-#detailDrawer .vehicle-photo:not(.gallery-viewport),
-.drawer-pager-copy-clip .vehicle-photo:not(.gallery-viewport) {
+#detailDrawer .vehicle-photo:not(.gallery-viewport) {
   max-height: clamp(200px, 40svh, 320px);
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
 }
 
-#detailDrawer .vehicle-photo.is-ready:not(.gallery-viewport),
-.drawer-pager-copy-clip .vehicle-photo.is-ready:not(.gallery-viewport) {
+#detailDrawer .vehicle-photo.is-ready:not(.gallery-viewport) {
   background: transparent;
 }
 
-#detailDrawer .vehicle-photo > img,
-.drawer-pager-copy-clip .vehicle-photo > img {
+#detailDrawer .vehicle-photo > img {
   min-width: 0;
   min-height: 0;
   object-fit: contain;

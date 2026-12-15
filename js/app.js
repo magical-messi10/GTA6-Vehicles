@@ -418,6 +418,7 @@ async function startVehicleIndex() {
       catalogTransition.playStory(root, before);
     } else playCatalogLayout(before, scroller, reason === "chip" || reason === "reset");
     syncResultInspector(filtered);
+    ctx.syncFloatingExpandDock?.();
     syncUrlState();
     if (!filtered.length) return;
     if (ctx.state.view === "cards" && !ctx.garage.isActive()) ctx.drawer.scheduleVisibleWarm?.(650);
@@ -726,28 +727,84 @@ async function startVehicleIndex() {
     document.getElementById("btnResetFilters").addEventListener("click", () => ctx.filters.resetFiltersAndFocusResults({ advancedOnly: true }));
 
     const expandSwitch = document.getElementById("expandSwitch");
-    const expansionButtons = {
-      value: document.getElementById("btnToggleCardValue"),
-      stats: document.getElementById("btnToggleCardStats")
-    };
+    // Reuse the toolbar controls so both locations share icons, labels and state.
+    const floatingDock = document.getElementById("floatingExpandDock");
+    const expansionButtons = ["value", "stats"].map(mode => {
+      const inline = document.getElementById(mode === "value" ? "btnToggleCardValue" : "btnToggleCardStats");
+      const floating = inline.cloneNode(true);
+      floating.removeAttribute("id");
+      floating.className = "floating-expand-btn";
+      floating.dataset.expandMode = mode;
+      floatingDock.append(floating);
+      const buttons = [inline, floating];
+      for (const button of buttons) button.addEventListener("click", () => toggleCardExpandMode(mode));
+      return { mode, buttons };
+    });
     function syncExpandButtonsUI() {
-      for (const [key, control] of Object.entries(expansionButtons)) {
-        control.setAttribute("aria-pressed", String(key === ctx.state.cardExpandMode));
+      for (const { mode, buttons } of expansionButtons) {
+        const pressed = String(mode === ctx.state.cardExpandMode);
+        for (const button of buttons) button.setAttribute("aria-pressed", pressed);
       }
     }
+    // Keep the dock stable through the card height animation and its scroll corrections.
+    let switchingUntil = 0;
     function toggleCardExpandMode(mode) {
       ctx.state.cardExpandMode = ctx.state.cardExpandMode === mode ? "none" : mode;
       syncExpandButtonsUI();
       ctx.catalog.applyCardExpandModeChange();
-    }
-    for (const [mode, button] of Object.entries(expansionButtons)) {
-      button.addEventListener("click", () => toggleCardExpandMode(mode));
+      if (!floatingDock.hidden) switchingUntil = performance.now() + (ctx.reducedMotion.matches ? 400 : 800);
     }
     const dockTopbar = document.getElementById("appTopbar");
     // Both fixed chrome and the scroll root share the viewport's top edge when search is closed.
     const topbarObserverMargin = () => dockTopbar?.offsetHeight || 0;
     const isAboveBand = entry => !entry.isIntersecting && entry.rootBounds &&
       entry.boundingClientRect.height > 0 && entry.boundingClientRect.bottom <= entry.rootBounds.top + 1;
+
+    const appScrollEl = document.getElementById("appScroll");
+    const mobileDock = matchMedia("(max-width: 720px)");
+    let revealTimer;
+    let dragging = false;
+    function showFloatingDock(visible) {
+      if (floatingDock.hidden === !visible) return;
+      floatingDock.hidden = !visible;
+      document.getElementById("compareNotice")?.classList.toggle("above-dock", visible);
+    }
+    function revealAfterScroll() {
+      // Check the toolbar only once the finger and momentum have both stopped.
+      clearTimeout(revealTimer);
+      if (!mobileDock.matches || expandSwitch.hidden) {
+        showFloatingDock(false);
+        return;
+      }
+      if (dragging) return;
+      revealTimer = setTimeout(() => {
+        const row = expandSwitch.getBoundingClientRect();
+        showFloatingDock(row.height > 0 && row.bottom <= dockTopbar.getBoundingClientRect().bottom &&
+          !!document.querySelector("#contentRoot .lookup-card"));
+      }, 220);
+    }
+    appScrollEl.addEventListener("scroll", () => {
+      if (!mobileDock.matches) return;
+      if (performance.now() >= switchingUntil) showFloatingDock(false);
+      revealAfterScroll();
+    }, { passive: true });
+    const resumeScrolling = () => { switchingUntil = 0; };
+    appScrollEl.addEventListener("wheel", resumeScrolling, { passive: true });
+    appScrollEl.addEventListener("pointerdown", resumeScrolling, { passive: true });
+    window.addEventListener("keydown", resumeScrolling);
+    appScrollEl.addEventListener("touchstart", () => {
+      resumeScrolling();
+      dragging = true;
+      clearTimeout(revealTimer);
+    }, { passive: true });
+    const endDrag = event => {
+      dragging = event.touches.length > 0;
+      if (!dragging) revealAfterScroll();
+    };
+    appScrollEl.addEventListener("touchend", endDrag, { passive: true });
+    appScrollEl.addEventListener("touchcancel", endDrag, { passive: true });
+    mobileDock.addEventListener("change", revealAfterScroll);
+    ctx.syncFloatingExpandDock = revealAfterScroll;
 
     const viewSwitch = document.querySelector(".view-switch");
     const syncView = () => {
@@ -757,6 +814,7 @@ async function startVehicleIndex() {
         button.setAttribute("aria-pressed", String(active));
       }
       expandSwitch.hidden = ctx.state.view !== "cards";
+      revealAfterScroll();
       document.querySelector(".tool-sep").hidden = ctx.state.view !== "cards";
     };
     syncView();
@@ -806,24 +864,7 @@ async function startVehicleIndex() {
       } else {
         const y = Math.max(top + bar.offsetHeight + 8, Math.min(
           scroller.getBoundingClientRect().top + anchor.offset, scroller.getBoundingClientRect().bottom - target.offsetHeight));
-        // content-visibility substitutes estimated heights on remount.
-        // Correct only during layout settlement, never after a user scroll.
-        let expected = scroller.scrollTop;
-        let stableFrames = 0;
-        let remaining = 14;
-        const alignCard = () => {
-          if (lastViewAnchor !== anchor || !target.isConnected || Math.abs(scroller.scrollTop - expected) > 1) return;
-          const delta = target.getBoundingClientRect().top - y;
-          if (Math.abs(delta) > 1) {
-            scroller.scrollTop += delta;
-            stableFrames = 0;
-          } else {
-            stableFrames++;
-          }
-          expected = scroller.scrollTop;
-          if (--remaining && stableFrames < 4) requestAnimationFrame(alignCard);
-        };
-        alignCard();
+        ctx.filters.alignCard(scroller, target, y, () => lastViewAnchor === anchor);
       }
       if (!ctx.reducedMotion.matches && anchor.rect) playViewName(anchor, target, scroller);
     });
@@ -912,7 +953,6 @@ async function startVehicleIndex() {
       if (!["Shift", "Control", "Alt", "Meta"].includes(event.key)) restoreNativeFocus();
     }, { capture: true });
 
-    const appScrollEl = document.getElementById("appScroll");
     const topbar = document.getElementById("appTopbar");
     const vaHero = document.getElementById("vaHeroSearch");
     if (appScrollEl && topbar && vaHero) {

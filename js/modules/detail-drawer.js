@@ -6,6 +6,7 @@
   function createDetailDrawerModule(ctx) {
     const U = GTA_APP.utils;
     const INSPECTOR_WIDTH_KEY = "gta6_inspector_width_v1";
+    const SHEET_SPEED = .92;
 
     const detailSheet = document.getElementById("detailDrawer");
     const detailScrim = document.getElementById("drawerBackdrop");
@@ -19,6 +20,7 @@
     let inspectedCardNodes = new Set();
     let inspectedCardKey = null;
     let lastDrawerSwitchAt = 0;
+    let hasOpenedDetail = false;
 
     let modShopByDomain = new Map();
     let modShopRequest;
@@ -55,65 +57,75 @@
       }
     }
 
-    let desktopExit = null;
+    let desktopFlight = null;
 
-    function setDesktopInspectorOpen(open) {
+    function settleDesktopFlight() {
+      desktopFlight?.cancel();
+      desktopFlight = null;
+      detailSheet.classList.remove("is-desktop-inspector-leaving");
+      detailSheet.style.removeProperty("--inspector-exit-width");
+    }
+
+    function animateInspector(open, from) {
+      const hidden = { transform: "translateX(18px)", opacity: 0 };
+      const shown = { transform: "none", opacity: 1 };
+      const target = open ? shown : hidden;
+      const duration = (open && !hasOpenedDetail ? 255 : 205) * (from ? Math.abs(target.opacity - from.opacity) : 1);
+      if (duration < 16) return settleDesktopFlight();
+      const flight = detailSheet.animate([from || (open ? hidden : shown), target], {
+        duration, easing: "cubic-bezier(.22,.78,.2,1)", fill: "both"
+      });
+      desktopFlight = flight;
+      flight.onfinish = () => {
+        if (desktopFlight === flight) settleDesktopFlight();
+      };
+    }
+
+    function setDesktopInspectorOpen(open, trigger) {
       if (!open) stopPagerHandoff();
       const docked = ctx.desktopWorkbench.matches;
-      if (!open && docked && desktopInspectorClosed && desktopExit) return;
-      let returningPose;
-      if (open && desktopExit) {
-        const paint = getComputedStyle(detailSheet);
-        returningPose = { opacity: paint.opacity, transform: paint.transform };
-        desktopExit.cancel();
-        desktopExit = null;
-        detailSheet.classList.remove("is-desktop-inspector-leaving");
-        detailSheet.style.removeProperty("--inspector-exit-width");
-      }
-      const exitingWidth = docked && !open && !desktopInspectorClosed && !ctx.reducedMotion.matches &&
-        !document.body.classList.contains("is-garage-view") ? detailSheet.getBoundingClientRect().width : 0;
-      const anchor = docked ? ctx.filters.captureScrollAnchor() : null;
+      const changing = docked && desktopInspectorClosed === open;
+      const animate = changing && !ctx.reducedMotion.matches && !document.body.classList.contains("is-garage-view");
       const scroller = document.getElementById("appScroll");
-      const shouldFlip = docked && ctx.state.view === "cards" && !ctx.reducedMotion.matches && desktopInspectorClosed === open;
-      const prevRects = shouldFlip
-        ? ctx.motion.captureFlip(document.querySelectorAll("#contentRoot .lookup-card"), { keyOf: el => el.dataset.cardKey, viewportEl: scroller, maxItems: 20 })
-        : null;
-      desktopInspectorClosed = !open;
-      const stage = document.getElementById("workspaceStage");
-      if (exitingWidth) {
-        detailSheet.style.setProperty("--inspector-exit-width", exitingWidth + "px");
+      const card = open ? trigger?.closest("#contentRoot .lookup-card") : document.querySelector("#contentRoot .lookup-card.is-inspected");
+      const anchor = changing ? ctx.filters.captureScrollAnchor(card) : null;
+      const cards = animate && ctx.state.view === "cards" ? document.querySelectorAll("#contentRoot .lookup-card") : null;
+      const keyOf = el => el.dataset.cardKey;
+      const prevRects = cards && ctx.motion.captureFlip(cards, { keyOf, viewportEl: scroller });
+      let from;
+      if (changing && desktopFlight) {
+        const paint = getComputedStyle(detailSheet);
+        from = { opacity: Number(paint.opacity), transform: paint.transform };
+        settleDesktopFlight();
+      }
+      if (animate && !open) {
+        detailSheet.style.setProperty("--inspector-exit-width", detailSheet.getBoundingClientRect().width + "px");
         detailSheet.classList.add("is-desktop-inspector-leaving");
       }
-      stage.classList.toggle("is-inspector-closed", desktopInspectorClosed);
-      if (docked) {
-        detailSheet.inert = desktopInspectorClosed;
-        detailSheet.setAttribute("aria-hidden", String(desktopInspectorClosed));
-        if (desktopInspectorClosed) syncInspectedCard(null);
-        if (anchor) ctx.filters.restoreScrollAnchor(anchor);
-        if (shouldFlip && prevRects?.size) {
-          ctx.motion.playFlip(document.querySelectorAll("#contentRoot .lookup-card"), prevRects, {
-            keyOf: el => el.dataset.cardKey, viewportEl: scroller, maxItems: 20, duration: 275, scaleSize: false, wrapRows: open ? 1 : -1
-          });
+      desktopInspectorClosed = !open;
+      document.getElementById("workspaceStage").classList.toggle("is-inspector-closed", desktopInspectorClosed);
+      if (!docked) return;
+      detailSheet.inert = desktopInspectorClosed;
+      detailSheet.setAttribute("aria-hidden", String(desktopInspectorClosed));
+      if (desktopInspectorClosed) syncInspectedCard(null);
+      if (anchor) ctx.filters.restoreScrollAnchor(anchor);
+      if (prevRects?.size) {
+        // Cards that change rows settle locally instead of crossing other cars.
+        // Keep the anchor free of transforms while the grid settles.
+        const measurements = ctx.motion.visibleFlipItems(cards, scroller, 20)
+          .filter(({ item }) => keyOf(item) !== anchor?.cardKey);
+        for (const { item, rect } of measurements) {
+          const prev = prevRects.get(keyOf(item));
+          if (prev && Math.hypot(prev.left - rect.left, prev.top - rect.top) > rect.width * .55) {
+            prevRects.delete(keyOf(item));
+          }
         }
-        if (exitingWidth) {
-          const exit = detailSheet.animate([
-            { transform: "translateX(0)", opacity: 1 },
-            { transform: "translateX(36px)", opacity: 0 }
-          ], { duration: 300, easing: "cubic-bezier(.32, .72, 0, 1)", fill: "both" });
-          desktopExit = exit;
-          exit.finished.catch(() => {}).then(() => {
-            if (desktopExit !== exit) return;
-            desktopExit = null;
-            detailSheet.classList.remove("is-desktop-inspector-leaving");
-            detailSheet.style.removeProperty("--inspector-exit-width");
-            exit.cancel();
-          });
-        } else if (returningPose && !ctx.reducedMotion.matches) {
-          detailSheet.animate([returningPose, { transform: "none", opacity: 1 }],
-            { duration: 260, easing: "cubic-bezier(.16,1,.3,1)" });
-        }
-        ctx.syncUrlState();
+        ctx.motion.playFlip(cards, prevRects, {
+          keyOf, measurements, duration: 205, enter: 160, enterOpacity: .8, enterY: 4
+        });
       }
+      if (animate) animateInspector(open, from);
+      ctx.syncUrlState();
     }
 
     const warmedPhotos = new Map();
@@ -287,11 +299,12 @@
       openDrawer(next.id, ctx.overlays.getReturnFocus(), { fromPager: true, step, instant });
     }
 
-    function updateDockedPager(list, id, step = 0, photoReady) {
+    function updateDockedPager(list, id, step = 0, photoReady, instant = false) {
       vehiclePager.hidden = false;
       const index = list.findIndex(item => item.id === id);
       const countText = index < 0 ? (list.length ? "— / " + list.length : "0 / 0") : (index + 1) + " / " + list.length;
-      ctx.motion.rollText(vehiclePager.querySelector(".pager-count"), countText, { dir: step });
+      ctx.motion.rollText(vehiclePager.querySelector(".pager-count"), countText, { dir: step, instant });
+      vehiclePager.classList.toggle("is-instant", instant);
       const progress = index >= 0 && list.length > 0 ? (index + 1) / list.length : 0;
       vehiclePager.style.setProperty("--pager-progress", String(progress));
       vehiclePager.querySelectorAll("button[data-step]").forEach(button => {
@@ -305,6 +318,7 @@
     }
 
     function renderEmptyInspector() {
+      stopPagerHandoff();
       ctx.state.activeDrawerId = null;
       syncInspectedCard(null);
       document.getElementById("drawerHeaderTitle").innerHTML = "<span><strong>未选中车辆</strong></span>";
@@ -312,6 +326,7 @@
       ctx.motion.rollText(vehiclePager.querySelector(".pager-count"), "0 / 0");
       vehiclePager.style.setProperty("--pager-progress", "0");
       vehiclePager.querySelectorAll("button[data-step]").forEach(btn => { btn.disabled = true; });
+      disposeGallery();
       document.getElementById("drawerBody").innerHTML = '<p class="empty-state">当前筛选下没有可显示的载具详情。</p>';
     }
 
@@ -324,13 +339,35 @@
         (location ? "<small>" + U.escHtml(location) + "</small>" : "");
     }
 
-    function detailSpecifications(v, ranks) {
+    function performanceMarkup(v) {
+      if (!U.hasAnyStats(v) && v.ratingOnRoad == null && v.ratingOffRoad == null) {
+        return '<p class="spec-unavailable">暂无性能记录</p>';
+      }
       const metric = ({ key, label }) => {
         const value = v.stats?.[key];
         const width = value == null ? 0 : Math.max(0, Math.min(100, value * 10));
-        return '<div class="spec-meter"><div><span>' + label + "</span><b>" + (value == null ? "—" : Number(value).toFixed(1)) +
-          '</b></div><span aria-hidden="true"><i style="width:' + width + '%"' + (width === 0 ? " data-empty" : "") + "></i></span></div>";
+        return `<div class="spec-meter" data-metric="${key}">
+          <div class="meter-label">${label}</div>
+          <span class="spec-track" aria-hidden="true"><i style="width:${width}%"></i></span>
+          <b>${value == null ? "—" : value.toFixed(1)}</b>
+        </div>`;
       };
+      const rating = (kind, glyph, label, value) => {
+        const rank = ctx.runtime.getSubTypeRank(v, kind);
+        return `<div class="surface-score">
+          <span>${glyph}${label}评级</span><strong>${value ?? "—"}</strong>
+          ${rank ? `<small>${U.escHtml(v.type || "未分类")} 第 ${rank.rank} / ${rank.total}</small>` : ""}
+        </div>`;
+      };
+      return `<div class="meter-scale" aria-hidden="true"><span>性能指标</span><span>0</span><span>5</span><span>10</span></div>
+        ${U.STAT_DEFS.map(metric).join("")}
+        <div class="spec-rating">
+          ${rating("onRoad", U.roadGlyph, "柏油", v.ratingOnRoad)}
+          ${rating("offRoad", U.terrainGlyph, "越野", v.ratingOffRoad)}
+        </div>`;
+    }
+
+    function detailSpecifications(v) {
       const price = U.fmtRealPrice(v);
       const fact = (label, value, tone = "value", className = "") =>
         '<div class="spec-fact spec-fact--' + tone + (className ? " " + className : "") + '"><dt>' + label + "</dt><dd>" + U.escHtml(value) + "</dd></div>";
@@ -343,8 +380,7 @@
       return '<section class="prototype-showcase" aria-label="现实原型"><div class="prototype-head"><span class="prototype-label">现实原型</span>' +
         '<span class="prototype-price' + (price ? "" : " is-missing") + '">' + (price ? '<span class="vi-price-caption">现实参考价</span>' + U.escHtml(price) : "暂无报价") +
         '</span></div><div class="prototype-models">' + ctx.catalog.prototypeRows(v) + "</div></section>" +
-        '<section class="spec-performance" aria-label="车辆性能">' + U.STAT_DEFS.map(metric).join("") + ranks +
-        '<div class="spec-rating"><strong>评级</strong><span class="spec-rating-values"><span class="spec-rating-item" aria-label="柏油评级 ' + (v.ratingOnRoad ?? "暂无") + '">' + U.ratingValueMarkup(v.ratingOnRoad, U.roadGlyph) + '</span><span class="spec-rating-item" aria-label="越野评级 ' + (v.ratingOffRoad ?? "暂无") + '">' + U.ratingValueMarkup(v.ratingOffRoad, U.terrainGlyph) + "</span></span></div></section>" +
+        '<section class="spec-performance" aria-label="车辆性能">' + performanceMarkup(v) + "</section>" +
         '<dl class="spec-facts">' +
         fact("登记成本", regFee || "暂无", v.regFeeStatus ? "none" : regFee ? "value" : "missing") +
         fact("出售价值", sellValue || "暂无", sellValue ? "value" : "missing") +
@@ -498,18 +534,23 @@
       });
     }
 
-    let pagerHandoff;
+    function disposeGallery() {
+      detailSheet.querySelector(".vehicle-gallery")?.dispatchEvent(new Event("vi-dispose-gallery"));
+    }
+
+    let pagerHandoff = null;
 
     function drawerReadingRows(body) {
       return Array.from(body.querySelectorAll(".spec-meter, .spec-rating, .spec-fact, .prototype-showcase, .personal-record"), node => ({
-        node, key: node.querySelector("dt, strong, .prototype-label, .personal-heading-title, :scope > div > span")?.textContent.trim()
+        node, key: node.dataset.metric || (node.matches(".spec-rating") ? "ratings" : node.querySelector("dt, .prototype-label, .personal-heading-title")?.textContent.trim())
       })).filter(row => row.key);
     }
 
     function drawerReadingAnchor(body) {
       const region = body.getBoundingClientRect();
-      const rows = drawerReadingRows(body).map(({ node, key }) => ({ key, rect: node.getBoundingClientRect() }));
-      const first = rows.findIndex(({ rect }) => rect.top >= region.top - 2 && rect.bottom <= region.bottom);
+      const rows = drawerReadingRows(body).map(({ node, key }) => ({ node, key, rect: node.getBoundingClientRect() }));
+      // The prototype name can wrap to a different number of lines on narrow screens.
+      const first = rows.findIndex(({ node, rect }) => !node.matches(".prototype-showcase") && rect.top >= region.top - 2 && rect.bottom <= region.bottom);
       const index = first >= 0 ? first : rows.findIndex(({ rect }) => rect.bottom > region.top + 8 && rect.top < region.bottom);
       if (index < 0) return null;
       return {
@@ -531,92 +572,49 @@
     }
 
     function stopPagerHandoff() {
-      pagerHandoff?.finish();
+      pagerHandoff?.();
     }
 
-    function capturePagerHandoff(body, title, targetId) {
-      const region = body.getBoundingClientRect();
-      const photo = body.querySelector(".vehicle-photo");
-      const hasPhoto = isDrawerPhotoVisible(photo, region);
-      const capture = (node, clip) => {
-        if (!node) return null;
-        const rect = node.getBoundingClientRect();
-        return { clone: node.cloneNode(true), rect, clip, scrollLeft: node.scrollLeft,
-          opacity: Number(getComputedStyle(node).opacity) };
-      };
-      const old = [capture(title, title.parentElement.getBoundingClientRect()), hasPhoto ? capture(photo, region) : null];
-      // A quick reversal can take back the outgoing card from its current position.
-      const returning = pagerHandoff?.id === targetId
-        ? pagerHandoff.copies.map(node => node && ({ rect: node.getBoundingClientRect(), opacity: Number(getComputedStyle(node).opacity) }))
-        : [];
-      stopPagerHandoff();
-      return { old, returning, anchor: hasPhoto ? null : drawerReadingAnchor(body) };
-    }
-
-    function playPagerHandoff(frame, body, title, photo, step, previousId) {
+    function playPagerHandoff(body, title, photo, step, fast, widths) {
       const motions = [];
-      const overlays = [];
-      const copies = [];
-      const photosVisible = Boolean(frame.old[1] || isDrawerPhotoVisible(photo, body.getBoundingClientRect()));
-      const distance = photosVisible ? Math.min(42, body.clientWidth * .09) : 12;
       const direction = Math.sign(step);
-      const easing = getComputedStyle(document.documentElement).getPropertyValue("--ease-out").trim();
       const initialScroll = body.scrollTop;
+      const animate = (el, from, to, duration) => {
+        motions.push(el.animate([from, to], {
+          id: "vi-detail", duration, easing: "cubic-bezier(.2,.72,.2,1)"
+        }));
+      };
+
+      // Only the current car is painted. Keep the frame and controls stationary.
+      const x = direction * (fast ? 3 : 10);
+      animate(title, { translate: x + "px 0", opacity: fast ? .86 : .6 },
+        { translate: "0 0", opacity: 1 }, fast ? 105 : 190);
+      if (isDrawerPhotoVisible(photo, body.getBoundingClientRect())) {
+        const image = photo.querySelector(".gallery-slide.is-ready:first-child img, :scope.is-ready > img");
+        if (image) {
+          animate(image, { translate: x + "px 0", scale: fast ? 1.015 : 1.055, opacity: fast ? .9 : .74 },
+            { translate: "0 0", scale: 1, opacity: 1 }, fast ? 120 : 245);
+        }
+      }
+      if (widths.length) body.querySelectorAll(".spec-meter i").forEach((bar, index) => {
+        const width = parseFloat(bar.style.width);
+        if (!width || !widths[index] || widths[index] === width) return;
+        animate(bar, { scale: widths[index] / width + " 1" }, { scale: "1 1" }, 215);
+      });
+
       const cancelOnScroll = () => {
         if (Math.abs(body.scrollTop - initialScroll) > 1) finish();
       };
       const finish = () => {
+        if (pagerHandoff !== finish) return;
+        pagerHandoff = null;
         body.removeEventListener("scroll", cancelOnScroll);
         window.removeEventListener("resize", finish);
-        ctx.reducedMotion.removeEventListener("change", finish);
         for (const motion of motions) motion.cancel();
-        for (const layer of overlays) layer.remove();
-        if (pagerHandoff?.finish === finish) pagerHandoff = null;
       };
-      for (const [index, node] of [title, photo].entries()) {
-        const old = frame.old[index];
-        if (old && old.opacity > .08) {
-          const { clone, rect, clip } = old;
-          const layer = document.createElement("div");
-          layer.className = "drawer-pager-copy-clip";
-          layer.inert = true;
-          layer.setAttribute("aria-hidden", "true");
-          Object.assign(layer.style, { left: clip.left + "px", top: clip.top + "px", width: clip.width + "px", height: clip.height + "px" });
-          clone.removeAttribute("id");
-          Object.assign(clone.style, {
-            position: "absolute", left: rect.left - clip.left + "px", top: rect.top - clip.top + "px",
-            margin: "0", width: rect.width + "px", height: rect.height + "px", maxHeight: "none", transform: "none", transition: "none"
-          });
-          layer.append(clone);
-          document.body.append(layer);
-          clone.scrollLeft = old.scrollLeft;
-          copies[index] = clone;
-          overlays.push(layer);
-          motions.push(clone.animate([
-            { transform: "translateX(0)", opacity: old.opacity },
-            { transform: `translateX(${-distance * direction}px)`, opacity: 0 }
-          ], { duration: index ? 175 : 110, easing: "ease-in-out", fill: "both" }));
-        }
-        if (!node || (index === 1 && !isDrawerPhotoVisible(node, body.getBoundingClientRect()))) continue;
-        const from = frame.returning[index];
-        const delta = from?.opacity > .08 ? from.rect.left - node.getBoundingClientRect().left : distance * direction;
-        const opacity = from?.opacity > .08 ? from.opacity : index ? .45 : .25;
-        motions.push(node.animate([
-          { transform: `translateX(${delta}px)`, opacity },
-          { transform: "translateX(0)", opacity: 1 }
-        ], { duration: index ? 295 : 210, easing, fill: "both" }));
-      }
-      const detail = body.querySelector(".prototype-showcase");
-      if (detail && photosVisible) {
-        motions.push(detail.animate([
-          { opacity: .68, translate: direction * 9 + "px 0" },
-          { opacity: 1, translate: "0 0" }
-        ], { duration: 230, easing }));
-      }
-      pagerHandoff = { id: previousId, copies, finish };
+      pagerHandoff = finish;
       body.addEventListener("scroll", cancelOnScroll, { passive: true });
       window.addEventListener("resize", finish, { once: true });
-      ctx.reducedMotion.addEventListener("change", finish, { once: true });
       Promise.allSettled(motions.map(motion => motion.finished)).then(finish);
     }
 
@@ -624,8 +622,9 @@
       const v = ctx.runtime.VEHICLE_MAP[id];
       if (!v) return;
       const docked = ctx.desktopWorkbench.matches;
-      if (docked && desktopInspectorClosed && !auto) {
-        setDesktopInspectorOpen(true);
+      const opening = docked && desktopInspectorClosed && !auto;
+      if (opening) {
+        setDesktopInspectorOpen(true, trigger);
         force = true;
       }
       const switching = docked || ctx.overlays.getOpenLayer() === "detailDrawer";
@@ -633,9 +632,12 @@
         drawerRequest = null;
         return;
       }
-      const now = Date.now();
-      const isFastSwitch = switching && !auto && step !== 0 && (now - lastDrawerSwitchAt < 200);
-      if (switching && !auto) lastDrawerSwitchAt = now;
+      const changingCar = switching && !opening && !auto && Boolean(ctx.state.activeDrawerId) && id !== ctx.state.activeDrawerId;
+      const now = performance.now();
+      const isFastSwitch = changingCar && lastDrawerSwitchAt > 0 && now - lastDrawerSwitchAt < 200;
+      lastDrawerSwitchAt = changingCar ? now : 0;
+      const animateChange = changingCar && !instant && !ctx.reducedMotion.matches &&
+        !desktopFlight && !detailSheet.classList.contains("e02-sheet-active");
       if (!docked && !switching && !trigger?.isConnected) return;
       const galleryPhotos = ctx.vehicleGalleries[id];
       const primaryPhoto = getPrimaryDrawerPhoto(v);
@@ -650,48 +652,34 @@
       const body = document.getElementById("drawerBody");
       const previousScroll = (!docked && switching) || fromPager ? body.scrollTop : 0;
       const title = document.getElementById("drawerHeaderTitle");
-      const previousId = ctx.state.activeDrawerId;
       const paging = fromPager && switching && step !== 0;
-      const motionFrame = paging && !instant && !ctx.reducedMotion.matches ? capturePagerHandoff(body, title, id) : null;
-      if (!motionFrame) stopPagerHandoff();
-      const anchor = paging ? motionFrame?.anchor ||
-        (!isDrawerPhotoVisible(body.querySelector(".vehicle-photo"), body.getBoundingClientRect()) ? drawerReadingAnchor(body) : null) : null;
+      const anchor = paging && previousScroll > 24 ? drawerReadingAnchor(body) : null;
+      const widths = animateChange && !isFastSwitch && !anchor
+        ? Array.from(body.querySelectorAll(".spec-meter i"), bar => parseFloat(bar.style.width)) : [];
+      stopPagerHandoff();
       const actions = detailSheet.querySelector(".drawer-actions");
       actions.hidden = false;
-      updateDockedPager(ctx.catalog.pagerList(), id, step, photoReady);
+      updateDockedPager(ctx.catalog.pagerList(), id, step, photoReady, !animateChange || isFastSwitch);
       ctx.state.activeDrawerId = id;
       syncInspectedCard(id);
       ctx.syncUrlState();
 
       const typeSub = U.escHtml(v.type || "");
       const subParts = v.nameZh ? `<span lang="en">${U.vehicleNameMarkup(v.nameEn)}</span>` : "";
-      title.getAnimations?.().forEach(a => a.cancel());
       title.innerHTML = `
       ${ctx.runtime.emblem("game", v.gameBrandKey)}<span><strong>${U.vehicleNameMarkup(v.nameZh || v.nameEn)}${typeSub ? ` <span class="vehicle-class">${typeSub}</span>` : ""}</strong>
       ${subParts ? `<small>${subParts}</small>` : ""}</span>`;
       updateDrawerCompareBtn();
       updateFavoriteButton();
 
-      const onRank = ctx.runtime.getSubTypeRank(v, "onRoad");
-      const offRank = ctx.runtime.getSubTypeRank(v, "offRoad");
-      const rankHtml = (onRank || offRank) ? `
-      <div class="rank-lines">
-        ${onRank ? `<span>${U.escHtml(v.type)}柏油 第${onRank.rank}/${onRank.total}</span>` : ""}
-        ${offRank ? `<span>${U.escHtml(v.type)}越野 第${offRank.rank}/${offRank.total}</span>` : ""}
-      </div>
-    ` : "";
-
       const g = ctx.state.garage[v.id] || { status: "", note: "" };
-      const contents = detailSpecifications(v, rankHtml);
-      const oldPerformance = switching ? body.querySelector(".spec-performance") : null;
-      const oldBars = oldPerformance ? Array.from(oldPerformance.querySelectorAll(".spec-meter i")) : [];
-      const animateBars = Boolean(oldPerformance && !ctx.reducedMotion.matches);
-      const oldWidths = animateBars ? oldBars.map(bar => getComputedStyle(bar).width) : [];
+      const contents = detailSpecifications(v);
       const rawNote = g.note || "";
       const hasNote = Boolean(rawNote.trim());
       const saveText = ctx.runtime.isGarageSavePending() ? "此浏览器当前无法保存" : "✓ 已存本机";
       const noteSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h9l5 5v11.5a1.5 1.5 0 0 1-1.5 1.5H5.5A1.5 1.5 0 0 1 4 19.5Z"/><path d="M14 3v5h5M8 13h8M8 17h5"/></svg>';
       const editNoteSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+      disposeGallery();
       body.innerHTML = contents + `<section class="drawer-section personal-record" id="personalRecord" data-note-mode="${hasNote ? "view" : "empty"}" aria-labelledby="personalTitle">
         <div class="personal-head">
           <h3 id="personalTitle" class="personal-heading"><span class="personal-heading-title">${noteSvg}我的笔记</span>${g.status ? '<small class="kv-label">' + U.escHtml(U.garageLabel(g.status)) + "</small>" : ""}</h3>
@@ -711,24 +699,6 @@
         </div>
       </section>
     `;
-      if (oldPerformance) {
-        const nextPerformance = body.querySelector(".spec-performance");
-        const nextMeters = nextPerformance.querySelectorAll(".spec-meter");
-        const widths = [];
-        oldPerformance.classList.toggle("is-fast-switch", isFastSwitch || instant || Boolean(anchor) || ctx.reducedMotion.matches);
-        oldPerformance.querySelectorAll(".spec-meter").forEach((meter, index) => {
-          meter.querySelector("b").textContent = nextMeters[index].querySelector("b").textContent;
-          const nextBar = nextMeters[index].querySelector("i");
-          widths.push(nextBar.style.width);
-          oldBars[index].toggleAttribute("data-empty", nextBar.hasAttribute("data-empty"));
-          if (animateBars) oldBars[index].style.width = oldWidths[index];
-        });
-        oldPerformance.querySelectorAll(".rank-lines, .spec-rating").forEach(element => element.remove());
-        oldPerformance.append(...nextPerformance.querySelectorAll(".rank-lines, .spec-rating"));
-        nextPerformance.replaceWith(oldPerformance);
-        if (animateBars) oldPerformance.getBoundingClientRect();
-        oldBars.forEach((bar, index) => { bar.style.width = widths[index]; });
-      }
       const domain = U.vehicleDomain(v);
       if (domain && domain !== "无" && !modShopByDomain.size && (!docked || !desktopInspectorClosed)) {
         modShopRequest ||= U.loadReferences().then(({ modShops = [] }) => {
@@ -786,21 +756,6 @@
         photoFigure = figure;
       }
 
-      if (switching && !paging && !auto && !instant && !ctx.reducedMotion.matches) {
-        const slideX = step !== 0 ? (step > 0 ? 1 : -1) * (isFastSwitch ? 4 : 10) : 0;
-        const slideY = step === 0 ? 6 : 0;
-        const slideDur = isFastSwitch ? 180 : 310;
-        const slideOpts = { id:"vi-detail", duration: slideDur, easing: "cubic-bezier(.16, 1, .3, 1)" };
-        title.animate?.(
-          [{ opacity: step ? 0.45 : 0.68, transform: `translate3d(${slideX}px, ${slideY}px, 0)` }, { opacity: 1, transform: "none" }],
-          slideOpts
-        );
-        photoFigure?.animate?.(
-          [{ opacity: step ? 0.55 : 0.72, transform: `translate3d(${slideX}px, ${slideY}px, 0)` }, { opacity: 1, transform: "none" }],
-          slideOpts
-        );
-      }
-
       setupNoteSection(document.getElementById("personalRecord"), v.id, editNoteSvg);
 
       body.scrollTop = previousScroll;
@@ -808,29 +763,26 @@
       if (!docked) {
         document.getElementById("drawerBackdrop").classList.add("open");
         if (!switching) {
+          // Opening samples the speed once. Preserve the existing drag and release physics.
+          detailSpring?.setSpeed?.(hasOpenedDetail ? 1.06 : SHEET_SPEED);
           ctx.overlays.openOverlay("detailDrawer", trigger, "btnCloseDrawer");
+          detailSpring?.setSpeed?.(SHEET_SPEED);
         } else {
           detailSpring?.refreshMeasure?.();
         }
       }
-      if (motionFrame) playPagerHandoff(motionFrame, body, title, photoFigure, step, previousId);
-      // E02 owns the sheet, data bars and drag physics. The inner frame
-      // alone changes focal length; horizontal gallery motion remains free.
-      if (!paging && !auto && !instant && !anchor && !isFastSwitch && !ctx.reducedMotion.matches) {
+      if (animateChange) {
+        playPagerHandoff(body, title, photoFigure, step, isFastSwitch, widths);
+      } else if (!hasOpenedDetail && !docked && !switching && !auto && !instant && !ctx.reducedMotion.matches) {
         const lens = photoFigure?.querySelector(".gallery-track") || photoFigure?.querySelector("img");
-        if (lens) lens.animate([
-          {scale:1.025},{scale:1}
-        ],{id:"vi-detail",duration:360,easing:"cubic-bezier(.16,.68,.21,1)"});
-        if (docked) {
-          const facts = body.querySelectorAll(".prototype-showcase,.spec-facts,.personal-record");
-          facts.forEach((el,i)=>el.animate([
-            {translate:"0 7px",opacity:.42},{translate:"0 0",opacity:1}
-          ],{id:"vi-detail",duration:240,delay:i*18,fill:"backwards",easing:"cubic-bezier(.17,.77,.23,1)"}));
-        }
+        if (lens) lens.animate([{ scale: 1.025 }, { scale: 1 }],
+          { id: "vi-detail", duration: 360, easing: "cubic-bezier(.16,.68,.21,1)" });
       }
+      if (!auto && (opening || !switching)) hasOpenedDetail = true;
     }
 
     function syncInspectorMode() {
+      settleDesktopFlight();
       stopPagerHandoff();
       const docked = ctx.desktopWorkbench.matches;
       if (docked) {
@@ -898,7 +850,7 @@
           };
         },
         getBarFills: () => document.querySelectorAll("#drawerBody .spec-meter i"),
-        getBarTracks: () => document.querySelectorAll("#drawerBody .spec-meter > span"),
+        getBarTracks: () => document.querySelectorAll("#drawerBody .spec-track"),
         isEnabled: () => ctx.phoneSheet.matches,
         isOpen: () => ctx.overlays.getOpenLayer() === "detailDrawer",
         onReopen: () => {
@@ -915,7 +867,7 @@
           }
         }
       });
-      detailSpring.setSpeed?.(0.92);
+      detailSpring.setSpeed?.(SHEET_SPEED);
       ctx.phoneSheet.addEventListener("change", () => detailSpring.reset());
     }
 
@@ -1109,6 +1061,7 @@
     }
 
     function bindDrawerEvents() {
+      detailSheet.addEventListener("pointerdown", stopPagerHandoff, { capture: true, passive: true });
       bindSheetGesture();
 
       vehiclePager.addEventListener("click", event => {
@@ -1205,11 +1158,13 @@
             event.clientY >= rect.top && event.clientY <= rect.bottom) openLightbox(lightboxReturnFocus);
       });
       window.addEventListener("resize", () => {
+        if (desktopFlight) settleDesktopFlight();
         if (lightboxFlight || lightboxClosing) settleLightbox();
       });
       ctx.reducedMotion.addEventListener("change", () => {
         if (lightboxFlight || lightboxClosing) settleLightbox();
         if (!ctx.reducedMotion.matches) return;
+        settleDesktopFlight();
         stopPagerHandoff();
         const drawer = document.getElementById("detailDrawer");
         drawer.querySelector(".vehicle-gallery")?.dispatchEvent(new Event("vi-settle-gallery"));
