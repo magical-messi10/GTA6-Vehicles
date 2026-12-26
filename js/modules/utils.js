@@ -271,7 +271,7 @@
       const marker = val == null ? "" : `<span class="hud-marker" style="left:var(--benchmark-${key},-100%);display:var(--marker-${key},none)"></span>`;
       return `<div class="hud-row ${detail ? "spec-meter" : "meter-row"}" data-metric="${key}">
         <span class="hud-label">${label}</span><strong class="hud-score">${val == null ? "—" : fmtStat(val)}</strong>
-        <span class="hud-track ${detail ? "spec-track" : "meter-track"}" aria-hidden="true"><i style="width:${width}%"></i>${marker}</span>
+        <span class="hud-track ${detail ? "spec-track" : "meter-track"}" aria-hidden="true"><i${val == null ? " data-empty" : ""} style="width:${width}%"></i>${marker}</span>
       </div>`;
     }).join("");
     const rating = (name, val, icon) => `<span class="hud-rating" aria-label="${name}评级 ${val ?? "暂无"}">${val ?? "—"}${icon}</span>`;

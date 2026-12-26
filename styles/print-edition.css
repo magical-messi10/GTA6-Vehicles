@@ -935,12 +935,18 @@ body.is-garage-view #garageView:not([hidden]){
 }
 :is(#detailDrawer,#appMain) .hud-bars .hud-track>i,
 #compareModalBackdrop .compare-table td .hud-comparison .compare-meter>span{
- background:var(--meter-ink);border-radius:0;display:block;height:100%
+ position:relative;background:var(--meter-ink);border-radius:0;display:block;height:100%
 }
 :is(#detailDrawer,#appMain) .hud-bars .hud-track>i::after{content:none}
+/* The end cap follows the animated fill. The lighter benchmark moves independently. */
+:is(#detailDrawer,#appMain) .hud-track>i:not([data-empty])::before,
+#compareModalBackdrop .hud-comparison .compare-meter>span::before{
+ content:"";position:absolute;right:-1px;top:-3px;width:2px;height:calc(100% + 6px);
+ background:var(--meter-tick);box-shadow:0 0 0 1px var(--meter-edge);pointer-events:none
+}
 :is(#detailDrawer,#appMain) .hud-track>.hud-marker,
 #compareModalBackdrop .hud-comparison .baseline-marker{
- position:absolute;top:-2px;height:calc(100% + 4px);width:2px;
+ position:absolute;top:-2px;height:calc(100% + 4px);width:2px;z-index:2;opacity:.55;
  margin:0;transform:translateX(-50%);background:var(--meter-tick);
  box-shadow:0 0 0 1px var(--meter-edge);border-radius:0;pointer-events:none
 }
