@@ -893,17 +893,6 @@
         [{ opacity: .24 }, { opacity: 1 }], { ...settle, duration: 192, delay: 36 }));
     }
 
-    // Inherited positions also reach cards mounted after a filter or view change.
-    function syncPerformanceMarkers() {
-      const base = ctx.runtime.VEHICLE_MAP[ctx.state.baselineId];
-      const style = document.documentElement.style;
-      for (const { key } of U.STAT_DEFS) {
-        const value = base?.stats?.[key];
-        style.setProperty("--benchmark-" + key, value == null ? "" : scorePercent(value) + "%");
-        style.setProperty("--marker-" + key, value == null ? "" : "block");
-      }
-    }
-
     let previousSelectedIds = new Set();
     function syncComparison({ save = true } = {}) {
       pickerSlots = pickerSlots.map(id => ctx.state.compareIds.includes(id) ? id : null);
@@ -911,7 +900,6 @@
         if (!pickerSlots.includes(id)) pickerSlots[pickerSlots.indexOf(null)] = id;
       }
       if (!ctx.state.compareIds.includes(ctx.state.baselineId)) ctx.state.baselineId = ctx.state.compareIds[0] || null;
-      syncPerformanceMarkers();
       if (save) ctx.runtime.saveCompare();
       const count = ctx.state.compareIds.length;
       const badge = document.getElementById("resultCompareCount");
@@ -1187,7 +1175,6 @@
         const button = event.target.closest("[data-base-id]");
         if (!button || button.dataset.baseId === ctx.state.baselineId) return;
         ctx.state.baselineId = button.dataset.baseId;
-        syncPerformanceMarkers();
         ctx.runtime.saveCompare();
         syncComparisonBaseline();
         focusWithoutMoving(button);
