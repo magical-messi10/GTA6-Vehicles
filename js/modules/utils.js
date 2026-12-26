@@ -260,15 +260,30 @@
     return `<span class="rating-value">${icon}<span class="rating-number">${value ?? "—"}</span></span>`;
   }
 
-  function performance(v) {
-    if (!hasAnyStats(v) && v.ratingOnRoad == null && v.ratingOffRoad == null) return '<p class="stat-unavailable">暂无性能记录</p>';
+  function performance(v, getRank) {
+    const detail = Boolean(getRank);
+    if (!hasAnyStats(v) && v.ratingOnRoad == null && v.ratingOffRoad == null) {
+      return `<p class="${detail ? "spec-unavailable" : "stat-unavailable"}">暂无性能记录</p>`;
+    }
     const bars = STAT_DEFS.map(({ key, label }) => {
       const val = v.stats?.[key];
       const width = val == null ? 0 : Math.min(100, Math.max(0, val * 10));
-      return `<div class="meter-row"><span>${label}</span><span class="meter-track" aria-hidden="true"><i style="width:${width}%"></i></span><strong>${val == null ? "—" : fmtStat(val)}</strong></div>`;
+      const marker = val == null ? "" : `<span class="hud-marker" style="left:var(--benchmark-${key},-100%);display:var(--marker-${key},none)"></span>`;
+      return `<div class="hud-row ${detail ? "spec-meter" : "meter-row"}" data-metric="${key}">
+        <span class="hud-label">${label}</span><strong class="hud-score">${val == null ? "—" : fmtStat(val)}</strong>
+        <span class="hud-track ${detail ? "spec-track" : "meter-track"}" aria-hidden="true"><i style="width:${width}%"></i>${marker}</span>
+      </div>`;
     }).join("");
-    const rating = (name, val, icon) => `<span aria-label="${name}评级 ${val ?? "暂无"}"><small>${name}</small>${ratingValueMarkup(val, icon)}</span>`;
-    return `<div class="meters">${bars}</div><div class="ratings">${rating("柏油", v.ratingOnRoad, roadGlyph)}${rating("越野", v.ratingOffRoad, terrainGlyph)}</div>`;
+    const rating = (name, val, icon) => `<span class="hud-rating" aria-label="${name}评级 ${val ?? "暂无"}">${val ?? "—"}${icon}</span>`;
+    const ranks = detail ? [["offRoad", "越野"], ["onRoad", "柏油"]].map(([key, label]) => {
+      const rank = getRank(v, key);
+      return rank ? `<span>${label} 第 ${rank.rank} / ${rank.total}</span>` : "";
+    }).join("") : "";
+    return `<div class="hud-bars">${bars}</div>
+      <div class="hud-footer ${detail ? "spec-rating" : "ratings"}">
+        <div class="hud-summary"><span>评级</span>${rating("越野", v.ratingOffRoad, terrainGlyph)}${rating("柏油", v.ratingOnRoad, roadGlyph)}</div>
+        ${ranks ? `<div class="hud-ranks"><span>${escHtml(v.type || "同类")}排名</span>${ranks}</div>` : ""}
+      </div>`;
   }
 
   function loadGarage(fallback = {}) {

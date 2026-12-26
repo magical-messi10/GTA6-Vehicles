@@ -339,34 +339,6 @@
         (location ? "<small>" + U.escHtml(location) + "</small>" : "");
     }
 
-    function performanceMarkup(v) {
-      if (!U.hasAnyStats(v) && v.ratingOnRoad == null && v.ratingOffRoad == null) {
-        return '<p class="spec-unavailable">暂无性能记录</p>';
-      }
-      const metric = ({ key, label }) => {
-        const value = v.stats?.[key];
-        const width = value == null ? 0 : Math.max(0, Math.min(100, value * 10));
-        return `<div class="spec-meter" data-metric="${key}">
-          <div class="meter-label">${label}</div>
-          <span class="spec-track" aria-hidden="true"><i style="width:${width}%"></i></span>
-          <b>${value == null ? "—" : value.toFixed(1)}</b>
-        </div>`;
-      };
-      const rating = (kind, glyph, label, value) => {
-        const rank = ctx.runtime.getSubTypeRank(v, kind);
-        return `<div class="surface-score">
-          <span>${glyph}${label}评级</span><strong>${value ?? "—"}</strong>
-          ${rank ? `<small>${U.escHtml(v.type || "未分类")} 第 ${rank.rank} / ${rank.total}</small>` : ""}
-        </div>`;
-      };
-      return `<div class="meter-scale" aria-hidden="true"><span>性能指标</span><span>0</span><span>5</span><span>10</span></div>
-        ${U.STAT_DEFS.map(metric).join("")}
-        <div class="spec-rating">
-          ${rating("onRoad", U.roadGlyph, "柏油", v.ratingOnRoad)}
-          ${rating("offRoad", U.terrainGlyph, "越野", v.ratingOffRoad)}
-        </div>`;
-    }
-
     function detailSpecifications(v) {
       const price = U.fmtRealPrice(v);
       const fact = (label, value, tone = "value", className = "") =>
@@ -380,7 +352,7 @@
       return '<section class="prototype-showcase" aria-label="现实原型"><div class="prototype-head"><span class="prototype-label">现实原型</span>' +
         '<span class="prototype-price' + (price ? "" : " is-missing") + '">' + (price ? '<span class="vi-price-caption">现实参考价</span>' + U.escHtml(price) : "暂无报价") +
         '</span></div><div class="prototype-models">' + ctx.catalog.prototypeRows(v) + "</div></section>" +
-        '<section class="spec-performance" aria-label="车辆性能">' + performanceMarkup(v) + "</section>" +
+        '<section class="spec-performance" aria-label="车辆性能">' + U.performance(v, ctx.runtime.getSubTypeRank) + "</section>" +
         '<dl class="spec-facts">' +
         fact("登记成本", regFee || "暂无", v.regFeeStatus ? "none" : regFee ? "value" : "missing") +
         fact("出售价值", sellValue || "暂无", sellValue ? "value" : "missing") +

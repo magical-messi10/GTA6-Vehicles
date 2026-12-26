@@ -875,96 +875,103 @@ body.is-garage-view #garageView:not([hidden]){
  #detailDrawer #drawerBody>.spec-performance{grid-area:1/2/3/3}
  #detailDrawer #drawerBody>:is(.spec-facts,.personal-record){grid-column:1/-1}
 }
-#detailDrawer .spec-performance{
- --label-width:6.8em;
- --score-width:2.8em;
- container-type:inline-size;
- color:var(--print-ink);
+/* 游戏性能面板.jpg supplies the layout. Inherit the catalogue surface. */
+#detailDrawer .spec-performance,
+#appMain .card-performance,
+#compareModalBackdrop .hud-comparison{
+ --meter-ink:var(--print-key);
+ --meter-copy:#43465b;
+ --meter-rail:#dfe1e9;
+ --meter-tick:#19192c;
+ --meter-edge:#fff;
+ --meter-rule:var(--print-rule);
+ --meter-height:5px;
+ color:var(--meter-copy);
  background:transparent;
- padding:14px 0 0;
- border-block:1px solid var(--print-rule);
- font-size:13px;
- font-variant-numeric:tabular-nums
+ font-variant-numeric:tabular-nums;
+ text-align:left
+}
+#appMain .lookup-card.is-inspected .card-performance{
+ --meter-ink:#fff;
+ --meter-copy:#f2f2fa;
+ --meter-rail:#ffffff38;
+ --meter-tick:#fff;
+ --meter-edge:var(--print-key);
+ --meter-rule:#ffffff38
+}
+#detailDrawer .spec-performance{
+ --meter-height:6px;
+ container-type:inline-size;
+ padding:16px 0 14px;
+ border-block:1px solid var(--meter-rule);
+ align-self:stretch
 }
 #detailDrawer .spec-performance + .spec-facts{border-top:0}
-#detailDrawer .spec-unavailable{margin:0 0 14px;color:var(--print-soft)}
-#detailDrawer :is(.spec-meter,.meter-scale){
- display:grid;
- grid-template-columns:var(--label-width) minmax(0,1fr) var(--score-width);
- align-items:center;
- font-size:inherit;
- margin:0;
- min-height:31px
+#appMain .card-performance{gap:10px;padding:12px 10px;border-color:var(--meter-rule)}
+#detailDrawer .spec-unavailable,#appMain .card-performance .stat-unavailable{color:inherit;margin:0}
+.hud-bars{display:grid;gap:9px}
+#detailDrawer .hud-bars{gap:14px}
+:is(#appMain,#detailDrawer) .hud-bars .hud-row{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;
+ grid-template-areas:"label value" "track track";align-items:baseline;
+ gap:5px 4px;margin:0;color:var(--meter-copy);
+ font-size:12px;line-height:1.25
 }
-#detailDrawer .meter-scale{
- grid-template-columns:var(--label-width) repeat(3,minmax(0,1fr)) var(--score-width);
- min-height:18px;
- margin-bottom:4px;
- color:var(--print-soft);
- font-weight:500
+#detailDrawer .hud-bars .hud-row{font-size:14px;row-gap:6px}
+:is(#detailDrawer,#appMain) .hud-bars .hud-row>.hud-label:first-child{
+ grid-area:label;color:inherit;font-weight:500;white-space:normal;
+ background:none;height:auto;margin:0
 }
-#detailDrawer .meter-scale span:not(:first-child){font:500 12px/1 Outfit,sans-serif}
-#detailDrawer .meter-scale span:nth-child(3){text-align:center}
-#detailDrawer .meter-scale span:last-child{text-align:right}
-#detailDrawer .spec-meter>.spec-track{
- position:relative;
- height:7px;
- margin:0;
- background:#dfe1e9
+:is(#detailDrawer,#appMain) .hud-bars .hud-row>.hud-score,
+#compareModalBackdrop .hud-comparison .metric-number{
+ grid-area:value;text-align:right;color:var(--meter-ink);
+ font:600 1.12em/1 Outfit,sans-serif;font-variant-numeric:tabular-nums
 }
-#detailDrawer .spec-meter>.spec-track::after{
- content:"";
- position:absolute;
- inset:0;
- background:linear-gradient(to right,transparent calc(100% - 2px),var(--print-paper) 0) 0 0 / 10% 100%;
- pointer-events:none
+:is(#detailDrawer,#appMain) .hud-bars .hud-row>.hud-track,
+#compareModalBackdrop .hud-comparison .compare-meter{
+ grid-area:track;position:relative;display:block;overflow:visible;
+ height:var(--meter-height);margin:0;border:0;border-radius:0;
+ background:var(--meter-rail)
 }
-#detailDrawer .spec-meter i{background:var(--print-key)}
-#detailDrawer .spec-meter i::after{content:none}
-#detailDrawer .spec-meter b{
- color:var(--print-key);
- font:650 15px/1 Outfit,sans-serif;
- font-variant-numeric:tabular-nums;
- text-align:right
+:is(#detailDrawer,#appMain) .hud-bars .hud-track>i,
+#compareModalBackdrop .compare-table td .hud-comparison .compare-meter>span{
+ background:var(--meter-ink);border-radius:0;display:block;height:100%
 }
-#detailDrawer .spec-rating{
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- padding:12px 0 14px;
- margin:10px 0 0;
- border-color:var(--print-rule);
- gap:0
+:is(#detailDrawer,#appMain) .hud-bars .hud-track>i::after{content:none}
+:is(#detailDrawer,#appMain) .hud-track>.hud-marker,
+#compareModalBackdrop .hud-comparison .baseline-marker{
+ position:absolute;top:-2px;height:calc(100% + 4px);width:2px;
+ margin:0;transform:translateX(-50%);background:var(--meter-tick);
+ box-shadow:0 0 0 1px var(--meter-edge);border-radius:0;pointer-events:none
 }
-#detailDrawer .surface-score{
- display:grid;
- grid-template-columns:1fr auto;
- align-items:center;
- gap:2px 4px;
- padding-right:4cqw
+:is(#appMain,#detailDrawer) .hud-footer:is(.ratings,.spec-rating){
+ display:block;margin:0;padding:9px 0 0;border-top:1px solid var(--meter-rule);
+ color:var(--meter-copy);font-size:12px;font-weight:500
 }
-#detailDrawer .surface-score + .surface-score{
- padding:0 0 0 4cqw;
- border-left:1px solid var(--print-rule)
+#detailDrawer .hud-footer.spec-rating{margin-top:16px;padding-top:12px;font-size:14px}
+.hud-summary,#detailDrawer .hud-ranks{display:flex;align-items:center;gap:4cqi}
+.hud-summary>span:first-child,.hud-ranks>span:first-child{margin-right:auto}
+.hud-summary .hud-rating{
+ display:flex;align-items:center;gap:.24em;color:var(--meter-ink);
+ font:600 1.12em/1 Outfit,sans-serif;font-variant-numeric:tabular-nums
 }
-#detailDrawer .surface-score span{
- display:flex;
- align-items:center;
- gap:5px;
- font-size:13px;
- font-weight:600
+.hud-summary .hud-rating svg{width:1.05em;height:1.05em}
+#detailDrawer .hud-summary .hud-rating{font-size:19px}
+#detailDrawer .hud-ranks{margin-top:8px;font-size:12px;font-weight:400;color:var(--print-soft)}
+@container (max-width:145px){
+ #appMain .hud-summary{gap:4px}
+ #appMain .hud-summary .hud-rating{gap:2px;font-size:12px}
 }
-#detailDrawer .surface-score svg{width:16px;height:16px}
-#detailDrawer .surface-score strong{
- margin:0;
- font:700 30px/1 var(--print-display);
- color:var(--print-key);
- letter-spacing:-.015em
+#compareModalBackdrop .hud-comparison{
+ display:grid;grid-template-areas:"number" "track";gap:7px;
+ font-size:15px
 }
-#detailDrawer .surface-score small{grid-column:1/-1;color:var(--print-soft);font-size:12px;font-weight:500}
-@container (max-width:300px){
- #detailDrawer .surface-score strong{font-size:24px}
- #detailDrawer .surface-score span{gap:3px;font-size:12px}
- #detailDrawer .surface-score svg{width:13px;height:13px}
+#compareModalBackdrop .hud-comparison .metric-values{
+ grid-area:number;justify-content:flex-end;align-items:baseline;min-height:20px
+}
+#compareModalBackdrop .hud-comparison .metric-number{order:1;margin-left:auto}
+#compareModalBackdrop #comparisonTable[data-highlight-best="true"] td.is-best .hud-comparison .metric-number{
+ color:var(--print-key);font-weight:800
 }
 #detailDrawer #vehiclePager{box-shadow:0 -8px 12px 1px rgb(247 248 250 / .94)}
 #detailDrawer .drawer-body{scroll-padding-bottom:20px}
